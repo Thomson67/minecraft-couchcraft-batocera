@@ -356,6 +356,38 @@
       "license": "CC0-1.0",
       "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
       "requires": []
+    },
+    "new-in-town": {
+      "kind": "data",
+      "project": "9fsxv7Yp",
+      "version_id": "QT7w1Hdg",
+      "version": "2.27.1",
+      "license": "LicenseRef-NIT",
+      "file": "new-in-town-by-kanokarob-v2.27.1.zip",
+      "size": 3192116,
+      "sha512": "912a1faf01c2fca675731f5fb5f852ff1ddac209a4f227197c06f09ca04e14991544d2c22a59f89c75c94547ed5df8d3f88304bf78c3fb7f99a251c8c1e781ad",
+      "url": "https://cdn.modrinth.com/data/9fsxv7Yp/versions/QT7w1Hdg/new-in-town-by-kanokarob-v2.27.1.zip",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "rulezero": {
+      "kind": "world-import",
+      "version": "1.0.1",
+      "file": "RuleZero-26.3.zip",
+      "world": "RuleZero",
+      "pack_required": true,
+      "local": true,
+      "requires": []
+    },
+    "city": {
+      "kind": "world-import",
+      "version": "1.1.5",
+      "file": "ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip",
+      "world": "CityOfTheDead",
+      "pack_required": false,
+      "local": true,
+      "requires": []
     }
   }
 }

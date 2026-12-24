@@ -1,6 +1,29 @@
 """Conseils de départ et contraintes propres à chaque profil du catalogue."""
 
+import narrations
+
 DETAILS = {
+    **{story["id"]: (story["start"], story["limits"]) for story in narrations.campaigns()},
+    "town": (
+        "En survie, ramassez une bûche. Lisez le livre Town Charter et cliquez sur le texte pour fonder la colonie. "
+        "Choisissez un terrain dégagé loin des étendues d’eau. À quatre, commencez dans la même ville.",
+        "Campagne de kanokarob en anglais. Le téléchargement de Modrinth inclut les données du jeu. "
+        "Le pack visuel supplémentaire est facultatif. Prévoyez des pauses pendant les constructions et gardez "
+        "la même version du profil pour poursuivre votre monde.",
+    ),
+    "rulezero": (
+        "Copiez le ZIP 1.0.1 de jannispkz dans imports. Dans Solo, ouvrez RULE ZERO sans shaders. "
+        "Si l’avertissement de monde expérimental s’affiche, confirmez une seule fois puis attendez. "
+        "J2 à J4 rejoignent avant que J1 sonne la cloche.",
+        "Voix et sous-titres anglais. Flashs, changements soudains de couleur et vue inversée. "
+        "Le pack de ressources du monde est nécessaire sur chaque PC en LAN. Ses effets visuels peuvent gêner le split.",
+    ),
+    "city": (
+        "Choisissez le ZIP Java 26.3 version 1.1.5 d’UpsetNoodles. Copiez-le dans imports sous le nom ci-dessous. "
+        "Sélectionnez le monde importé dans Solo puis lancez le mode histoire coop une fois les quatre joueurs réunis.",
+        "Ne choisissez ni le mode JcJ ni la survie sans fin. Ambiance sombre et vagues de zombies. "
+        "Le ZIP doit contenir un seul monde. Si plusieurs cartes sont fournies, créez un ZIP avec la carte principale uniquement.",
+    ),
     "anaglyph": (
         "Dans Solo, ouvre « Anaglyph ». Fais rejoindre J2 dès le hall de départ. "
         "Décrivez-vous les indices que chacun voit de son côté.",

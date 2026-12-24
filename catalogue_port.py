@@ -19,7 +19,7 @@ SOURCE = Path(__file__).resolve().parent
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
-         "packs_visuels.py", "guide.py", "guide_contenus.py")
+         "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py")
 
 
 def load_base():

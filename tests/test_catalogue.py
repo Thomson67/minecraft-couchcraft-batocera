@@ -91,7 +91,7 @@ class Profiles(unittest.TestCase):
 
     def test_all_remote_profiles_isolated_and_relaunch(self):
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
-        self.assertEqual(len(keys), 15)
+        self.assertEqual(len(keys), 18)
         self.assertIn("silta", keys)
         self.assertIn("mario", keys)
         for key in keys:
@@ -338,6 +338,10 @@ class Profiles(unittest.TestCase):
                         f"https://cdn.modrinth.com/data/{spec['project']}/versions/{spec['version_id']}/"))
                 if spec["kind"] == "fabric":
                     self.assertNotIn(spec["mod_id"], ("sodium", "iris", "controlify"))
+                if spec["kind"] == "world-import":
+                    self.assertTrue(spec["local"])
+                    self.assertNotIn("url", spec)
+                    continue
                 self.assertEqual(len([s for s in ("sha256","tree_sha256","sha512") if s in spec]), 1)
 
     def test_session_copy_free_of_untracked_files(self):

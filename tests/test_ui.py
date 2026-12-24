@@ -121,7 +121,7 @@ class GamepadTests(unittest.TestCase):
         helper = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(helper)
         codes = SimpleNamespace(EV_KEY=1, EV_ABS=3, EV_SYN=0, SYN_DROPPED=3,
-                                BTN_EAST=305, BTN_X=307, BTN_Y=308, BTN_TL=310, BTN_TR=311)
+                                BTN_EAST=305, BTN_X=307, BTN_Y=308, BTN_TL=310, BTN_TR=311, BTN_SELECT=314)
         queue = []
 
         def read():
@@ -130,7 +130,7 @@ class GamepadTests(unittest.TestCase):
             return [queue.pop(0)]
 
         device = SimpleNamespace(read=read, active_keys=lambda: [304])
-        mapping = {"b": ("button", 304, 1), "start": ("button", 315, 1),
+        mapping = {"b": ("button", 304, 1), "start": ("button", 315, 1), "select": ("button", 314, 1),
                    "hotkey": ("button", 316, 1), "down": ("button", 545, 1)}
         pad = helper.Controller(device, mapping, codes, mouse=True)
         configure_pad(pad, codes)
@@ -144,4 +144,9 @@ class GamepadTests(unittest.TestCase):
         self.assertEqual(actions(305, -305, 315, -315), ["back", "play"])
         self.assertEqual(actions(307, -307, 308, -308), ["update", "uninstall"])
         self.assertEqual(actions(310, -310, 311, -311), ["skins", "faithful"])
+        self.assertEqual(actions(316, 314, -314, -316), ["filter"])
+        pad.mapping["select"] = pad.mapping["hotkey"]
+        configure_pad(pad, codes)
+        self.assertEqual(pad.shortcut, "pagedown")
+        self.assertEqual(actions(316, 311, -311, -316), ["filter"])
         self.assertEqual(actions(316, 315), ["exit"])

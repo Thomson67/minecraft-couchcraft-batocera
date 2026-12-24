@@ -8,6 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from guide import Guide
+from fiches import FILTRES, filter_cards
 
 STATES = {"classic": "Par défaut", "installed": "Installé", "waiting": "Fichier requis",
           "available": "À installer", "blocked": "Indisponible"}
@@ -18,21 +19,27 @@ CONFIRM = {"update": "Mettre à jour ce profil ?",
 KEYS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right",
         "Return": "activate", "KP_Enter": "activate", "Escape": "back",
         "Page_Up": "page_up", "Page_Down": "page_down", "F5": "update", "Delete": "uninstall",
-        "F3": "guide",
+        "F3": "guide", "F4": "filter", "Tab": "filter",
         "F1": "skins", "F2": "faithful"}
 # EmulationStation nomme le bouton du bas « b » et celui de droite « a ».
-PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "uninstall",
+PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "uninstall", "toggle": "filter",
        "pageup": "skins", "pagedown": "faithful"}
 
 
 class Selection:
-    def __init__(self, entries, selected="classic"):
-        self.entries = entries
-        self.index = next((i for i, item in enumerate(entries) if item["id"] == selected), 0)
+    def __init__(self, entries, selected="classic", mode="all"):
+        self.all_entries = entries
+        self._filter(mode, selected)
         self.confirm = None
         self.waiting = None
         self.busy = False
         self.extras = {}
+
+    def _filter(self, mode, selected):
+        filtered = filter_cards(self.all_entries, mode)
+        self.entries = filtered or self.all_entries
+        self.mode = mode if filtered else "all"
+        self.index = next((i for i, item in enumerate(self.entries) if item["id"] == selected), 0)
 
     @property
     def item(self):
@@ -62,6 +69,14 @@ class Selection:
                 self.confirm = None
             return
         status = self.item["status"]
+        if key == "filter" or key.startswith("filter:"):
+            choices = list(FILTRES)
+            mode = (choices[(choices.index(self.mode) + 1) % len(choices)]
+                    if key == "filter" else key.partition(":")[2])
+            if mode in FILTRES:
+                self._filter(mode, self.item["id"])
+                return "filtered"
+            return
         if key in ("guide", "left"):
             return "guide"
         if key == "back":
@@ -100,11 +115,18 @@ def configure_pad(pad, codes):
     # Utiliser son décodeur de touches sans monopoliser les manettes via EVIOCGRAB.
     pad.mouse = False
     pad.captured = True
-    for name, code in (("a", codes.BTN_EAST), ("y", codes.BTN_X), ("x", codes.BTN_Y),
+    for name, code in (("a", codes.BTN_EAST), ("y", codes.BTN_X), ("x", codes.BTN_Y), ("select", codes.BTN_SELECT),
                        ("pageup", codes.BTN_TL), ("pagedown", codes.BTN_TR)):
         button = ("button", code, 1)
         if button not in pad.mapping.values():
             pad.mapping.setdefault(name, button)
+    # En l'absence de profil ES, les boutons standard viennent d'être ajoutés
+    # après la création du contrôleur par le gestionnaire de pointeur.
+    hotkey = pad.mapping.get("hotkey")
+    if hotkey and hotkey[0] == "button":
+        pad.shortcut = next((name for name in ("select", "pagedown")
+                             if (button := pad.mapping.get(name)) and button[0] == "button"
+                             and button[1] != hotkey[1]), None)
     pad.held = pad.logical()
 
 
@@ -140,8 +162,7 @@ def poll_pads(helper_path, window, command):
                 continue
             if window.is_active():
                 for action in actions:
-                    if action != "toggle":
-                        command(PAD.get(action, action))
+                    command(PAD.get(action, action))
         return True
 
     return tick, devices
@@ -166,6 +187,9 @@ def stylesheet(unit):
     button.row {{ background-color: #1c3033; }}
     button:hover {{ border-color: #76c1ab; }}
     button.selected {{ background-color: #204e46; border-color: #9de7ba; }}
+    button.filter {{ padding: {unit//3}px {unit*2//3}px; }}
+    button.filter.selected {{ background-color: #9de7ba; }}
+    button.filter.selected label {{ color: #11332a; font-weight: bold; }}
     button.primary {{ font-weight: bold; background-color: #9de7ba; }}
     button.primary label {{ color: #11332a; }}
     button.primary:hover {{ background-color: #bcffcd; }}
@@ -242,6 +266,12 @@ def run(manager, helper_path, prepare=None):
     help_button = button("←  Guide    F3", "guide")
     header.pack_end(help_button, False, False, 0)
     header.pack_end(counter, False, False, 0)
+    filters = box(spacing=unit // 2)
+    root.pack_start(filters, False, False, 0)
+    tabs = {mode: button(text, "filter:" + mode, "filter") for mode, text in FILTRES.items()}
+    for tab in tabs.values():
+        filters.pack_start(tab, False, False, 0)
+    filters.pack_end(label("Filtrer    HK + Select / R1    ·    F4", "muted"), False, False, 0)
     body = box()
     root.pack_start(body, True, True, 0)
     items = box(True, unit // 3)
@@ -250,12 +280,23 @@ def run(manager, helper_path, prepare=None):
     panel = box(True)
     panel.get_style_context().add_class("panel")
     body.pack_start(panel, True, True, 0)
-    details = box(True)
+    details = box(True, unit // 2)
     reading = scroll(panel, details, True)
     category, title = label(style="accent", wrap=True), label(style="title", wrap=True)
     description, hint = label(wrap=True), label(wrap=True)
     reason, source = label(style="warning", wrap=True), label(style="muted", wrap=True)
-    for field in (category, title, description, hint, reason, source):
+    facts = Gtk.Grid(column_spacing=unit, row_spacing=unit // 4, column_homogeneous=True)
+    cells = []
+    for index in range(6):
+        cell = box(True, 0)
+        caption, value = label(style="muted", wrap=True), label(wrap=True)
+        cell.pack_start(caption, False, False, 0)
+        cell.pack_start(value, False, False, 0)
+        cells.append((caption, value))
+        cell.set_hexpand(True)
+        facts.attach(cell, index % 3, index // 3, 1, 1)
+    verification = label(style="accent", wrap=True)
+    for field in (category, title, description, facts, verification, hint, reason, source):
         details.pack_start(field, False, False, 0)
     article = box(True, unit)
     details.pack_start(article, False, False, 0)
@@ -306,6 +347,10 @@ def run(manager, helper_path, prepare=None):
             name.set_ellipsize(Pango.EllipsizeMode.END)
             content.pack_start(name, False, False, 0)
             subtitle = entry["category"] if guide else f'{entry["category"]}   ·   {STATES[entry["status"]]}'
+            if not guide and entry.get("fiche"):
+                f = entry["fiche"]
+                count = str(f.minimum) if f.minimum == f.maximum else f"{f.minimum}–{f.maximum}"
+                subtitle = f"{count} j.   ·   " + subtitle
             status = label(subtitle, "muted")
             status.set_ellipsize(Pango.EllipsizeMode.END)
             content.pack_start(status, False, False, 0)
@@ -320,8 +365,9 @@ def run(manager, helper_path, prepare=None):
 
     def page_progress(adj):
         limit = adj.get_upper() - adj.get_page_size()
-        page_hint.set_visible(guide is not None and limit > 1)
-        page_hint.set_text("Suite  →" if adj.get_value() < limit - 1 else "←  Début")
+        page_hint.set_visible(limit > 1)
+        page_hint.set_text("Suite  →" if adj.get_value() < limit - 1 else
+                           "←  Début" if guide is not None else "Début  →")
 
     def after_layout(*_):
         # Les nouvelles lignes n'ont pas encore de coordonnées au changement de vue.
@@ -334,7 +380,7 @@ def run(manager, helper_path, prepare=None):
 
     def show_article(item):
         category.set_text(item["category"].upper())
-        for field in (description, hint, reason, source, options, buttons, spinner):
+        for field in (description, facts, verification, hint, reason, source, options, buttons, spinner, filters):
             field.hide()
         for child in article.get_children():
             child.destroy()
@@ -368,8 +414,23 @@ def run(manager, helper_path, prepare=None):
             return
         article.hide()
         buttons.show()
+        filters.show()
+        filters.set_sensitive(not menu.busy and not menu.confirm and menu.waiting is None)
+        for mode, tab in tabs.items():
+            style = tab.get_style_context()
+            (style.add_class if mode == menu.mode else style.remove_class)("selected")
         status = item["status"]
-        category.set_text(f'{item["category"].upper()}     ·     {STATES[status]}')
+        card = item.get("fiche")
+        facts.set_visible(card is not None)
+        verification.set_visible(card is not None)
+        prefix = ""
+        if card:
+            verification.set_text(card.validation)
+            prefix = card.joueurs + "   ·   "
+            for (caption, value), (name, text) in zip(cells, card.lignes()[1:]):
+                caption.set_text(name)
+                value.set_text(text)
+        category.set_text(prefix + f'{item["category"].upper()}     ·     {STATES[status]}')
         for field, key in ((description, "description"), (hint, "hint"),
                            (reason, "reason"), (source, "url")):
             field.set_text(item.get(key) or "")
@@ -415,7 +476,7 @@ def run(manager, helper_path, prepare=None):
     def finished(selected, text, entries):
         nonlocal menu
         if entries:
-            menu = Selection(entries, selected)
+            menu = Selection(entries, selected, menu.mode)
             rebuild()
         else:
             menu.busy = False
@@ -492,8 +553,11 @@ def run(manager, helper_path, prepare=None):
         action = menu.command(key)
         if action == "exit" or (action == "play" and prepare is None):
             close_menu(menu.item["id"] if action == "play" else None)
+        elif action == "filtered":
+            rebuild()
+            refresh()
         elif action == "guide":
-            guide = Guide(manager, menu.entries, menu.item["id"])
+            guide = Guide(manager, menu.all_entries, menu.item["id"])
             rebuild()
             refresh()
         elif action == "watch":

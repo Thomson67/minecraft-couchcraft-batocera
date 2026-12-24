@@ -14,26 +14,38 @@ from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
 import aventures
+import mondes
+import narrations
+from fiches import FICHES
 from packs_visuels import fetch_visual
 
 LOCK = Path(__file__).with_name("catalogue.lock.json")
 EXTRAS = {"skins": "customskinloader", "faithful": "faithful-32x"}
-CAMPAIGNS = {entry["id"]: entry for entry in aventures.campaigns()}
+CAMPAIGNS = {entry["id"]: entry for entry in narrations.campaigns() + aventures.campaigns()}
 MC = "26.3"
 M = "https://modrinth.com/"
-DEFAULT_HINT = "Crée un monde dans Solo. J2 rejoint ensuite avec Start."
+DEFAULT_HINT = "Dans Solo, crée un monde. Chaque invité rejoint ensuite avec Start."
 LOCAL = "Dépose le JAR de l’auteur dans saves/minecraft/catalogue/imports/."
 # Titre, catégorie, description, source, artefact principal.
 CARDS = {
     "classic": ("Minecraft classique", "Mes mondes",
                 "Retrouve tes mondes, tes mods et tes réglages habituels.", "", None),
-    "anaglyph": ("Anaglyph", "Campagne · 2 joueurs",
+    "anaglyph": ("Anaglyph", "Campagne",
                  "Explorez des ruines en deux couleurs et résolvez des énigmes à deux. Comptez 30 à 45 min.",
                  "https://github.com/Ctarron/Anaglyph", "anaglyph"),
     "last-adventure": ("The Last Adventure", "Campagne coop",
                        "Six portes, six défis et deux combats de boss. Une aventure en anglais à partir d’un village enneigé.",
                        "https://github.com/jannispkz/mc-the-last-adventure", "last-adventure"),
     **{k: (v["title"], "Histoire · FR", v["description"], "", None) for k, v in CAMPAIGNS.items()},
+    "town": ("New in Town", "Campagne",
+             "Fondez une colonie, défendez-la des invasions et portez le combat dans le Nether.",
+             M+"datapack/new-in-town", "new-in-town"),
+    "rulezero": ("Rule Zero", "Campagne",
+                 "Un cube bavard vous confie cinq règles à respecter. Le temps, la taille et la gravité s’en mêlent. Flashs et vue inversée.",
+                 "https://www.curseforge.com/minecraft/worlds/rule-zero/files/10306543", "rulezero"),
+    "city": ("Ultimate Warrior · City of the Dead", "Campagne",
+             "Retrouvez les secrets d’une ville en ruine, ouvrez ses quartiers et survivez aux vagues de zombies.",
+             "https://www.minecraftmaps.com/52463-ultimate-warrior-city-of-the-dead", "city"),
     "bacap": ("BlazeandCave’s Advancements", "Défis",
               "Plus de 1 000 objectifs en survie. Progresse à ton rythme et compare tes exploits avec tes amis.",
               M+"datapack/blazeandcaves-advancements-pack", "blazeandcaves-advancements-pack"),
@@ -85,7 +97,7 @@ def json_bytes(data):
 
 def option_keys(key):
     return [k for k in EXTRAS if k != key and
-            not (k == "faithful" and key in ("mario", "anaglyph", "silta"))]
+            not (k == "faithful" and key in ("mario", "anaglyph", "silta", "rulezero", "city"))]
 
 
 def directory(path):
@@ -194,7 +206,8 @@ def datapack_mod(source, target, key, title):
     with ZipFile(source) as pack:
         if not any(n.startswith("data/") for n in pack.namelist()) or "fabric.mod.json" in pack.namelist():
             raise ValueError("Datapack inattendu.")
-        if json.loads(pack.read("pack.mcmeta"))["pack"]["min_format"] != [121, 0]:
+        meta = json.loads(pack.read("pack.mcmeta"))["pack"]
+        if meta["min_format"] not in (121, [121, 0]):
             raise ValueError("Datapack incompatible avec la 26.3.")
     shutil.copyfile(source, target)
     with ZipFile(target, "a") as jar:
@@ -283,6 +296,8 @@ class Catalogue:
     def import_ready(self, key):
         """Le partage peut réserver la taille finale avant d'avoir fini la copie."""
         spec = self.files[CARDS[key][4]]
+        if spec["kind"] == "world-import":
+            return mondes.ready(self.imports / spec["file"], waiting=True)
         return bool(spec.get("local") and self._local_jar(spec, waiting=True))
 
     def _local_jar(self, spec, waiting=False):
@@ -316,11 +331,24 @@ class Catalogue:
                     plan = self.plan(key, [])
                     status = "installed" if managed_pointer(self.profile(key), ".actif", ".lot-") else "available"
                     for spec in plan.values():
-                        if spec.get("local") and status != "installed" and next(self._candidates(spec), None) is None:
+                        if spec["kind"] == "world-import":
+                            level = self.profile(key) / "saves" / spec["world"] / "level.dat"
+                            if status != "installed" and not level.is_file():
+                                path = self.imports / spec["file"]
+                                if not path.is_file() or path.is_symlink():
+                                    status = "waiting"
+                                reason = f"ZIP de l’auteur dans saves/minecraft/catalogue/imports/\n{spec['file']}"
+                        elif spec.get("local") and status != "installed" and next(self._candidates(spec), None) is None:
                             status = "waiting"
                             reason = f"{LOCAL}\n{spec['file']}"
-                        if spec["kind"] == "world":
-                            hint = f"Ouvre « {spec['world']} » dans Solo, puis appuie sur Start avec la manette de J2."
+                        if spec["kind"] in ("world", "world-import"):
+                            hint = f"Ouvre « {spec['world']} » dans Solo. Les invités rejoignent avec Start."
+                    if key == "town":
+                        hint = "Crée un monde en survie. Ramasse une bûche pour recevoir la charte de la ville."
+                    if key == "rulezero":
+                        hint = "Dans Solo, ouvre RULE ZERO sans shaders. Attends tout le monde avant de sonner la cloche."
+                    if key == "city":
+                        hint = "Sélectionne la campagne coop dans le monde importé. Évite le mode JcJ pour suivre le récit."
                     if key in CAMPAIGNS:
                         hint = "Crée un monde en survie. " + CAMPAIGNS[key]["hint"]
                     if main:
@@ -330,7 +358,7 @@ class Catalogue:
             except (OSError, ValueError, KeyError) as error:
                 status, reason = "blocked", str(error)
             rows.append(dict(id=key, title=title, category=category, description=desc,
-                             hint=hint, reason=reason, status=status, url=url))
+                             hint=hint, reason=reason, status=status, url=url, fiche=FICHES[key]))
         for key, (title, reason, url) in BLOCKED.items():
             rows.append(dict(id=key, title=title, category="Compatibilité", status="blocked",
                              description=reason, reason="", hint="", url=url))
@@ -445,6 +473,14 @@ class Catalogue:
         for i, (name, spec) in enumerate(ordered, 1):
             kind, filename = spec["kind"], spec["file"]
             progress(f"{i}/{len(plan)}  ·  {filename}")
+            if kind == "world-import":
+                world, pack = mondes.use_world(spec, self.imports, self.profile(key) / "saves", work, bundle)
+                if world:
+                    worlds.append(world)
+                if pack:
+                    records[str(pack.relative_to(bundle))] = checksum(pack)
+                    packs.append(pack.name)
+                continue
             sub = {"resources": "resourcepacks", "fabric": "mods", "skin": "skins",
                    "license": "skins"}.get(kind)
             target = (bundle / sub if sub else work) / filename
@@ -475,7 +511,8 @@ class Catalogue:
             records[str(target.relative_to(bundle))] = checksum(target)
         if key in CAMPAIGNS:
             source = work / (key+".zip")
-            aventures.build(key, source)
+            builder = narrations if key in narrations.STORIES else aventures
+            builder.build(key, source)
             target = bundle / "mods" / (key+".jar")
             datapack_mod(source, target, key, CARDS[key][0])
             records[str(target.relative_to(bundle))] = checksum(target)

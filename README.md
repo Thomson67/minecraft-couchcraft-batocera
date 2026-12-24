@@ -19,12 +19,13 @@ Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre
 1. Ouvre **Ports → Minecraft**. Choisis **Anaglyph** pour une première partie à deux.
 2. Appuie sur **A / croix** pour installer. Lorsque la fiche indique **Installé**, valide à nouveau pour ouvrir CLauncher.
 3. Garde **26.3** et **Fabric** dans CLauncher. Utilise **Start** pour lancer le jeu. Tu peux décocher *Performance Mods* pour éviter des téléchargements inutiles.
-4. Dans **Solo**, ouvre le monde installé ou crée un monde de survie pour les profils sans carte. Dans le monde, J2 appuie sur **Start** et choisit son profil.
+4. Dans **Solo**, ouvre le monde installé ou crée un monde de survie pour les profils sans carte. J2, J3 et J4 appuient chacun à leur tour sur **Start** et choisissent leur profil. À quatre, Couchcraft divise l’écran en quatre vues.
 5. Pour changer de contenu, ferme le jeu et CLauncher avec **Hotkey + Start**, puis rouvre Minecraft dans Ports.
 
 | Dans le catalogue | Manette Xbox / PlayStation | Clavier |
 | --- | --- | --- |
 | Sélectionner une fiche | Haut ou bas | ↑ ou ↓ |
+| Changer le filtre de joueurs | Hotkey + Select, ou Hotkey + R1 si Select est la Hotkey | F4 ou Tab |
 | Ouvrir le guide sur la fiche sélectionnée | Gauche | ← ou F3 |
 | Faire défiler le descriptif | Droite | → ou Page suivante |
 | Changer de rubrique dans le guide | Haut ou bas | ↑ ou ↓ |
@@ -45,14 +46,39 @@ Sélectionne **Minecraft classique** puis appuie sur **Gauche** ou **F3**, ou cl
 
 Sur une autre fiche, le guide s’ouvre directement sur le contenu choisi. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Les fiches indisponibles expliquent le motif du blocage. **B / rond** ou **Échap** revient à la sélection. La consultation fonctionne hors ligne.
 
-### Contenus à la demande
+### Choisir une aventure à quatre
+
+Clique sur **Campagnes à 4** ou utilise le raccourci de filtre. Les boutons **Solo**, **2 joueurs**, **3 joueurs** et **4 joueurs** couvrent tous les genres. **Tous** réaffiche aussi les contenus indisponibles. Le filtre reste sélectionné pendant la consultation du guide et l’installation. Il ne connecte aucune manette.
+
+Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la durée, la langue du contenu, la difficulté et des conseils pour jouer en famille. Les durées estimées, la difficulté et les recommandations familiales sont indicatives. Une compatibilité « À confirmer » demande encore une partie réelle sur Batocera. Le guide précise ce qui a été vérifié.
+
+| Campagne | Départ et progression | Installation |
+| --- | --- | --- |
+| **Les lettres de minuit** | FR · Quatre joueurs requis. Déchiffrez les lettres de Léonie en associant des objets aux quatre postes de tri. Environ 25 à 50 min. | Automatique |
+| **La boussole des brumes** | FR · Quatre joueurs requis. Suivez la piste de Nori, traversez un gué puis remontez des galeries au sommet. Environ 45 à 90 min. | Automatique |
+| [The Last Adventure](https://github.com/jannispkz/mc-the-last-adventure) | EN · Six portes, six épreuves et deux combats de boss. Le groupe doit progresser ensemble. | Automatique |
+| [New in Town](https://modrinth.com/datapack/new-in-town) | EN · Fondez et défendez une colonie. Ramassez une bûche et ouvrez le livre *Town Charter* sur un terrain dégagé, loin de l’eau. | Automatique, version 2.27.1 |
+| [Rule Zero](https://www.curseforge.com/minecraft/worlds/rule-zero/files/10306543) | EN · Cinq chapitres, 20 à 30 min. Flashs et vue inversée. Désactivez les shaders et attendez tous les invités avant de sonner la cloche. | ZIP local 1.0.1 |
+| [Ultimate Warrior · City of the Dead](https://www.minecraftmaps.com/52463-ultimate-warrior-city-of-the-dead) | EN à confirmer · Explorez une ville infestée de zombies. Choisissez la campagne coop. | ZIP local 1.1.5 |
+| **Le phare de Brume** | FR · Rallumez le phare. Chaque joueur valide ses six objectifs. | Automatique |
+| **La fête du moulin** | FR · Partagez les récoltes pour sauver le banquet. Progression individuelle. | Automatique |
+
+**Pour les deux histoires à quatre uniquement**, créez un monde normal en survie. Le mode Paisible convient. Lisez le chat et rapprochez-vous à quatre. Chaque joueur tient sa pièce en main principale. Le chapitre se valide lorsque les quatre conditions sont réunies au même instant. Aucun objet n’est consommé. La partie attend si le nombre de joueurs hors spectateurs est différent de quatre. Le chapitre reste enregistré dans le monde. Créez un autre monde pour recommencer après l’épilogue.
+
+**Pour importer une carte**, ouvrez la fiche et sélectionnez **Attendre le fichier**. Copiez le ZIP depuis la page de l’auteur dans `/userdata/saves/minecraft/catalogue/imports/` sous le nom indiqué. S’il est déjà présent, choisissez **Installer**.
+
+| Carte Java 26.3 | Nom attendu |
+| --- | --- |
+| Rule Zero | `RuleZero-26.3.zip` |
+| City of the Dead | `ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip` |
+
+Le lanceur vérifie les chemins, la présence d’un seul monde Java et la version de sa sauvegarde. Ces contrôles ne permettent pas d’authentifier les deux ZIP. Utilisez les pages des auteurs. Le pack intégré de Rule Zero est repris localement pour les invités LAN. Une réparation ou une réinstallation conserve un monde déjà commencé.
+
+### Autres contenus à la demande
 
 | Profil | Point de départ |
 | --- | --- |
 | [Anaglyph](https://github.com/Ctarron/Anaglyph/releases/tag/v1.1.4) | Carte pour deux, 30 à 45 min d’énigmes. Le pack de ressources utile en LAN est inclus. |
-| [The Last Adventure](https://github.com/jannispkz/mc-the-last-adventure) | Dans le village, traversez les six portes, puis sonnez la cloche. |
-| Le phare de Brume | Six objectifs en français pour rallumer un phare après la tempête. Fabrique un établi pour commencer. |
-| La fête du moulin | Six objectifs en français, des premières graines au gâteau du village. |
 | [BlazeandCave’s Advancements](https://modrinth.com/datapack/blazeandcaves-advancements-pack) | Plus de 1 000 objectifs. Le numéro 1.21.1 du pack de Cavinator1 correspond ici à Minecraft 26.3. |
 | [Advancement Recipes](https://modrinth.com/datapack/advancement-recipes) | Débloque les recettes en terminant des quêtes. |
 | [Dungeons and Taverns](https://modrinth.com/datapack/dungeons-and-taverns) | Explore des donjons et cherche des trésors. |
@@ -65,7 +91,7 @@ Sur une autre fiche, le guide s’ouvre directement sur le contenu choisi. Tu pe
 | [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | Visuels du portage Java. Crée un monde pour découvrir les textures. Carte et skins Mario exclus. |
 | [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
 
-Les deux petites histoires ajoutent des objectifs au monde généré. La progression et les récompenses sont individuelles. Suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
+Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
 
 Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fichier de skin 64 × 64 et le nom du profil Minecraft, par exemple `Player2.png`. Au lancement, les exemplaires de [l’armure d’Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) (MIT) et de [Corbin, ingénieur](https://github.com/MelanieMeier/minecraft-wardrobe) (CC0) complètent les fichiers absents pour l’hôte et le premier invité connu. Les licences sont copiées à côté. Après un changement de pseudo ou la création d’un nouvel invité, adapte le nom du PNG. Chaque PC utilise ses propres fichiers.
 
@@ -110,7 +136,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, le guide, les événements de la manette, l’installation, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. La préparation des 15 profils automatiques et la résolution des manifestes Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Sur Batocera, vérifie d’abord Anaglyph à deux, la reprise après fermeture, puis le retour aux mondes classiques. Pour le LAN, teste ensuite la jonction d’un second PC avec le même profil.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 18 profils automatiques et 3 avec import. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 ---
 

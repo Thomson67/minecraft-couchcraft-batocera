@@ -37,6 +37,18 @@ def basics(base):
               "Une fiche indisponible explique ce qui bloque son installation."),
              ("Changer de profil", "Sauvegarde et quitte le monde. Hotkey + Start / Options ferme le jeu et CLauncher. "
               "Rouvre Ports → Minecraft et choisis le nouveau profil. Le jeu classique reste sélectionné par défaut.")),
+        page("filtres", "Combien de joueurs ?", "Premiers pas",
+             ("Filtrer les fiches", "Dans la bibliothèque, utilise F4, Tab ou Hotkey + Select pour changer de filtre. "
+              "Si Select est la Hotkey, utilise Hotkey + R1. Tu peux aussi cliquer directement sur un filtre. "
+              "Choisis Tous pour retrouver les fiches indisponibles."),
+             ("Campagnes à 4", "Ce filtre affiche les récits prévus ou envisagés pour quatre joueurs locaux. "
+              "Les lettres de minuit et La boussole des brumes attendent quatre participants. "
+              "Le phare de Brume et La fête du moulin proposent des objectifs individuels à réaliser ensemble."),
+             ("Comprendre les indications", "Le nombre vise un seul écran. Le filtre ne connecte aucune manette. "
+              "« À confirmer » signifie que le split de ce profil reste à essayer en jeu. Les essais de Couchcraft "
+              "par son auteur concernent le jeu de base. La rubrique de chaque aventure explique les vérifications disponibles."),
+             ("Pour la famille", "Les durées précédées de ≈ sont des estimations. La difficulté et les conseils familiaux "
+              "sont indicatifs. Lis les avertissements concernant les flashs, les combats et la langue avant de choisir.")),
         page("controls", "Manette et clavier", "Commandes",
              ("Dans CLauncher", "Déplace le pointeur avec le stick gauche ou la croix directionnelle. "
               "A sur Xbox ou croix sur PlayStation clique. Start / Options ou F8 déclenche Play."),
@@ -50,8 +62,9 @@ def basics(base):
         page("split", "Écran partagé", "Jouer à plusieurs",
              ("Sur le même PC", "Lance un seul profil. J1 ouvre Solo et entre dans le monde de la fiche. "
               "Pour une aventure sans carte fournie, crée un monde. Pour une carte installée, ouvre la sauvegarde proposée."),
-             ("Ajouter J2", "Attends la fin du chargement. J2 appuie sur Start / Options sur sa propre manette, "
-              "puis choisit ou crée son profil Couchcraft. View / Create permet d’affecter une manette libre à J1."),
+             ("De J2 à J4", "Attends la fin du chargement. Chaque invité appuie à son tour sur Start / Options sur sa "
+              "manette puis choisit son profil Couchcraft. View / Create affecte une manette libre à J1. À quatre, "
+              "l’écran se divise en quatre vues. En cas de ralentissements, réduis la distance d’affichage."),
              ("Ce qui est partagé", "Les joueurs locaux utilisent le même monde, les mêmes mods et le même pack de textures. "
               "Pas de deuxième lancement à effectuer. Le rendu de certaines interfaces reste à vérifier en écran partagé.")),
         page("lan", "Réseau local", "Jouer à plusieurs",
@@ -77,6 +90,10 @@ def basics(base):
         page("imports", "Fichiers des auteurs", "Contenus",
              ("Où copier les fichiers", f"Utilise le partage Batocera, puis saves → minecraft → catalogue → imports. "
               f"Le chemin local est {FILES}/catalogue/imports/. Garde les ZIP et JAR intacts."),
+             ("Cartes en ZIP", "Pour Rule Zero et City of the Dead, utilise le fichier de la page de l’auteur et le nom indiqué. "
+              "Sélectionne Attendre le fichier avant de copier, ou Installer après la copie. Le lanceur vérifie la structure "
+              "et la version du monde. Sans empreinte de référence, il ne peut pas authentifier ces deux ZIP. "
+              "L’installation conserve les sauvegardes déjà présentes."),
              ("BetterEnd", "Sur sa fiche, choisis A pour attendre le JAR, puis copie l’original indiqué dans le guide. "
               "Le lanceur vérifie le fichier et installe les dépendances. B ou Échap annule l’attente. "
               "Si le fichier est déjà reconnu, choisis directement Installer."),
@@ -93,7 +110,7 @@ def basics(base):
              ("Ton skin", f"Place un PNG de 64 × 64 pixels dans {FILES}/skins/ avec le pseudo exact, majuscules comprises. "
               "Par exemple, pour Thomson, utilise Thomson.png. Pour J2, reprends le nom du profil invité. "
               "Si le pseudo change, adapte le nom du fichier sur chaque PC."),
-             ("Packs imposés", "Mario, Anaglyph et Silta utilisent leur propre pack. L’option Faithful y reste masquée. "
+             ("Packs imposés", "L’option Faithful reste masquée pour Mario, Anaglyph, Silta, Rule Zero et City of the Dead. "
               "Le profil classique gère ses packs depuis les options du jeu.")),
         page("storage", "Mondes et fichiers", "Maintenance",
              ("Jeu classique", f"Dans {FILES}/, saves/ contient les mondes, mods/ les JAR et resourcepacks/ les packs de ressources. "
@@ -141,7 +158,10 @@ def profile_page(manager, row):
                     ("Compatibilité", f"Le catalogue reste sur Minecraft Java {MC} avec Fabric et Couchcraft. "
                      "Aucun changement de version ou de monde n’est effectué."), ("Page du projet", row["url"]))
     start, limits = DETAILS[key]
-    sections = [("Bien démarrer", start), ("Conditions et limites", limits)]
+    card = row["fiche"]
+    sections = [("Bien démarrer", start), ("Conditions et limites", limits),
+                (card.joueurs + "  ·  Écran partagé  ·  " + card.ecran, card.validation + "\n" + card.preuve),
+                ("Repères", "\n".join(f"{label}  ·  {value}" for label, value in card.lignes()[2:]))]
     try:
         plan = manager.plan(key, [])
     except (OSError, ValueError, KeyError) as error:
@@ -155,7 +175,8 @@ def profile_page(manager, row):
         sections.insert(0, ("Dans la bibliothèque", action))
     for spec in plan.values():
         if spec.get("local") or "visual" in spec:
-            label = "JAR original requis" if spec.get("local") else "ZIP original facultatif"
+            label = ("ZIP de la carte requis" if spec["kind"] == "world-import" else
+                     "JAR original requis" if spec.get("local") else "ZIP original facultatif")
             sections.append((label, spec["file"] + "\n" + str(manager.imports) + "/"))
     files = []
     for spec in plan.values():
