@@ -55,6 +55,7 @@ class Profiles(unittest.TestCase):
         self.original.write_bytes(b"do not touch")
         self.c = cat.Catalogue(b)
         self.mock_data = {}
+        self.visual_data = archive({"pack.mcmeta": {}, "assets/test/image.png": b"visual"})
         for slug, spec in self.c.files.items():
             kind = spec["kind"]
             if kind == "world":
@@ -69,13 +70,19 @@ class Profiles(unittest.TestCase):
             else:
                 data = slug.encode()
             spec.update(size=len(data), sha512=hashlib.sha512(data).hexdigest())
+            if "visual" in spec:
+                spec["visual"].update(size=len(self.visual_data), sha256=hashlib.sha256(self.visual_data).hexdigest())
             self.mock_data[spec["file"]] = data
         fake = patch("catalogue.fetch", side_effect=self.fetch)
         self.download = fake.start()
         self.addCleanup(fake.stop)
+        visual = patch("catalogue.fetch_visual", side_effect=lambda spec, path: path.write_bytes(self.visual_data))
+        self.visual = visual.start()
+        self.addCleanup(visual.stop)
 
     def fetch(self, spec, target):
         self.assertNotIn("local", spec)
+        self.assertNotIn("visual", spec)
         target.write_bytes(self.mock_data[spec["file"]])
 
     def tearDown(self):
@@ -84,7 +91,9 @@ class Profiles(unittest.TestCase):
 
     def test_all_remote_profiles_isolated_and_relaunch(self):
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
-        self.assertEqual(len(keys), 13)
+        self.assertEqual(len(keys), 15)
+        self.assertIn("silta", keys)
+        self.assertIn("mario", keys)
         for key in keys:
             with self.subTest(key=key):
                 self.c.install(key, silent)
@@ -112,13 +121,13 @@ class Profiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.c.prepare("phare", "Test")
 
-    def test_local_import_only_and_disabled_entries(self):
+    def test_optional_originals_and_disabled_entries(self):
         for key in [*cat.BLOCKED, "classic", "..", "/tmp"]:
             with self.assertRaises(ValueError):
                 self.c.install(key, silent)
         for key in ["mario", "end", "silta"]:
             plan = self.c.plan(key, [])
-            src = next(a for a in plan.values() if a.get("local"))
+            src = next(a for a in plan.values() if a.get("local") or "visual" in a)
             local = self.c.imports / src["file"]
             local.write_bytes(b"invalid")
             with self.assertRaises(ValueError):
@@ -130,6 +139,91 @@ class Profiles(unittest.TestCase):
             if key == "mario":
                 self.assertNotIn("faithful", self.c.extras(key))
                 self.assertIn("Super Mario Mash-Up.zip", (self.c.profile(key)/"options.txt").read_text())
+        self.visual.assert_not_called()
+
+    def test_visual_promotion_reuse_and_integrity(self):
+        for key in ("mario", "silta"):
+            spec = next(a for a in self.c.plan(key, []).values() if "visual" in a)
+            self.c.install(key, silent)
+            game = self.c.profile(key)
+            pack = game / ".actif/resourcepacks" / spec["file"]
+            self.assertEqual(pack.read_bytes(), self.visual_data)
+            self.visual.reset_mock()
+            self.c.update(key, silent)
+            self.visual.assert_not_called()
+            self.assertEqual(pack.read_bytes(), self.visual_data)
+            # Même taille, empreinte incorrecte. Un échec laisse le profil intact.
+            previous = pack.resolve()
+            local = self.c.imports / spec["file"]
+            local.write_bytes(b"0" * spec["size"])
+            with self.assertRaisesRegex(ValueError, "Empreinte"):
+                self.c.update(key, silent)
+            self.assertEqual(previous, pack.resolve())
+            local.write_bytes(self.mock_data[spec["file"]])
+            self.c.update(key, silent)
+            self.assertEqual(pack.read_bytes(), local.read_bytes())
+            local.unlink()
+            self.c.update(key, silent)
+            self.assertEqual(pack.read_bytes(), self.mock_data[spec["file"]])
+            self.visual.assert_not_called()
+
+    def test_incorrect_generated_zip_is_never_activated(self):
+        self.visual.side_effect = lambda spec, path: path.write_bytes(b"x" * spec["visual"]["size"])
+        with self.assertRaisesRegex(ValueError, "Empreinte"):
+            self.c.install("mario", silent)
+        self.assertFalse((self.c.profile("mario") / ".actif").is_symlink())
+
+    def test_betterend_detection_and_verification(self):
+        def status():
+            return next(row["status"] for row in self.c.entries() if row["id"] == "end")
+        spec = self.c.files["betterend"]
+        with self.assertRaisesRegex(ValueError, "JAR"):
+            self.c.install("end", silent)
+        self.assertEqual(status(), "waiting")
+        data = self.mock_data[spec["file"]]
+        jar = self.c.imports / "BetterEnd (1).jar"
+        jar.write_bytes(data[:-1])
+        self.assertFalse(self.c.import_ready("end"))
+        jar.write_bytes(b"!" * len(data))
+        with self.assertRaisesRegex(ValueError, "JAR"):
+            self.c.install("end", silent)
+        self.download.assert_not_called()
+        jar.unlink()
+        external = self.root / spec["file"]
+        external.write_bytes(data)
+        jar.symlink_to(external)
+        self.assertFalse(self.c.import_ready("end"))
+        jar.unlink()
+        jar.write_bytes(data)
+        with patch("catalogue.time.time_ns", return_value=jar.stat().st_ctime_ns + 2_000_000_000):
+            self.assertTrue(self.c.import_ready("end"))
+        self.assertEqual(status(), "available")
+        self.c.install("end", silent)
+        self.assertEqual(status(), "installed")
+        self.assertEqual(self.download.call_count, 4)
+        game = self.c.prepare("end", "Thomson")
+        self.assertEqual((game / ".session/mods" / spec["file"]).read_bytes(), data)
+        self.c.uninstall("end", silent)
+        classic = self.classic / "mods/renamed.JAR"
+        jar.rename(classic)
+        self.c.install("end", silent)
+        self.assertEqual(classic.read_bytes(), data)
+        classic.unlink()
+        self.c.update("end", silent)
+        self.assertEqual(status(), "installed")
+
+    def test_preallocated_jar_is_not_ready_while_writing(self):
+        spec = self.c.files["betterend"]
+        jar = self.c.imports / spec["file"]
+        jar.write_bytes(b"0" * spec["size"])
+        with patch("catalogue.time.time_ns", return_value=jar.stat().st_ctime_ns + 250_000_000):
+            self.assertFalse(self.c.import_ready("end"))
+        with patch("catalogue.time.time_ns", return_value=jar.stat().st_ctime_ns + 2_000_000_000):
+            with self.assertRaisesRegex(ValueError, "Empreinte"):
+                self.c.import_ready("end")
+        jar.write_bytes(self.mock_data[spec["file"]])
+        with patch("catalogue.time.time_ns", return_value=jar.stat().st_ctime_ns + 2_000_000_000):
+            self.assertTrue(self.c.import_ready("end"))
 
     def test_update_failure_and_world_kept_after_removal(self):
         self.c.install("anaglyph", silent)
@@ -189,6 +283,7 @@ class Profiles(unittest.TestCase):
             port.install(self.base)
             self.assertEqual(self.entry.read_bytes(), port.port_bytes(self.base, True))
             self.assertTrue((self.base.ROOT / "bibliotheque" / port.SCRIPT).is_file())
+            self.assertTrue((self.base.ROOT / "bibliotheque/packs_visuels.py").is_file())
             port.install(self.base, remove=True)
             self.assertEqual(self.entry.read_bytes(), port.port_bytes(self.base, False))
             self.entry.write_bytes(b"custom")
@@ -236,7 +331,7 @@ class Profiles(unittest.TestCase):
         specs = json.loads(cat.LOCK.read_text())["artifacts"]
         for key, spec in specs.items():
             with self.subTest(artifact=key):
-                if spec.get("local"):
+                if spec.get("local") or "visual" in spec:
                     self.assertNotIn("url", spec)
                 elif "project" in spec:
                     self.assertTrue(spec["url"].startswith(

@@ -255,7 +255,15 @@
       "file": "resourcepack_tales_of_silta_26.3.zip",
       "size": 12273078,
       "sha512": "b24401e07b7d9359d35b1d56bec54d8374cad8e4dc0d10047ceada6599be99814c78b0c1858e951872e9d55fdd20a6929dfce7c8f4cdd82a2ced8db5022e1b69",
-      "local": true,
+      "visual": {
+        "etag": "4a6eef0047341d559f9021105bc54567",
+        "prefix_end": 69593,
+        "prefix_sha256": "56d6b3635427cf4767918ed26a9467405d029f36830f44b33e6c150aa7bea78b",
+        "suffix_start": 12147004,
+        "suffix_sha256": "837b7699278831548a7364ef2139d2f38e5c1c712bceaa0fe93d369ac6991ee0",
+        "size": 415993,
+        "sha256": "4a892c6208be610494eb2e6e2cb1021652ff9a563ee618f3744296c0c495a2e6"
+      },
       "requires": []
     },
     "anaglyph": {
@@ -300,7 +308,15 @@
       "file": "Super Mario Mash-Up.zip",
       "size": 34389829,
       "sha512": "411ae91d53ff0f13d741a4ce8d9df4cbf8a65a256fa2fba4b5d79750dad3b08fa29edb8ea4234bde8f88d27cfc2fc147564825211743affef938475d3fbd876e",
-      "local": true,
+      "visual": {
+        "etag": "7c08196798b1b270d35bedee6eb64042",
+        "prefix_end": 6033198,
+        "prefix_sha256": "d37a2e6cb474d56bd0776a4491802fcf35dce689dbc57dcde3cca85ac650a0b6",
+        "suffix_start": 19925069,
+        "suffix_sha256": "6765710ce0b56d4b4c43496096ca591d328bd1121f903c73dc401ea4541e50f6",
+        "size": 38034099,
+        "sha256": "44936234ceeaa9e973d14a11c5c2aa4f7567d2e42594dee388112f1fb2f7659c"
+      },
       "requires": []
     },
     "armure": {

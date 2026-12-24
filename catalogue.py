@@ -14,6 +14,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
 import aventures
+from packs_visuels import fetch_visual
 
 LOCK = Path(__file__).with_name("catalogue.lock.json")
 EXTRAS = {"skins": "customskinloader", "faithful": "faithful-32x"}
@@ -21,7 +22,7 @@ CAMPAIGNS = {entry["id"]: entry for entry in aventures.campaigns()}
 MC = "26.3"
 M = "https://modrinth.com/"
 DEFAULT_HINT = "Crée un monde dans Solo. J2 rejoint ensuite avec Start."
-LOCAL = "Dépose le fichier dans saves/minecraft/catalogue/imports puis rouvre le menu."
+LOCAL = "Dépose le JAR de l’auteur dans saves/minecraft/catalogue/imports/."
 # Titre, catégorie, description, source, artefact principal.
 CARDS = {
     "classic": ("Minecraft classique", "Mes mondes",
@@ -60,13 +61,13 @@ CARDS = {
     "faithful": ("Faithful 32x", "Textures",
                  "Survie avec des textures plus fines. L’option R1 est aussi disponible sur les profils compatibles.",
                  M+"resourcepack/faithful-32x", "faithful-32x"),
-    "mario": ("Super Mario Mash-up", "Textures · Import",
-              "Pack de ressources 1.7 pour Java 26.3. Sans carte, Legacy4J ni Deluxe. Rendu en écran partagé à vérifier.",
+    "mario": ("Super Mario Mash-up", "Textures",
+              "Textures du portage Java. Installation automatique sans les musiques du pack. Carte, Legacy4J et Deluxe exclus.",
               M+"resourcepack/super-mario-mash-up/version/1.7", "mario"),
-    "end": ("BetterEnd", "Exploration · Import", "Explore les îles et les biomes de l’End.",
-            M+"mod/betterend", "betterend"),
-    "silta": ("Tales of Silta", "Magie · Import", "Une aventure de magie, de sorts et de boss. Pack de ressources requis.",
-              M+"datapack/tales-of-silta", "tales-of-silta"),
+    "end": ("BetterEnd", "Exploration", "Explore les îles de l’End. Le lanceur vérifie le JAR et installe ses quatre dépendances.",
+            M+"mod/betterend/version/bJL5FcNQ", "betterend"),
+    "silta": ("Tales of Silta", "Magie", "Magie, sorts et combats de boss. Installation automatique du datapack et des visuels sans les musiques du pack.",
+              M+"datapack/tales-of-silta/version/ToS-2.2-for26.3", "tales-of-silta"),
 }
 BLOCKED = {
     "mario-deluxe": ("Mario Mash Up Deluxe", "La bêta 2 pour 26.3 inclut Sodium et Iris, incompatibles avec Couchcraft, et Controlify.", M+"modpack/super-mario-mash-up-pack-deluxe"),
@@ -80,6 +81,11 @@ BLOCKED = {
 
 def json_bytes(data):
     return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def option_keys(key):
+    return [k for k in EXTRAS if k != key and
+            not (k == "faithful" and key in ("mario", "anaglyph", "silta"))]
 
 
 def directory(path):
@@ -97,16 +103,24 @@ def checksum(path, algorithm="sha256"):
     return h.hexdigest()
 
 
-def validate_file(path, spec):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size != spec.get("size", path.stat().st_size):
+def validate_file(path, spec, *, original=False):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Fichier absent ou lien inattendu · {spec['file']}")
+    size = path.stat().st_size
+    expected = spec
+    if not original and "visual" in spec and size == spec["visual"]["size"]:
+        expected = spec["visual"]
+    if size != expected.get("size", size):
         raise ValueError(f"Fichier absent ou taille incorrecte · {spec['file']}")
-    if "tree_sha256" not in spec:
-        algo = "sha512" if "sha512" in spec else "sha256"
-        if checksum(path, algo) != spec[algo]:
+    if "tree_sha256" not in expected:
+        algo = "sha512" if "sha512" in expected else "sha256"
+        if checksum(path, algo) != expected[algo]:
             raise ValueError(f"Empreinte incorrecte · {spec['file']}")
 
 
 def fetch(spec, target):
+    if spec.get("local") or "visual" in spec:
+        raise ValueError("Téléchargement intégral non prévu pour ce contenu.")
     url = spec["url"]
     if urlsplit(url).scheme != "https" or urlsplit(url).netloc not in {
             "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com"}:
@@ -250,6 +264,49 @@ class Catalogue:
         roots = [main] if main else ["fabric-api"]
         return resolve(self.files, roots+[EXTRAS[x] for x in sorted(extras)])
 
+    def _candidates(self, spec):
+        # Le partage SMB peut ajouter un suffixe au nom. Ne jamais charger directement
+        # un JAR trouvé ici. La taille sert de préfiltre, puis on exige le SHA-512.
+        for folder in (self.imports, self.storage / "mods"):
+            if folder.is_symlink() or not folder.is_dir():
+                continue
+            for path in folder.iterdir():
+                if path.suffix.lower() != ".jar":
+                    continue
+                try:
+                    info = path.lstat()
+                except FileNotFoundError:
+                    continue
+                if stat.S_ISREG(info.st_mode) and info.st_size == spec["size"]:
+                    yield path
+
+    def import_ready(self, key):
+        """Le partage peut réserver la taille finale avant d'avoir fini la copie."""
+        spec = self.files[CARDS[key][4]]
+        return bool(spec.get("local") and self._local_jar(spec, waiting=True))
+
+    def _local_jar(self, spec, waiting=False):
+        error = None
+        for path in self._candidates(spec):
+            try:
+                # Pendant une copie, les écritures successives modifient le ctime.
+                before = path.lstat().st_ctime_ns
+                if waiting and time.time_ns() - before < 1_000_000_000:
+                    continue
+                try:
+                    validate_file(path, spec, original=True)
+                    return path
+                except ValueError as exc:
+                    if path.lstat().st_ctime_ns == before:
+                        error = exc
+            except FileNotFoundError:
+                continue
+        if error:
+            raise ValueError(f"JAR incorrect · {error}") from error
+        if waiting:
+            return None
+        raise ValueError(f"JAR absent, incomplet ou incorrect · {spec['file']}. {LOCAL}")
+
     def entries(self):
         rows = []
         for key, (title, category, desc, url, main) in CARDS.items():
@@ -259,8 +316,8 @@ class Catalogue:
                     plan = self.plan(key, [])
                     status = "installed" if managed_pointer(self.profile(key), ".actif", ".lot-") else "available"
                     for spec in plan.values():
-                        if spec.get("local") and status != "installed" and not (self.imports / spec["file"]).is_file():
-                            status = "blocked"
+                        if spec.get("local") and status != "installed" and next(self._candidates(spec), None) is None:
+                            status = "waiting"
                             reason = f"{LOCAL}\n{spec['file']}"
                         if spec["kind"] == "world":
                             hint = f"Ouvre « {spec['world']} » dans Solo, puis appuie sur Start avec la manette de J2."
@@ -290,8 +347,7 @@ class Catalogue:
 
     def extras(self, key):
         _, state = self.state(key)
-        return {k: k in state["extras"] for k in EXTRAS if k != key and
-                not (k == "faithful" and key in ("mario", "anaglyph", "silta"))}
+        return {k: k in state["extras"] for k in option_keys(key)}
 
     def toggle(self, key, option, progress):
         options = self.extras(key)
@@ -355,30 +411,45 @@ class Catalogue:
                     shutil.copy2(source, copy / source.name)
             copy.rename(backups / f"{key}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}")
 
+    def _obtain(self, spec, existing, target, progress):
+        filename = spec["file"]
+        imported = self.imports / filename
+        # Un ZIP complet fourni par l'utilisateur peut remplacer la version visuelle
+        # lors d'une actualisation. Un original installé reste valable sans l'import.
+        if "visual" in spec and os.path.lexists(imported):
+            validate_file(imported, spec, original=True)
+            shutil.copyfile(imported, target)
+            return
+        if existing and existing.is_file() and not existing.is_symlink():
+            try:
+                validate_file(existing, spec)
+            except ValueError:
+                pass
+            else:
+                shutil.copyfile(existing, target)
+                return
+        if spec.get("local"):
+            shutil.copyfile(self._local_jar(spec), target)
+        elif "visual" in spec:
+            progress(f"Modrinth · Installation des visuels de {filename}…")
+            fetch_visual(spec, target)
+        else:
+            fetch(spec, target)
+
     def _build(self, key, plan, work, bundle, old, progress):
         for sub in ("mods", "resourcepacks", "skins"):
             directory(bundle / sub)
         records, packs, worlds = {}, [], []
-        for i, (name, spec) in enumerate(plan.items(), 1):
+        # Contrôler le fichier local avant tout téléchargement de dépendances.
+        ordered = sorted(plan.items(), key=lambda item: not item[1].get("local"))
+        for i, (name, spec) in enumerate(ordered, 1):
             kind, filename = spec["kind"], spec["file"]
             progress(f"{i}/{len(plan)}  ·  {filename}")
             sub = {"resources": "resourcepacks", "fabric": "mods", "skin": "skins",
                    "license": "skins"}.get(kind)
             target = (bundle / sub if sub else work) / filename
             existing = old / sub / filename if old and sub else None
-            if existing and existing.is_file() and not existing.is_symlink():
-                try:
-                    validate_file(existing, spec)
-                    shutil.copyfile(existing, target)
-                except ValueError:
-                    pass
-            if not target.exists():
-                if spec.get("local"):
-                    source = self.imports / filename
-                    validate_file(source, spec)
-                    shutil.copyfile(source, target)
-                else:
-                    fetch(spec, target)
+            self._obtain(spec, existing, target, progress)
             validate_file(target, spec)
             if kind == "world":
                 dest = work / spec["world"]

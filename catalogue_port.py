@@ -18,7 +18,8 @@ from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_poi
 SOURCE = Path(__file__).resolve().parent
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
-FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py")
+FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
+         "packs_visuels.py", "guide.py", "guide_contenus.py")
 
 
 def load_base():

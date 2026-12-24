@@ -1,0 +1,87 @@
+"""Le guide reste contextuel, hors ligne et sans action d'installation."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import catalogue
+from catalogue_port import FILES, load_base
+from catalogue_ui import KEYS, Selection
+from guide import Guide, INSTALL
+from guide_contenus import DETAILS
+
+
+class GuideTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base = load_base()
+        base.GAME_STORAGE = Path(temp.name)
+        self.manager = catalogue.Catalogue(base)
+        self.entries = self.manager.entries()
+
+    def open(self, selected):
+        return Guide(self.manager, self.entries, selected)
+
+    def test_user_has_help_for_every_card_offline(self):
+        self.assertEqual(set(DETAILS), set(catalogue.CARDS) - {"classic"})
+        self.assertTrue({"guide.py", "guide_contenus.py", "packs_visuels.py"} <= set(FILES))
+        with patch("catalogue.fetch", side_effect=AssertionError), patch("catalogue.fetch_visual", side_effect=AssertionError):
+            for row in self.entries:
+                guide = self.open(row["id"])
+                self.assertEqual(guide.item["id"], row["id"])
+                self.assertTrue(all(title and text for title, text in guide.item["sections"]))
+                if row["id"] in catalogue.BLOCKED:
+                    self.assertIn(row["description"], str(guide.item))
+                if row["id"] in DETAILS:
+                    for spec in self.manager.plan(row["id"], []).values():
+                        if spec["kind"] not in ("license", "skin"):
+                            self.assertIn(spec["file"], str(guide.item))
+        self.assertEqual(list(self.manager.profiles.iterdir()), [])
+
+    def test_starts_on_install_and_keeps_context(self):
+        menu = Selection(self.entries)
+        self.assertEqual(menu.command(KEYS["F3"]), "guide")
+        self.assertEqual(self.open("classic").item["title"], "Installer Minecraft")
+        menu = Selection(self.entries, "silta")
+        self.assertEqual(menu.command("left"), "guide")
+        guide = self.open(menu.item["id"])
+        self.assertIn("Tales of Silta", guide.item["title"])
+        self.assertNotIn("Faithful", str(guide.item))
+        self.assertEqual(guide.command("up"), "select")
+        self.assertEqual(guide.item["id"], "end")
+        self.assertIn("better-end-26.303.0-fabric.jar", str(guide.item))
+        self.assertEqual(guide.command("left"), "previous")
+        self.assertEqual(guide.command("right"), "next")
+        self.assertEqual(guide.command("back"), "return")
+        self.assertEqual(menu.item["id"], "silta")
+        self.assertFalse(menu.busy)
+
+    def test_guide_cannot_install_or_change_a_profile(self):
+        guide = self.open("end")
+        for key in ("play", "update", "uninstall", "faithful", "skins"):
+            self.assertIsNone(guide.command(key))
+        self.assertEqual(guide.command("activate"), "next")
+        self.assertEqual(guide.command("guide"), "return")
+        self.assertEqual(guide.command("exit"), "exit")
+        menu = Selection(self.entries, "end")
+        menu.command("activate")
+        self.assertIsNone(menu.command("guide"))
+        menu.command("back")
+        self.assertEqual(menu.command("guide"), "guide")
+        menu.busy = True
+        self.assertIsNone(menu.command("guide"))
+        menu.busy = False
+        menu.confirm = "update"
+        self.assertIsNone(menu.command("guide"))
+
+    def test_navigation_wraps_and_install_command_matches_readme(self):
+        guide = self.open("classic")
+        ids = [row["id"] for row in guide.entries]
+        self.assertEqual(len(ids), len(set(ids)))
+        guide.command("up")
+        self.assertEqual(guide.item, guide.entries[-1])
+        guide.command("down")
+        self.assertEqual(guide.item, guide.entries[0])
+        self.assertIn(INSTALL, str(guide.entries))
+        self.assertIn(INSTALL, Path(catalogue.__file__).with_name("README.md").read_text())

@@ -7,8 +7,9 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 
+from guide import Guide
 
-STATES = {"classic": "Par défaut", "installed": "Installé",
+STATES = {"classic": "Par défaut", "installed": "Installé", "waiting": "Fichier requis",
           "available": "À installer", "blocked": "Indisponible"}
 PLAYABLE = {"classic", "installed"}
 EXTRAS = {"skins": "L1  Skins PNG", "faithful": "R1  Faithful 32x"}
@@ -16,7 +17,8 @@ CONFIRM = {"update": "Mettre à jour ce profil ?",
            "uninstall": "Retirer le contenu de ce profil ? Les mondes seront conservés."}
 KEYS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right",
         "Return": "activate", "KP_Enter": "activate", "Escape": "back",
-        "Page_Up": "left", "Page_Down": "right", "F5": "update", "Delete": "uninstall",
+        "Page_Up": "page_up", "Page_Down": "page_down", "F5": "update", "Delete": "uninstall",
+        "F3": "guide",
         "F1": "skins", "F2": "faithful"}
 # EmulationStation nomme le bouton du bas « b » et celui de droite « a ».
 PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "uninstall",
@@ -28,6 +30,7 @@ class Selection:
         self.entries = entries
         self.index = next((i for i, item in enumerate(entries) if item["id"] == selected), 0)
         self.confirm = None
+        self.waiting = None
         self.busy = False
         self.extras = {}
 
@@ -35,12 +38,22 @@ class Selection:
     def item(self):
         return self.entries[self.index]
 
+    def cancel_wait(self):
+        if self.waiting is not None:
+            self.waiting.set()
+            self.waiting = None
+
     def command(self, key):
         """Seules les opérations validées sont renvoyées à la fenêtre."""
         if self.busy:
             return
         if key == "exit":
+            self.cancel_wait()
             return "exit"
+        if self.waiting is not None:
+            if key == "back":
+                self.cancel_wait()
+            return
         if self.confirm:
             if key == "activate":
                 action, self.confirm, self.busy = self.confirm, None, True
@@ -49,10 +62,15 @@ class Selection:
                 self.confirm = None
             return
         status = self.item["status"]
+        if key in ("guide", "left"):
+            return "guide"
         if key == "back":
             return "exit"
         if key in ("play", "activate") and status in PLAYABLE:
             return "play"
+        if key == "activate" and status == "waiting":
+            self.waiting = threading.Event()
+            return "watch"
         if key == "activate" and status == "available":
             self.busy = True
             return "install"
@@ -63,6 +81,18 @@ class Selection:
             self.confirm = key
         elif key in ("up", "down"):
             self.index = (self.index + (1 if key == "down" else -1)) % len(self.entries)
+
+
+def watch_import(manager, selected, cancel, done):
+    """Surveille le dossier hors du fil GTK, y compris si les sauvegardes sont sur le réseau."""
+    message = ""
+    try:
+        while not cancel.is_set() and not manager.import_ready(selected):
+            cancel.wait(1)
+    except Exception as error:
+        message = f"Vérification impossible · {error}"
+    if not cancel.is_set():
+        done(cancel, message)
 
 
 def configure_pad(pad, codes):
@@ -156,6 +186,7 @@ def run(manager, helper_path, prepare=None):
         raise RuntimeError(f"GTK 3 indisponible pour le catalogue · {error}") from error
 
     menu = Selection(manager.entries())
+    guide = None
     result = None
     closing = False
     window = Gtk.Window(title="Minecraft · Bibliothèque")
@@ -208,6 +239,8 @@ def run(manager, helper_path, prepare=None):
     header.pack_start(label("Minecraft", "title"), False, False, 0)
     header.pack_start(label("Fabric   ·   Couchcraft", "accent"), False, False, 0)
     counter = label("", "muted")
+    help_button = button("←  Guide    F3", "guide")
+    header.pack_end(help_button, False, False, 0)
     header.pack_end(counter, False, False, 0)
     body = box()
     root.pack_start(body, True, True, 0)
@@ -224,6 +257,8 @@ def run(manager, helper_path, prepare=None):
     reason, source = label(style="warning", wrap=True), label(style="muted", wrap=True)
     for field in (category, title, description, hint, reason, source):
         details.pack_start(field, False, False, 0)
+    article = box(True, unit)
+    details.pack_start(article, False, False, 0)
     options = box(spacing=unit // 2)
     panel.pack_start(options, False, False, 0)
     toggles = {key: button("", key) for key in EXTRAS}
@@ -247,8 +282,10 @@ def run(manager, helper_path, prepare=None):
     footer.pack_start(message, True, True, 0)
     back = button("B  Quitter", "back")
     footer.pack_end(back, False, False, 0)
+    page_hint = label(style="accent")
+    footer.pack_end(page_hint, False, False, 0)
     rows = []
-    help_text = "↑ ↓ Choisir     ← → Lire la fiche     Entrée Valider     Échap Retour"
+    help_text = "↑ ↓ Choisir     ← Guide     → Lire     Entrée Valider     Échap Retour"
 
     def feedback(text):
         message.set_text(text)
@@ -258,7 +295,7 @@ def run(manager, helper_path, prepare=None):
         for row in rows:
             items.remove(row)
         rows.clear()
-        for index, entry in enumerate(menu.entries):
+        for index, entry in enumerate((guide or menu).entries):
             row = Gtk.Button()
             row.set_can_focus(False)
             row.get_style_context().add_class("row")
@@ -268,7 +305,8 @@ def run(manager, helper_path, prepare=None):
             name.set_max_width_chars(31)
             name.set_ellipsize(Pango.EllipsizeMode.END)
             content.pack_start(name, False, False, 0)
-            status = label(f'{entry["category"]}   ·   {STATES[entry["status"]]}', "muted")
+            subtitle = entry["category"] if guide else f'{entry["category"]}   ·   {STATES[entry["status"]]}'
+            status = label(subtitle, "muted")
             status.set_ellipsize(Pango.EllipsizeMode.END)
             content.pack_start(status, False, False, 0)
             row.connect("clicked", lambda _, i=index: select(i))
@@ -277,23 +315,65 @@ def run(manager, helper_path, prepare=None):
         items.show_all()
 
     def reveal():
-        rect = rows[menu.index].get_allocation()
+        rect = rows[(guide or menu).index].get_allocation()
         listing.get_vadjustment().clamp_page(rect.y, rect.y + rect.height)
 
+    def page_progress(adj):
+        limit = adj.get_upper() - adj.get_page_size()
+        page_hint.set_visible(guide is not None and limit > 1)
+        page_hint.set_text("Suite  →" if adj.get_value() < limit - 1 else "←  Début")
+
+    def after_layout(*_):
+        # Les nouvelles lignes n'ont pas encore de coordonnées au changement de vue.
+        if rows:
+            reveal()
+
+    items.connect("size-allocate", after_layout)
+    reading.get_vadjustment().connect("changed", page_progress)
+    reading.get_vadjustment().connect("value-changed", page_progress)
+
+    def show_article(item):
+        category.set_text(item["category"].upper())
+        for field in (description, hint, reason, source, options, buttons, spinner):
+            field.hide()
+        for child in article.get_children():
+            child.destroy()
+        for heading, text in item["sections"]:
+            section = box(True, unit // 3)
+            section.pack_start(label(heading, "accent", True), False, False, 0)
+            paragraph = label(text, wrap=True)
+            paragraph.set_selectable(True)
+            paragraph.set_can_focus(False)
+            section.pack_start(paragraph, False, False, 0)
+            article.pack_start(section, False, False, 0)
+        article.show_all()
+        back.set_label("B  Retour")
+        feedback("↑ ↓ Rubrique     ← → Lire     B / Échap Retour à la bibliothèque")
+
     def refresh(notice=""):
-        item = menu.item
-        status = item["status"]
+        current = guide or menu
+        item = current.item
         for index, row in enumerate(rows):
             style = row.get_style_context()
-            (style.add_class if index == menu.index else style.remove_class)("selected")
-        counter.set_text(f"Bibliothèque     {menu.index + 1} / {len(rows)}")
-        category.set_text(f'{item["category"].upper()}     ·     {STATES[status]}')
+            (style.add_class if index == current.index else style.remove_class)("selected")
+        counter.set_text(f"{'Guide' if guide else 'Bibliothèque'}     {current.index + 1} / {len(rows)}")
+        help_button.set_label("Bibliothèque    F3" if guide else "←  Guide    F3")
+        help_button.set_sensitive(not menu.busy and not menu.confirm and menu.waiting is None)
         title.set_text(item["title"])
+        reading.get_vadjustment().set_value(0)
+        page_progress(reading.get_vadjustment())
+        GLib.idle_add(reveal)
+        if guide:
+            show_article(item)
+            return
+        article.hide()
+        buttons.show()
+        status = item["status"]
+        category.set_text(f'{item["category"].upper()}     ·     {STATES[status]}')
         for field, key in ((description, "description"), (hint, "hint"),
                            (reason, "reason"), (source, "url")):
             field.set_text(item.get(key) or "")
             field.set_visible(bool(field.get_text()))
-        reading.get_vadjustment().set_value(0)
         if not menu.busy:
             try:
                 menu.extras = manager.extras(item["id"]) if status == "installed" else {}
@@ -308,24 +388,28 @@ def run(manager, helper_path, prepare=None):
             toggle.set_label(EXTRAS[key] + ("   ·   Oui" if enabled else "   ·   Non"))
             style = toggle.get_style_context()
             (style.add_class if enabled else style.remove_class)("selected")
-        primary.set_visible(status != "blocked")
+        waiting = menu.waiting is not None
+        primary.set_visible(status != "blocked" and not waiting and not (menu.busy and status == "waiting"))
         primary.set_label("A  Confirmer" if menu.confirm else
+                          "A  Attendre le fichier" if status == "waiting" else
                           "A  Jouer" if status in PLAYABLE else "A  Installer")
         for action in (update, remove):
             action.set_visible(status == "installed" and not menu.confirm)
-        listing.set_sensitive(not menu.confirm and not menu.busy)
-        back.set_label("B  Annuler" if menu.confirm else "B  Quitter")
+        listing.set_sensitive(not menu.confirm and not menu.busy and not waiting)
+        back.set_label("B  Annuler" if menu.confirm or waiting else "B  Quitter")
         buttons.set_sensitive(not menu.busy)
         back.set_sensitive(not menu.busy)
-        spinner.set_visible(menu.busy)
-        (spinner.start if menu.busy else spinner.stop)()
+        spinner.set_visible(menu.busy or waiting)
+        (spinner.start if menu.busy or waiting else spinner.stop)()
         shortcuts = "     F1 / F2 Options    F5 MAJ    Suppr Retirer" if status == "installed" else ""
+        if waiting:
+            notice = "En attente du fichier. L’installation démarrera dès sa détection."
         feedback(CONFIRM.get(menu.confirm) or notice or help_text + shortcuts)
-        GLib.idle_add(reveal)
 
     def select(index):
-        if not menu.busy and not menu.confirm:
-            menu.index = index
+        if not menu.busy and not menu.confirm and menu.waiting is None:
+            current = guide or menu
+            current.index = index
             refresh()
 
     def finished(selected, text, entries):
@@ -363,20 +447,62 @@ def run(manager, helper_path, prepare=None):
             text = f"{text} · Actualisation impossible · {error}"
         GLib.idle_add(finished, selected, str(text), entries)
 
+    def start_worker(action):
+        menu.busy = True
+        refresh("Préparation du profil…")
+        threading.Thread(target=work, args=(action, menu.item["id"])).start()
+
+    def import_detected(cancel, error):
+        # Une annulation ou une nouvelle attente peut précéder ce rappel GTK.
+        if closing or cancel is not menu.waiting:
+            return
+        menu.cancel_wait()
+        if error:
+            refresh(error)
+        else:
+            start_worker("install")
+
+    def scroll_text(forward, wrap=False):
+        adj = reading.get_vadjustment()
+        if wrap and adj.get_value() >= adj.get_upper() - adj.get_page_size() - 1:
+            adj.set_value(0)
+        else:
+            adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if forward else -1))
+
     def dispatch(key):
+        nonlocal guide
         if closing or menu.busy:
             return
-        if key in ("left", "right"):
-            adj = reading.get_vadjustment()
-            adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if key == "right" else -1))
+        if guide:
+            action = guide.command(key)
+            if action == "return":
+                guide = None
+                rebuild()
+                refresh()
+            elif action == "select":
+                refresh()
+            elif action in ("previous", "next"):
+                scroll_text(action == "next")
+            elif action == "exit":
+                close_menu(None)
+            return
+        if key in ("right", "page_down", "page_up") or (key == "left" and menu.waiting is not None):
+            scroll_text(key in ("right", "page_down"), wrap=key == "right")
             return
         action = menu.command(key)
         if action == "exit" or (action == "play" and prepare is None):
             close_menu(menu.item["id"] if action == "play" else None)
+        elif action == "guide":
+            guide = Guide(manager, menu.entries, menu.item["id"])
+            rebuild()
+            refresh()
+        elif action == "watch":
+            refresh()
+            threading.Thread(target=watch_import, daemon=True,
+                             args=(manager, menu.item["id"], menu.waiting,
+                                   lambda *args: GLib.idle_add(import_detected, *args))).start()
         elif action:
-            menu.busy = True
-            refresh("Préparation du profil…")
-            threading.Thread(target=work, args=(action, menu.item["id"])).start()
+            start_worker(action)
         else:
             refresh()
 
@@ -412,6 +538,7 @@ def run(manager, helper_path, prepare=None):
     try:
         Gtk.main()
     finally:
+        menu.cancel_wait()
         if timer is not None:
             GLib.source_remove(timer)
         for pad in devices.values():

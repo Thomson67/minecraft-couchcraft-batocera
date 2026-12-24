@@ -3,8 +3,9 @@ import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock
 
-from catalogue_ui import KEYS, PAD, Selection, configure_pad
+from catalogue_ui import KEYS, PAD, Selection, configure_pad, watch_import
 
 
 ENTRIES = [{"id": name, "status": name}
@@ -12,6 +13,55 @@ ENTRIES = [{"id": name, "status": name}
 
 
 class MenuTests(unittest.TestCase):
+    def test_import_wait_is_opt_in_and_cancellable(self):
+        menu = Selection([{"id": "end", "status": "waiting"}, *ENTRIES], "end")
+        self.assertIsNone(menu.command("play"))
+        self.assertIsNone(menu.waiting)
+        self.assertEqual(menu.command(PAD["b"]), "watch")
+        first = menu.waiting
+        self.assertFalse(first.is_set())
+        for key in ("activate", "play", "up", "down", "update", "uninstall"):
+            self.assertIsNone(menu.command(key))
+            self.assertIs(menu.waiting, first)
+            self.assertEqual(menu.item["id"], "end")
+        self.assertIsNone(menu.command(PAD["a"]))
+        self.assertTrue(first.is_set())
+        self.assertIsNone(menu.waiting)
+        self.assertEqual(menu.command(KEYS["Return"]), "watch")
+        second = menu.waiting
+        self.assertIsNot(first, second)
+        self.assertEqual(menu.command("exit"), "exit")
+        self.assertTrue(second.is_set())
+
+    def test_import_polls_for_completion_then_signals_once(self):
+        cancel = Mock()
+        cancel.is_set.return_value = False
+        manager, done = Mock(), Mock()
+        manager.import_ready.side_effect = [False, True]
+        watch_import(manager, "end", cancel, done)
+        cancel.wait.assert_called_once_with(1)
+        self.assertEqual(manager.import_ready.call_count, 2)
+        manager.import_ready.assert_called_with("end")
+        done.assert_called_once_with(cancel, "")
+
+    def test_import_cancel_during_check_never_signals_install(self):
+        menu = Selection([{"id": "end", "status": "waiting"}])
+        menu.command("activate")
+        manager, done = Mock(), Mock()
+        manager.import_ready.side_effect = lambda _: menu.command(KEYS["Escape"]) or True
+        watch_import(manager, "end", menu.waiting, done)
+        done.assert_not_called()
+        self.assertIsNone(menu.waiting)
+        self.assertFalse(menu.busy)
+
+    def test_import_failure_is_reported(self):
+        menu = Selection([{"id": "end", "status": "waiting"}])
+        menu.command("activate")
+        manager, done = Mock(), Mock()
+        manager.import_ready.side_effect = OSError("disque absent")
+        watch_import(manager, "end", menu.waiting, done)
+        done.assert_called_once_with(menu.waiting, "Vérification impossible · disque absent")
+
     def test_classic_is_default_and_has_no_management_actions(self):
         menu = Selection(ENTRIES)
         self.assertEqual(menu.item["id"], "classic")

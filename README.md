@@ -25,7 +25,10 @@ Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre
 | Dans le catalogue | Manette Xbox / PlayStation | Clavier |
 | --- | --- | --- |
 | Sélectionner une fiche | Haut ou bas | ↑ ou ↓ |
-| Faire défiler le descriptif | Gauche ou droite | ← ou → |
+| Ouvrir le guide sur la fiche sélectionnée | Gauche | ← ou F3 |
+| Faire défiler le descriptif | Droite | → ou Page suivante |
+| Changer de rubrique dans le guide | Haut ou bas | ↑ ou ↓ |
+| Lire la suite ou remonter dans le guide | Droite ou gauche | → ou ← |
 | Installer, jouer ou confirmer | A / croix | Entrée |
 | Jouer si le profil est prêt | Start / Options | Entrée |
 | Activer ou retirer les skins locaux | LB / L1 | F1 |
@@ -35,6 +38,12 @@ Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre
 | Annuler ou quitter | B / rond | Échap |
 
 Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classique prend le relais. Les profils ne se cumulent pas. Les options d’apparence sont proposées individuellement après installation. Faithful reste désactivé sur les profils qui imposent leurs propres textures.
+
+### Guide intégré
+
+Sélectionne **Minecraft classique** puis appuie sur **Gauche** ou **F3**, ou clique sur **Guide**. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
+
+Sur une autre fiche, le guide s’ouvre directement sur le contenu choisi. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Les fiches indisponibles expliquent le motif du blocage. **B / rond** ou **Échap** revient à la sélection. La consultation fonctionne hors ligne.
 
 ### Contenus à la demande
 
@@ -53,20 +62,30 @@ Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classi
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
 | [Skins locaux](https://modrinth.com/mod/customskinloader) | Deux skins et prise en charge des PNG par pseudo. |
 | [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) | Textures plus détaillées en survie. |
+| [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | Visuels du portage Java. Crée un monde pour découvrir les textures. Carte et skins Mario exclus. |
+| [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
 
 Les deux petites histoires ajoutent des objectifs au monde généré. La progression et les récompenses sont individuelles. Suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
 
 Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fichier de skin 64 × 64 et le nom du profil Minecraft, par exemple `Player2.png`. Au lancement, les exemplaires de [l’armure d’Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) (MIT) et de [Corbin, ingénieur](https://github.com/MelanieMeier/minecraft-wardrobe) (CC0) complètent les fichiers absents pour l’hôte et le premier invité connu. Les licences sont copiées à côté. Après un changement de pseudo ou la création d’un nouvel invité, adapte le nom du PNG. Chaque PC utilise ses propres fichiers.
 
-### Imports locaux facultatifs
+### Fichiers des auteurs
 
-Place ton fichier d’origine dans `/userdata/saves/minecraft/catalogue/imports/` puis rouvre le menu. Le lanceur vérifie le nom, la taille et l’empreinte SHA-512 avant de l’utiliser. Les trois fichiers ci-dessous ne sont ni inclus ni téléchargés par le catalogue.
+**Mario et Silta** s’installent avec A depuis les versions publiées par les auteurs sur Modrinth. Le lanceur demande uniquement les portions des packs contenant les visuels, sans les pistes musicales. Il vérifie la réponse partielle du serveur, la version, les empreintes des portions et le ZIP préparé sur Batocera. Si le serveur refuse une lecture partielle, l’installation s’arrête. Réessaie plus tard ou utilise ton ZIP original.
 
-| Profil | Fichier attendu | Portée |
+**[BetterEnd 26.303.0](https://modrinth.com/mod/betterend/version/bJL5FcNQ)** utilise un JAR qui inclut des musiques. Les [conditions de Team BetterX](https://github.com/quiqueck/BetterEnd/blob/release/26.3/LICENSE.ASSETS) prévoient de conserver ses ressources dans le JAR officiel intact. Son téléchargement reste manuel.
+
+1. Sur la fiche BetterEnd, choisis **A · Attendre le fichier**. Tu peux annuler avec **B** ou **Échap**.
+2. Copie le JAR indiqué ci-dessous dans `/userdata/saves/minecraft/catalogue/imports/`, accessible par le partage **saves → minecraft → catalogue → imports**. Garde le fichier intact. Le catalogue peut également réutiliser un exemplaire déjà présent dans le dossier `mods/` du profil classique.
+3. Le lanceur vérifie la taille et le SHA-512, puis installe le profil avec Fabric API, WunderLib, WorldWeaver et BCLib. Si le JAR est déjà présent à l’ouverture du menu, appuie simplement sur **Installer**.
+
+| Profil | Original dans `catalogue/imports/` | Utilisation |
 | --- | --- | --- |
-| [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | `Super Mario Mash-Up.zip` | Pack visuel Java 26.3. Carte et skins Mario exclus. |
-| [BetterEnd](https://modrinth.com/mod/betterend) | `better-end-26.303.0-fabric.jar` | Le catalogue récupère les dépendances Fabric. |
-| [Tales of Silta](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | `resourcepack_tales_of_silta_26.3.zip` | Le catalogue récupère le datapack de magie et son chargeur. |
+| BetterEnd | `better-end-26.303.0-fabric.jar` | Requis. Un exemplaire renommé en .jar est aussi reconnu. |
+| Super Mario Mash-up | `Super Mario Mash-Up.zip` | Facultatif. Le ZIP complet prend la place du pack visuel. |
+| Tales of Silta | `resourcepack_tales_of_silta_26.3.zip` | Facultatif. Le datapack reste automatique. |
+
+Si tu disposes d’un des ZIP complets, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
 
 Le pack Mario seul ne requiert pas Legacy4J. [Deluxe 26.3 bêta 2](https://modrinth.com/modpack/super-mario-mash-up-pack-deluxe/version/26.3-beta2) embarque Sodium, Iris et Controlify. Couchcraft déclare Sodium et Iris incompatibles. [Legacy Worlds](https://modrinth.com/resourcepack/legacy-worlds) et [la carte séparée](https://www.curseforge.com/minecraft/worlds/super-mario-mash-up-world) ne déclarent pas de version 26.3. Ces fiches restent indisponibles, comme Creative Co-Operation, Dungeons & Crafting, Cobblemon et The Aether. Le port ne rétrograde aucun monde.
 
@@ -91,7 +110,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les événements de la manette, l’installation, les dépendances, les empreintes, les erreurs, les profils et le retour arrière, sans réseau. Les essais de préparation des 13 profils téléchargeables et de résolution des manifestes Fabric ne valident pas les mixins, le rendu ou les manettes physiques. Sur Batocera, vérifie d’abord Anaglyph à deux, la reprise après fermeture, puis le retour aux mondes classiques. Pour le LAN, teste ensuite la jonction d’un second PC avec le même profil.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, le guide, les événements de la manette, l’installation, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. La préparation des 15 profils automatiques et la résolution des manifestes Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Sur Batocera, vérifie d’abord Anaglyph à deux, la reprise après fermeture, puis le retour aux mondes classiques. Pour le LAN, teste ensuite la jonction d’un second PC avec le même profil.
 
 ---
 

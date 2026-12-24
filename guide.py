@@ -1,0 +1,195 @@
+"""Guide hors ligne. Les versions et contraintes de chaque fiche suivent le catalogue."""
+from catalogue import BLOCKED, CARDS, MC, option_keys
+from guide_contenus import DETAILS
+
+
+INSTALL = ("curl -fsSL https://raw.githubusercontent.com/Thomson67/"
+           "minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash")
+SYSTEM = "/userdata/system/minecraft-couchcraft"
+FILES = "/userdata/saves/minecraft"
+OPTIONS = {"skins": "L1 / F1 pour les skins locaux", "faithful": "R1 / F2 pour Faithful 32x"}
+
+
+def page(key, title, group, *sections):
+    return {"id": key, "title": title, "category": group, "sections": sections}
+
+
+def basics(base):
+    return [
+        page("classic", "Installer Minecraft", "Premiers pas",
+             ("1   Ouvre le jeu classique",
+              "Si tu vois ce guide, le port est déjà installé. B ou Échap te ramène à la bibliothèque. "
+              "Sélectionne Minecraft classique puis A / croix ou Entrée pour ouvrir CLauncher."),
+             ("2   Lance le premier téléchargement",
+              f"Connecte Batocera à Internet. Dans CLauncher, garde Minecraft Java {MC} et Fabric. "
+              "Choisis ton pseudo, puis appuie sur Start / Options ou clique sur Play une seule fois. "
+              "Laisse le téléchargement de Minecraft et de Fabric se terminer. Le port fournit Java 25."),
+             ("3   Commence une partie",
+              "Choisis Solo, puis crée un monde. Pour jouer à deux, attends de voir ton personnage dans le monde "
+              "avant d’appuyer sur Start avec la seconde manette. Pour une aventure guidée à deux, essaie Anaglyph."),
+             ("Sur une autre Batocera", "La rubrique Installer le port donne la commande à utiliser sur un autre PC.")),
+        page("menu", "Utiliser la bibliothèque", "Premiers pas",
+             ("Trouver un contenu", "Haut et bas sélectionnent la fiche. Droite fait défiler le texte. "
+              "Gauche ou F3 ouvre ce guide sur la fiche choisie. Dans le guide, haut et bas changent de rubrique, "
+              "gauche et droite font défiler le texte et B ou Échap revient à la sélection."),
+             ("Installer puis jouer", "A / croix ou Entrée installe un profil disponible. Attends la mention « Installé ». "
+              "A ou Start ouvre alors CLauncher. Relâche les boutons, puis appuie de nouveau sur Start pour jouer. "
+              "Une fiche indisponible explique ce qui bloque son installation."),
+             ("Changer de profil", "Sauvegarde et quitte le monde. Hotkey + Start / Options ferme le jeu et CLauncher. "
+              "Rouvre Ports → Minecraft et choisis le nouveau profil. Le jeu classique reste sélectionné par défaut.")),
+        page("controls", "Manette et clavier", "Commandes",
+             ("Dans CLauncher", "Déplace le pointeur avec le stick gauche ou la croix directionnelle. "
+              "A sur Xbox ou croix sur PlayStation clique. Start / Options ou F8 déclenche Play."),
+             ("Écrire avec J1", "Clique dans le champ de texte. Hotkey + Select ouvre le clavier virtuel. "
+              "Si Select est aussi ta Hotkey, utilise Hotkey + R1. Les invités ont le clavier de Couchcraft."),
+             ("Sur le clavier virtuel", "Déplace-toi avec le stick gauche ou la croix directionnelle. "
+              "A / croix saisit, X / carré efface, Y / triangle ajoute un espace. L1 bascule les majuscules, "
+              "R1 affiche les chiffres, Start valide et B / rond ferme le clavier."),
+             ("Si les touches ne répondent pas", "Vérifie les affectations Hotkey, Start, Select et R1 dans EmulationStation. "
+              "Le menu accepte aussi le clavier et la souris.")),
+        page("split", "Écran partagé", "Jouer à plusieurs",
+             ("Sur le même PC", "Lance un seul profil. J1 ouvre Solo et entre dans le monde de la fiche. "
+              "Pour une aventure sans carte fournie, crée un monde. Pour une carte installée, ouvre la sauvegarde proposée."),
+             ("Ajouter J2", "Attends la fin du chargement. J2 appuie sur Start / Options sur sa propre manette, "
+              "puis choisit ou crée son profil Couchcraft. View / Create permet d’affecter une manette libre à J1."),
+             ("Ce qui est partagé", "Les joueurs locaux utilisent le même monde, les mêmes mods et le même pack de textures. "
+              "Pas de deuxième lancement à effectuer. Le rendu de certaines interfaces reste à vérifier en écran partagé.")),
+        page("lan", "Réseau local", "Jouer à plusieurs",
+             ("Sur chaque PC", "Utilise le même réseau, la même version de Minecraft et le même profil avec les mêmes mods. "
+              "Choisis des pseudos distincts. Chaque machine installe son contenu. Les mondes ne sont pas synchronisés."),
+             ("Hôte et invités", "L’hôte entre dans son monde en Solo. Par défaut, le port ouvre le monde au LAN. "
+              "Les joueurs sur ce PC peuvent rejoindre avec Start. Sur l’autre PC, choisis Multijoueur, puis le monde de l’hôte. "
+              "Si le monde reste invisible, utilise Connexion directe avec l’IP de l’hôte suivie de deux-points et du port indiqué dans le chat."),
+             ("Garder le monde privé", "Jeu fermé, ajoute .disabled au nom du fichier ci-dessous. "
+              "Retire ce suffixe pour réactiver l’ouverture automatique. Ce réglage vaut pour tous les profils."),
+             ("Extension LAN", f"{FILES}/mods/{base.LAN_MOD}")),
+        page("mods", "Installer des mods", "Contenus",
+             ("Un profil à la fois", "Chaque fiche installe ses dépendances et prépare ses propres mondes. "
+              "Les profils ne se combinent pas. Une carte apporte un monde prêt à ouvrir. "
+              "Un datapack ajoute des règles ou des objectifs. Un pack de textures seul ne fournit pas de campagne."),
+             ("Versions à conserver", f"Utilise Minecraft Java {MC}, Fabric Loader 0.19.5 ou supérieur et Couchcraft 0.2.x. "
+              "Garde Fabric dans CLauncher. Décoche Performance Mods pour éviter des téléchargements inutiles. "
+              "Sodium et Iris sont désactivés pour Couchcraft. Évite un second gestionnaire de manettes."),
+             ("Avant de modifier un monde", "Pour les nouveaux biomes, dimensions et structures, commence de préférence un monde neuf. "
+              "Ne recharge pas un monde avec des mods essentiels manquants. Fais une copie du dossier du monde avant de changer de version."),
+             ("Pour chaque mod", "Les rubriques qui suivent les conseils généraux indiquent les fichiers prévus, "
+              "les dépendances, les options et les limites de chaque profil.")),
+        page("imports", "Fichiers des auteurs", "Contenus",
+             ("Où copier les fichiers", f"Utilise le partage Batocera, puis saves → minecraft → catalogue → imports. "
+              f"Le chemin local est {FILES}/catalogue/imports/. Garde les ZIP et JAR intacts."),
+             ("BetterEnd", "Sur sa fiche, choisis A pour attendre le JAR, puis copie l’original indiqué dans le guide. "
+              "Le lanceur vérifie le fichier et installe les dépendances. B ou Échap annule l’attente. "
+              "Si le fichier est déjà reconnu, choisis directement Installer."),
+             ("Mario et Silta", "Le lanceur récupère les visuels sur Modrinth sans télécharger les musiques des packs. "
+              "Le datapack de Silta est aussi installé. Si le serveur refuse le téléchargement partiel, "
+              "réessaie plus tard ou utilise ton ZIP original de la version indiquée."),
+             ("Si tu disposes du ZIP complet", "Copie-le sous le nom indiqué dans la rubrique du contenu, "
+              "puis installe ou actualise le profil. Le lanceur vérifie la taille et l’empreinte SHA-512 de l’original. "
+              "Un autre fichier portant le même nom peut bloquer cette opération.")),
+        page("look", "Skins et textures", "Contenus",
+             ("Options d’un profil installé", "Dans la bibliothèque, L1 / LB ou F1 active les skins, R1 / RB ou F2 active Faithful 32x. "
+              "Appuie à nouveau pour retirer l’option. Seules les options disponibles apparaissent. "
+              "Les changements prennent effet au prochain lancement."),
+             ("Ton skin", f"Place un PNG de 64 × 64 pixels dans {FILES}/skins/ avec le pseudo exact, majuscules comprises. "
+              "Par exemple, pour Thomson, utilise Thomson.png. Pour J2, reprends le nom du profil invité. "
+              "Si le pseudo change, adapte le nom du fichier sur chaque PC."),
+             ("Packs imposés", "Mario, Anaglyph et Silta utilisent leur propre pack. L’option Faithful y reste masquée. "
+              "Le profil classique gère ses packs depuis les options du jeu.")),
+        page("storage", "Mondes et fichiers", "Maintenance",
+             ("Jeu classique", f"Dans {FILES}/, saves/ contient les mondes, mods/ les JAR et resourcepacks/ les packs de ressources. "
+              "Pour un datapack manuel, utilise saves/<monde>/datapacks/. Ferme le jeu avant toute copie."),
+             ("Aventures du catalogue", f"Chaque fiche utilise {FILES}/catalogue/profils/<id>/. "
+              "Les dossiers saves/ et config/ contiennent ses mondes et ses réglages. "
+              "Le profil classique garde ses propres mondes et ses mods."),
+             ("Si un monde semble absent", "Vérifie le profil sélectionné. Ne déplace pas les dossiers .session et .actif. "
+              "Le lanceur les prépare à chaque installation ou lancement. Garde tes ajouts manuels dans le profil classique.")),
+        page("maintenance", "Mettre à jour ou retirer", "Maintenance",
+             ("Actualiser le catalogue", "Relance la commande de la rubrique Installer le port pour obtenir une nouvelle sélection. "
+              "Le port recherche séparément les correctifs compatibles de Couchcraft et de Java, au maximum une fois par jour."),
+             ("Vérifier un profil", "X / carré ou F5 puis A applique la version du catalogue local et répare les fichiers. "
+              "Une copie des mondes et réglages est créée dans catalogue/sauvegardes/. Prévois assez de place. "
+              "Les cartes déjà commencées gardent leur progression."),
+             ("Retirer les extensions", "Y / triangle ou Suppr, puis A retire les extensions. B ou Échap annule la confirmation. "
+              "Les mondes, réglages et skins restent disponibles. Réinstalle le même profil pour reprendre ta partie."),
+             ("Revenir au port classique", "Pour enlever le menu en conservant les profils, ferme le jeu et le lanceur. "
+              "Exécute cette commande en SSH."),
+             ("Commande de retrait", f"python3 {SYSTEM}/bibliotheque/catalogue_port.py retirer")),
+        page("help", "Résoudre un problème", "Maintenance",
+             ("Échec d’installation", "Vérifie Internet, l’espace libre et la version du fichier. "
+              "Si l’empreinte d’un import est incorrecte, retire la copie incomplète du dossier imports et vérifie la version indiquée. "
+              "Une mise à jour interrompue garde le profil précédent."),
+             ("Le jeu ne démarre plus", f"Vérifie Fabric et Minecraft {MC}. Essaie le jeu classique. "
+              "Sur une fiche installée, utilise X / F5 pour réparer. Note le nom du profil et le message d’erreur."),
+             ("Journaux", f"Jeu classique · {FILES}/logs/latest.log\n"
+              f"Profil · {FILES}/catalogue/profils/<id>/logs/latest.log\n"
+              f"Manette · {SYSTEM}/manette-clauncher.log\nClavier · {SYSTEM}/clavier-virtuel.log")),
+        page("port", "Installer le port", "Installation sur un autre PC",
+             ("Avant de commencer", "Le port autonome cible Batocera x86-64. Il installe CLauncher, Java 25 et Couchcraft. "
+              "Prévois Internet pour l’installation et le premier Play. PartyDeck est facultatif. "
+              "Garde cette commande sur un autre appareil, puis ferme Minecraft et le launcher avant de l’exécuter via SSH."),
+             ("Commande SSH de la branche test/catalogue", INSTALL),
+             ("Après l’installation", "Actualise la liste des jeux dans EmulationStation, puis ouvre Ports → Minecraft. "
+              "La commande réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre installation personnalisée "
+              "peut nécessiter de vérifier le message du terminal. La branche stable seule n’ajoute pas ce menu.")),
+    ]
+
+
+def profile_page(manager, row):
+    key, title = row["id"], row["title"]
+    if key in BLOCKED:
+        return page(key, title, "Indisponible", ("Pourquoi cette fiche est bloquée", row["description"]),
+                    ("Compatibilité", f"Le catalogue reste sur Minecraft Java {MC} avec Fabric et Couchcraft. "
+                     "Aucun changement de version ou de monde n’est effectué."), ("Page du projet", row["url"]))
+    start, limits = DETAILS[key]
+    sections = [("Bien démarrer", start), ("Conditions et limites", limits)]
+    try:
+        plan = manager.plan(key, [])
+    except (OSError, ValueError, KeyError) as error:
+        sections.append(("Profil indisponible", str(error)))
+        return page(key, title, "Contenus", *sections)
+    if row["status"] == "blocked":
+        sections.insert(0, ("Installation bloquée", row["reason"]))
+    elif row["status"] != "waiting":
+        action = ("A pour jouer ou X / F5 pour vérifier les fichiers." if row["status"] == "installed" else
+                  "B pour revenir à la fiche, puis A pour installer. Une fois prêt, A ouvre CLauncher.")
+        sections.insert(0, ("Dans la bibliothèque", action))
+    for spec in plan.values():
+        if spec.get("local") or "visual" in spec:
+            label = "JAR original requis" if spec.get("local") else "ZIP original facultatif"
+            sections.append((label, spec["file"] + "\n" + str(manager.imports) + "/"))
+    files = []
+    for spec in plan.values():
+        if spec["kind"] not in ("license", "skin"):
+            files.append(spec["file"])
+    main = CARDS[key][4]
+    version = plan[main]["version"] if main else ""
+    suffix = "  ·  " + version if version and len(version) <= 24 else ""
+    sections.append(("Fichiers et dépendances" + suffix, "\n".join(files)))
+    sections.append(("Options après installation", "  ·  ".join(OPTIONS[o] for o in option_keys(key))))
+    sections.append(("Mondes de ce profil", f"{FILES}/catalogue/profils/{key}/saves/"))
+    if row["url"]:
+        sections.append(("Page du projet", row["url"]))
+    return page(key, title, "Contenus  ·  " + row["category"], *sections)
+
+
+class Guide:
+    """Navigation en lecture seule. La sélection du catalogue reste inchangée."""
+    def __init__(self, manager, rows, selected):
+        self.entries = basics(manager.base)
+        self.entries.extend(profile_page(manager, row) for row in rows if row["id"] != "classic")
+        self.index = next((i for i, item in enumerate(self.entries) if item["id"] == selected), 0)
+
+    @property
+    def item(self):
+        return self.entries[self.index]
+
+    def command(self, key):
+        if key in ("back", "guide"):
+            return "return"
+        if key == "exit":
+            return "exit"
+        if key in ("up", "down"):
+            self.index = (self.index + (1 if key == "down" else -1)) % len(self.entries)
+            return "select"
+        if key in ("left", "right", "page_up", "page_down", "activate"):
+            return "previous" if key in ("left", "page_up") else "next"
