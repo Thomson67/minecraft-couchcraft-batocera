@@ -45,7 +45,7 @@ CARDS = {
                  "https://www.curseforge.com/minecraft/worlds/rule-zero/files/10306543", "rulezero"),
     "city": ("Ultimate Warrior · City of the Dead", "Campagne",
              "Retrouvez les secrets d’une ville en ruine, ouvrez ses quartiers et survivez aux vagues de zombies.",
-             "https://www.minecraftmaps.com/52463-ultimate-warrior-city-of-the-dead", "city"),
+             "https://www.planetminecraft.com/project/ultimate-warrior-city-of-the-dead/", "city"),
     "bacap": ("BlazeandCave’s Advancements", "Défis",
               "Plus de 1 000 objectifs en survie. Progresse à ton rythme et compare tes exploits avec tes amis.",
               M+"datapack/blazeandcaves-advancements-pack", "blazeandcaves-advancements-pack"),
@@ -73,6 +73,9 @@ CARDS = {
     "faithful": ("Faithful 32x", "Textures",
                  "Survie avec des textures plus fines. L’option R1 est aussi disponible sur les profils compatibles.",
                  M+"resourcepack/faithful-32x", "faithful-32x"),
+    "staytrue": ("Stay True Updated", "Textures",
+                 "Textures 16× pour les bois, la végétation et les constructions. Portage communautaire de SuwLeBalai, sans shaders.",
+                 "https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448", "stay-true-updated"),
     "mario": ("Super Mario Mash-up", "Textures",
               "Textures du portage Java. Installation automatique sans les musiques du pack. Carte, Legacy4J et Deluxe exclus.",
               M+"resourcepack/super-mario-mash-up/version/1.7", "mario"),
@@ -97,7 +100,7 @@ def json_bytes(data):
 
 def option_keys(key):
     return [k for k in EXTRAS if k != key and
-            not (k == "faithful" and key in ("mario", "anaglyph", "silta", "rulezero", "city"))]
+            not (k == "faithful" and key in ("staytrue", "mario", "anaglyph", "silta", "rulezero", "city"))]
 
 
 def directory(path):
@@ -135,7 +138,8 @@ def fetch(spec, target):
         raise ValueError("Téléchargement intégral non prévu pour ce contenu.")
     url = spec["url"]
     if urlsplit(url).scheme != "https" or urlsplit(url).netloc not in {
-            "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com"}:
+            "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com",
+            "drive.usercontent.google.com", "mediafilez.forgecdn.net"}:
         raise ValueError("Source de téléchargement inconnue.")
     result = subprocess.run([
         "curl", "-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
@@ -331,7 +335,7 @@ class Catalogue:
                     plan = self.plan(key, [])
                     status = "installed" if managed_pointer(self.profile(key), ".actif", ".lot-") else "available"
                     for spec in plan.values():
-                        if spec["kind"] == "world-import":
+                        if spec["kind"] == "world-import" and spec.get("local"):
                             level = self.profile(key) / "saves" / spec["world"] / "level.dat"
                             if status != "installed" and not level.is_file():
                                 path = self.imports / spec["file"]
@@ -348,7 +352,7 @@ class Catalogue:
                     if key == "rulezero":
                         hint = "Dans Solo, ouvre RULE ZERO sans shaders. Attends tout le monde avant de sonner la cloche."
                     if key == "city":
-                        hint = "Sélectionne la campagne coop dans le monde importé. Évite le mode JcJ pour suivre le récit."
+                        hint = "Dans Solo, ouvre « Ultimate Warrior [1.1.5] ». Les invités rejoignent avec Start. Choisis la campagne coop."
                     if key in CAMPAIGNS:
                         hint = "Crée un monde en survie. " + CAMPAIGNS[key]["hint"]
                     if main:
@@ -464,6 +468,27 @@ class Catalogue:
         else:
             fetch(spec, target)
 
+    def _world_archive(self, spec, work):
+        if spec.get("local"):
+            return self.imports / spec["file"]
+        archive = work / spec["file"]
+        for filename in (spec["file"], spec.get("previous_file")):
+            if not filename:
+                continue
+            candidate = self.imports / filename
+            if candidate.is_symlink() or not candidate.is_file() or candidate.stat().st_size != spec["size"]:
+                continue
+            shutil.copyfile(candidate, archive)
+            try:
+                validate_file(archive, spec)
+            except ValueError:
+                archive.unlink()
+                continue
+            return archive
+        fetch(spec, archive)
+        validate_file(archive, spec)
+        return archive
+
     def _build(self, key, plan, work, bundle, old, progress):
         for sub in ("mods", "resourcepacks", "skins"):
             directory(bundle / sub)
@@ -474,7 +499,8 @@ class Catalogue:
             kind, filename = spec["kind"], spec["file"]
             progress(f"{i}/{len(plan)}  ·  {filename}")
             if kind == "world-import":
-                world, pack = mondes.use_world(spec, self.imports, self.profile(key) / "saves", work, bundle)
+                world, pack = mondes.use_world(
+                    spec, lambda: self._world_archive(spec, work), self.profile(key) / "saves", work, bundle)
                 if world:
                     worlds.append(world)
                 if pack:

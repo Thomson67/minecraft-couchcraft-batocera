@@ -1,5 +1,6 @@
 """Navigation à la manette et imports de cartes simulés, sans fichiers de jeu."""
 import gzip
+import hashlib
 from io import BytesIO
 from pathlib import Path
 import tempfile
@@ -92,18 +93,24 @@ class Library(TestCase):
                 spec = self.manager.files[key]
                 name = spec["world"]
                 menu = Selection(self.rows, key, "stories")
-                self.assertEqual(menu.item["status"], "waiting")
-                self.assertEqual(menu.command("activate"), "watch")
-                self.assertIsNone(menu.command("filter"))
-                self.assertEqual(menu.mode, "stories")
-                menu.command("back")
-                self.assertFalse(self.manager.import_ready(key))
+                if key == "rulezero":
+                    self.assertEqual(menu.item["status"], "waiting")
+                    self.assertEqual(menu.command("activate"), "watch")
+                    self.assertIsNone(menu.command("filter"))
+                    self.assertEqual(menu.mode, "stories")
+                    menu.command("back")
+                    self.assertFalse(self.manager.import_ready(key))
+                else:
+                    self.assertEqual(menu.item["status"], "available")
+                    self.assertEqual(menu.command("activate"), "install")
                 src = self.manager.imports / spec["file"]
                 entries = [("world/level.dat", level()), ("world/session.lock", b"do not copy"),
                            ("world/region/first.mca", b"region"), ("outside.txt", b"skip")]
                 if key == "rulezero":
                     entries.append(("world/resourcepacks/resources.zip", zip_bytes([("pack.mcmeta", b"{}")])))
                 src.write_bytes(zip_bytes(entries))
+                if key == "city":
+                    spec.update(size=src.stat().st_size, sha512=catalogue.checksum(src, "sha512"))
                 with patch("mondes.time.time_ns", return_value=src.stat().st_ctime_ns + 2_000_000_000):
                     self.assertTrue(self.manager.import_ready(key))
                 with patch("catalogue.fetch", side_effect=AssertionError):
@@ -125,6 +132,36 @@ class Library(TestCase):
                 if key == "rulezero":
                     self.assertTrue((bundle / "resourcepacks" / state["packs"][0]).is_file())
 
+    def test_city_automatic_and_integrity(self):
+        spec = self.manager.files["city"]
+        self.assertTrue(spec["url"].startswith("https://drive.usercontent.google.com/download?"))
+        payload = zip_bytes([("map/level.dat", level())])
+        spec.update(size=len(payload), sha512=hashlib.sha512(payload).hexdigest())
+        game = self.manager.profile("city")
+        world = game / "saves" / spec["world"]
+        for bad in (b"<html>", b"!" * len(payload)):
+            with patch("catalogue.fetch", side_effect=lambda s, p: p.write_bytes(bad)):
+                with self.assertRaises(ValueError):
+                    self.manager.install("city", lambda *_: None)
+                self.assertFalse(world.exists())
+                self.assertFalse((game / ".actif").is_symlink())
+        with patch("catalogue.fetch", side_effect=lambda s, p: p.write_bytes(payload)) as get:
+            self.manager.install("city", lambda *_: None)
+            (world / "progress").write_text("ok")
+            self.manager.update("city", lambda *_: None)
+            self.manager.uninstall("city", lambda *_: None)
+            self.manager.install("city", lambda *_: None)
+            get.assert_called_once()
+            self.assertEqual((world / "progress").read_text(), "ok")
+
+    def test_city_previous_name(self):
+        spec = self.manager.files["city"]
+        source = self.manager.imports / spec["previous_file"]
+        source.write_bytes(zip_bytes([("map/level.dat", level())]))
+        spec.update(size=source.stat().st_size, sha512=catalogue.checksum(source, "sha512"))
+        with patch("catalogue.fetch", side_effect=AssertionError):
+            self.manager.install("city", lambda *_: None)
+
     def test_reject_unsafe_or_incompatible_world(self):
         spec = self.manager.files["city"]
         src = self.manager.imports / spec["file"]
@@ -135,6 +172,7 @@ class Library(TestCase):
                         [good, ("world/../target", b"")], [good, (link, b"/etc")],
                         [good, ("world/fake.jar", b"")], [good, ("second/level.dat", level())]):
             src.write_bytes(zip_bytes(entries))
+            spec.update(size=src.stat().st_size, sha512=catalogue.checksum(src, "sha512"))
             with self.assertRaises(ValueError):
                 self.manager.install("city", lambda *_: None)
             self.assertFalse((self.manager.profile("city") / ".actif").exists())

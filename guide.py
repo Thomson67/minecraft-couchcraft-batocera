@@ -90,10 +90,11 @@ def basics(base):
         page("imports", "Fichiers des auteurs", "Contenus",
              ("Où copier les fichiers", f"Utilise le partage Batocera, puis saves → minecraft → catalogue → imports. "
               f"Le chemin local est {FILES}/catalogue/imports/. Garde les ZIP et JAR intacts."),
-             ("Cartes en ZIP", "Pour Rule Zero et City of the Dead, utilise le fichier de la page de l’auteur et le nom indiqué. "
-              "Sélectionne Attendre le fichier avant de copier, ou Installer après la copie. Le lanceur vérifie la structure "
-              "et la version du monde. Sans empreinte de référence, il ne peut pas authentifier ces deux ZIP. "
-              "L’installation conserve les sauvegardes déjà présentes."),
+             ("Rule Zero", "Utilise le ZIP de la page de l’auteur et le nom indiqué. Sélectionne Attendre le fichier avant de copier, "
+              "ou Installer après la copie. Le lanceur vérifie la structure et la version du monde. Sans empreinte de référence, "
+              "il ne peut pas authentifier ce ZIP."),
+             ("City of the Dead", "Choisis Installer pour récupérer la carte sur le Google Drive d’UpsetNoodles. Si tu as déjà le ZIP "
+              "original, copie Ultimate Warrior [1.1.5].zip dans imports. Le lanceur vérifie son empreinte et conserve tout monde commencé."),
              ("BetterEnd", "Sur sa fiche, choisis A pour attendre le JAR, puis copie l’original indiqué dans le guide. "
               "Le lanceur vérifie le fichier et installe les dépendances. B ou Échap annule l’attente. "
               "Si le fichier est déjà reconnu, choisis directement Installer."),
@@ -110,7 +111,9 @@ def basics(base):
              ("Ton skin", f"Place un PNG de 64 × 64 pixels dans {FILES}/skins/ avec le pseudo exact, majuscules comprises. "
               "Par exemple, pour Thomson, utilise Thomson.png. Pour J2, reprends le nom du profil invité. "
               "Si le pseudo change, adapte le nom du fichier sur chaque PC."),
-             ("Packs imposés", "L’option Faithful reste masquée pour Mario, Anaglyph, Silta, Rule Zero et City of the Dead. "
+             ("Stay True Updated", "Dans le catalogue, choisis sa fiche pour jouer avec les textures 16× dans un profil séparé. "
+              "Complementary passe par Iris sous Fabric. Couchcraft ne prend pas en charge ce moteur de shaders."),
+             ("Packs distincts", "L’option Faithful reste masquée pour Stay True Updated, Mario, Anaglyph, Silta, Rule Zero et City of the Dead. "
               "Le profil classique gère ses packs depuis les options du jeu.")),
         page("storage", "Mondes et fichiers", "Maintenance",
              ("Jeu classique", f"Dans {FILES}/, saves/ contient les mondes, mods/ les JAR et resourcepacks/ les packs de ressources. "

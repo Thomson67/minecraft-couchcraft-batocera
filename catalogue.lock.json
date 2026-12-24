@@ -383,10 +383,23 @@
     "city": {
       "kind": "world-import",
       "version": "1.1.5",
-      "file": "ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip",
+      "file": "Ultimate Warrior [1.1.5].zip",
       "world": "CityOfTheDead",
       "pack_required": false,
-      "local": true,
+      "requires": [],
+      "previous_file": "ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip",
+      "url": "https://drive.usercontent.google.com/download?id=1DVWJJSBu0fDCCRLnWh8F4LJVAV9zqNvs&export=download",
+      "size": 16244937,
+      "sha512": "ed518e5ca89fa3e0074d2da32f2c786f6f4be1883a4578d2b5f3f2328db3d41f9394f45422c1f8da83c9008830d47ccf5eef6659c7f8d805fc98d0eeed48532c"
+    },
+    "stay-true-updated": {
+      "kind": "resources",
+      "version": "26.3 v2",
+      "license": "All Rights Reserved",
+      "file": "Stay_True_26.3_v2.zip",
+      "url": "https://mediafilez.forgecdn.net/files/10464/448/Stay_True_26.3_v2.zip",
+      "size": 2919439,
+      "sha512": "9ab2be3fa77d8bbc74285d5f82116316339c066b8e3ee03707c848bbcd5027c7d1b06b473065641c9a85eded4553348ac7ea1e90f0d8024c0d741d8fc219e74c",
       "requires": []
     }
   }

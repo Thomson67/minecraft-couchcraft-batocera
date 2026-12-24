@@ -59,20 +59,15 @@ Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la dur
 | [The Last Adventure](https://github.com/jannispkz/mc-the-last-adventure) | EN · Six portes, six épreuves et deux combats de boss. Le groupe doit progresser ensemble. | Automatique |
 | [New in Town](https://modrinth.com/datapack/new-in-town) | EN · Fondez et défendez une colonie. Ramassez une bûche et ouvrez le livre *Town Charter* sur un terrain dégagé, loin de l’eau. | Automatique, version 2.27.1 |
 | [Rule Zero](https://www.curseforge.com/minecraft/worlds/rule-zero/files/10306543) | EN · Cinq chapitres, 20 à 30 min. Flashs et vue inversée. Désactivez les shaders et attendez tous les invités avant de sonner la cloche. | ZIP local 1.0.1 |
-| [Ultimate Warrior · City of the Dead](https://www.minecraftmaps.com/52463-ultimate-warrior-city-of-the-dead) | EN à confirmer · Explorez une ville infestée de zombies. Choisissez la campagne coop. | ZIP local 1.1.5 |
+| [Ultimate Warrior · City of the Dead](https://www.planetminecraft.com/project/ultimate-warrior-city-of-the-dead/) | EN à confirmer · Explorez une ville infestée de zombies. Choisissez la campagne coop. | Automatique, version 1.1.5 |
 | **Le phare de Brume** | FR · Rallumez le phare. Chaque joueur valide ses six objectifs. | Automatique |
 | **La fête du moulin** | FR · Partagez les récoltes pour sauver le banquet. Progression individuelle. | Automatique |
 
 **Pour les deux histoires à quatre uniquement**, créez un monde normal en survie. Le mode Paisible convient. Lisez le chat et rapprochez-vous à quatre. Chaque joueur tient sa pièce en main principale. Le chapitre se valide lorsque les quatre conditions sont réunies au même instant. Aucun objet n’est consommé. La partie attend si le nombre de joueurs hors spectateurs est différent de quatre. Le chapitre reste enregistré dans le monde. Créez un autre monde pour recommencer après l’épilogue.
 
-**Pour importer une carte**, ouvrez la fiche et sélectionnez **Attendre le fichier**. Copiez le ZIP depuis la page de l’auteur dans `/userdata/saves/minecraft/catalogue/imports/` sous le nom indiqué. S’il est déjà présent, choisissez **Installer**.
+**City of the Dead** se télécharge depuis le Google Drive d’UpsetNoodles. Sélectionnez **Installer** puis ouvrez **Ultimate Warrior [1.1.5]** en Solo et choisissez la campagne coop. Si vous avez déjà le ZIP original, déposez-le dans `/userdata/saves/minecraft/catalogue/imports/` sous le nom `Ultimate Warrior [1.1.5].zip`. Le lanceur accepte aussi le nom précédent `ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip` si le fichier est identique. Il vérifie la taille et l’empreinte SHA-512 avant l’extraction. Un monde déjà commencé reste en place.
 
-| Carte Java 26.3 | Nom attendu |
-| --- | --- |
-| Rule Zero | `RuleZero-26.3.zip` |
-| City of the Dead | `ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip` |
-
-Le lanceur vérifie les chemins, la présence d’un seul monde Java et la version de sa sauvegarde. Ces contrôles ne permettent pas d’authentifier les deux ZIP. Utilisez les pages des auteurs. Le pack intégré de Rule Zero est repris localement pour les invités LAN. Une réparation ou une réinstallation conserve un monde déjà commencé.
+**Rule Zero** nécessite le ZIP original avec sa bande-son et ses ressources. Ouvrez la fiche et sélectionnez **Attendre le fichier**. Copiez `RuleZero-26.3.zip` depuis la page de l’auteur dans `/userdata/saves/minecraft/catalogue/imports/`. S’il est déjà présent, choisissez **Installer**. Le lanceur vérifie les chemins, la présence d’un seul monde Java 26.3 et le pack intégré pour les invités LAN. Il ne dispose pas d’une empreinte de référence pour ce ZIP.
 
 ### Autres contenus à la demande
 
@@ -88,10 +83,13 @@ Le lanceur vérifie les chemins, la présence d’un seul monde Java et la versi
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
 | [Skins locaux](https://modrinth.com/mod/customskinloader) | Deux skins et prise en charge des PNG par pseudo. |
 | [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) | Textures plus détaillées en survie. |
+| [Stay True Updated 26.3 v2](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) | Portage communautaire de SuwLeBalai. Profil distinct avec textures 16×, sans shaders. Les textures connectées restent à tester. |
 | [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | Visuels du portage Java. Crée un monde pour découvrir les textures. Carte et skins Mario exclus. |
 | [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
 
 Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
+
+**Stay True Updated** s’installe depuis sa fiche. Ouvre un monde dans ce profil pour essayer les couleurs, la végétation et les variations de blocs. Le pack est reconnu par Java 26.3. Sept fichiers de textures de blocs dont les noms contiennent des espaces sont ignorés. Le lanceur n’ajoute ni OptiFine ni Continuity. [Complementary](https://www.complementary.dev/shaders/) utilise normalement Iris sous Fabric. [Couchcraft](https://github.com/zortos293/Couchcraft) ne prend en charge ni Iris ni Sodium.
 
 Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fichier de skin 64 × 64 et le nom du profil Minecraft, par exemple `Player2.png`. Au lancement, les exemplaires de [l’armure d’Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) (MIT) et de [Corbin, ingénieur](https://github.com/MelanieMeier/minecraft-wardrobe) (CC0) complètent les fichiers absents pour l’hôte et le premier invité connu. Les licences sont copiées à côté. Après un changement de pseudo ou la création d’un nouvel invité, adapte le nom du PNG. Chaque PC utilise ses propres fichiers.
 
@@ -136,7 +134,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 18 profils automatiques et 3 avec import. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 20 profils automatiques et 2 avec import. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 ---
 

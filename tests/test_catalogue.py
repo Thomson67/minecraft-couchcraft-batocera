@@ -1,4 +1,5 @@
 """Tests hors réseau, sans Minecraft ni interface graphique."""
+import gzip
 import hashlib
 from io import BytesIO
 import json
@@ -61,6 +62,9 @@ class Profiles(unittest.TestCase):
             if kind == "world":
                 data = archive({spec["prefix"]+"level.dat": b"initial"})
                 spec.pop("tree_sha256", None)
+            elif kind == "world-import" and not spec.get("local"):
+                level = gzip.compress(b"\x0a\x00\x00\x0a\x00\x04Data\x03\x00\x0bDataVersion\x00\x00\x13\x9f\x00\x00")
+                data = archive({"world/level.dat": level})
             elif kind == "data":
                 data = archive({"pack.mcmeta": {"pack":{"min_format":[121,0]}}, "data/test/value": {}})
             elif kind == "fabric":
@@ -91,7 +95,9 @@ class Profiles(unittest.TestCase):
 
     def test_all_remote_profiles_isolated_and_relaunch(self):
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
-        self.assertEqual(len(keys), 18)
+        self.assertEqual(len(keys), 20)
+        self.assertIn("city", keys)
+        self.assertIn("staytrue", keys)
         self.assertIn("silta", keys)
         self.assertIn("mario", keys)
         for key in keys:
@@ -107,6 +113,13 @@ class Profiles(unittest.TestCase):
                 self.assertEqual((home / ".clauncher/shared").resolve(), self.base.data_dir(self.base.ROOT)/"shared")
                 with patch("catalogue.fetch", side_effect=AssertionError):
                     self.assertEqual(port.profile_home(self.base, self.c, key), home)
+
+    def test_staytrue_alone_on_all_views(self):
+        self.c.install("staytrue", silent)
+        self.assertEqual(self.c.extras("staytrue"), {"skins": False})
+        profile = self.c.prepare("staytrue", "J1")
+        self.assertIn('resourcePacks:["vanilla", "file/Stay_True_26.3_v2.zip"]', (profile / "options.txt").read_text())
+        self.assertEqual({p.name for p in (profile/".session/mods").iterdir()}, {self.base.MOD, self.base.LAN_MOD})
 
     def test_version_gate_and_disabled_lan(self):
         self.base.VERSION = "26.4"
@@ -338,7 +351,7 @@ class Profiles(unittest.TestCase):
                         f"https://cdn.modrinth.com/data/{spec['project']}/versions/{spec['version_id']}/"))
                 if spec["kind"] == "fabric":
                     self.assertNotIn(spec["mod_id"], ("sodium", "iris", "controlify"))
-                if spec["kind"] == "world-import":
+                if spec["kind"] == "world-import" and spec.get("local"):
                     self.assertTrue(spec["local"])
                     self.assertNotIn("url", spec)
                     continue

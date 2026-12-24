@@ -60,7 +60,7 @@ FICHES = {
                       "Pack sur chaque PC", recit=True, validation="1 à 8 annoncés par l’auteur · 4 maximum sur un écran",
                       preuve="L’auteur prévoit 1 à 8 joueurs. Couchcraft en affiche au plus 4. Effets de caméra et vue inversée à tester."),
     "city": Fiche("Non précisée", "EN · à confirmer", "Difficile", "Zombies · public averti",
-                  "Coop prévue", recit=True, validation="Carte annoncée pour quatre · Import local",
+                  "Coop prévue", recit=True, validation="Téléchargement et monde 26.3 vérifiés",
                   preuve="Carte classée coop à quatre pour Java 26.3. Les commandes et les vues en split restent à vérifier."),
     "bacap": Fiche("Plusieurs sessions", "EN", "Progressive", "Avec aide · lecture",
                    "Multi prévu", preuve="Le pack accepte le multijoueur. La progression dépend des réglages du monde."),
@@ -77,6 +77,9 @@ FICHES = {
     "skins": Fiche("Libre", "Langue du jeu", "Inchangée", "Selon les skins", "Local sur chaque PC",
                    preuve="Deux exemples de skins fournis. Pour les autres joueurs, ajoute un PNG au nom de chaque invité."),
     "faithful": Fiche("Libre", "Langue du jeu", "Inchangée", "Selon le monde", "Local sur chaque PC"),
+    "staytrue": Fiche("Libre", "Langue du jeu", "Inchangée", "Selon le monde", "Local sur chaque PC",
+                      validation="Pack reconnu par Minecraft 26.3 · Écran partagé à tester",
+                      preuve="Les textures de base se chargent sans Iris. Les effets de textures connectées restent à vérifier."),
     "mario": Fiche("Libre", "Jeu et éléments EN", "Inchangée", "Oui en paisible", "Local sur chaque PC",
                    preuve="Pack visuel commun aux quatre vues. Interface et rendu à vérifier en écran partagé."),
 }

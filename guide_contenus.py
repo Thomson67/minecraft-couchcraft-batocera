@@ -19,10 +19,10 @@ DETAILS = {
         "Le pack de ressources du monde est nécessaire sur chaque PC en LAN. Ses effets visuels peuvent gêner le split.",
     ),
     "city": (
-        "Choisissez le ZIP Java 26.3 version 1.1.5 d’UpsetNoodles. Copiez-le dans imports sous le nom ci-dessous. "
-        "Sélectionnez le monde importé dans Solo puis lancez le mode histoire coop une fois les quatre joueurs réunis.",
-        "Ne choisissez ni le mode JcJ ni la survie sans fin. Ambiance sombre et vagues de zombies. "
-        "Le ZIP doit contenir un seul monde. Si plusieurs cartes sont fournies, créez un ZIP avec la carte principale uniquement.",
+        "Choisissez Installer pour télécharger la carte depuis le Google Drive d’UpsetNoodles. Dans Solo, ouvrez "
+        "« Ultimate Warrior [1.1.5] ». Les invités rejoignent avec Start. Sélectionnez la campagne coop.",
+        "Le lanceur vérifie la taille, l’empreinte SHA-512 et la version du monde. Il conserve votre partie. "
+        "Le JcJ et la survie sans fin sont des modes distincts. Les quatre vues restent à tester.",
     ),
     "anaglyph": (
         "Dans Solo, ouvre « Anaglyph ». Fais rejoindre J2 dès le hall de départ. "
@@ -100,7 +100,13 @@ DETAILS = {
         "Crée un monde pour essayer les textures. Pour les utiliser dans une aventure déjà "
         "installée, active l’option Faithful sur sa fiche si elle est proposée.",
         "Le lanceur réactive le pack au démarrage de ce profil. L’option est indisponible sur "
-        "Anaglyph, Mario et Silta afin de préserver leurs ressources.",
+        "Stay True Updated, Anaglyph, Mario, Silta, Rule Zero et City of the Dead.",
+    ),
+    "staytrue": (
+        "Choisis Installer puis crée un monde dans ce profil. Les textures de bois, de feuillage et de blocs "
+        "s’appliquent à toutes les vues locales. En LAN, installe le pack sur chaque PC qui doit en profiter.",
+        "Portage communautaire de SuwLeBalai. Minecraft 26.3 reconnaît le pack mais ignore sept noms de textures de blocs "
+        "contenant des espaces. Aucun shader ni mod de textures connectées ajouté. Le rendu à quatre reste à tester.",
     ),
     "mario": (
         "Crée un monde dans Solo pour voir les textures du portage. La partie conserve les "

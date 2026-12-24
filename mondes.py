@@ -1,4 +1,4 @@
-"""Imports de cartes Java fournies localement, sans modification de la sauvegarde source."""
+"""Installation de cartes Java, sans modification de la sauvegarde source."""
 import gzip
 from io import BytesIO
 from pathlib import Path
@@ -77,7 +77,7 @@ def unpack(path, dest):
                 shutil.copyfileobj(source, out, length=256*1024)
 
 
-def use_world(spec, imports, saves, work, bundle):
+def use_world(spec, get_archive, saves, work, bundle):
     # Ne pas réimporter une carte commencée pendant une réparation ou un changement de skins.
     world = saves / spec["world"]
     existing = world.exists()
@@ -86,7 +86,7 @@ def use_world(spec, imports, saves, work, bundle):
         raise ValueError(f"Sauvegarde à vérifier · {world}")
     if not existing:
         world = work / spec["world"]
-        unpack(imports / spec["file"], world)
+        unpack(get_archive(), world)
     # Le client d'un autre PC doit aussi activer les ressources locales en LAN.
     for rel in ("resourcepacks/resources.zip", "resources.zip"):
         pack = world / rel
