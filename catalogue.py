@@ -1,0 +1,507 @@
+"""Catalogue Couchcraft. Les données de chaque profil survivent à ses extensions."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+from tempfile import TemporaryDirectory
+import time
+from urllib.parse import urlsplit
+from uuid import uuid4
+from zipfile import ZipFile, ZipInfo
+
+import aventures
+
+LOCK = Path(__file__).with_name("catalogue.lock.json")
+EXTRAS = {"skins": "customskinloader", "faithful": "faithful-32x"}
+CAMPAIGNS = {entry["id"]: entry for entry in aventures.campaigns()}
+MC = "26.3"
+M = "https://modrinth.com/"
+DEFAULT_HINT = "Crée un monde dans Solo. J2 rejoint ensuite avec Start."
+LOCAL = "Dépose le fichier dans saves/minecraft/catalogue/imports puis rouvre le menu."
+# Titre, catégorie, description, source, artefact principal.
+CARDS = {
+    "classic": ("Minecraft classique", "Mes mondes",
+                "Retrouve tes mondes, tes mods et tes réglages habituels.", "", None),
+    "anaglyph": ("Anaglyph", "Campagne · 2 joueurs",
+                 "Explorez des ruines en deux couleurs et résolvez des énigmes à deux. Comptez 30 à 45 min.",
+                 "https://github.com/Ctarron/Anaglyph", "anaglyph"),
+    "last-adventure": ("The Last Adventure", "Campagne coop",
+                       "Six portes, six défis et deux combats de boss. Une aventure en anglais à partir d’un village enneigé.",
+                       "https://github.com/jannispkz/mc-the-last-adventure", "last-adventure"),
+    **{k: (v["title"], "Histoire · FR", v["description"], "", None) for k, v in CAMPAIGNS.items()},
+    "bacap": ("BlazeandCave’s Advancements", "Défis",
+              "Plus de 1 000 objectifs en survie. Progresse à ton rythme et compare tes exploits avec tes amis.",
+              M+"datapack/blazeandcaves-advancements-pack", "blazeandcaves-advancements-pack"),
+    "recipes": ("Advancement Recipes", "Quêtes",
+                "Les recettes se débloquent en terminant des séries de défis, du bois à la netherite.",
+                M+"datapack/advancement-recipes", "advancement-recipes"),
+    "dungeons": ("Dungeons and Taverns", "Exploration",
+                 "Pars en quête de donjons et de trésors. Repère les tavernes en chemin.",
+                 M+"datapack/dungeons-and-taverns", "dungeons-and-taverns"),
+    "qraftyfied": ("Qraftyfied", "Exploration",
+                   "Des dizaines de nouvelles structures à dénicher au fil de vos expéditions.",
+                   M+"datapack/qraftyfied", "qraftyfied"),
+    "terralith": ("Terralith", "Exploration",
+                  "Explore de nouveaux biomes, des reliefs spectaculaires et des grottes inédites.",
+                  M+"mod/terralith", "terralith"),
+    "nether": ("BetterNether", "Exploration",
+               "Franchis un portail pour découvrir les biomes et les créatures d’un Nether transformé.",
+               M+"mod/betternether", "betternether"),
+    "ferme": ("Farmer’s Delight", "Survie",
+              "Cultive un potager et prépare des repas en équipe avec de nouveaux ustensiles.",
+              M+"mod/farmers-delight-refabricated", "farmers-delight-refabricated"),
+    "skins": ("Skins locaux", "Apparence",
+              "Armure et ingénieur pour J1 et J2. Remplace les PNG par tes skins dans saves/minecraft/skins, avec le pseudo exact.",
+              M+"mod/customskinloader", "customskinloader"),
+    "faithful": ("Faithful 32x", "Textures",
+                 "Survie avec des textures plus fines. L’option R1 est aussi disponible sur les profils compatibles.",
+                 M+"resourcepack/faithful-32x", "faithful-32x"),
+    "mario": ("Super Mario Mash-up", "Textures · Import",
+              "Pack de ressources 1.7 pour Java 26.3. Sans carte, Legacy4J ni Deluxe. Rendu en écran partagé à vérifier.",
+              M+"resourcepack/super-mario-mash-up/version/1.7", "mario"),
+    "end": ("BetterEnd", "Exploration · Import", "Explore les îles et les biomes de l’End.",
+            M+"mod/betterend", "betterend"),
+    "silta": ("Tales of Silta", "Magie · Import", "Une aventure de magie, de sorts et de boss. Pack de ressources requis.",
+              M+"datapack/tales-of-silta", "tales-of-silta"),
+}
+BLOCKED = {
+    "mario-deluxe": ("Mario Mash Up Deluxe", "La bêta 2 pour 26.3 inclut Sodium et Iris, incompatibles avec Couchcraft, et Controlify.", M+"modpack/super-mario-mash-up-pack-deluxe"),
+    "mario-world": ("Super Mario World", "Le monde Legacy Worlds ne cible pas Java 26.3. La carte séparée sur CurseForge vise la 1.21.1.", M+"resourcepack/legacy-worlds"),
+    "creative": ("Creative Co-Operation", "La campagne exige une autre configuration de jeu en 1.21.1.", "https://www.minecraftmaps.com/52252-creative-co-operation"),
+    "cobblemon": ("Cobblemon", "Aucune version Fabric 26.3 vérifiée.", M+"mod/cobblemon"),
+    "rpg": ("Dungeons & Crafting", "Modpack prévu pour la 1.21.1.", M+"modpack/dungeons-crafting"),
+    "aether": ("The Aether", "Aucune version Fabric 26.3 vérifiée.", M+"mod/aether"),
+}
+
+
+def json_bytes(data):
+    return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def directory(path):
+    if path.is_symlink():
+        raise ValueError(f"Lien inattendu dans le catalogue · {path}")
+    path.mkdir(exist_ok=True)
+    return path
+
+
+def checksum(path, algorithm="sha256"):
+    h = hashlib.new(algorithm)
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def validate_file(path, spec):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != spec.get("size", path.stat().st_size):
+        raise ValueError(f"Fichier absent ou taille incorrecte · {spec['file']}")
+    if "tree_sha256" not in spec:
+        algo = "sha512" if "sha512" in spec else "sha256"
+        if checksum(path, algo) != spec[algo]:
+            raise ValueError(f"Empreinte incorrecte · {spec['file']}")
+
+
+def fetch(spec, target):
+    url = spec["url"]
+    if urlsplit(url).scheme != "https" or urlsplit(url).netloc not in {
+            "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com"}:
+        raise ValueError("Source de téléchargement inconnue.")
+    result = subprocess.run([
+        "curl", "-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+        "--proto-redir", "=https", "--retry", "2", "--max-time", "180", "--connect-timeout", "12",
+        "--max-filesize", str(spec.get("size", 67108864)), "--user-agent",
+        "Thomson67/minecraft-couchcraft-batocera/catalogue", "-o", str(target), url], capture_output=True)
+    if result.returncode:
+        raise ValueError(f"Téléchargement impossible · {spec['file']} (curl {result.returncode})")
+
+
+def resolve(artifacts, roots):
+    ordered, visiting = {}, set()
+
+    def add(key):
+        if key in ordered:
+            return
+        if key in visiting or key not in artifacts:
+            raise ValueError(f"Dépendance inconnue ou cyclique · {key}")
+        visiting.add(key)
+        spec = artifacts[key]
+        if spec.get("mod_id") in {"sodium", "iris", "controlify", "couchcraft"}:
+            raise ValueError(f"Conflit avec Couchcraft · {key}")
+        if Path(spec["file"]).name != spec["file"] or spec["file"] in ("", ".", ".."):
+            raise ValueError("Nom de fichier invalide.")
+        for dep in spec["requires"]:
+            add(dep)
+        ordered[key] = spec
+        visiting.remove(key)
+
+    for name in roots:
+        add(name)
+    return ordered
+
+
+def extract_world(archive, dest, spec):
+    # Le ZIP GitHub peut être recompressé. Vérifier le manifeste de l'arbre décompressé.
+    prefix = spec["prefix"]
+    entries = {}
+    total = 0
+    dest.mkdir()
+    with ZipFile(archive) as source:
+        for member in source.infolist():
+            if not member.filename.startswith(prefix) or member.is_dir():
+                continue
+            name = member.filename[len(prefix):]
+            total += member.file_size
+            if (any(part in ("", ".", "..") for part in name.split("/")) or "\\" in name
+                    or name in entries or stat.S_ISLNK(member.external_attr >> 16)
+                    or total > 128 * 1024**2 or len(entries) >= 5000):
+                raise ValueError("Chemin ou volume de monde invalide.")
+            path = dest / name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            data = source.read(member)
+            entries[name] = hashlib.sha256(data).hexdigest()
+            if name != "session.lock":
+                path.write_bytes(data)
+    if "level.dat" not in entries:
+        raise ValueError("Monde sans level.dat.")
+    if "tree_sha256" in spec:
+        manifest = "".join(f"{entries[n]}  {n}\n" for n in sorted(entries))
+        if hashlib.sha256(manifest.encode()).hexdigest() != spec["tree_sha256"]:
+            raise ValueError("Le contenu de la carte a changé.")
+
+
+def datapack_mod(source, target, key, title):
+    # Même principe que les éditions Fabric de Dungeons and Taverns et Qraftyfied.
+    # Les données seules sont chargées par Fabric API. Aucun code Java ajouté.
+    with ZipFile(source) as pack:
+        if not any(n.startswith("data/") for n in pack.namelist()) or "fabric.mod.json" in pack.namelist():
+            raise ValueError("Datapack inattendu.")
+        if json.loads(pack.read("pack.mcmeta"))["pack"]["min_format"] != [121, 0]:
+            raise ValueError("Datapack incompatible avec la 26.3.")
+    shutil.copyfile(source, target)
+    with ZipFile(target, "a") as jar:
+        jar.writestr(ZipInfo("fabric.mod.json"), json_bytes({
+            "schemaVersion": 1, "id": "batocera_" + key, "version": "1.0.0", "name": title,
+            "depends": {"fabric-resource-loader-v0": "*", "minecraft": "26.3"}}))
+
+
+def ensure_link(link, target):
+    if not os.path.lexists(link):
+        link.symlink_to(target, target_is_directory=True)
+    elif not link.is_symlink() or link.readlink() != Path(target):
+        raise ValueError(f"Dossier déjà utilisé · {link}")
+
+
+def profile_options(path, packs, atomic):
+    if path.is_symlink():
+        raise ValueError("Lien options.txt inattendu.")
+    old = path.read_text() if path.is_file() else "version:5023\n"
+    lines = [s for s in old.splitlines() if s.split(":", 1)[0] not in ("fullscreen", "resourcePacks")]
+    lines += ["fullscreen:true", "resourcePacks:" + json.dumps(["vanilla", *["file/"+p for p in packs]])]
+    atomic(path, ("\n".join(lines)+"\n").encode())
+
+
+def switch(folder, link, name):
+    """Un seul remplacement atomique publie une version complète du profil."""
+    with TemporaryDirectory(dir=folder) as temp:
+        pointer = Path(temp) / "link"
+        pointer.symlink_to(name, target_is_directory=True)
+        pointer.replace(folder / link)
+
+
+def managed_pointer(folder, link, prefix):
+    path = folder / link
+    if not os.path.lexists(path):
+        return None
+    if path.is_symlink() and re.fullmatch(re.escape(prefix)+r"[a-f0-9]{32}", str(path.readlink())):
+        dest = folder / path.readlink()
+        if dest.is_dir() and not dest.is_symlink() and (dest / "manifest.json").is_file():
+            return dest
+    raise ValueError(f"Lien de profil invalide · {path}")
+
+
+class Catalogue:
+    def __init__(self, base, lock=LOCK):
+        self.base = base
+        self.storage = base.GAME_STORAGE
+        self.folder = directory(self.storage / "catalogue")
+        self.imports = directory(self.folder / "imports")
+        self.profiles = directory(self.folder / "profils")
+        data = json.loads(lock.read_text())
+        if data["loader"] != "fabric" or data["minecraft"] != base.VERSION or base.VERSION != MC:
+            raise ValueError("Le catalogue exige Minecraft Java 26.3 avec Fabric.")
+        self.files = data["artifacts"]
+
+    def profile(self, key):
+        if key not in CARDS or key == "classic":
+            raise ValueError("Profil non installable.")
+        game = self.profiles / key
+        if game.is_symlink() or (game.exists() and not (game/".catalogue-v1").is_file()):
+            raise ValueError(f"Dossier de profil étranger · {game}")
+        return game
+
+    def plan(self, key, extras):
+        self.profile(key)
+        main = CARDS[key][4]
+        roots = [main] if main else ["fabric-api"]
+        return resolve(self.files, roots+[EXTRAS[x] for x in sorted(extras)])
+
+    def entries(self):
+        rows = []
+        for key, (title, category, desc, url, main) in CARDS.items():
+            status, reason, hint = "classic", "", DEFAULT_HINT
+            try:
+                if key != "classic":
+                    plan = self.plan(key, [])
+                    status = "installed" if managed_pointer(self.profile(key), ".actif", ".lot-") else "available"
+                    for spec in plan.values():
+                        if spec.get("local") and status != "installed" and not (self.imports / spec["file"]).is_file():
+                            status = "blocked"
+                            reason = f"{LOCAL}\n{spec['file']}"
+                        if spec["kind"] == "world":
+                            hint = f"Ouvre « {spec['world']} » dans Solo, puis appuie sur Start avec la manette de J2."
+                    if key in CAMPAIGNS:
+                        hint = "Crée un monde en survie. " + CAMPAIGNS[key]["hint"]
+                    if main:
+                        version = self.files[main]["version"]
+                        if len(version) <= 24:
+                            hint += f"  ·  Version {version}"
+            except (OSError, ValueError, KeyError) as error:
+                status, reason = "blocked", str(error)
+            rows.append(dict(id=key, title=title, category=category, description=desc,
+                             hint=hint, reason=reason, status=status, url=url))
+        for key, (title, reason, url) in BLOCKED.items():
+            rows.append(dict(id=key, title=title, category="Compatibilité", status="blocked",
+                             description=reason, reason="", hint="", url=url))
+        return rows
+
+    def state(self, key):
+        bundle = managed_pointer(self.profile(key), ".actif", ".lot-")
+        if not bundle:
+            raise ValueError("Installe d’abord ce profil.")
+        state = json.loads((bundle / "manifest.json").read_text())
+        if state.get("id") != key or state.get("minecraft") != MC:
+            raise ValueError("Manifeste incompatible.")
+        return bundle, state
+
+    def extras(self, key):
+        _, state = self.state(key)
+        return {k: k in state["extras"] for k in EXTRAS if k != key and
+                not (k == "faithful" and key in ("mario", "anaglyph", "silta"))}
+
+    def toggle(self, key, option, progress):
+        options = self.extras(key)
+        if option not in options:
+            raise ValueError("Option indisponible sur ce profil.")
+        _, state = self.state(key)
+        for name, spec in self.plan(key, state["extras"]).items():
+            if state["versions"].get(name) != spec.get("version_id", spec.get("version")):
+                raise ValueError("Mets à jour le profil avant de modifier son apparence.")
+        options[option] = not options[option]
+        self._publish(key, sorted(k for k in options if options[k]), progress, False)
+        return "Apparence modifiée. Les changements seront visibles au prochain lancement."
+
+    def install(self, key, progress):
+        if managed_pointer(self.profile(key), ".actif", ".lot-"):
+            raise ValueError("Profil déjà installé.")
+        self._publish(key, [], progress, False)
+        return "Profil installé. Appuie sur A pour ouvrir CLauncher."
+
+    def update(self, key, progress):
+        _, state = self.state(key)
+        self._publish(key, state["extras"], progress, True)
+        return "Profil vérifié et remis à la version du catalogue. Sauvegarde conservée."
+
+    def uninstall(self, key, progress):
+        game = self.profile(key)
+        current, _ = self.state(key)
+        runtime = managed_pointer(game, ".session", ".jeu-")
+        progress("Retrait des extensions…")
+        (game / ".actif").unlink()
+        if runtime:
+            (game / ".session").unlink()
+            shutil.rmtree(runtime)
+        shutil.rmtree(current)
+        return "Extensions retirées. Mondes, réglages et skins conservés."
+
+    def _layout(self, key):
+        game = self.profile(key)
+        if not game.exists():
+            with TemporaryDirectory(dir=self.profiles) as temp:
+                initial = directory(Path(temp) / "initial")
+                (initial / ".catalogue-v1").touch()
+                initial.rename(game)
+        for sub in ("config", "saves", "screenshots"):
+            directory(game / sub)
+        # Dossier réservé à CLauncher. Le jeu ne lit que .session/mods.
+        directory(game / "mods")
+        ensure_link(game / "resourcepacks", ".session/resourcepacks")
+        return game
+
+    def _snapshot(self, key, game, progress):
+        progress("Sauvegarde des mondes et des réglages…")
+        backups = directory(self.folder / "sauvegardes")
+        with TemporaryDirectory(dir=backups) as tmp:
+            copy = directory(Path(tmp) / "profil")
+            for sub in ("saves", "config"):
+                shutil.copytree(game / sub, copy / sub, symlinks=True)
+            for sub in ("options.txt", ".actif/manifest.json"):
+                source = game / sub
+                if source.is_file():
+                    shutil.copy2(source, copy / source.name)
+            copy.rename(backups / f"{key}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}")
+
+    def _build(self, key, plan, work, bundle, old, progress):
+        for sub in ("mods", "resourcepacks", "skins"):
+            directory(bundle / sub)
+        records, packs, worlds = {}, [], []
+        for i, (name, spec) in enumerate(plan.items(), 1):
+            kind, filename = spec["kind"], spec["file"]
+            progress(f"{i}/{len(plan)}  ·  {filename}")
+            sub = {"resources": "resourcepacks", "fabric": "mods", "skin": "skins",
+                   "license": "skins"}.get(kind)
+            target = (bundle / sub if sub else work) / filename
+            existing = old / sub / filename if old and sub else None
+            if existing and existing.is_file() and not existing.is_symlink():
+                try:
+                    validate_file(existing, spec)
+                    shutil.copyfile(existing, target)
+                except ValueError:
+                    pass
+            if not target.exists():
+                if spec.get("local"):
+                    source = self.imports / filename
+                    validate_file(source, spec)
+                    shutil.copyfile(source, target)
+                else:
+                    fetch(spec, target)
+            validate_file(target, spec)
+            if kind == "world":
+                dest = work / spec["world"]
+                extract_world(target, dest, spec)
+                worlds.append(dest)
+                continue
+            if kind == "data":
+                wrapped = bundle / "mods" / (key+".jar")
+                datapack_mod(target, wrapped, key, CARDS[key][0])
+                target = wrapped
+            elif kind == "fabric":
+                with ZipFile(target) as jar:
+                    info = json.loads(jar.read("fabric.mod.json"), strict=False)
+                    if info.get("id") != spec["mod_id"]:
+                        raise ValueError(f"Identifiant Fabric inattendu · {filename}")
+            elif kind == "resources":
+                with ZipFile(target) as pack:
+                    if "pack.mcmeta" not in pack.namelist():
+                        raise ValueError(f"Pack de ressources incorrect · {filename}")
+                packs.append(filename)
+            elif kind not in ("skin", "license"):
+                raise ValueError("Type de contenu inconnu.")
+            records[str(target.relative_to(bundle))] = checksum(target)
+        if key in CAMPAIGNS:
+            source = work / (key+".zip")
+            aventures.build(key, source)
+            target = bundle / "mods" / (key+".jar")
+            datapack_mod(source, target, key, CARDS[key][0])
+            records[str(target.relative_to(bundle))] = checksum(target)
+        return records, packs, worlds
+
+    def _publish(self, key, extras, progress, backup):
+        plan = self.plan(key, extras)
+        game = self._layout(key)
+        old = managed_pointer(game, ".actif", ".lot-")
+        with TemporaryDirectory(dir=game, prefix=".stage-") as tmp:
+            work = Path(tmp)
+            bundle = directory(work / (".lot-" + uuid4().hex))
+            files, packs, worlds = self._build(key, plan, work, bundle, old, progress)
+            record = {"id": key, "minecraft": MC, "extras": extras, "files": files, "packs": packs,
+                      "versions": {n: spec.get("version_id", spec.get("version")) for n, spec in plan.items()}}
+            (bundle / "manifest.json").write_bytes(json_bytes(record))
+            if backup:
+                self._snapshot(key, game, progress)
+            for world in worlds:
+                dest = game / "saves" / world.name
+                if not os.path.lexists(dest):
+                    world.rename(dest)
+                elif dest.is_symlink() or not (dest / "level.dat").is_file():
+                    raise ValueError(f"Un dossier existe déjà · {dest}")
+            bundle.rename(game / bundle.name)
+            switch(game, ".actif", bundle.name)
+        if old:
+            shutil.rmtree(old)
+
+    def _skins(self, game, bundle, nickname):
+        import_dir = directory(self.storage / "skins")
+        config = directory(game / "CustomSkinLoader")
+        path = config / "CustomSkinLoader.json"
+        if not os.path.lexists(path):
+            site = {"name": "LocalSkin", "type": "Legacy", "skin": "LocalSkin/skins/{USERNAME}.png",
+                    "model": "auto", "checkPNG": True}
+            self.base.write_atomic(path, json_bytes({"version": "15.2", "loadlist": [site],
+                                                      "forceLoadAllTextures": False, "enableCape": False}))
+        ensure_link(directory(config / "LocalSkin") / "skins", import_dir)
+        guests = game / "config/couchcraft-profiles.json"
+        names = ["Player2"]
+        if guests.is_file():
+            names = [p["name"] for p in json.loads(guests.read_text())["profiles"]]
+        for src in (bundle / "skins").glob("*-LICENSE.txt"):
+            if not os.path.lexists(import_dir / src.name):
+                self.base.write_atomic(import_dir / src.name, src.read_bytes())
+        for player, skin in zip([nickname] + names, ["armure", "ingenieur"]):
+            if re.fullmatch(r"[a-zA-Z0-9_]{1,16}", player):
+                dest = import_dir / (player+".png")
+                if not os.path.lexists(dest):
+                    self.base.write_atomic(dest, (bundle / "skins" / (skin+".png")).read_bytes())
+
+    def prepare(self, key, nickname):
+        """Une copie de travail isole les téléchargements automatiques de CLauncher."""
+        bundle, state = self.state(key)
+        game = self._layout(key)
+        base = self.base
+        base.mod_version(self.storage / "mods" / base.MOD)
+        previous = managed_pointer(game, ".session", ".jeu-")
+        plan = self.plan(key, state["extras"])
+        for name, spec in plan.items():
+            if state["versions"].get(name) != spec.get("version_id", spec.get("version")):
+                raise ValueError("Le catalogue a changé. Mets à jour ce profil avant de jouer.")
+        if not isinstance(state.get("files"), dict):
+            raise ValueError("Manifeste incomplet.")
+        for path, digest in state["files"].items():
+            if Path(path).parent not in (Path("mods"), Path("resourcepacks"), Path("skins")):
+                raise ValueError("Chemin de manifeste invalide.")
+            file = bundle / path
+            if file.is_symlink() or not file.is_file() or checksum(file) != digest:
+                raise ValueError("Fichier modifié. Mets à jour ce profil pour le réparer.")
+        with TemporaryDirectory(dir=game) as tmp:
+            session = directory(Path(tmp) / (".jeu-" + uuid4().hex))
+            for sub in ("mods", "resourcepacks"):
+                directory(session / sub)
+                for asset in (bundle / sub).iterdir():
+                    if f"{sub}/{asset.name}" not in state["files"]:
+                        raise ValueError(f"Contenu inconnu · {asset.name}")
+                    shutil.copyfile(asset, session / sub / asset.name)
+            mods = session / "mods"
+            shutil.copyfile(self.storage / "mods" / base.MOD, mods / base.MOD)
+            lan = self.storage / "mods" / base.LAN_MOD
+            if lan.is_file() and not lan.with_suffix(".jar.disabled").exists():
+                if checksum(lan) != base.ASSETS["lan"][2]:
+                    raise ValueError("Extension LAN inattendue dans le profil classique.")
+                shutil.copyfile(lan, mods / base.LAN_MOD)
+            (session / "manifest.json").write_bytes(json_bytes(state))
+            for name in ("couchcraft.json", "couchcraft-profiles.json"):
+                src = self.storage / "config" / name
+                dest = game / "config" / name
+                if src.is_file() and not os.path.lexists(dest):
+                    base.write_atomic(dest, src.read_bytes())
+            if "customskinloader" in plan:
+                self._skins(game, bundle, nickname)
+            profile_options(game / "options.txt", state["packs"], base.write_atomic)
+            session.rename(game / session.name)
+            switch(game, ".session", session.name)
+        if previous:
+            shutil.rmtree(previous)
+        return game

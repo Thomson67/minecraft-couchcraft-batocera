@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Point d'entrée du catalogue pour le port Minecraft Couchcraft de Batocera."""
+import argparse
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from uuid import uuid4
+from zipfile import BadZipFile
+
+from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
+
+SOURCE = Path(__file__).resolve().parent
+SCRIPT = "catalogue_port.py"
+CORE = "install-minecraft-couchcraft.py"
+FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py")
+
+
+def load_base():
+    spec = importlib.util.spec_from_file_location("minecraft_couchcraft", SOURCE / CORE)
+    base = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(base)
+    return base
+
+
+def port_bytes(base, menu):
+    script = base.ROOT / "bibliotheque" / SCRIPT if menu else base.ROOT / CORE
+    return base.port_content(script, base.PORT_MARKER)
+
+
+def install(base, remove=False):
+    root, port = base.ROOT, base.PORTS / base.PORT
+    if os.path.lexists(port) and (not base.port_is_managed(port) or
+                                 port.read_bytes() not in (port_bytes(base, True), port_bytes(base, False))):
+        raise ValueError(f"Entrée Minecraft personnalisée · {port}")
+    core = root / CORE
+    if remove:
+        if not core.is_file():
+            raise ValueError("Port classique absent.")
+        base.write_atomic(port, port_bytes(base, False), 0o755)
+        print("Démarrage classique rétabli. Profils et mondes conservés.")
+        return
+    if core.is_file() and base.digest(core, "sha256") != base.digest(SOURCE / CORE, "sha256"):
+        raise ValueError("Ce catalogue cible le port v0.2.0. Installation existante différente, aucun remplacement.")
+    if not core.is_file() or not (root / base.APP / base.PLAY_APP).is_file():
+        base.install(root, base.PORTS, root / "runtime/java")
+    if base.game_dir(base.data_dir(root)).resolve() != base.GAME_STORAGE.resolve():
+        raise ValueError("Le dossier Minecraft classique a été déplacé.")
+    base.mod_version(base.GAME_STORAGE / "mods" / base.MOD)
+    manager = Catalogue(base)
+    old = managed_pointer(root, "bibliotheque", ".catalogue-")
+    with tempfile.TemporaryDirectory(dir=root) as temp:
+        dest = directory(Path(temp) / (".catalogue-" + uuid4().hex))
+        for name in FILES:
+            shutil.copyfile(SOURCE / name, dest / name)
+        (dest / "manifest.json").write_bytes(json_bytes({"files": FILES}))
+        dest.rename(root / dest.name)
+        switch(root, "bibliotheque", dest.name)
+    base.write_atomic(port, port_bytes(base, True), 0o755)
+    if old and old != SOURCE:
+        shutil.rmtree(old)
+    count = sum(x["status"] in ("available", "installed") for x in manager.entries())
+    print(f"Catalogue installé · {count} profils disponibles. Ouvre Ports → Minecraft.")
+
+
+def profile_home(base, manager, key):
+    # CLauncher 1.0.3 sélectionne la première instance qu'il trouve.
+    # Chaque HOME ne contient qu'une instance, avec les fichiers lourds mutualisés.
+    game = manager.profile(key)
+    base_data = base.data_dir(base.ROOT)
+    home = directory(directory(base.ROOT / "profils") / key)
+    data = directory(home / ".clauncher")
+    for folder in ("shared", "cache", "runtime"):
+        ensure_link(data / folder, directory(base_data / folder))
+    instances = directory(data / "instances")
+    if any(p.name != base.INSTANCE and (p / "instance.json").exists() for p in instances.iterdir()):
+        raise ValueError("Une autre instance CLauncher existe dans ce profil.")
+    instance = directory(instances / base.INSTANCE)
+    profile = instance / "instance.json"
+    settings = data / "launcher_settings.json"
+    default = base_data / "launcher_settings.json"
+    config = json.loads((settings if settings.exists() else default).read_text())
+    config.update(selected_version=base.VERSION, mod_loader=1)
+    nickname = config.get("nickname") or "Joueur1"
+    config["nickname"] = nickname
+    parameters = json.loads(profile.read_text()) if profile.exists() else {"memory_mb": 4096}
+    parameters.update(name=base.INSTANCE, mc_version=base.VERSION, mod_loader="fabric",
+                      version_id=base.VERSION, nickname=nickname,
+                      java_path=str(base.ROOT / "runtime/java/current/bin/java"))
+    ensure_link(instance / ".minecraft", game)
+    manager.prepare(key, nickname)
+    base.write_atomic(profile, json_bytes(parameters))
+    base.write_atomic(settings, json_bytes(config))
+    return home
+
+
+def isolate_mods(env, game):
+    # La JVM HotSpot lit _JAVA_OPTIONS après les arguments de CLauncher.
+    # Supprimer son -Dfabric.addMods=<jeu>/mods évite une deuxième Fabric API.
+    # Le dossier de session contient les seuls JAR à charger, y compris Couchcraft.
+    path = game / ".session/mods"
+    previous = env.get("_JAVA_OPTIONS", "").strip()
+    env["_JAVA_OPTIONS"] = f'{previous} -Dfabric.modsFolder="{path}" -Dfabric.addMods='.lstrip()
+
+
+def prepare_launch(base, manager, key):
+    root = base.ROOT
+    env = base.launcher_env(root)
+    app = root / base.APP / base.PLAY_APP
+    if not app.is_file():
+        raise ValueError("CLauncher absent. Relance l’installation.")
+    runtime = root / "runtime/java"
+    base.check_java25(runtime / "current/bin/java")
+    base.check_updates(root, runtime)
+    if key != "classic":
+        env["HOME"] = str(profile_home(base, manager, key))
+        isolate_mods(env, manager.profile(key))
+    return app, env
+
+
+def start(base, app, env, lock):
+    root = base.ROOT
+    os.set_inheritable(lock.fileno(), True)
+    os.chdir(root)
+    base.start_input_helper(root, env, "souris", "manette-clauncher.log")
+    base.start_input_helper(root, env, "clavier", "clavier-virtuel.log")
+    os.execve(app, [app], env)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", nargs="?", default="jouer",
+                        choices=("installer", "retirer", "lister", "ajouter", "actualiser", "supprimer", "jouer"))
+    parser.add_argument("profil", nargs="?")
+    args = parser.parse_args()
+    base = load_base()
+    if platform.machine() != "x86_64" or not shutil.which("batocera-version"):
+        parser.exit(1, "Ce port nécessite Batocera x86-64.\n")
+    with base.session_lock(base.ROOT) as lock:
+        if args.action in ("installer", "retirer"):
+            install(base, args.action == "retirer")
+            return
+        manager = Catalogue(base)
+        if args.action == "lister":
+            for entry in manager.entries():
+                print(f"{entry['id']:16} {entry['status']:10} {entry['title']}  {entry['reason']}")
+            return
+        if args.action != "jouer":
+            if not args.profil:
+                parser.error("Indique un identifiant de profil après la commande.")
+            action = {"ajouter": manager.install, "actualiser": manager.update, "supprimer": manager.uninstall}
+            print(action[args.action](args.profil, print))
+            return
+        # Tant que la préparation n’a pas abouti, garder le menu ouvert
+        # pour afficher une erreur ou permettre la réparation du profil.
+        ready = {}
+
+        def prepare(selected):
+            ready[selected] = prepare_launch(base, manager, selected)
+
+        key = args.profil
+        if not key:
+            os.environ.update(base.graphical_env())
+            try:
+                import catalogue_ui
+                key = catalogue_ui.run(manager, base.ROOT / base.INPUT_HELPER, prepare)
+            except (RuntimeError, ImportError) as error:
+                print(f"{error} Démarrage classique.", file=sys.stderr)
+                key = "classic"
+        if key:
+            if key not in ready:
+                prepare(key)
+            start(base, *ready[key], lock)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, BadZipFile, subprocess.SubprocessError) as error:
+        print(f"Minecraft · {error}", file=sys.stderr)
+        sys.exit(1)

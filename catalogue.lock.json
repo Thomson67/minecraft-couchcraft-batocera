@@ -1,0 +1,345 @@
+{
+  "minecraft": "26.3",
+  "loader": "fabric",
+  "artifacts": {
+    "fabric-api": {
+      "kind": "fabric",
+      "project": "P7dR8mSH",
+      "version_id": "uim1dISX",
+      "version": "0.170.0+26.3",
+      "license": "Apache-2.0",
+      "file": "fabric-api-0.170.0+26.3.jar",
+      "size": 1838256,
+      "sha512": "a6788f663f7ab3744611952a1515d61373beb09d8db2f2646003c0260773da8300f6081eb8b67d485a2a7472b42093b85fb8fade63c4cd0284e24c755c49e854",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar",
+      "mod_id": "fabric-api",
+      "requires": []
+    },
+    "wunderlib": {
+      "kind": "fabric",
+      "project": "8O0Adq7w",
+      "version_id": "fBmgx2P5",
+      "version": "26.303.0",
+      "license": "MIT / All-Rights-Reserved",
+      "file": "wunderlib-26.303.0-fabric.jar",
+      "size": 3315555,
+      "sha512": "bbcd244dbb85cd8acd6cccdb56f50ad0e253e9d8c711b95255dcde6b81078ed0c9a14b0eb0ba3006a6b034c6f1b48ae9bdf71848099a92f1853150bca6755c67",
+      "url": "https://cdn.modrinth.com/data/8O0Adq7w/versions/fBmgx2P5/wunderlib-26.303.0-fabric.jar",
+      "mod_id": "wunderlib",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "worldweaver": {
+      "kind": "fabric",
+      "project": "RiN8rDVs",
+      "version_id": "nuoLrwz1",
+      "version": "26.303.0",
+      "license": "MIT / All-Rights-Reserved",
+      "file": "worldweaver-26.303.0-fabric.jar",
+      "size": 4696979,
+      "sha512": "24f9d8487e2c4c1b84adb9a217fc32fc6744628802a7449076ce672fe70b5873bb60d0f8bdda2d13516c76171f9470f0fbf494fb95b0b1bd00a56c57f351fedb",
+      "url": "https://cdn.modrinth.com/data/RiN8rDVs/versions/nuoLrwz1/worldweaver-26.303.0-fabric.jar",
+      "mod_id": "wover",
+      "requires": [
+        "fabric-api",
+        "wunderlib"
+      ]
+    },
+    "bclib": {
+      "kind": "fabric",
+      "project": "BgNRHReB",
+      "version_id": "mHYU0PyA",
+      "version": "26.303.0",
+      "license": "MIT / All-Rights-Reserved",
+      "file": "bclib-26.303.0-fabric.jar",
+      "size": 1002108,
+      "sha512": "c2be95c933b2d3e505baed79853beeaffc5b15474b0647dc99995982a135bb3aed0c085a24c55b5ed969f14536e86026a5ce61752c767045b29ab2a7804d4c08",
+      "url": "https://cdn.modrinth.com/data/BgNRHReB/versions/mHYU0PyA/bclib-26.303.0-fabric.jar",
+      "mod_id": "bclib",
+      "requires": [
+        "fabric-api",
+        "worldweaver",
+        "wunderlib"
+      ]
+    },
+    "lithostitched": {
+      "kind": "fabric",
+      "project": "XaDC71GB",
+      "version_id": "bP80o08Y",
+      "version": "2.0.8-fabric-26.3",
+      "license": "MIT",
+      "file": "lithostitched-2.0.8-fabric-26.3.jar",
+      "size": 1056586,
+      "sha512": "2d0f5e68dd7534353fcd94e0b22237d05d7a175a19484fc5f836709ac7144c9e6d3748c0d4d425d59d3cee96f52d1abfa31d9b9974543523f7695f70957ff612",
+      "url": "https://cdn.modrinth.com/data/XaDC71GB/versions/bP80o08Y/lithostitched-2.0.8-fabric-26.3.jar",
+      "mod_id": "lithostitched",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "dungeons-and-taverns": {
+      "kind": "fabric",
+      "project": "tpehi7ww",
+      "version_id": "SeFWyzVX",
+      "version": "6.2.0+mod",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "file": "dungeons-and-taverns-6.2.0.jar",
+      "size": 42569145,
+      "sha512": "50026030aad407fac8cb461d3bc334fd53fc938ead4d80d618fa71c8d020c91c66e77649dea2331e977831d0363e6a39cdb734b8d91060364528baf1ecfc9a0a",
+      "url": "https://cdn.modrinth.com/data/tpehi7ww/versions/SeFWyzVX/dungeons-and-taverns-6.2.0.jar",
+      "mod_id": "mr_dungeons_andtaverns",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "qraftyfied": {
+      "kind": "fabric",
+      "project": "ibnDR6oc",
+      "version_id": "cpRes8NL",
+      "version": "13.0.0-26.3+mod",
+      "license": "CC-BY-NC-4.0",
+      "file": "qraftyfied-13.0.0-26.3.jar",
+      "size": 3146686,
+      "sha512": "bc311b7a2355cd195e3a5c6f5bfdfb3872757e814bae9c8dba780306dab53ad99332dad55f9341133aa2146b629d5ba2780f17ca3e5c2b7467a2bb89966bb0d5",
+      "url": "https://cdn.modrinth.com/data/ibnDR6oc/versions/cpRes8NL/qraftyfied-13.0.0-26.3.jar",
+      "mod_id": "mr_qraftyfied",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "advancement-recipes": {
+      "kind": "fabric",
+      "project": "Fy8AoDmb",
+      "version_id": "1PNClvv8",
+      "version": "1.6.2+mod",
+      "license": "MIT",
+      "file": "advancement-recipes-1.6.2.jar",
+      "size": 549346,
+      "sha512": "6e66646bc736925e4087ed1490dda8b7913ba39324d0d20f4ffbaa8c6d1b07b5cfb42bdd14b4df516f9f9847071e87160957d7555eddbb5d8f6c790eab97190f",
+      "url": "https://cdn.modrinth.com/data/Fy8AoDmb/versions/1PNClvv8/advancement-recipes-1.6.2.jar",
+      "mod_id": "mr_advancement_recipes",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "terralith": {
+      "kind": "fabric",
+      "project": "8oi3bsk5",
+      "version_id": "aGE3hYAA",
+      "version": "2.6.5+26.3",
+      "license": "LicenseRef-Stardust-Labs-License",
+      "file": "Terralith_26.3_v2.6.5+26.3.jar",
+      "size": 2954218,
+      "sha512": "918b232df7a855bae89c7fa85affb5ce134e236c4726fa14a5bdaa179eb1e010f040a9fa981f006a0e26e421a2a961bc29a75e99a4500fd18361a8ba81478071",
+      "url": "https://cdn.modrinth.com/data/8oi3bsk5/versions/aGE3hYAA/Terralith_26.3_v2.6.5%2B26.3.jar",
+      "mod_id": "terralith",
+      "requires": [
+        "lithostitched"
+      ]
+    },
+    "farmers-delight-refabricated": {
+      "kind": "fabric",
+      "project": "7vxePowz",
+      "version_id": "DgSkU0Wt",
+      "version": "26.3-3.6.32",
+      "license": "MIT",
+      "file": "FarmersDelight-26.3-3.6.32+refabricated.jar",
+      "size": 3501744,
+      "sha512": "39c9233559dfed0a43d56b45a846fca0a7f491b1e33e4e58871f7eca8985790952d236138d5d059c01dc25b966de738a4eada0a814fb5824f9a1971e8b1c33be",
+      "url": "https://cdn.modrinth.com/data/7vxePowz/versions/DgSkU0Wt/FarmersDelight-26.3-3.6.32%2Brefabricated.jar",
+      "mod_id": "farmersdelight",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "betternether": {
+      "kind": "fabric",
+      "project": "MpzVLzy5",
+      "version_id": "N7oYJ270",
+      "version": "26.303.0",
+      "license": "MIT / All-Rights-Reserved",
+      "file": "better-nether-26.303.0-fabric.jar",
+      "size": 24881599,
+      "sha512": "f5dc882bf0ceebd6ca208b47dc6be8f2b143b1b9c29bcf386baeff35f3876ca83d918856d233b681138305cfde9ea4e0313a2d547d27d27dc2c414ee825d10e8",
+      "url": "https://cdn.modrinth.com/data/MpzVLzy5/versions/N7oYJ270/better-nether-26.303.0-fabric.jar",
+      "mod_id": "betternether",
+      "requires": [
+        "bclib",
+        "fabric-api",
+        "worldweaver",
+        "wunderlib"
+      ]
+    },
+    "betterend": {
+      "kind": "fabric",
+      "project": "gc8OEnCC",
+      "version_id": "bJL5FcNQ",
+      "version": "26.303.0",
+      "license": "MIT / All-Rights-Reserved",
+      "file": "better-end-26.303.0-fabric.jar",
+      "size": 95299783,
+      "sha512": "b93e28f9687cc85c347c4b7ace17f496376caa4569b209cbeb1226f8208d9f0deec99a76d029a4b28134169dabea1ee0bc3889ebacebfab669b4f68697332ce7",
+      "mod_id": "betterend",
+      "local": true,
+      "requires": [
+        "bclib",
+        "fabric-api",
+        "worldweaver",
+        "wunderlib"
+      ]
+    },
+    "customskinloader": {
+      "kind": "fabric",
+      "project": "idMHQ4n2",
+      "version_id": "MIqTJrm5",
+      "version": "15.2-Universal",
+      "license": "GPL-3.0-only",
+      "file": "CustomSkinLoader_Universal-15.2.jar",
+      "size": 224975,
+      "sha512": "4b542f088a8b2ffc94c1e890895c344afd46fe94f089c46884007c02e4e4444906334b6c65e29412939e299fcd00b8b28b0166803a6269019bec20b6c0b53ca3",
+      "url": "https://cdn.modrinth.com/data/idMHQ4n2/versions/MIqTJrm5/CustomSkinLoader_Universal-15.2.jar",
+      "mod_id": "customskinloader-bootstrap",
+      "requires": [
+        "armure",
+        "ingenieur"
+      ]
+    },
+    "faithful-32x": {
+      "kind": "resources",
+      "project": "w0TnApzs",
+      "version_id": "lDYpMiqk",
+      "version": "26.3-september-2026",
+      "license": "LicenseRef-Faithful-License",
+      "file": "Faithful 32x - 26.3.zip",
+      "size": 13116019,
+      "sha512": "e90ec63af7f239dbb99aa20c98b23d830e76898f65d3e31b7f0b53bb36db12dcd8c38d6930c743237c9c3db7bf708423fa1d1b2fd497dd6c281dbe216b779db9",
+      "url": "https://cdn.modrinth.com/data/w0TnApzs/versions/lDYpMiqk/Faithful%2032x%20-%2026.3.zip",
+      "requires": []
+    },
+    "blazeandcaves-advancements-pack": {
+      "kind": "data",
+      "project": "VoVJ47kN",
+      "version_id": "YPEkY5bZ",
+      "version": "1.21.1",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "file": "BlazeandCave's Advancements Pack 1.21.1.zip",
+      "size": 3154615,
+      "sha512": "a9f3d976425b1fba20488f770d8f6ac54a1148df27f0ade8d052d00696a2c3364098e2ef0ce949163ea2e25940e0badda59fe17ac654fbe5d9533823af1a6fa5",
+      "url": "https://cdn.modrinth.com/data/VoVJ47kN/versions/YPEkY5bZ/BlazeandCave%27s%20Advancements%20Pack%201.21.1.zip",
+      "requires": [
+        "fabric-api"
+      ]
+    },
+    "tales-of-silta": {
+      "kind": "data",
+      "project": "Frb6Uvdz",
+      "version_id": "bylceuqT",
+      "version": "ToS-2.2-for26.3",
+      "license": "Apache-2.0",
+      "file": "datapack_tales_of_silta_26_3.zip",
+      "size": 784930,
+      "sha512": "d170e0a3323ad3fe727a32a0a16968f2553505fa2098ac53056d0518f96875b2283eb55e62dc33a69428868335e49c35cbcc4b090840e26aab7d82e3f0eb3864",
+      "url": "https://cdn.modrinth.com/data/Frb6Uvdz/versions/bylceuqT/datapack_tales_of_silta_26_3.zip",
+      "requires": [
+        "fabric-api",
+        "silta-resources"
+      ]
+    },
+    "silta-resources": {
+      "kind": "resources",
+      "project": "Frb6Uvdz",
+      "version_id": "bylceuqT",
+      "version": "ToS-2.2-for26.3",
+      "license": "Apache-2.0",
+      "file": "resourcepack_tales_of_silta_26.3.zip",
+      "size": 12273078,
+      "sha512": "b24401e07b7d9359d35b1d56bec54d8374cad8e4dc0d10047ceada6599be99814c78b0c1858e951872e9d55fdd20a6929dfce7c8f4cdd82a2ced8db5022e1b69",
+      "local": true,
+      "requires": []
+    },
+    "anaglyph": {
+      "kind": "world",
+      "version": "1.1.4",
+      "file": "Anaglyph.zip",
+      "size": 2343021,
+      "sha256": "5495a9a1554f3e71531f887953a64e8c61fef7b188cc251ae5a64283e487c902",
+      "url": "https://github.com/Ctarron/Anaglyph/releases/download/v1.1.4/Anaglyph.zip",
+      "prefix": "Anaglyph/",
+      "world": "Anaglyph",
+      "requires": [
+        "anaglyph-resources"
+      ]
+    },
+    "anaglyph-resources": {
+      "kind": "resources",
+      "version": "1.1.4",
+      "file": "Anaglyph_RP.zip",
+      "size": 90142,
+      "sha256": "8d4fcbb95b3571f38907b8d48359d15fae6f7ed9d08205c9f8769174fcfd26cd",
+      "url": "https://github.com/Ctarron/Anaglyph/releases/download/v1.1.4/Anaglyph_RP.zip",
+      "requires": []
+    },
+    "last-adventure": {
+      "kind": "world",
+      "version": "2f0a3ae9af1988ea175c5327f5425727dc9297fa",
+      "file": "the-last-adventure.zip",
+      "license": "MIT",
+      "tree_sha256": "5fedcb6247e49a9ddfd35d6c24701016eaaeb120bc10b768046d55d850e3e494",
+      "url": "https://codeload.github.com/jannispkz/mc-the-last-adventure/zip/2f0a3ae9af1988ea175c5327f5425727dc9297fa",
+      "prefix": "mc-the-last-adventure-2f0a3ae9af1988ea175c5327f5425727dc9297fa/dist/The Last Adventure/",
+      "world": "The Last Adventure",
+      "requires": []
+    },
+    "mario": {
+      "kind": "resources",
+      "project": "ArxJTTKm",
+      "version_id": "BYRlEYyO",
+      "version": "1.7",
+      "license": "All-Rights-Reserved",
+      "file": "Super Mario Mash-Up.zip",
+      "size": 34389829,
+      "sha512": "411ae91d53ff0f13d741a4ce8d9df4cbf8a65a256fa2fba4b5d79750dad3b08fa29edb8ea4234bde8f88d27cfc2fc147564825211743affef938475d3fbd876e",
+      "local": true,
+      "requires": []
+    },
+    "armure": {
+      "kind": "skin",
+      "file": "armure.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/latest.skin.png",
+      "license": "MIT",
+      "size": 1959,
+      "sha256": "7d0fe34c5eb1d2684a1e7143af88963787f1a8ef18171ed238b6f6552bd9f268",
+      "requires": [
+        "armure-licence"
+      ]
+    },
+    "armure-licence": {
+      "kind": "license",
+      "file": "armure-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/LICENSE",
+      "license": "MIT",
+      "sha256": "1fcd8405d796c7e23c86e632be61fe8e7a6b419059ba246b7bf3ffcdacadb4c8",
+      "requires": []
+    },
+    "ingenieur": {
+      "kind": "skin",
+      "file": "ingenieur.png",
+      "url": "https://raw.githubusercontent.com/MelanieMeier/minecraft-wardrobe/51e6b6d9057f48056e0ca8e74de1a3bc4802dbfa/resources/Corbin-Engineer01.png",
+      "license": "CC0-1.0",
+      "size": 3474,
+      "sha256": "3e0ffb7ce913a35607eaf88d3f304b3c51f271dad97b415dead644347cfa7dca",
+      "requires": [
+        "ingenieur-licence"
+      ]
+    },
+    "ingenieur-licence": {
+      "kind": "license",
+      "file": "ingenieur-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/MelanieMeier/minecraft-wardrobe/51e6b6d9057f48056e0ca8e74de1a3bc4802dbfa/LICENSE",
+      "license": "CC0-1.0",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "requires": []
+    }
+  }
+}
