@@ -19,7 +19,8 @@ SOURCE = Path(__file__).resolve().parent
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
-         "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py")
+         "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
+         "graphismes.py", "rendu_options.py")
 
 
 def load_base():
@@ -43,6 +44,8 @@ def install(base, remove=False):
     if remove:
         if not core.is_file():
             raise ValueError("Port classique absent.")
+        if (base.GAME_STORAGE / "catalogue/graphismes/classic.origine.json").is_file():
+            Catalogue(base).restore_classic()
         base.write_atomic(port, port_bytes(base, False), 0o755)
         print("Démarrage classique rétabli. Profils et mondes conservés.")
         return
@@ -69,7 +72,7 @@ def install(base, remove=False):
     print(f"Catalogue installé · {count} profils disponibles. Ouvre Ports → Minecraft.")
 
 
-def profile_home(base, manager, key):
+def profile_home(base, manager, key, values=None):
     # CLauncher 1.0.3 sélectionne la première instance qu'il trouve.
     # Chaque HOME ne contient qu'une instance, avec les fichiers lourds mutualisés.
     game = manager.profile(key)
@@ -94,7 +97,7 @@ def profile_home(base, manager, key):
                       version_id=base.VERSION, nickname=nickname,
                       java_path=str(base.ROOT / "runtime/java/current/bin/java"))
     ensure_link(instance / ".minecraft", game)
-    manager.prepare(key, nickname)
+    manager.prepare(key, nickname, values)
     base.write_atomic(profile, json_bytes(parameters))
     base.write_atomic(settings, json_bytes(config))
     return home
@@ -118,9 +121,22 @@ def prepare_launch(base, manager, key):
     runtime = root / "runtime/java"
     base.check_java25(runtime / "current/bin/java")
     base.check_updates(root, runtime)
-    if key != "classic":
-        env["HOME"] = str(profile_home(base, manager, key))
+    values = manager.graphics(key)
+    omega = values["engine"] == "omega"
+    if key == "classic":
+        manager.prepare_classic(values)
+        if omega:
+            isolate_mods(env, manager.render_root)
+    else:
+        env["HOME"] = str(profile_home(base, manager, key, values))
         isolate_mods(env, manager.profile(key))
+    if omega:
+        # Retirer seulement le paramètre que notre port vient d'ajouter.
+        options = env.get("JAVA_TOOL_OPTIONS", "").rstrip()
+        if options == base.JVM_OPTIONS or options.endswith(" " + base.JVM_OPTIONS):
+            env["JAVA_TOOL_OPTIONS"] = options.removesuffix(base.JVM_OPTIONS).rstrip()
+        if not env.get("JAVA_TOOL_OPTIONS"):
+            env.pop("JAVA_TOOL_OPTIONS", None)
     return app, env
 
 
@@ -136,9 +152,13 @@ def start(base, app, env, lock):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="jouer",
-                        choices=("installer", "retirer", "lister", "ajouter", "actualiser", "supprimer", "jouer"))
+                        choices=("installer", "retirer", "lister", "ajouter", "actualiser", "supprimer",
+                                 "graphismes", "jouer"))
     parser.add_argument("profil", nargs="?")
+    parser.add_argument("--defaut", action="store_true", help="Rétablir les graphismes du profil.")
     args = parser.parse_args()
+    if args.defaut and args.action != "graphismes":
+        parser.error("--defaut s’utilise avec graphismes et un identifiant de profil.")
     base = load_base()
     if platform.machine() != "x86_64" or not shutil.which("batocera-version"):
         parser.exit(1, "Ce port nécessite Batocera x86-64.\n")
@@ -154,6 +174,12 @@ def main():
         if args.action != "jouer":
             if not args.profil:
                 parser.error("Indique un identifiant de profil après la commande.")
+            if args.action == "graphismes":
+                if args.defaut:
+                    manager.set_graphics(args.profil, manager.default_graphics(args.profil), print)
+                    print("Réglages par défaut au prochain lancement.")
+                print(json.dumps(manager.graphics(args.profil), ensure_ascii=False, indent=2))
+                return
             action = {"ajouter": manager.install, "actualiser": manager.update, "supprimer": manager.uninstall}
             print(action[args.action](args.profil, print))
             return

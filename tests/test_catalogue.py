@@ -327,6 +327,191 @@ class Profiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.c.uninstall("phare", silent)
 
+    def render_fixture(self):
+        for name, spec in {"fabric-api": self.c.files["fabric-api"], **self.c.render_files}.items():
+            if name == "complementary-unbound":
+                data = archive({"shaders/shaders.properties": b"profile.LOW=TEST"})
+            else:
+                data = archive({"fabric.mod.json": {"id": name, "version": spec["version"]}})
+            algorithm = "sha512" if "sha512" in spec else "sha256"
+            spec.update(size=len(data))
+            spec[algorithm] = hashlib.new(algorithm, data).hexdigest()
+            self.mock_data[spec["file"]] = data
+
+    def launch_env(self, key):
+        env = {"HOME": "classic", "JAVA_TOOL_OPTIONS": "-Dkeep=1 " + self.base.JVM_OPTIONS,
+               "_JAVA_OPTIONS": "-Dother=2"}
+        with patch.object(self.base, "launcher_env", return_value=env), \
+                patch.object(self.base, "check_java25"), patch.object(self.base, "check_updates"):
+            return port.prepare_launch(self.base, self.c, key)[1]
+
+    def test_graphics_omega_and_restore_classic(self):
+        self.render_fixture()
+        options = self.classic / "options.txt"
+        options.write_text('version:5023\nrenderDistance:23\nresourcePacks:["vanilla","file/mine.zip"]\n')
+        iris = self.classic / "config/iris.properties"
+        iris.write_text("shaderPack=mine.zip\nenableShaders=false\n")
+        preset = self.classic / "shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt"
+        preset.parent.mkdir()
+        preset.write_bytes(b"MY_OPTION=2\r\n")
+        for mod in ("mine", "sodium", "iris", "fabric-api", "couchcraft_omega"):
+            (self.mod.parent / (mod + ".jar")).write_bytes(archive({"fabric.mod.json": {"id": mod}}))
+        originals = {p.name: p.read_bytes() for p in self.mod.parent.iterdir()}
+        settings = dict(self.c.graphics("classic"), engine="omega", shader="reimagined",
+                        texture="staytrue", backend="vulkan", distance="12")
+        self.c.set_graphics("classic", settings, silent)
+        self.assertIn("renderDistance:23", options.read_text())
+        env = self.launch_env("classic")
+        session = self.c.render_root / ".session/mods"
+        expected = {"mine.jar", self.lan.name, self.c.files["fabric-api"]["file"]}
+        expected.update(self.c.render_files[k]["file"] for k in ("iris", "sodium", "couchcraft_omega"))
+        self.assertEqual({p.name for p in session.iterdir()}, expected)
+        self.assertEqual(env["HOME"], "classic")
+        self.assertEqual(env["JAVA_TOOL_OPTIONS"], "-Dkeep=1")
+        self.assertIn(f'-Dother=2 -Dfabric.modsFolder="{session}" -Dfabric.addMods=', env["_JAVA_OPTIONS"])
+        self.assertIn('preferredGraphicsBackend:"vulkan"', options.read_text())
+        self.assertIn('renderDistance:12', options.read_text())
+        self.assertIn("Stay_True_", options.read_text())
+        self.assertIn("enableShaders=true", iris.read_text())
+        self.assertIn("SHADER_STYLE=1", preset.read_text())
+        self.assertIn("MY_OPTION=2", preset.read_text())
+        options.write_text(options.read_text() + "key_key.jump:key.keyboard.k\n")
+        iris.write_text(iris.read_text() + "custom=true\n")
+        with patch("catalogue.fetch", side_effect=AssertionError):
+            self.c.set_graphics("classic", dict(settings, shader="unbound", quality="ultra"), silent)
+            self.launch_env("classic")
+            self.assertIn("SHADER_STYLE=4", preset.read_text())
+            self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
+            env = self.launch_env("classic")
+        self.assertIn(self.base.JVM_OPTIONS, env["JAVA_TOOL_OPTIONS"])
+        self.assertEqual(env["_JAVA_OPTIONS"], "-Dother=2")
+        self.assertFalse(session.exists())
+        self.assertIn("renderDistance:23", options.read_text())
+        self.assertIn("file/mine.zip", options.read_text())
+        self.assertNotIn("preferredGraphicsBackend", options.read_text())
+        self.assertIn("key_key.jump:key.keyboard.k", options.read_text())
+        self.assertIn("shaderPack=mine.zip", iris.read_text())
+        self.assertIn("custom=true", iris.read_text())
+        self.assertEqual(preset.read_bytes(), b"MY_OPTION=2\r\n")
+        self.assertFalse((self.c.render_root / "classic.origine.json").exists())
+        self.assertEqual(originals, {p.name: p.read_bytes() for p in self.mod.parent.iterdir()})
+
+    def test_graphics_all_automatic_profiles_and_lan_opt_out(self):
+        self.render_fixture()
+        self.lan.rename(self.lan.with_suffix(".jar.disabled"))
+        keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
+        for key in keys:
+            with self.subTest(key=key):
+                self.c.install(key, silent)
+                values = dict(self.c.graphics(key), engine="omega", shader="unbound")
+                self.c.set_graphics(key, values, silent)
+                with patch("catalogue.fetch", side_effect=AssertionError):
+                    env = self.launch_env(key)
+                game = self.c.profile(key)
+                self.assertEqual(Path(env["HOME"]), self.base.ROOT / "profils" / key)
+                self.assertIn(str(game / ".session/mods"), env["_JAVA_OPTIONS"])
+                mods = {p.name for p in (game / ".session/mods").iterdir()}
+                self.assertIn(self.c.files["fabric-api"]["file"], mods)
+                self.assertNotIn(self.base.MOD, mods)
+                self.assertNotIn(self.base.LAN_MOD, mods)
+                for mod in ("couchcraft_omega", "sodium", "iris"):
+                    self.assertIn(self.c.render_files[mod]["file"], mods)
+                self.assertEqual(self.c.graphics("classic")["engine"], "classic")
+                self.c.set_graphics(key, self.c.default_graphics(key), silent)
+                self.launch_env(key)
+                self.assertTrue((game / ".session/mods" / self.base.MOD).exists())
+                self.assertFalse((game / "config/iris.properties").exists())
+                self.assertFalse((self.c.render_root / (key + ".origine.json")).exists())
+
+    def test_graphics_respects_campaigns_and_shortcuts(self):
+        self.render_fixture()
+        for key in ("mario", "anaglyph", "silta", "rulezero", "city"):
+            self.assertEqual(list(dict(self.c.graphics_choices(key)["texture"])), ["default"])
+        self.assertEqual(list(dict(self.c.graphics_choices("rulezero")["shader"])), ["off"])
+        self.c.install("mario", silent)
+        with self.assertRaises(ValueError):
+            self.c.set_graphics("mario", dict(self.c.graphics("mario"), texture="faithful"), silent)
+        self.c.set_graphics("mario", dict(self.c.graphics("mario"), engine="omega", shader="unbound"), silent)
+        self.assertIn("Super Mario Mash-Up.zip", (self.c.prepare("mario", "J1") / "options.txt").read_text())
+        self.c.install("phare", silent)
+        self.c.set_graphics("phare", dict(self.c.graphics("phare"), texture="staytrue"), silent)
+        self.c.toggle("phare", "skins", silent)
+        self.assertEqual(self.c.graphics("phare")["texture"], "staytrue")
+        self.c.toggle("phare", "faithful", silent)
+        self.assertTrue(self.c.extras("phare")["faithful"])
+        self.assertNotIn("Stay_True", (self.c.prepare("phare", "J1") / "options.txt").read_text())
+        self.assertEqual(self.c.graphics("mario")["shader"], "unbound")
+
+    def test_existing_faithful_profile_before_graphics_menu(self):
+        self.c._publish("phare", ["faithful"], silent, False)
+        self.assertTrue(self.c.extras("phare")["faithful"])
+        with patch("catalogue.fetch", side_effect=AssertionError):
+            game = self.c.prepare("phare", "J1")
+            self.assertIn("Faithful", (game / "options.txt").read_text())
+            self.c.toggle("phare", "faithful", silent)
+            self.c.prepare("phare", "J1")
+            self.assertFalse(self.c.extras("phare")["faithful"])
+            self.assertNotIn("Faithful", (game / "options.txt").read_text())
+
+    def test_graphics_recovery_ssh(self):
+        (self.c.render_root / "classic.json").write_text("illisible")
+        with patch("sys.argv", ["catalogue_port.py", "graphismes", "classic", "--defaut"]), \
+                patch.object(port, "load_base", return_value=self.base), patch("builtins.print"), \
+                patch("platform.machine", return_value="x86_64"), patch("shutil.which", return_value="ok"):
+            port.main()
+        self.assertEqual(self.c.graphics("classic"), self.c.default_graphics("classic"))
+        self.download.assert_not_called()
+
+    def test_graphics_cache_failure_and_repair(self):
+        self.render_fixture()
+        prior = dict(self.c.graphics("classic"), distance="8")
+        self.c.set_graphics("classic", prior, silent)
+        new = dict(prior, engine="omega", shader="unbound")
+        filename = self.c.render_files["iris"]["file"]
+        cache = self.c.render_root / "cache" / filename
+        correct = self.mock_data[filename]
+        self.mock_data[filename] = b"0" * len(correct)
+        with self.assertRaisesRegex(ValueError, "Empreinte"):
+            self.c.set_graphics("classic", new, silent)
+        self.assertEqual(self.c.graphics("classic"), prior)
+        self.assertFalse(cache.exists())
+        self.mock_data[filename] = correct
+        self.c.set_graphics("classic", new, silent)
+        cache.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "réparer"):
+            self.launch_env("classic")
+        self.c.set_graphics("classic", new, silent)
+        self.assertEqual(cache.read_bytes(), correct)
+        cache.unlink()
+        cache.symlink_to(self.original)
+        with self.assertRaisesRegex(ValueError, "lien"):
+            self.c.set_graphics("classic", new, silent)
+
+    def test_graphics_rollback_and_uninstall(self):
+        self.render_fixture()
+        old = self.classic / "options.txt"
+        old.write_text("version:5023\nrenderDistance:18\n")
+        new = dict(self.c.graphics("classic"), engine="omega", shader="unbound", distance="8")
+        self.c.set_graphics("classic", new, silent)
+        write = self.base.write_atomic
+
+        def fail_iris(path, content):
+            if path.name == "iris.properties":
+                raise OSError("Disque plein")
+            write(path, content)
+
+        with patch.object(self.base, "write_atomic", side_effect=fail_iris), self.assertRaises(OSError):
+            self.launch_env("classic")
+        self.assertEqual(old.read_text(), "version:5023\nrenderDistance:18\n")
+        self.assertFalse((self.c.render_root / "classic.origine.json").exists())
+        self.launch_env("classic")
+        self.assertIn("renderDistance:8", old.read_text())
+        with patch("builtins.print"):
+            port.install(self.base, remove=True)
+        self.assertIn("renderDistance:18", old.read_text())
+        self.assertFalse((self.classic / "config/iris.properties").exists())
+        self.assertFalse((self.c.render_root / ".session").exists())
+
     def test_java_paths_only_for_catalogue(self):
         self.c.install("dungeons", silent)
         with patch.object(self.base, "launcher_env", return_value={"JAVA_TOOL_OPTIONS": self.base.JVM_OPTIONS}), \

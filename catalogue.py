@@ -14,6 +14,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
 import aventures
+import graphismes
 import mondes
 import narrations
 from fiches import FICHES
@@ -74,7 +75,7 @@ CARDS = {
                  "Survie avec des textures plus fines. L’option R1 est aussi disponible sur les profils compatibles.",
                  M+"resourcepack/faithful-32x", "faithful-32x"),
     "staytrue": ("Stay True Updated", "Textures",
-                 "Textures 16× pour les bois, la végétation et les constructions. Portage communautaire de SuwLeBalai, sans shaders.",
+                 "Textures 16× pour les bois, la végétation et les constructions. Portage communautaire de SuwLeBalai. Shaders facultatifs.",
                  "https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448", "stay-true-updated"),
     "mario": ("Super Mario Mash-up", "Textures",
               "Textures du portage Java. Installation automatique sans les musiques du pack. Carte, Legacy4J et Deluxe exclus.",
@@ -85,7 +86,7 @@ CARDS = {
               M+"datapack/tales-of-silta/version/ToS-2.2-for26.3", "tales-of-silta"),
 }
 BLOCKED = {
-    "mario-deluxe": ("Mario Mash Up Deluxe", "La bêta 2 pour 26.3 inclut Sodium et Iris, incompatibles avec Couchcraft, et Controlify.", M+"modpack/super-mario-mash-up-pack-deluxe"),
+    "mario-deluxe": ("Mario Mash Up Deluxe", "La bêta 2 pour 26.3 inclut Controlify et ses propres versions de Sodium et Iris, incompatibles avec ce port.", M+"modpack/super-mario-mash-up-pack-deluxe"),
     "mario-world": ("Super Mario World", "Le monde Legacy Worlds ne cible pas Java 26.3. La carte séparée sur CurseForge vise la 1.21.1.", M+"resourcepack/legacy-worlds"),
     "creative": ("Creative Co-Operation", "La campagne exige une autre configuration de jeu en 1.21.1.", "https://www.minecraftmaps.com/52252-creative-co-operation"),
     "cobblemon": ("Cobblemon", "Aucune version Fabric 26.3 vérifiée.", M+"mod/cobblemon"),
@@ -160,7 +161,7 @@ def resolve(artifacts, roots):
             raise ValueError(f"Dépendance inconnue ou cyclique · {key}")
         visiting.add(key)
         spec = artifacts[key]
-        if spec.get("mod_id") in {"sodium", "iris", "controlify", "couchcraft"}:
+        if spec.get("mod_id") in {"sodium", "iris", "controlify", "couchcraft", "couchcraft_omega"}:
             raise ValueError(f"Conflit avec Couchcraft · {key}")
         if Path(spec["file"]).name != spec["file"] or spec["file"] in ("", ".", ".."):
             raise ValueError("Nom de fichier invalide.")
@@ -227,15 +228,6 @@ def ensure_link(link, target):
         raise ValueError(f"Dossier déjà utilisé · {link}")
 
 
-def profile_options(path, packs, atomic):
-    if path.is_symlink():
-        raise ValueError("Lien options.txt inattendu.")
-    old = path.read_text() if path.is_file() else "version:5023\n"
-    lines = [s for s in old.splitlines() if s.split(":", 1)[0] not in ("fullscreen", "resourcePacks")]
-    lines += ["fullscreen:true", "resourcePacks:" + json.dumps(["vanilla", *["file/"+p for p in packs]])]
-    atomic(path, ("\n".join(lines)+"\n").encode())
-
-
 def switch(folder, link, name):
     """Un seul remplacement atomique publie une version complète du profil."""
     with TemporaryDirectory(dir=folder) as temp:
@@ -266,6 +258,8 @@ class Catalogue:
         if data["loader"] != "fabric" or data["minecraft"] != base.VERSION or base.VERSION != MC:
             raise ValueError("Le catalogue exige Minecraft Java 26.3 avec Fabric.")
         self.files = data["artifacts"]
+        self.render_files = data["graphics"]
+        self.render_root = directory(self.folder / "graphismes")
 
     def profile(self, key):
         if key not in CARDS or key == "classic":
@@ -377,9 +371,155 @@ class Catalogue:
             raise ValueError("Manifeste incompatible.")
         return bundle, state
 
+    def _render_path(self, key):
+        if key not in CARDS:
+            raise ValueError("Profil inconnu.")
+        return self.render_root / (key + ".json")
+
+    def default_graphics(self, key):
+        return graphismes.defaults(key)
+
+    def graphics_choices(self, key):
+        return graphismes.choices(key)
+
+    def graphics(self, key):
+        path = self._render_path(key)
+        if path.is_symlink():
+            raise ValueError("Lien de réglages inattendu.")
+        if path.is_file():
+            values = json.loads(path.read_text())
+            graphismes.validate(key, values)
+            return values
+        values = self.default_graphics(key)
+        # Reprendre le raccourci R1 des profils créés avant le menu Graphismes.
+        if key != "classic" and "faithful" in self.state(key)[1]["extras"]:
+            values["texture"] = "faithful"
+        return values
+
+    def _render_assets(self, key, values, progress=None):
+        """Un cache commun, jamais chargé directement par le jeu."""
+        names = []
+        if values["engine"] == "omega":
+            names.extend(["fabric-api", *graphismes.RENDER_MODS])
+        if values["shader"] != "off":
+            names.append(graphismes.SHADER)
+        if values["texture"] in graphismes.TEXTURES:
+            names.append(graphismes.TEXTURES[values["texture"]])
+        if not names:
+            return {}
+        cache = directory(self.render_root / "cache")
+        bundle = self.state(key)[0] if key != "classic" else None
+        assets = {}
+        for i, name in enumerate(names, 1):
+            spec = self.render_files[name] if name in self.render_files else self.files[name]
+            filename = spec["file"]
+            if Path(filename).name != filename or filename in ("", ".", ".."):
+                raise ValueError("Nom de composant graphique incorrect.")
+            if progress:
+                progress(f"{i}/{len(names)}  ·  {filename}")
+            sub = "mods" if filename.endswith(".jar") else "resourcepacks"
+            target = cache / filename
+            if bundle and (bundle / sub / filename).is_file():
+                target = bundle / sub / filename
+            try:
+                validate_file(target, spec)
+            except ValueError as error:
+                if target.parent != cache or target.is_symlink():
+                    raise
+                if progress is None:
+                    raise ValueError(f"{filename} à réparer. Ouvre Graphismes puis valide de nouveau.") from error
+                with TemporaryDirectory(dir=cache) as tmp:
+                    staged = Path(tmp) / filename
+                    fetch(spec, staged)
+                    validate_file(staged, spec)
+                    graphismes.check_asset(name, staged, spec)
+                    staged.replace(target)
+            assets[name] = (target, spec)
+        return assets
+
+    def set_graphics(self, key, values, progress):
+        path = self._render_path(key)
+        if path.is_symlink():
+            raise ValueError("Lien de réglages inattendu.")
+        if key != "classic":
+            self.state(key)
+        graphismes.validate(key, values)
+        # Ne publier les préférences qu'après vérification du dernier téléchargement.
+        self._render_assets(key, values, progress)
+        self.base.write_atomic(path, json_bytes(values))
+        return "Graphismes enregistrés. Lance le profil avec A."
+
+    def _render_session(self, key, game, session, values, packs):
+        """Une seule pile de rendu par session, y compris pour le jeu classique."""
+        classic = key == "classic"
+        omega = values["engine"] == "omega"
+        assets = self._render_assets(key, values)
+        if omega and classic:
+            for source in graphismes.personal_mods(game / "mods"):
+                target = session / "mods" / source.name
+                if target.name in (s["file"] for _, s in assets.values()):
+                    raise ValueError(f"Nom de mod réservé · {target.name}")
+                shutil.copyfile(source, target)
+        for name, (source, spec) in assets.items():
+            filename = spec["file"]
+            if name in graphismes.TEXTURES.values():
+                folder = directory((game if classic else session) / "resourcepacks")
+                packs = [filename]
+            elif name == graphismes.SHADER:
+                folder = directory(game / "shaderpacks")
+            else:
+                folder = session / "mods"
+            target = folder / filename
+            if not os.path.lexists(target):
+                self.base.write_atomic(target, source.read_bytes())
+            validate_file(target, spec)
+
+        if values["texture"] == "vanilla":
+            packs = []
+        if not omega and not classic:
+            shutil.copyfile(self.storage / "mods" / self.base.MOD, session / "mods" / self.base.MOD)
+        if not classic or omega:
+            lan = self.storage / "mods" / self.base.LAN_MOD
+            if lan.is_file() and not lan.with_suffix(".jar.disabled").exists():
+                if checksum(lan) != self.base.ASSETS["lan"][2]:
+                    raise ValueError("Extension LAN inattendue dans le profil classique.")
+                shutil.copyfile(lan, session / "mods" / lan.name)
+        graphismes.apply(game, self.render_root / (key + ".origine.json"), values,
+                         packs, self.base.write_atomic, classic=classic)
+
+    def prepare_classic(self, values):
+        if values["engine"] == "classic":
+            self._render_session("classic", self.storage, None, values, None)
+            self._clear_classic_session()
+            return
+        previous = managed_pointer(self.render_root, ".session", ".jeu-")
+        with TemporaryDirectory(dir=self.render_root) as tmp:
+            session = directory(Path(tmp) / (".jeu-" + uuid4().hex))
+            directory(session / "mods")
+            self._render_session("classic", self.storage, session, values, None)
+            (session / "manifest.json").write_bytes(json_bytes(values))
+            session.rename(self.render_root / session.name)
+            switch(self.render_root, ".session", session.name)
+        if previous:
+            shutil.rmtree(previous)
+
+    def _clear_classic_session(self):
+        previous = managed_pointer(self.render_root, ".session", ".jeu-")
+        if previous:
+            (self.render_root / ".session").unlink()
+            shutil.rmtree(previous)
+
+    def restore_classic(self):
+        graphismes.apply(self.storage, self.render_root / "classic.origine.json",
+                         self.default_graphics("classic"), None, self.base.write_atomic, classic=True)
+        self._clear_classic_session()
+
     def extras(self, key):
         _, state = self.state(key)
-        return {k: k in state["extras"] for k in option_keys(key)}
+        flags = {k: k in state["extras"] for k in option_keys(key)}
+        if "faithful" in flags:
+            flags["faithful"] = self.graphics(key)["texture"] == "faithful"
+        return flags
 
     def toggle(self, key, option, progress):
         options = self.extras(key)
@@ -389,8 +529,11 @@ class Catalogue:
         for name, spec in self.plan(key, state["extras"]).items():
             if state["versions"].get(name) != spec.get("version_id", spec.get("version")):
                 raise ValueError("Mets à jour le profil avant de modifier son apparence.")
-        options[option] = not options[option]
-        self._publish(key, sorted(k for k in options if options[k]), progress, False)
+        if option == "faithful":
+            values = self.graphics(key)
+            values["texture"] = "vanilla" if options[option] else "faithful"
+            return self.set_graphics(key, values, progress)
+        self._publish(key, sorted(set(state["extras"]) ^ {option}), progress, False)
         return "Apparence modifiée. Les changements seront visibles au prochain lancement."
 
     def install(self, key, progress):
@@ -402,6 +545,7 @@ class Catalogue:
     def update(self, key, progress):
         _, state = self.state(key)
         self._publish(key, state["extras"], progress, True)
+        self._render_assets(key, self.graphics(key), progress)
         return "Profil vérifié et remis à la version du catalogue. Sauvegarde conservée."
 
     def uninstall(self, key, progress):
@@ -591,12 +735,14 @@ class Catalogue:
                 if not os.path.lexists(dest):
                     self.base.write_atomic(dest, (bundle / "skins" / (skin+".png")).read_bytes())
 
-    def prepare(self, key, nickname):
+    def prepare(self, key, nickname, values=None):
         """Une copie de travail isole les téléchargements automatiques de CLauncher."""
         bundle, state = self.state(key)
         game = self._layout(key)
         base = self.base
         base.mod_version(self.storage / "mods" / base.MOD)
+        if values is None:
+            values = self.graphics(key)
         previous = managed_pointer(game, ".session", ".jeu-")
         plan = self.plan(key, state["extras"])
         for name, spec in plan.items():
@@ -618,13 +764,6 @@ class Catalogue:
                     if f"{sub}/{asset.name}" not in state["files"]:
                         raise ValueError(f"Contenu inconnu · {asset.name}")
                     shutil.copyfile(asset, session / sub / asset.name)
-            mods = session / "mods"
-            shutil.copyfile(self.storage / "mods" / base.MOD, mods / base.MOD)
-            lan = self.storage / "mods" / base.LAN_MOD
-            if lan.is_file() and not lan.with_suffix(".jar.disabled").exists():
-                if checksum(lan) != base.ASSETS["lan"][2]:
-                    raise ValueError("Extension LAN inattendue dans le profil classique.")
-                shutil.copyfile(lan, mods / base.LAN_MOD)
             (session / "manifest.json").write_bytes(json_bytes(state))
             for name in ("couchcraft.json", "couchcraft-profiles.json"):
                 src = self.storage / "config" / name
@@ -633,7 +772,7 @@ class Catalogue:
                     base.write_atomic(dest, src.read_bytes())
             if "customskinloader" in plan:
                 self._skins(game, bundle, nickname)
-            profile_options(game / "options.txt", state["packs"], base.write_atomic)
+            self._render_session(key, game, session, values, state["packs"])
             session.rename(game / session.name)
             switch(game, ".session", session.name)
         if previous:

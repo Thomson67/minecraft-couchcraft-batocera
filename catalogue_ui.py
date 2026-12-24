@@ -20,10 +20,84 @@ KEYS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right",
         "Return": "activate", "KP_Enter": "activate", "Escape": "back",
         "Page_Up": "page_up", "Page_Down": "page_down", "F5": "update", "Delete": "uninstall",
         "F3": "guide", "F4": "filter", "Tab": "filter",
-        "F1": "skins", "F2": "faithful"}
+        "F1": "skins", "F2": "faithful", "F6": "graphics"}
 # EmulationStation nomme le bouton du bas « b » et celui de droite « a ».
 PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "uninstall", "toggle": "filter",
-       "pageup": "skins", "pagedown": "faithful"}
+       "pageup": "skins", "pagedown": "faithful", "l3": "graphics", "r3": "graphics"}
+
+
+GRAPHICS = {
+    "engine": ("Moteur", "Couchcraft classique conserve le rendu habituel. Omega permet les shaders et Vulkan. "
+               "Revenir au moteur classique désactive les shaders."),
+    "shader": ("Shaders Complementary", "Reimagined garde le style de Minecraft. Unbound privilégie un rendu réaliste. "
+               "Le style choisi s’applique à toutes les vues et active Omega."),
+    "quality": ("Qualité des shaders", "Ce réglage s’applique si les shaders sont actifs. "
+                "À quatre, commence en qualité moyenne et baisse-la si le jeu ralentit."),
+    "texture": ("Textures", "Choisis l’apparence des blocs indépendamment des shaders. "
+                "Quand il est proposé sur la fiche, le raccourci R1 modifie aussi ce choix."),
+    "distance": ("Distance de rendu", "Plus la distance augmente, plus le jeu doit afficher de terrain par joueur. "
+                 "Essaie 8 à 12 chunks pour gagner en fluidité."),
+    "backend": ("API graphique", "Vulkan active Omega. En cas d’écran noir, reviens ici et essaie OpenGL. "
+                "Les performances dépendent du pilote et de la session d’affichage."),
+}
+
+
+def graphics_summary(manager, key):
+    values = manager.graphics(key)
+    if values == manager.default_graphics(key):
+        return ""
+    choices = {k: dict(v) for k, v in manager.graphics_choices(key).items()}
+    fields = ["engine"]
+    if values["shader"] != "off":
+        fields.extend(("shader", "quality"))
+    fields.extend(k for k in ("texture", "distance", "backend") if values[k] != "default")
+    text = " · ".join(choices[k][values[k]] for k in fields)
+    return text + (" · Expérimental" if values["engine"] == "omega" else "")
+
+
+class GraphicsEdit:
+    """Les modifications restent locales à la fenêtre jusqu’à la validation."""
+    def __init__(self, manager, key):
+        self.choices = {name: dict(options) for name, options in manager.graphics_choices(key).items()}
+        self.defaults = manager.default_graphics(key)
+        try:
+            self.saved = manager.graphics(key)
+            if any(self.saved[name] not in self.choices[name] for name in GRAPHICS):
+                raise ValueError("Choix indisponible")
+        except (OSError, ValueError, TypeError, KeyError):
+            self.saved = None
+        self.values = (self.saved or self.defaults).copy()
+        self.index = 0
+
+    @property
+    def field(self):
+        return tuple(GRAPHICS)[self.index]
+
+    def change(self, field, delta):
+        values = tuple(self.choices[field])
+        if len(values) < 2:
+            return
+        index = values.index(self.values[field])
+        value = values[(index + delta) % len(values)]
+        if (field == "shader" and value != "off") or (field == "backend" and value == "vulkan"):
+            self.values["engine"] = "omega"
+        elif field == "engine" and value == "classic":
+            self.values["shader"] = "off"
+            if self.values["backend"] == "vulkan":
+                self.values["backend"] = "opengl"
+        self.values[field] = value
+
+    def command(self, key):
+        if key in ("back", "graphics"):
+            return "return"
+        if key in ("exit", "activate"):
+            return key
+        if key == "update":
+            self.values = self.defaults.copy()
+        elif key in ("up", "down"):
+            self.index = (self.index + (1 if key == "down" else -1)) % len(GRAPHICS)
+        elif key in ("left", "right"):
+            self.change(self.field, 1 if key == "right" else -1)
 
 
 class Selection:
@@ -79,6 +153,8 @@ class Selection:
             return
         if key in ("guide", "left"):
             return "guide"
+        if key == "graphics" and status in PLAYABLE:
+            return "graphics"
         if key == "back":
             return "exit"
         if key in ("play", "activate") and status in PLAYABLE:
@@ -116,7 +192,8 @@ def configure_pad(pad, codes):
     pad.mouse = False
     pad.captured = True
     for name, code in (("a", codes.BTN_EAST), ("y", codes.BTN_X), ("x", codes.BTN_Y), ("select", codes.BTN_SELECT),
-                       ("pageup", codes.BTN_TL), ("pagedown", codes.BTN_TR)):
+                       ("pageup", codes.BTN_TL), ("pagedown", codes.BTN_TR),
+                       ("l3", getattr(codes, "BTN_THUMBL", 317)), ("r3", getattr(codes, "BTN_THUMBR", 318))):
         button = ("button", code, 1)
         if button not in pad.mapping.values():
             pad.mapping.setdefault(name, button)
@@ -128,6 +205,17 @@ def configure_pad(pad, codes):
                              if (button := pad.mapping.get(name)) and button[0] == "button"
                              and button[1] != hotkey[1]), None)
     pad.held = pad.logical()
+
+
+def pad_actions(pad, now):
+    # Le décodeur du port conserve les clics des sticks dans held mais ne les
+    # renvoie pas parmi les boutons du clavier virtuel. Ignorer une Hotkey partagée.
+    before = pad.held
+    actions = pad.poll(now)
+    if "hotkey" not in pad.held and "hotkey" not in before and not actions:
+        if {"l3", "r3"} & (pad.held - before):
+            return ["graphics"]
+    return [PAD.get(action, action) for action in actions]
 
 
 def poll_pads(helper_path, window, command):
@@ -155,14 +243,14 @@ def poll_pads(helper_path, window, command):
                 print(f"Catalogue · détection manettes · {error}", file=sys.stderr)
         for path, pad in list(devices.items()):
             try:
-                actions = pad.poll(now)
+                actions = pad_actions(pad, now)
             except OSError:
                 devices.pop(path).device.close()
                 seen.discard(path)
                 continue
             if window.is_active():
                 for action in actions:
-                    command(PAD.get(action, action))
+                    command(action)
         return True
 
     return tick, devices
@@ -193,6 +281,11 @@ def stylesheet(unit):
     button.primary {{ font-weight: bold; background-color: #9de7ba; }}
     button.primary label {{ color: #11332a; }}
     button.primary:hover {{ background-color: #bcffcd; }}
+    .setting {{ border-radius: 9px; border: 2px solid transparent; padding: {unit//3}px; }}
+    .setting.selected {{ background-color: #204e46; border-color: #9de7ba; }}
+    button.option {{ background-color: transparent; padding: {unit//3}px; }}
+    button.option:hover {{ background-color: #294549; border-color: transparent; }}
+    button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
     button:disabled {{ opacity: 0.6; }}
     """.encode()
 
@@ -211,6 +304,7 @@ def run(manager, helper_path, prepare=None):
 
     menu = Selection(manager.entries())
     guide = None
+    edit = None
     result = None
     closing = False
     window = Gtk.Window(title="Minecraft · Bibliothèque")
@@ -260,11 +354,14 @@ def run(manager, helper_path, prepare=None):
     window.add(root)
     header = box()
     root.pack_start(header, False, False, 0)
-    header.pack_start(label("Minecraft", "title"), False, False, 0)
+    masthead = label("Minecraft", "title")
+    header.pack_start(masthead, False, False, 0)
     header.pack_start(label("Fabric   ·   Couchcraft", "accent"), False, False, 0)
     counter = label("", "muted")
     help_button = button("←  Guide    F3", "guide")
     header.pack_end(help_button, False, False, 0)
+    graphics_button = button("L3 / R3  Graphismes    F6", "graphics")
+    header.pack_end(graphics_button, False, False, 0)
     header.pack_end(counter, False, False, 0)
     filters = box(spacing=unit // 2)
     root.pack_start(filters, False, False, 0)
@@ -312,6 +409,45 @@ def run(manager, helper_path, prepare=None):
     remove = button("Y  Retirer", "uninstall")
     for action in (primary, update, remove):
         buttons.pack_start(action, False, False, 0)
+
+    # Page dédiée pour que les six réglages restent visibles sur un écran 720p.
+    editor = box()
+    root.pack_start(editor, True, True, 0)
+    controls = box(True, unit // 3)
+    controls.set_size_request(int(screen.width * .55), -1)
+    controls.get_style_context().add_class("panel")
+    editor.pack_start(controls, False, False, 0)
+    controls.pack_start(label("PARAMÈTRES DU PROFIL", "accent"), False, False, 0)
+    fields = {}
+    for index, (field, (name, _)) in enumerate(GRAPHICS.items()):
+        row = box(spacing=unit // 3)
+        row.get_style_context().add_class("setting")
+        caption = label(name)
+        arrow_left = button("‹", f"option:{index}:left", "arrow")
+        arrow_right = button("›", f"option:{index}:right", "arrow")
+        value = button("", f"option:{index}:right", "option")
+        value.set_size_request(int(screen.width * .22), -1)
+        row.pack_start(caption, True, True, unit // 2)
+        for control in (arrow_left, value, arrow_right):
+            row.pack_start(control, False, False, 0)
+        fields[field] = (row, value, arrow_left, arrow_right)
+        controls.pack_start(row, True, True, 0)
+    summary = box(True)
+    summary.get_style_context().add_class("panel")
+    editor.pack_start(summary, True, True, 0)
+    profile_name = label(style="name", wrap=True)
+    field_title = label(style="accent", wrap=True)
+    field_help = label(wrap=True)
+    experiment = label("Omega est expérimental. Les réglages sont communs aux quatre vues. "
+                       "Le rendu à quatre reste à tester.", "warning", True)
+    for widget in (profile_name, Gtk.Separator(), field_title, field_help, experiment):
+        summary.pack_start(widget, False, False, 0)
+    summary.pack_end(button("A   Appliquer", "activate", "primary"), False, False, 0)
+    summary.pack_end(button("X   Valeurs par défaut    F5", "update"), False, False, 0)
+    # Ne pas additionner les hauteurs des deux pages au premier affichage.
+    editor.show_all()
+    editor.hide()
+    editor.set_no_show_all(True)
 
     footer = box()
     root.pack_start(footer, False, False, 0)
@@ -365,7 +501,7 @@ def run(manager, helper_path, prepare=None):
 
     def page_progress(adj):
         limit = adj.get_upper() - adj.get_page_size()
-        page_hint.set_visible(limit > 1)
+        page_hint.set_visible(edit is None and limit > 1)
         page_hint.set_text("Suite  →" if adj.get_value() < limit - 1 else
                            "←  Début" if guide is not None else "Début  →")
 
@@ -396,9 +532,49 @@ def run(manager, helper_path, prepare=None):
         back.set_label("B  Retour")
         feedback("↑ ↓ Rubrique     ← → Lire     B / Échap Retour à la bibliothèque")
 
+    def show_graphics(form):
+        nonlocal edit
+        edit = form
+        menu.busy = False
+        for widget in (body, filters, spinner, page_hint, help_button, graphics_button):
+            widget.hide()
+        spinner.stop()
+        editor.show()
+        masthead.set_text("Améliorations graphiques")
+        profile_name.set_text(menu.item["title"])
+        back.set_sensitive(True)
+        back.set_label("B  Annuler")
+        refresh_graphics()
+
+    def refresh_graphics():
+        for name, (row, value, previous, following) in fields.items():
+            options_list = edit.choices[name]
+            style = row.get_style_context()
+            (style.add_class if name == edit.field else style.remove_class)("selected")
+            value.set_label(options_list[edit.values[name]])
+            # Un clic sur la valeur fixe affiche tout de même la raison du verrouillage.
+            for control in (previous, following):
+                control.set_sensitive(len(options_list) > 1)
+        name, tip = GRAPHICS[edit.field]
+        if len(edit.choices[edit.field]) == 1:
+            tip = ("Ce profil impose ses propres textures." if edit.field == "texture" else
+                   "Ce réglage est imposé pour conserver la compatibilité avec cette aventure.")
+        field_title.set_text(name)
+        field_help.set_text(tip)
+        experiment.set_visible(edit.values["engine"] == "omega")
+        counter.set_text("Non appliqué" if edit.values != edit.saved else "Réglages actuels")
+        feedback("Réglages illisibles. Vérifie les valeurs proposées puis applique-les." if edit.saved is None else
+                 "↑ ↓ Choisir     ← → Modifier     A / Entrée Appliquer     X / F5 Réinitialiser     B / Échap Annuler")
+
     def refresh(notice=""):
         current = guide or menu
         item = current.item
+        editor.hide()
+        body.show()
+        masthead.set_text("Minecraft")
+        graphics_button.set_visible(guide is None and item.get("status") in PLAYABLE)
+        graphics_button.set_sensitive(not menu.busy and not menu.confirm)
+        help_button.show()
         for index, row in enumerate(rows):
             style = row.get_style_context()
             (style.add_class if index == current.index else style.remove_class)("selected")
@@ -438,6 +614,11 @@ def run(manager, helper_path, prepare=None):
         if not menu.busy:
             try:
                 menu.extras = manager.extras(item["id"]) if status == "installed" else {}
+                if status in PLAYABLE:
+                    summary_text = graphics_summary(manager, item["id"])
+                    if summary_text:
+                        verification.set_text(summary_text if status == "classic" else
+                                              summary_text + "\n" + card.validation)
             except (OSError, ValueError, KeyError) as error:
                 menu.extras = {}
                 notice = notice or f"Options indisponibles · {error}"
@@ -487,15 +668,20 @@ def run(manager, helper_path, prepare=None):
         result, closing = selected, True
         Gtk.main_quit()
 
-    def work(action, selected):
+    def work(action, selected, values):
         def progress(text):
             GLib.idle_add(feedback, str(text))
         try:
+            if action == "graphics":
+                GLib.idle_add(show_graphics, GraphicsEdit(manager, selected))
+                return
             if action == "play":
                 prepare(selected)
                 GLib.idle_add(close_menu, selected)
                 return
-            if action in EXTRAS:
+            if action == "set_graphics":
+                text = manager.set_graphics(selected, values, progress)
+            elif action in EXTRAS:
                 text = manager.toggle(selected, action, progress)
             else:
                 text = getattr(manager, action)(selected, progress)
@@ -508,10 +694,10 @@ def run(manager, helper_path, prepare=None):
             text = f"{text} · Actualisation impossible · {error}"
         GLib.idle_add(finished, selected, str(text), entries)
 
-    def start_worker(action):
+    def start_worker(action, values=None):
         menu.busy = True
-        refresh("Préparation du profil…")
-        threading.Thread(target=work, args=(action, menu.item["id"])).start()
+        refresh("Réglages graphiques…" if action in ("graphics", "set_graphics") else "Préparation du profil…")
+        threading.Thread(target=work, args=(action, menu.item["id"], values)).start()
 
     def import_detected(cancel, error):
         # Une annulation ou une nouvelle attente peut précéder ce rappel GTK.
@@ -531,8 +717,24 @@ def run(manager, helper_path, prepare=None):
             adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if forward else -1))
 
     def dispatch(key):
-        nonlocal guide
+        nonlocal guide, edit
         if closing or menu.busy:
+            return
+        if edit:
+            if key.startswith("option:"):
+                _, index, key = key.split(":")
+                edit.index = int(index)
+            action = edit.command(key)
+            if action == "return":
+                edit = None
+                refresh()
+            elif action == "exit":
+                close_menu(None)
+            elif action == "activate":
+                values, edit = edit.values.copy(), None
+                start_worker("set_graphics", values)
+            else:
+                refresh_graphics()
             return
         if guide:
             action = guide.command(key)

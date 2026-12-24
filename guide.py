@@ -82,7 +82,8 @@ def basics(base):
               "Un datapack ajoute des règles ou des objectifs. Un pack de textures seul ne fournit pas de campagne."),
              ("Versions à conserver", f"Utilise Minecraft Java {MC}, Fabric Loader 0.19.5 ou supérieur et Couchcraft 0.2.x. "
               "Garde Fabric dans CLauncher. Décoche Performance Mods pour éviter des téléchargements inutiles. "
-              "Sodium et Iris sont désactivés pour Couchcraft. Évite un second gestionnaire de manettes."),
+              "Couchcraft classique désactive Sodium et Iris. Pour les shaders, choisis Omega dans Graphismes. "
+              "Évite un second gestionnaire de manettes."),
              ("Avant de modifier un monde", "Pour les nouveaux biomes, dimensions et structures, commence de préférence un monde neuf. "
               "Ne recharge pas un monde avec des mods essentiels manquants. Fais une copie du dossier du monde avant de changer de version."),
              ("Pour chaque mod", "Les rubriques qui suivent les conseils généraux indiquent les fichiers prévus, "
@@ -111,10 +112,31 @@ def basics(base):
              ("Ton skin", f"Place un PNG de 64 × 64 pixels dans {FILES}/skins/ avec le pseudo exact, majuscules comprises. "
               "Par exemple, pour Thomson, utilise Thomson.png. Pour J2, reprends le nom du profil invité. "
               "Si le pseudo change, adapte le nom du fichier sur chaque PC."),
-             ("Stay True Updated", "Dans le catalogue, choisis sa fiche pour jouer avec les textures 16× dans un profil séparé. "
-              "Complementary passe par Iris sous Fabric. Couchcraft ne prend pas en charge ce moteur de shaders."),
-             ("Packs distincts", "L’option Faithful reste masquée pour Stay True Updated, Mario, Anaglyph, Silta, Rule Zero et City of the Dead. "
-              "Le profil classique gère ses packs depuis les options du jeu.")),
+             ("Textures du monde", "Choisis Vanilla, Faithful 32x ou Stay True Updated dans Graphismes. "
+              "R1, quand il est disponible, remplace le choix actuel par Faithful. Un deuxième appui revient à Vanilla. "
+              "Sur Minecraft classique, « Packs du jeu » te laisse gérer les packs depuis le jeu."),
+             ("Ressources du profil", "Mario, Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources "
+              "pour éviter de masquer les éléments de l’aventure.")),
+        page("graphics", "Améliorations graphiques", "Contenus",
+             ("Choisir un profil", "Sur Minecraft classique ou une fiche installée, clique sur Graphismes ou appuie sur "
+              "L3, R3 ou F6. Si un clic de stick sert de Hotkey, utilise l’autre. Haut et bas changent de ligne. "
+              "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
+             ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "
+              "Le choix active Couchcraft Omega Iris. Essaie d’abord la qualité moyenne, 12 chunks et OpenGL. "
+              "A / croix ou Entrée télécharge et vérifie les fichiers. Appuie de nouveau sur A pour ouvrir CLauncher. "
+              "Laisse Fabric et 26.3 sélectionnés. Une fois J1 dans le monde, les invités appuient chacun sur Start."),
+             ("Limites", "Les quatre vues partagent les mêmes réglages. La limite de joueurs de la fiche reste valable. "
+              "Rule Zero garde les shaders désactivés. Le rendu Omega est expérimental. Les mods personnels du jeu classique "
+              "peuvent aussi changer le résultat. Évite d’ajouter toi-même Iris, Sodium ou une deuxième version de Couchcraft."),
+             ("En cas de ralentissements", "Essaie 8 chunks et la qualité faible, puis désactive les shaders si nécessaire. "
+              "Vulkan est une préférence qui active Omega. Le pilote et le jeu déterminent le rendu disponible. "
+              "Sur un autre PC du LAN, règle les graphismes séparément."),
+             ("Revenir en arrière", "Jeu fermé, rouvre la même fiche puis Graphismes. X / carré ou F5 rétablit les valeurs "
+              "par défaut du profil. Valide avec A ou Entrée puis relance. Les mondes restent en place. "
+              "Sur la fiche principale, X / F5 sert à mettre à jour le profil."),
+             ("Fichiers utilisés", "Les versions de Darknior associent Couchcraft Omega lab.3, Iris lab.2 et Sodium lab.2. "
+              "Iris affiche ComplementaryUnbound r5.10.1 pour les deux styles. Le lanceur change le réglage de style "
+              "dans le fichier voisin du ZIP. Il réapplique tes choix au lancement du profil.")),
         page("storage", "Mondes et fichiers", "Maintenance",
              ("Jeu classique", f"Dans {FILES}/, saves/ contient les mondes, mods/ les JAR et resourcepacks/ les packs de ressources. "
               "Pour un datapack manuel, utilise saves/<monde>/datapacks/. Ferme le jeu avant toute copie."),
@@ -189,7 +211,8 @@ def profile_page(manager, row):
     version = plan[main]["version"] if main else ""
     suffix = "  ·  " + version if version and len(version) <= 24 else ""
     sections.append(("Fichiers et dépendances" + suffix, "\n".join(files)))
-    sections.append(("Options après installation", "  ·  ".join(OPTIONS[o] for o in option_keys(key))))
+    options = [OPTIONS[o] for o in option_keys(key)] + ["L3, R3 ou F6 pour les graphismes"]
+    sections.append(("Options après installation", "  ·  ".join(options)))
     sections.append(("Mondes de ce profil", f"{FILES}/catalogue/profils/{key}/saves/"))
     if row["url"]:
         sections.append(("Page du projet", row["url"]))

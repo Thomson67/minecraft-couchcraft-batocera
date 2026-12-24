@@ -99,14 +99,14 @@ DETAILS = {
     "faithful": (
         "Crée un monde pour essayer les textures. Pour les utiliser dans une aventure déjà "
         "installée, active l’option Faithful sur sa fiche si elle est proposée.",
-        "Le lanceur réactive le pack au démarrage de ce profil. L’option est indisponible sur "
-        "Stay True Updated, Anaglyph, Mario, Silta, Rule Zero et City of the Dead.",
+        "Faithful est le choix initial de ce profil. Dans Graphismes, tu peux aussi le sélectionner "
+        "sur les fiches qui permettent de changer de pack.",
     ),
     "staytrue": (
         "Choisis Installer puis crée un monde dans ce profil. Les textures de bois, de feuillage et de blocs "
         "s’appliquent à toutes les vues locales. En LAN, installe le pack sur chaque PC qui doit en profiter.",
         "Portage communautaire de SuwLeBalai. Minecraft 26.3 reconnaît le pack mais ignore sept noms de textures de blocs "
-        "contenant des espaces. Aucun shader ni mod de textures connectées ajouté. Le rendu à quatre reste à tester.",
+        "contenant des espaces. Les shaders sont facultatifs dans Graphismes. Le port n’ajoute aucun mod de textures connectées.",
     ),
     "mario": (
         "Crée un monde dans Solo pour voir les textures du portage. La partie conserve les "

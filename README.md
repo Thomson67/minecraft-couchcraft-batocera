@@ -34,11 +34,41 @@ Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre
 | Jouer si le profil est prêt | Start / Options | Entrée |
 | Activer ou retirer les skins locaux | LB / L1 | F1 |
 | Activer ou retirer Faithful 32x | RB / R1 | F2 |
+| Ouvrir les graphismes | Clic sur L3 ou R3 | F6 |
+| Revenir aux valeurs par défaut dans Graphismes | X / carré puis A / croix | F5 puis Entrée |
 | Vérifier et mettre à jour le profil | X / carré | F5 |
 | Retirer les extensions du profil | Y / triangle | Suppr |
 | Annuler ou quitter | B / rond | Échap |
 
 Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classique prend le relais. Les profils ne se cumulent pas. Les options d’apparence sont proposées individuellement après installation. Faithful reste désactivé sur les profils qui imposent leurs propres textures.
+
+### Graphismes en écran partagé
+
+Sur **Minecraft classique** ou une fiche installée, ouvre **Graphismes** avec **L3**, **R3** ou **F6**. Si un clic de stick sert de Hotkey, utilise l’autre. Chaque fiche mémorise ses réglages. Les quatre vues utilisent le même rendu. La limite de joueurs de chaque aventure reste valable.
+
+1. Choisis un réglage avec **Haut / Bas** et change sa valeur avec **Gauche / Droite**. Pour un premier essai à quatre, sélectionne **Reimagined**, **Moyenne**, **12 chunks** et **OpenGL**.
+2. Appuie sur **A / croix** ou **Entrée** pour télécharger et vérifier les composants. **B / rond** ou **Échap** annule les changements en cours. Une erreur de téléchargement conserve la sélection précédente.
+3. De retour sur la fiche, appuie sur **A** puis sur **Start** dans CLauncher. Garde **26.3** et **Fabric**. Une fois le monde chargé par J1, chaque invité appuie sur **Start**. Pour réduire la charge, essaie 8 chunks, la qualité faible ou Omega sans shaders.
+4. Pour revenir aux réglages initiaux, ferme le jeu, rouvre **Graphismes** sur la même fiche et appuie sur **X / carré** ou **F5**, puis **A**. Relance le profil. Sur la fiche principale, X / F5 sert toujours à la mise à jour.
+
+| Réglage | Choix et limites |
+| --- | --- |
+| Moteur | Couchcraft classique par défaut. Couchcraft Omega Iris expérimental avec ou sans shaders. |
+| Shaders | Désactivés, Reimagined ou Unbound. Choisir un style active Omega. Rule Zero garde les shaders désactivés. |
+| Qualité | Faible, Moyenne, Haute, Ultra. S’applique aux shaders uniquement. |
+| Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » laisse le jeu classique gérer tes packs. Mario, Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources. |
+| Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
+| API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
+
+Le mode Omega reprend les versions de [Darknior](https://github.com/Darknior/Bato-Minecraft/tree/v0.3.5) pour [CouchcraftOmegaIris lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0), [Iris lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0) et [Sodium lab.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.2.0). Le port charge ces trois JAR avec Fabric API dans le dossier de la session. Le JAR original de Couchcraft reste en place. Dans Minecraft classique, les autres JAR personnels sont repris dans cette session et peuvent affecter la compatibilité. Évite de cumuler les moteurs ou les mods de manette.
+
+Les deux styles utilisent le même [ZIP officiel Complementary Unbound r5.10.1](https://modrinth.com/shader/complementary-unbound/version/6R8q1g3h). Le menu Iris affichera donc ce nom même en mode Reimagined. Le port définit `SHADER_STYLE` et les options de qualité dans le fichier `.zip.txt` adjacent. Les choix explicites du lanceur sont réappliqués au lancement.
+
+Les téléchargements vérifiés et les choix par fiche se trouvent dans `/userdata/saves/minecraft/catalogue/graphismes/`. Les fichiers `*.origine.json` mémorisent les réglages à restaurer. Garde-les en place. Pour réparer le cache, ouvre **Graphismes** et valide à nouveau. Si le jeu reste noir après un changement, essaie OpenGL ou réinitialise les graphismes. Depuis SSH, jeu fermé, tu peux aussi exécuter la commande suivante en remplaçant `classic` par l’identifiant du profil concerné.
+
+```sh
+python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py graphismes classic --defaut
+```
 
 ### Guide intégré
 
@@ -83,13 +113,13 @@ Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la dur
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
 | [Skins locaux](https://modrinth.com/mod/customskinloader) | Deux skins et prise en charge des PNG par pseudo. |
 | [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) | Textures plus détaillées en survie. |
-| [Stay True Updated 26.3 v2](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) | Portage communautaire de SuwLeBalai. Profil distinct avec textures 16×, sans shaders. Les textures connectées restent à tester. |
+| [Stay True Updated 26.3 v2](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) | Portage communautaire de SuwLeBalai. Textures 16× et shaders facultatifs. Les textures connectées restent à tester. |
 | [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | Visuels du portage Java. Crée un monde pour découvrir les textures. Carte et skins Mario exclus. |
 | [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
 
 Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
 
-**Stay True Updated** s’installe depuis sa fiche. Ouvre un monde dans ce profil pour essayer les couleurs, la végétation et les variations de blocs. Le pack est reconnu par Java 26.3. Sept fichiers de textures de blocs dont les noms contiennent des espaces sont ignorés. Le lanceur n’ajoute ni OptiFine ni Continuity. [Complementary](https://www.complementary.dev/shaders/) utilise normalement Iris sous Fabric. [Couchcraft](https://github.com/zortos293/Couchcraft) ne prend en charge ni Iris ni Sodium.
+**Stay True Updated** s’installe depuis sa fiche. Ouvre un monde dans ce profil pour essayer les couleurs, la végétation et les variations de blocs. Le pack est reconnu par Java 26.3. Sept fichiers de textures de blocs dont les noms contiennent des espaces sont ignorés. Le lanceur n’ajoute ni OptiFine ni Continuity. Dans **Graphismes**, tu peux utiliser le même pack sur les autres fiches compatibles et activer [Complementary](https://www.complementary.dev/shaders/) avec Omega.
 
 Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fichier de skin 64 × 64 et le nom du profil Minecraft, par exemple `Player2.png`. Au lancement, les exemplaires de [l’armure d’Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) (MIT) et de [Corbin, ingénieur](https://github.com/MelanieMeier/minecraft-wardrobe) (CC0) complètent les fichiers absents pour l’hôte et le premier invité connu. Les licences sont copiées à côté. Après un changement de pseudo ou la création d’un nouvel invité, adapte le nom du PNG. Chaque PC utilise ses propres fichiers.
 
@@ -111,7 +141,7 @@ Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fic
 
 Si tu disposes d’un des ZIP complets, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
 
-Le pack Mario seul ne requiert pas Legacy4J. [Deluxe 26.3 bêta 2](https://modrinth.com/modpack/super-mario-mash-up-pack-deluxe/version/26.3-beta2) embarque Sodium, Iris et Controlify. Couchcraft déclare Sodium et Iris incompatibles. [Legacy Worlds](https://modrinth.com/resourcepack/legacy-worlds) et [la carte séparée](https://www.curseforge.com/minecraft/worlds/super-mario-mash-up-world) ne déclarent pas de version 26.3. Ces fiches restent indisponibles, comme Creative Co-Operation, Dungeons & Crafting, Cobblemon et The Aether. Le port ne rétrograde aucun monde.
+Le pack Mario seul ne requiert pas Legacy4J. [Deluxe 26.3 bêta 2](https://modrinth.com/modpack/super-mario-mash-up-pack-deluxe/version/26.3-beta2) embarque Sodium, Iris et Controlify. Ces versions entrent en conflit avec le rendu du port. [Legacy Worlds](https://modrinth.com/resourcepack/legacy-worlds) et [la carte séparée](https://www.curseforge.com/minecraft/worlds/super-mario-mash-up-world) ne déclarent pas de version 26.3. Ces fiches restent indisponibles, comme Creative Co-Operation, Dungeons & Crafting, Cobblemon et The Aether. Le port ne rétrograde aucun monde.
 
 ### Données, mises à jour et LAN
 
@@ -134,7 +164,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 20 profils automatiques et 2 avec import. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 20 profils automatiques et 2 avec import. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Le menu Graphismes a été essayé sous GTK en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 ---
 
@@ -208,7 +238,7 @@ python3 /userdata/system/minecraft-couchcraft/install-minecraft-couchcraft.py me
 | Manette dans CLauncher | `/userdata/system/minecraft-couchcraft/manette-clauncher.log` |
 | Clavier virtuel | `/userdata/system/minecraft-couchcraft/clavier-virtuel.log` |
 
-Le port désactive Sodium et Iris pour la session Couchcraft. Si les raccourcis manette ne répondent pas, vérifie l’affectation de **Hotkey**, **Start** et **Select** ou **R1** dans EmulationStation.
+Couchcraft classique désactive Sodium et Iris. Le mode Omega du catalogue charge ses versions adaptées. Si les raccourcis manette ne répondent pas, vérifie l’affectation de **Hotkey**, **Start** et **Select** ou **R1** dans EmulationStation.
 
 ## Projets utilisés
 

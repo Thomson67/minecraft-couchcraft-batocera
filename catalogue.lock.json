@@ -402,5 +402,35 @@
       "sha512": "9ab2be3fa77d8bbc74285d5f82116316339c066b8e3ee03707c848bbcd5027c7d1b06b473065641c9a85eded4553348ac7ea1e90f0d8024c0d741d8fc219e74c",
       "requires": []
     }
+  },
+  "graphics": {
+    "couchcraft_omega": {
+      "version": "0.2.0+lab.3",
+      "file": "couchcraft-omega-0.2.0_lab.3.jar",
+      "url": "https://github.com/Darknior/CouchcraftOmegaIris/releases/download/lab-v0.3.0/couchcraft-omega-0.2.0_lab.3.jar",
+      "size": 214295,
+      "sha256": "d7a2e1de6dfc7feccb13883ec0ab24cee06101ac99eb23e1446c50a1b52ffbcc"
+    },
+    "iris": {
+      "version": "1.12.3+mc26.3.lab.2",
+      "file": "iris-1.12.3_mc26.3.lab.2.jar",
+      "url": "https://github.com/Darknior/Iris/releases/download/lab-v0.2.0/iris-1.12.3_mc26.3.lab.2.jar",
+      "size": 3216124,
+      "sha256": "36482e56cbaa7c9bf2735bc2b12c5b6fa4f551e8ccb24cc212de03de31bc9235"
+    },
+    "sodium": {
+      "version": "0.9.4+mc26.3.lab.2",
+      "file": "sodium-fabric-0.9.4_mc26.3.lab.2.jar",
+      "url": "https://github.com/Darknior/Bato-Minecraft/releases/download/v0.2.0/sodium-fabric-0.9.4_mc26.3.lab.2.jar",
+      "size": 1925259,
+      "sha256": "fcd1413a29bce79854001c7e106888ab119f17a684e35b84ab4a01c3435829f8"
+    },
+    "complementary-unbound": {
+      "version": "r5.10.1",
+      "file": "ComplementaryUnbound_r5.10.1.zip",
+      "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip",
+      "size": 567670,
+      "sha512": "a4dd92aad49c96db70c12e5958febb45aea39db9d05705b9e7cab564c3e24c7b41ed39ce900a955747f2505728198b996320117429a26854781ec47264dbad02"
+    }
   }
 }

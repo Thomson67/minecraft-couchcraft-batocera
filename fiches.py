@@ -39,8 +39,8 @@ class Fiche:
 # Nombre de joueurs locaux visé sur un seul écran. Le filtre ne change pas le jeu.
 FICHES = {
     "classic": Fiche("Libre", "Langue du jeu", "Au choix", "Oui en paisible",
-                     "Hôte pris en charge", ecran="Testé par l’auteur", validation="Couchcraft · 4 vues testées par l’auteur sous OpenGL",
-                     preuve="Couchcraft annonce des essais à quatre sous OpenGL. Les mods du profil classique peuvent changer le résultat."),
+                     "Hôte pris en charge", ecran="Testé par l’auteur", validation="Couchcraft classique · 4 vues testées par l’auteur sous OpenGL",
+                     preuve="Omega et les shaders restent à essayer sur ta machine. Les mods du profil classique peuvent changer le résultat."),
     "anaglyph": Fiche("30 à 45 min", "EN, ES, KO", "Intermédiaire", "Oui avec aide",
                       "À deux", 2, 2, recit=True, validation="Carte prévue pour deux rôles distincts",
                       preuve="La carte distribue deux rôles distincts. La vue de l’autre joueur peut révéler des indices."),

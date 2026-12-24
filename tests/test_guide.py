@@ -75,6 +75,13 @@ class GuideTests(unittest.TestCase):
         menu.confirm = "update"
         self.assertIsNone(menu.command("guide"))
 
+    def test_graphics_guide_and_files_installed(self):
+        self.assertTrue({"rendu_options.py", "graphismes.py"} <= set(FILES))
+        guide = self.open("graphics")
+        for name in ("Reimagined", "Unbound", "Omega", "OpenGL", "Vulkan", "F6", "F5", "Rule Zero"):
+            self.assertIn(name, str(guide.item))
+        self.assertIsNone(guide.command("graphics"))
+
     def test_navigation_wraps_and_install_command_matches_readme(self):
         guide = self.open("classic")
         ids = [row["id"] for row in guide.entries]
