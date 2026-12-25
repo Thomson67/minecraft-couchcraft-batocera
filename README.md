@@ -105,7 +105,7 @@ Sur **Minecraft classique** ou une fiche installée, ouvre **Graphismes** avec *
 | Moteur | Couchcraft classique par défaut. Couchcraft Omega Iris expérimental avec ou sans shaders. |
 | Shaders | Désactivés, Reimagined ou Unbound. Choisir un style active Omega. Rule Zero garde les shaders désactivés. |
 | Qualité | Faible, Moyenne, Haute, Ultra. S’applique aux shaders uniquement. |
-| Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » laisse le jeu classique gérer tes packs. Mario, Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources. |
+| Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » laisse le jeu classique gérer tes packs. Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 
@@ -160,14 +160,13 @@ Dans **Imports**, **Rule Zero** nécessite le ZIP original avec sa bande-son et 
 | [Terralith](https://modrinth.com/mod/terralith) | Pars explorer les biomes avec Lithostitched. |
 | [BetterNether](https://modrinth.com/mod/betternether) | Franchis le portail du Nether. WunderLib, WorldWeaver et BCLib sont installés avec le profil. |
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
-| [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | Textures Mario pour les mondes de ce profil. Les règles restent celles de Minecraft. Aucune carte Mario incluse. Choisis tes personnages avec **L1 / F1** dans **Jeux vidéo**. |
 | [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
 
 Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
 
 ### Fichiers des auteurs
 
-**Mario et Silta** s’installent avec A depuis les versions publiées par les auteurs sur Modrinth. Le lanceur demande uniquement les portions des packs contenant les visuels, sans les pistes musicales. Il vérifie la réponse partielle du serveur, la version, les empreintes des portions et le ZIP préparé sur Batocera. Si le serveur refuse une lecture partielle, l’installation s’arrête. Réessaie plus tard ou utilise ton ZIP original.
+**Tales of Silta** s’installe avec A depuis Modrinth. Pour le pack graphique, le lanceur demande uniquement les portions contenant les visuels, sans les pistes musicales. Il vérifie la réponse partielle du serveur, la version, les empreintes des portions et le ZIP préparé sur Batocera. Si le serveur refuse une lecture partielle, l’installation s’arrête. Réessaie plus tard ou utilise ton ZIP original.
 
 **[BetterEnd 26.303.0](https://modrinth.com/mod/betterend/version/bJL5FcNQ)** utilise un JAR qui inclut des musiques. Les [conditions de Team BetterX](https://github.com/quiqueck/BetterEnd/blob/release/26.3/LICENSE.ASSETS) prévoient de conserver ses ressources dans le JAR officiel intact. Son téléchargement reste manuel.
 
@@ -178,18 +177,15 @@ Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **
 | Profil | Original dans `catalogue/imports/` | Utilisation |
 | --- | --- | --- |
 | BetterEnd | `better-end-26.303.0-fabric.jar` | Requis. Un exemplaire renommé en .jar est aussi reconnu. |
-| Super Mario Mash-up | `Super Mario Mash-Up.zip` | Facultatif. Le ZIP complet prend la place du pack visuel. |
 | Tales of Silta | `resourcepack_tales_of_silta_26.3.zip` | Facultatif. Le datapack reste automatique. |
 
-Si tu disposes d’un des ZIP complets, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
-
-Le pack Mario de cette fiche change les textures. Les skins de joueurs se choisissent dans le vestiaire. Le catalogue ne change jamais la version du jeu pour lancer une autre carte.
+Si tu disposes du ZIP complet de Tales of Silta, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
 
 ### Données, mises à jour et LAN
 
-**Retrouver les anciens mondes.** La mise à jour copie une fois les mondes des anciennes fiches Skins locaux, Faithful 32x et Stay True Updated dans **Minecraft classique → Solo**. Le dossier de chaque copie commence par le nom de l’ancienne fiche entre crochets. Le nom donné au monde dans Minecraft reste identique. Un numéro distingue les dossiers en cas de conflit. Continue ta partie sur la copie, avec les skins et les graphismes de Minecraft classique.
+**Retrouver les anciens mondes.** La mise à jour copie une fois les mondes des anciennes fiches Skins locaux, Faithful 32x, Stay True Updated et Super Mario Mash-up dans **Minecraft classique → Solo**. Le dossier de chaque copie commence par le nom de l’ancienne fiche entre crochets. Le nom donné au monde dans Minecraft reste identique. Un numéro distingue les dossiers en cas de conflit. Continue ta partie sur la copie, avec les skins et les graphismes de Minecraft classique.
 
-Les originaux restent sous `/userdata/saves/minecraft/catalogue/profils/`, dans `skins/saves/`, `faithful/saves/` et `staytrue/saves/`. Prévois assez de place pour les copies. Le programme signale en SSH les dossiers qu’il ne peut pas copier, par exemple si un monde contient un lien symbolique. Après correction, relance l’installation. Le dossier `catalogue/mondes-repris/` garde la trace des copies terminées pour ne pas les recréer à chaque mise à jour.
+Les originaux restent sous `/userdata/saves/minecraft/catalogue/profils/`, dans `skins/saves/`, `faithful/saves/`, `staytrue/saves/` et `mario/saves/`. Prévois assez de place pour les copies. Le programme signale en SSH les dossiers qu’il ne peut pas copier, par exemple si un monde contient un lien symbolique. Après correction, relance l’installation. Le dossier `catalogue/mondes-repris/` garde la trace des copies terminées pour ne pas les recréer à chaque mise à jour.
 
 - Chaque profil utilise `/userdata/saves/minecraft/catalogue/profils/<id>/`. Les mondes sont dans `saves/`, les paramètres dans `config/` et le journal dans `logs/latest.log`. Les profils invités du jeu classique sont copiés à la première préparation. Les modifications ultérieures sont indépendantes.
 - Les cartes existantes ne sont jamais réécrites lors d’une mise à jour ou d’une réinstallation. Une mise à jour sauvegarde les mondes, les paramètres et le manifeste dans `catalogue/sauvegardes/`. Prévois l’espace nécessaire. Le retrait des extensions laisse les mondes et réglages en place.
@@ -210,7 +206,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 17 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Le menu Graphismes a été essayé sous GTK en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Le menu Graphismes a été essayé sous GTK en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 ---
 

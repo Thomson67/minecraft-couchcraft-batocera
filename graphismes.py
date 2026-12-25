@@ -19,7 +19,7 @@ def choices(key):
     textures = [("vanilla", "Vanilla"), ("faithful", "Faithful 32x"), ("staytrue", "Stay True Updated")]
     if key == "classic":
         textures.insert(0, ("default", "Packs du jeu"))
-    elif key in ("mario", "anaglyph", "silta", "rulezero", "city"):
+    elif key in ("anaglyph", "silta", "rulezero", "city"):
         textures = [("default", "Ressources du profil")]
     return {
         "engine": [("classic", "Couchcraft classique"), ("omega", "Couchcraft Omega Iris")],

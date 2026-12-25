@@ -90,14 +90,6 @@ DETAILS = {
         "Le catalogue utilise l’édition Refabricated pour Fabric. Évite le JAR Forge. "
         "Pour retrouver tes cultures et ustensiles, rouvre ce monde avec le même profil.",
     ),
-    "mario": (
-        "Choisis ce profil pour construire ou explorer avec les textures Mario en écran partagé. "
-        "Après installation, L1 ou F1 ouvre le vestiaire. Dans Jeux vidéo, choisis par exemple Mario, Bowser, Yoshi et Toad. "
-        "Lance le jeu et crée un monde dans Solo.",
-        "La partie garde les règles de Minecraft. Le pack visuel ne contient ni carte Mario, ni campagne, ni musiques. "
-        "Les tenues du vestiaire fonctionnent aussi dans Minecraft classique. Legacy4J et le modpack Deluxe ne sont pas inclus. "
-        "Pour utiliser ton ZIP d’origine, dépose-le à l’emplacement indiqué avant d’installer ou d’actualiser le profil.",
-    ),
     "end": (
         "Dans la bibliothèque, choisis « Attendre le fichier » et dépose le JAR indiqué ci-dessous. "
         "B annule l’attente. S’il est déjà présent, choisis « Installer ». Crée ensuite un monde dédié et rejoins l’End par son portail.",

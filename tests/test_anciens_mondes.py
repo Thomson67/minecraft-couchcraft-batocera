@@ -1,4 +1,4 @@
-"""Reprise des mondes des trois anciennes fiches d’apparence sans changer les originaux."""
+"""Reprise des mondes des quatre anciennes fiches d’apparence sans changer les originaux."""
 import unittest
 from unittest.mock import patch
 
@@ -27,14 +27,14 @@ class OldSaves(unittest.TestCase):
 
     @patch("builtins.print")
     def test_update_then_reinstall_keeps_progress_and_originals(self, _):
-        original = {key: self.world(key) for key in ("skins", "faithful", "staytrue")}
+        original = {key: self.world(key) for key in ("skins", "faithful", "staytrue", "mario")}
         self.world("ferme")
         taken = self.saves / "[Faithful 32x] Monde"
         taken.mkdir()
         (taken / "level.dat").write_bytes(b"classic")
         fixtures.port.install(self.manager.base)
         copies = [p for p in self.saves.iterdir() if p != taken and p.is_dir()]
-        self.assertEqual(len(copies), 3)
+        self.assertEqual(len(copies), 4)
         for copy in copies:
             source = original[(copy / "level.dat").read_text()]
             self.assertFalse(copy.is_symlink())

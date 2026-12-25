@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 from catalogue import directory
 
 
-PROFILES = {"skins": "Skins locaux", "faithful": "Faithful 32x", "staytrue": "Stay True Updated"}
+PROFILES = {"skins": "Skins locaux", "faithful": "Faithful 32x", "staytrue": "Stay True Updated",
+            "mario": "Super Mario Mash-up"}
 
 
 def _check_entries(folder, names):

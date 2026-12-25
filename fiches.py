@@ -74,8 +74,6 @@ FICHES = {
     "end": Fiche("Libre", "EN, DE, ES et autres", "Difficile", "Avec aide · combats", "Mêmes mods requis"),
     "silta": Fiche("Plusieurs sessions", "EN, ES, IT et autres", "Soutenue", "Avec aide · combats",
                    "Multi prévu", preuve="L’auteur annonce la coop. Les sorts et interfaces doivent encore être essayés en écran partagé."),
-    "mario": Fiche("Libre", "Jeu et éléments EN", "Inchangée", "Oui en paisible", "Local sur chaque PC",
-                   preuve="Pack visuel commun aux quatre vues. Interface et rendu à vérifier en écran partagé."),
 }
 for story in narrations.campaigns():
     FICHES[story["id"]] = Fiche(

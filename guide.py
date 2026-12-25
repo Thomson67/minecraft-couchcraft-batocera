@@ -113,7 +113,7 @@ def basics(base):
              ("BetterEnd", "Sur sa fiche, choisis A pour attendre le JAR, puis copie l’original indiqué dans le guide. "
               "Le lanceur vérifie le fichier et installe les dépendances. B ou Échap annule l’attente. "
               "Si le fichier est déjà reconnu, choisis directement Installer."),
-             ("Mario et Silta", "Le lanceur récupère les visuels sur Modrinth sans télécharger les musiques des packs. "
+             ("Tales of Silta", "Le lanceur récupère les visuels sur Modrinth sans télécharger les musiques du pack. "
               "Le datapack de Silta est aussi installé. Si le serveur refuse le téléchargement partiel, "
               "réessaie plus tard ou utilise ton ZIP original de la version indiquée."),
              ("Si tu disposes du ZIP complet", "Copie-le sous le nom indiqué dans la rubrique du contenu, "
@@ -144,7 +144,7 @@ def basics(base):
               "Choisis Vanilla, Faithful 32x pour plus de détails ou Stay True Updated pour changer la végétation et les blocs. "
               "R1, quand il est disponible, remplace le choix actuel par Faithful. Un deuxième appui revient à Vanilla. "
               "Sur Minecraft classique, « Packs du jeu » te laisse gérer les packs depuis le jeu."),
-             ("Ressources du profil", "Mario, Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources "
+             ("Ressources du profil", "Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources "
               "pour éviter de masquer les éléments de l’aventure.")),
         page("graphics", "Améliorations graphiques", "Contenus",
              ("Choisir un profil", "Sur Minecraft classique ou une fiche installée, clique sur Graphismes ou appuie sur "
@@ -169,7 +169,7 @@ def basics(base):
         page("storage", "Mondes et fichiers", "Maintenance",
              ("Jeu classique", f"Dans {FILES}/, saves/ contient les mondes, mods/ les JAR et resourcepacks/ les packs de ressources. "
               "Pour un datapack manuel, utilise saves/<monde>/datapacks/. Ferme le jeu avant toute copie."),
-             ("Anciens mondes", "Retrouve les parties de Skins locaux, Faithful 32x et Stay True Updated dans Minecraft classique → Solo. "
+             ("Anciens mondes", "Retrouve les parties de Skins locaux, Faithful 32x, Stay True Updated et Super Mario Mash-up dans Minecraft classique → Solo. "
               "La mise à jour copie chaque monde une fois. Le nom du dossier indique son ancien profil. "
               "Les originaux restent dans catalogue/profils/ et la progression continue sur la copie."),
              ("Aventures du catalogue", f"Chaque fiche utilise {FILES}/catalogue/profils/<id>/. "

@@ -95,11 +95,11 @@ class Profiles(unittest.TestCase):
 
     def test_all_remote_profiles_isolated_and_relaunch(self):
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
-        self.assertEqual(len(keys), 17)
+        self.assertEqual(len(keys), 16)
         self.assertIn("city", keys)
-        self.assertTrue({"skins", "faithful", "staytrue"}.isdisjoint(keys))
+        self.assertTrue({"skins", "faithful", "staytrue", "mario"}.isdisjoint(keys))
         self.assertIn("silta", keys)
-        self.assertIn("mario", keys)
+        self.assertNotIn("mario", self.c.files)
         for key in keys:
             with self.subTest(key=key):
                 self.c.install(key, silent)
@@ -138,10 +138,10 @@ class Profiles(unittest.TestCase):
 
     def test_optional_originals_and_disabled_entries(self):
         for key in ["mario-deluxe", "mario-world", "creative", "rpg", "aether", "cobblemon", "classic", "..", "/tmp",
-                    "skins", "faithful", "staytrue"]:
+                    "skins", "faithful", "staytrue", "mario"]:
             with self.assertRaises(ValueError):
                 self.c.install(key, silent)
-        for key in ["mario", "end", "silta"]:
+        for key in ["end", "silta"]:
             plan = self.c.plan(key, [])
             src = next(a for a in plan.values() if a.get("local") or "visual" in a)
             local = self.c.imports / src["file"]
@@ -152,42 +152,42 @@ class Profiles(unittest.TestCase):
             local.write_bytes(self.mock_data[src["file"]])
             self.c.install(key, silent)
             self.c.prepare(key, "Joueur1")
-            if key == "mario":
+            if key == "silta":
                 self.assertNotIn("faithful", self.c.extras(key))
-                self.assertIn("Super Mario Mash-Up.zip", (self.c.profile(key)/"options.txt").read_text())
+                self.assertIn(src["file"], (self.c.profile(key)/"options.txt").read_text())
         self.visual.assert_not_called()
 
     def test_visual_promotion_reuse_and_integrity(self):
-        for key in ("mario", "silta"):
-            spec = next(a for a in self.c.plan(key, []).values() if "visual" in a)
-            self.c.install(key, silent)
-            game = self.c.profile(key)
-            pack = game / ".actif/resourcepacks" / spec["file"]
-            self.assertEqual(pack.read_bytes(), self.visual_data)
-            self.visual.reset_mock()
+        key = "silta"
+        spec = next(a for a in self.c.plan(key, []).values() if "visual" in a)
+        self.c.install(key, silent)
+        game = self.c.profile(key)
+        pack = game / ".actif/resourcepacks" / spec["file"]
+        self.assertEqual(pack.read_bytes(), self.visual_data)
+        self.visual.reset_mock()
+        self.c.update(key, silent)
+        self.visual.assert_not_called()
+        self.assertEqual(pack.read_bytes(), self.visual_data)
+        # Même taille, empreinte incorrecte. Un échec laisse le profil intact.
+        previous = pack.resolve()
+        local = self.c.imports / spec["file"]
+        local.write_bytes(b"0" * spec["size"])
+        with self.assertRaisesRegex(ValueError, "Empreinte"):
             self.c.update(key, silent)
-            self.visual.assert_not_called()
-            self.assertEqual(pack.read_bytes(), self.visual_data)
-            # Même taille, empreinte incorrecte. Un échec laisse le profil intact.
-            previous = pack.resolve()
-            local = self.c.imports / spec["file"]
-            local.write_bytes(b"0" * spec["size"])
-            with self.assertRaisesRegex(ValueError, "Empreinte"):
-                self.c.update(key, silent)
-            self.assertEqual(previous, pack.resolve())
-            local.write_bytes(self.mock_data[spec["file"]])
-            self.c.update(key, silent)
-            self.assertEqual(pack.read_bytes(), local.read_bytes())
-            local.unlink()
-            self.c.update(key, silent)
-            self.assertEqual(pack.read_bytes(), self.mock_data[spec["file"]])
-            self.visual.assert_not_called()
+        self.assertEqual(previous, pack.resolve())
+        local.write_bytes(self.mock_data[spec["file"]])
+        self.c.update(key, silent)
+        self.assertEqual(pack.read_bytes(), local.read_bytes())
+        local.unlink()
+        self.c.update(key, silent)
+        self.assertEqual(pack.read_bytes(), self.mock_data[spec["file"]])
+        self.visual.assert_not_called()
 
     def test_incorrect_generated_zip_is_never_activated(self):
         self.visual.side_effect = lambda spec, path: path.write_bytes(b"x" * spec["visual"]["size"])
         with self.assertRaisesRegex(ValueError, "Empreinte"):
-            self.c.install("mario", silent)
-        self.assertFalse((self.c.profile("mario") / ".actif").is_symlink())
+            self.c.install("silta", silent)
+        self.assertFalse((self.c.profile("silta") / ".actif").is_symlink())
 
     def test_betterend_detection_and_verification(self):
         def status():
@@ -428,14 +428,14 @@ class Profiles(unittest.TestCase):
 
     def test_graphics_respects_campaigns_and_shortcuts(self):
         self.render_fixture()
-        for key in ("mario", "anaglyph", "silta", "rulezero", "city"):
+        for key in ("anaglyph", "silta", "rulezero", "city"):
             self.assertEqual(list(dict(self.c.graphics_choices(key)["texture"])), ["default"])
         self.assertEqual(list(dict(self.c.graphics_choices("rulezero")["shader"])), ["off"])
-        self.c.install("mario", silent)
+        self.c.install("silta", silent)
         with self.assertRaises(ValueError):
-            self.c.set_graphics("mario", dict(self.c.graphics("mario"), texture="faithful"), silent)
-        self.c.set_graphics("mario", dict(self.c.graphics("mario"), engine="omega", shader="unbound"), silent)
-        self.assertIn("Super Mario Mash-Up.zip", (self.c.prepare("mario", "J1") / "options.txt").read_text())
+            self.c.set_graphics("silta", dict(self.c.graphics("silta"), texture="faithful"), silent)
+        self.c.set_graphics("silta", dict(self.c.graphics("silta"), engine="omega", shader="unbound"), silent)
+        self.assertIn(self.c.files["silta-resources"]["file"], (self.c.prepare("silta", "J1") / "options.txt").read_text())
         self.c.install("phare", silent)
         self.c.set_graphics("phare", dict(self.c.graphics("phare"), texture="staytrue"), silent)
         self.c.toggle("phare", "skins", silent)
@@ -443,7 +443,7 @@ class Profiles(unittest.TestCase):
         self.c.toggle("phare", "faithful", silent)
         self.assertTrue(self.c.extras("phare")["faithful"])
         self.assertNotIn("Stay_True", (self.c.prepare("phare", "J1") / "options.txt").read_text())
-        self.assertEqual(self.c.graphics("mario")["shader"], "unbound")
+        self.assertEqual(self.c.graphics("silta")["shader"], "unbound")
 
     def test_existing_faithful_profile_before_graphics_menu(self):
         self.c._publish("phare", ["faithful"], silent, False)

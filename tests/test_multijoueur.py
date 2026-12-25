@@ -49,7 +49,7 @@ class Library(TestCase):
 
     def test_no_incompatible_content_in_menu_guide_or_filters(self):
         retired = {"mario-world", "mario-deluxe", "creative", "rpg", "cobblemon", "aether",
-                   "skins", "faithful", "staytrue"}
+                   "skins", "faithful", "staytrue", "mario"}
         for mode in FILTRES:
             self.assertTrue(retired.isdisjoint(row["id"] for row in filter_cards(self.rows, mode)))
         guide = Guide(self.manager, self.rows, "classic")
@@ -65,7 +65,7 @@ class Library(TestCase):
         self.assertEqual({row["id"] for row in filter_cards(self.rows, "imports")}, {"rulezero", "end"})
         for count in range(1, 5):
             keys = {row["id"] for row in filter_cards(self.rows, str(count))}
-            self.assertTrue({"classic", "survie", "last-adventure", "mario", "phare", "town", "city"} <= keys)
+            self.assertTrue({"classic", "survie", "last-adventure", "silta", "phare", "town", "city"} <= keys)
             self.assertTrue(keys <= set(catalogue.CARDS) | {"survie"})
             self.assertTrue(keys.isdisjoint({"rulezero", "end"}))
             self.assertEqual("anaglyph" in keys, count == 2)
