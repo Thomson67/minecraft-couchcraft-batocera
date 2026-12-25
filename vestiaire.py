@@ -16,6 +16,11 @@ from zipfile import BadZipFile, ZipFile
 import apparence
 import catalogue as cat
 
+VIDEO_GAMES = tuple("skins-jeux/" + name + ".png" for name in (
+    "mario", "bowser", "link", "yoshi", "zelda", "toad", "wario", "waluigi",
+    "shy-guy", "donkey-kong", "samus-aran", "mega-man",
+))
+
 
 def is_skin(path):
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
@@ -81,6 +86,14 @@ class Vestiaire:
     def _personal(self, name):
         return self.manager.storage / "skins" / (name + ".png")
 
+    def _included(self):
+        for filename in VIDEO_GAMES:
+            path = Path(__file__).parent / filename
+            if is_skin(path):
+                # Même identifiant que le PNG dans un ancien ZIP personnel.
+                yield dict(id="zip:" + cat.checksum(path), path=path,
+                           label=path.stem.replace("-", " ").title(), pack="Jeux vidéo")
+
     def _from_zip(self, archive):
         # Aucun nom de membre du ZIP ne sert de chemin sur Batocera.
         if archive.stat().st_size > 32 * 1024**2:
@@ -145,7 +158,8 @@ class Vestiaire:
         values = self.current(key) or {}
         choices = values.get("choices", {})
         custom = {name: self._personal(name) for name in names if is_skin(self._personal(name))}
-        skins = []
+        included = {skin["id"]: skin for skin in self._included()}
+        skins = list(included.values())
         # Une source momentanément indisponible ne doit pas bloquer les autres lots.
         def model(key):
             spec = self.models[key]
@@ -158,7 +172,7 @@ class Vestiaire:
 
         with ThreadPoolExecutor(max_workers=5) as pool:
             skins.extend(m for m in pool.map(model, self.models) if m)
-        skins.extend({skin["id"]: skin for skin in self._imports()}.values())
+        skins.extend({skin["id"]: skin for skin in self._imports() if skin["id"] not in included}.values())
         if not skins and not enabled and len(custom) < len(names):
             raise ValueError("Aucun modèle disponible. Vérifie Internet ou ajoute un PNG dans skins/mes-skins.")
         return dict(enabled=enabled, names=names, choices=choices, skins=skins, custom=custom)
@@ -190,6 +204,7 @@ class Vestiaire:
                 progress("Vérification de CustomSkinLoader et des tenues…")
                 self._loader(True)
                 local = {skin["id"]: skin["path"] for skin in self._imports()}
+                local.update((skin["id"], skin["path"]) for skin in self._included())
                 for name, choice in choices.items():
                     if choice == "custom":
                         source = self._personal(name)

@@ -121,7 +121,8 @@ def basics(base):
               "Un autre fichier portant le même nom peut bloquer cette opération.")),
         page("look", "Skins et textures", "Contenus",
              ("1   Ouvre le vestiaire", "Sur Minecraft classique ou une fiche installée, appuie sur L1 / LB ou F1. "
-              "La première ouverture télécharge les modèles. Pour une aventure, installe d’abord la fiche avec A."),
+              "Sur la première ligne, appuie sur Droite pour activer les skins puis sur A pour garder les tenues affichées. "
+              "Pour une aventure, installe d’abord la fiche avec A."),
              ("2   Choisis une tenue", "Descends sur le pseudo du joueur. Gauche et droite font défiler les collections "
               "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A. B ou Échap annule. Tu peux aussi "
               "désactiver les skins sur la première ligne. Sur la fiche, appuie sur A puis sur Start dans CLauncher."),
@@ -129,7 +130,10 @@ def basics(base):
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
-             ("Packs de skins", "Parcours les collections Classiques, Fantastique, Agents, Animaux et Ville avec R1 ou F2. "
+             ("Jeux vidéo", "Le lanceur installe 12 skins, dont Mario, Bowser, Link et Yoshi. "
+              "Pour les retrouver, sélectionne ton pseudo et appuie sur R1 ou F2 jusqu’à Jeux vidéo. "
+              "La première activation télécharge CustomSkinLoader."),
+             ("Packs de skins", "À la première ouverture, le vestiaire télécharge aussi les collections Classiques, Fantastique, Agents, Animaux et Ville. "
               f"Pour ajouter ton pack, copie le ZIP intact dans {FILES}/skins.zip puis rouvre le vestiaire. "
               "Il apparaîtra sous Mon pack."),
              ("Tes propres skins", f"Copie tes PNG Java 64 × 64 ou 64 × 32 ou tes autres ZIP dans {FILES}/skins/mes-skins/. "

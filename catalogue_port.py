@@ -14,6 +14,7 @@ from uuid import uuid4
 from zipfile import BadZipFile
 
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
+from vestiaire import VIDEO_GAMES
 
 SOURCE = Path(__file__).resolve().parent
 SCRIPT = "catalogue_port.py"
@@ -21,7 +22,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "vestiaire.py", "vestiaire_ui.py")
+         "vestiaire.py", "vestiaire_ui.py") + VIDEO_GAMES
 
 
 def load_base():
@@ -62,6 +63,7 @@ def install(base, remove=False):
     with tempfile.TemporaryDirectory(dir=root) as temp:
         dest = directory(Path(temp) / (".catalogue-" + uuid4().hex))
         for name in FILES:
+            (dest / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(SOURCE / name, dest / name)
         (dest / "manifest.json").write_bytes(json_bytes({"files": FILES}))
         dest.rename(root / dest.name)

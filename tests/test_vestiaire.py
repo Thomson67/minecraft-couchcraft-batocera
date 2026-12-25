@@ -33,6 +33,33 @@ class Dressing(unittest.TestCase):
     def open(self, key="classic"):
         return vestiaire_ui.Selection(self.v.open(key, fixtures.silent))
 
+    def test_video_games_installed_for_four_players_without_import(self):
+        with patch("builtins.print"):
+            fixtures.port.install(self.f.base)
+        installed = self.f.base.ROOT / "bibliotheque/skins-jeux"
+        self.assertEqual(len(list(installed.glob("*.png"))), 12)
+        self.v._loader(True)
+        with patch("catalogue.fetch", side_effect=ValueError("hors ligne")):
+            form = self.open()
+            self.assertFalse(form.values["enabled"])
+            self.assertEqual(len(form.models["Joueur1"]), 12)
+            form.command("right")
+            self.v.save("classic", form.values, fixtures.silent)
+            self.f.launch_env("classic")
+            dest = self.c.storage / "CustomSkinLoader/LocalSkin/skins"
+            for name, avatar in zip(form.names, ("mario", "bowser", "link", "yoshi")):
+                self.assertEqual((dest / (name + ".png")).read_bytes(),
+                                 (installed / (avatar + ".png")).read_bytes())
+
+    def test_personal_zip_does_not_duplicate_included_skins(self):
+        mario = fixtures.port.SOURCE / "skins-jeux/mario.png"
+        (self.c.storage / "skins.zip").write_bytes(fixtures.archive({
+            "Mario-142.png": mario.read_bytes(), "ami.png": skin("ami")}))
+        models = self.open().models["Joueur1"]
+        self.assertEqual(len(models), 31)
+        self.assertEqual(sum(m["pack"] == "Jeux vidéo" for m in models.values()), 12)
+        self.assertEqual([m["label"] for m in models.values() if m["pack"] == "Mon pack"], ["Ami"])
+
     def test_classic_on_off_and_omega(self):
         self.assertFalse(self.c.extras("classic")["skins"])
         existing = self.f.mod.parent / "perso.jar"
@@ -40,9 +67,9 @@ class Dressing(unittest.TestCase):
         contents = {p.name: p.read_bytes() for p in self.f.mod.parent.iterdir()}
         form = self.open()
         self.assertEqual(form.names, ["Joueur1", "Player2", "Player3", "Player4"])
-        self.assertGreaterEqual(len(form.models["Joueur1"]), 18)
+        self.assertEqual(len(form.models["Joueur1"]), 30)
         form.command("faithful")
-        self.assertNotEqual(form.values["choices"]["Joueur1"], "armure")
+        self.assertEqual(form.values["choices"]["Joueur1"], "armure")
         form.values["choices"].update(Joueur1="ingenieur", Player2="mage", Player3="renard", Player4="panda")
         self.v.save("classic", form.values, fixtures.silent)
         self.assertTrue(self.c.extras("classic")["skins"])
@@ -80,7 +107,7 @@ class Dressing(unittest.TestCase):
         form = self.open()
         self.assertEqual(form.values["choices"]["Joueur1"], "custom")
         models = form.models["Player2"]
-        self.assertEqual(len([k for k in models if k.startswith("zip:")]), 1)
+        self.assertEqual(sum(m["pack"] == "Mon pack" for m in models.values()), 1)
         imported = next(k for k, v in models.items() if v["label"] == "Tenue")
         form.values.update(enabled=True)
         form.values["choices"].update(Joueur1="local:plage.png", Player2=imported)

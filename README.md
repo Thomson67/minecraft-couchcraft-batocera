@@ -66,12 +66,14 @@ Fabric charge les mods au lancement. Retirer un mod qui ajoute des blocs ou chan
 
 Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde.
 
-1. Sur **Minecraft classique** ou une fiche installée, ouvre **Choisir mes skins** avec **L1 / LB** ou **F1**. Le premier accès télécharge les aperçus et les vérifie. Les modèles disponibles restent en cache.
+1. Sur **Minecraft classique** ou une fiche installée, ouvre **Choisir mes skins** avec **L1 / LB** ou **F1**. Pour garder les tenues affichées, appuie sur **Droite** sur la ligne **Skins du profil** puis valide avec **A**. La première activation télécharge CustomSkinLoader.
 2. Descends sur le pseudo du joueur. **Gauche / Droite** change la tenue et active les skins. **R1 / F2** passe au pack suivant. Procède de même pour les autres joueurs. Chaque invité doit choisir le bon pseudo en rejoignant la partie.
 3. **A / croix** ou **Entrée** applique le choix à cette fiche. **B / rond** ou **Échap** annule. Tu peux aussi désactiver les skins sur la première ligne.
 4. Appuie sur **A** puis sur **Start** dans CLauncher. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
 
-Le catalogue propose 18 modèles en cinq collections. **Classiques**, **Fantastique** et **Agents** utilisent les créations d’[Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) et l’[ingénieur de Melanie Meier](https://github.com/MelanieMeier/minecraft-wardrobe). **Animaux** et **Ville** proviennent de [SkinStash](https://handmadeskins.com/about/). Le lanceur récupère les PNG auprès des auteurs et charge les tenues avec [CustomSkinLoader](https://modrinth.com/mod/customskinloader).
+Le catalogue propose **30 modèles en six collections**. Le pack **Jeux vidéo** est fourni avec le lanceur. Il contient Mario, Bowser, Link, Yoshi, Zelda, Toad, Wario, Waluigi, Shy Guy, Donkey Kong, Samus Aran et Mega Man. Le vestiaire conserve tes choix précédents et tes PNG personnels.
+
+À la première ouverture, le vestiaire récupère les 18 autres PNG auprès des auteurs, les vérifie et les garde en cache. **Classiques**, **Fantastique** et **Agents** utilisent les créations d’[Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) et l’[ingénieur de Melanie Meier](https://github.com/MelanieMeier/minecraft-wardrobe). **Animaux** et **Ville** proviennent de [SkinStash](https://handmadeskins.com/about/). Le lanceur charge les tenues avec [CustomSkinLoader](https://modrinth.com/mod/customskinloader).
 
 **Ajouter tes modèles.** Copie ton pack sans le décompresser dans `/userdata/saves/minecraft/skins.zip`. Tu peux aussi copier des PNG ou plusieurs ZIP dans `/userdata/saves/minecraft/skins/mes-skins/`. Les PNG Java 64 × 64 et les anciens 64 × 32 sont acceptés. Rouvre le sélecteur. Le nom de chaque ZIP sert de nom de collection et `skins.zip` apparaît sous **Mon pack**.
 
