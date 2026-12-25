@@ -14,7 +14,7 @@ from uuid import uuid4
 from zipfile import BadZipFile
 
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
-from vestiaire import VIDEO_GAMES
+from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
 SCRIPT = "catalogue_port.py"
@@ -22,7 +22,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "vestiaire.py", "vestiaire_ui.py") + VIDEO_GAMES
+         "vestiaire.py", "vestiaire_ui.py") + tuple(INCLUDED_SKINS)
 
 
 def load_base():

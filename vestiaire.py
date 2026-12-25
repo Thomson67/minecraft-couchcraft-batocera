@@ -16,10 +16,42 @@ from zipfile import BadZipFile, ZipFile
 import apparence
 import catalogue as cat
 
-VIDEO_GAMES = tuple("skins-jeux/" + name + ".png" for name in (
-    "mario", "bowser", "link", "yoshi", "zelda", "toad", "wario", "waluigi",
-    "shy-guy", "donkey-kong", "samus-aran", "mega-man",
-))
+# L’ordre des collections détermine le parcours avec R1 et les quatre tenues initiales.
+PACKS = {
+    "Jeux vidéo": {
+        "mario": "Mario", "bowser": "Bowser", "link": "Link", "yoshi": "Yoshi", "zelda": "Zelda",
+        "toad": "Toad", "wario": "Wario", "waluigi": "Waluigi", "shy-guy": "Shy Guy",
+        "donkey-kong": "Donkey Kong", "samus-aran": "Samus Aran", "mega-man": "Mega Man",
+    },
+    "Comics": {
+        "spider-man": "Spider-Man", "batman": "Batman", "iron-man": "Iron Man",
+        "captain-america": "Captain America", "deadpool": "Deadpool", "groot": "Groot",
+        "joker": "Joker",
+    },
+    "Mangas et jeux": {
+        "goku": "Goku Super Saiyan", "luffy": "Luffy", "sacha": "Sacha",
+        "yoshi-retro": "Yoshi rétro", "chevaucheur": "Chevaucheur", "mage-azur": "Mage azur",
+        "hu-tao": "Hu Tao",
+    },
+    "Dessins animés": {
+        "homer": "Homer Simpson", "taz": "Taz", "winnie": "Winnie", "minion": "Minion",
+    },
+    "Aventure": {
+        "stormtrooper": "Stormtrooper", "pirate-squelette": "Pirate squelette",
+        "aviateur": "Aviateur", "zombie": "Zombie", "herobrine-chic": "Herobrine chic",
+        "armure-cuir": "Armure de cuir", "grenouille-pirate": "Grenouille pirate",
+    },
+    "Animaux et fêtes": {
+        "pere-noel": "Père Noël", "lutine": "Lutine de Noël", "manchot": "Manchot de Noël",
+        "ronald": "Ronald", "panda-geant": "Panda géant", "doge": "Doge",
+    },
+    "Styles": {
+        "veste-rouge": "Veste rouge", "pastel": "Rose pastel", "gentleman": "Gentleman",
+        "cravate-rouge": "Cravate rouge", "chaine-or": "Chaîne en or",
+    },
+}
+INCLUDED_SKINS = {f"skins-jeux/{slug}.png": (pack, label)
+                  for pack, models in PACKS.items() for slug, label in models.items()}
 
 
 def is_skin(path):
@@ -87,12 +119,11 @@ class Vestiaire:
         return self.manager.storage / "skins" / (name + ".png")
 
     def _included(self):
-        for filename in VIDEO_GAMES:
+        for filename, (pack, label) in INCLUDED_SKINS.items():
             path = Path(__file__).parent / filename
             if is_skin(path):
                 # Même identifiant que le PNG dans un ancien ZIP personnel.
-                yield dict(id="zip:" + cat.checksum(path), path=path,
-                           label=path.stem.replace("-", " ").title(), pack="Jeux vidéo")
+                yield dict(id="zip:" + cat.checksum(path), path=path, label=label, pack=pack)
 
     def _from_zip(self, archive):
         # Aucun nom de membre du ZIP ne sert de chemin sur Batocera.

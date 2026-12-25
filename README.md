@@ -71,7 +71,17 @@ Un skin change l’apparence de ton personnage. Les textures changent l’aspect
 3. **A / croix** ou **Entrée** applique le choix à cette fiche. **B / rond** ou **Échap** annule. Tu peux aussi désactiver les skins sur la première ligne.
 4. Appuie sur **A** puis sur **Start** dans CLauncher. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
 
-Le catalogue propose **30 modèles en six collections**. Le pack **Jeux vidéo** est fourni avec le lanceur. Il contient Mario, Bowser, Link, Yoshi, Zelda, Toad, Wario, Waluigi, Shy Guy, Donkey Kong, Samus Aran et Mega Man. Le vestiaire conserve tes choix précédents et tes PNG personnels.
+Le catalogue propose **66 modèles en 12 collections**. Le lanceur installe directement 48 skins. Le vestiaire conserve tes choix précédents et tes PNG personnels. Pour passer de Mario à Spider-Man, sélectionne le pseudo qui porte Mario et appuie une fois sur **R1 / F2**.
+
+| Collection incluse | Skins |
+| --- | --- |
+| Jeux vidéo | Mario, Bowser, Link, Yoshi, Zelda, Toad, Wario, Waluigi, Shy Guy, Donkey Kong, Samus Aran, Mega Man |
+| Comics | Spider-Man, Batman, Iron Man, Captain America, Deadpool, Groot, Joker |
+| Mangas et jeux | Goku Super Saiyan, Luffy, Sacha, Yoshi rétro, Chevaucheur, Mage azur, Hu Tao |
+| Dessins animés | Homer Simpson, Taz, Winnie, Minion |
+| Aventure | Stormtrooper, Pirate squelette, Aviateur, Zombie, Herobrine chic, Armure de cuir, Grenouille pirate |
+| Animaux et fêtes | Père Noël, Lutine de Noël, Manchot de Noël, Ronald, Panda géant, Doge |
+| Styles | Veste rouge, Rose pastel, Gentleman, Cravate rouge, Chaîne en or |
 
 À la première ouverture, le vestiaire récupère les 18 autres PNG auprès des auteurs, les vérifie et les garde en cache. **Classiques**, **Fantastique** et **Agents** utilisent les créations d’[Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) et l’[ingénieur de Melanie Meier](https://github.com/MelanieMeier/minecraft-wardrobe). **Animaux** et **Ville** proviennent de [SkinStash](https://handmadeskins.com/about/). Le lanceur charge les tenues avec [CustomSkinLoader](https://modrinth.com/mod/customskinloader).
 

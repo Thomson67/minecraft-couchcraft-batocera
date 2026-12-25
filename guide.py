@@ -130,8 +130,9 @@ def basics(base):
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
-             ("Jeux vidéo", "Le lanceur installe 12 skins, dont Mario, Bowser, Link et Yoshi. "
-              "Pour les retrouver, sélectionne ton pseudo et appuie sur R1 ou F2 jusqu’à Jeux vidéo. "
+             ("48 skins inclus", "Sur ton pseudo, appuie sur R1 ou F2 pour changer de collection. Après Jeux vidéo "
+              "viennent Comics, Mangas et jeux, Dessins animés, Aventure, Animaux et fêtes, puis Styles. "
+              "Depuis Mario, un appui te donne Spider-Man et deux appuis te donnent Goku. "
               "La première activation télécharge CustomSkinLoader."),
              ("Packs de skins", "À la première ouverture, le vestiaire télécharge aussi les collections Classiques, Fantastique, Agents, Animaux et Ville. "
               f"Pour ajouter ton pack, copie le ZIP intact dans {FILES}/skins.zip puis rouvre le vestiaire. "
