@@ -140,7 +140,8 @@ def basics(base):
              ("Tes propres skins", f"Copie tes PNG Java 64 × 64 ou 64 × 32 ou tes autres ZIP dans {FILES}/skins/mes-skins/. "
               "Rouvre le vestiaire et cherche la collection Mes skins. Tu peux garder les noms des fichiers. "
               "Les anciens PNG portant le pseudo exact dans skins/ restent disponibles. En LAN, choisis tes skins sur chaque PC."),
-             ("Textures du monde", "Choisis Vanilla, Faithful 32x ou Stay True Updated dans Graphismes. "
+             ("Textures du monde", "Sur Minecraft classique, appuie sur L3, R3 ou F6 puis sélectionne Textures. "
+              "Choisis Vanilla, Faithful 32x pour plus de détails ou Stay True Updated pour changer la végétation et les blocs. "
               "R1, quand il est disponible, remplace le choix actuel par Faithful. Un deuxième appui revient à Vanilla. "
               "Sur Minecraft classique, « Packs du jeu » te laisse gérer les packs depuis le jeu."),
              ("Ressources du profil", "Mario, Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources "
@@ -168,6 +169,9 @@ def basics(base):
         page("storage", "Mondes et fichiers", "Maintenance",
              ("Jeu classique", f"Dans {FILES}/, saves/ contient les mondes, mods/ les JAR et resourcepacks/ les packs de ressources. "
               "Pour un datapack manuel, utilise saves/<monde>/datapacks/. Ferme le jeu avant toute copie."),
+             ("Anciens mondes", "Retrouve les parties de Skins locaux, Faithful 32x et Stay True Updated dans Minecraft classique → Solo. "
+              "La mise à jour copie chaque monde une fois. Le nom du dossier indique son ancien profil. "
+              "Les originaux restent dans catalogue/profils/ et la progression continue sur la copie."),
              ("Aventures du catalogue", f"Chaque fiche utilise {FILES}/catalogue/profils/<id>/. "
               "Les dossiers saves/ et config/ contiennent ses mondes et ses réglages. "
               "Le profil classique garde ses propres mondes et ses mods."),
@@ -238,7 +242,7 @@ def profile_page(manager, row):
     version = plan[main]["version"] if main else ""
     suffix = "  ·  Version du contenu " + version if version and len(version) <= 24 else ""
     sections.append(("Fichiers et dépendances" + suffix, "\n".join(files)))
-    options = [OPTIONS[o] for o in (option_keys(key) if key != "skins" else ["skins", *option_keys(key)])] + ["L3, R3 ou F6 pour les graphismes"]
+    options = [OPTIONS[o] for o in option_keys(key)] + ["L3, R3 ou F6 pour les graphismes"]
     sections.append(("Options après installation", "  ·  ".join(options)))
     sections.append(("Mondes de ce profil", f"{FILES}/catalogue/profils/{key}/saves/"))
     if row["url"]:

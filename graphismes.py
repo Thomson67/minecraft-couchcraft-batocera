@@ -34,8 +34,6 @@ def choices(key):
 def defaults(key):
     values = {name: pairs[0][0] for name, pairs in choices(key).items()}
     values["quality"] = "medium"
-    if key in TEXTURES:
-        values["texture"] = key
     return values
 
 

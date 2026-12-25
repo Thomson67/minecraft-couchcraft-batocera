@@ -71,17 +71,8 @@ CARDS = {
     "ferme": ("Farmer’s Delight", "Survie",
               "Cultive un potager et prépare des repas en équipe avec de nouveaux ustensiles.",
               M+"mod/farmers-delight-refabricated", "farmers-delight-refabricated"),
-    "skins": ("Skins locaux", "Apparence",
-              "Deux tenues de départ pour quatre pseudos. Tu peux aussi activer les skins avec L1 ou F1 sur tes autres fiches.",
-              M+"mod/customskinloader", "customskinloader"),
-    "faithful": ("Faithful 32x", "Textures",
-                 "Survie avec des textures plus fines. L’option R1 est aussi disponible sur les profils compatibles.",
-                 M+"resourcepack/faithful-32x", "faithful-32x"),
-    "staytrue": ("Stay True Updated", "Textures",
-                 "Textures 16× pour les bois, la végétation et les constructions. Portage communautaire de SuwLeBalai. Shaders facultatifs.",
-                 "https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448", "stay-true-updated"),
     "mario": ("Super Mario Mash-up", "Textures",
-              "Textures du portage Java. Installation automatique sans les musiques du pack. Carte, Legacy4J et Deluxe exclus.",
+              "Crée un monde Minecraft avec les textures Mario. Les règles restent celles de Minecraft. Aucune carte Mario incluse.",
               M+"resourcepack/super-mario-mash-up/version/1.7", "mario"),
     "end": ("BetterEnd", "Exploration", "Explore les îles de l’End. Le lanceur vérifie le JAR et installe ses quatre dépendances.",
             M+"mod/betterend/version/bJL5FcNQ", "betterend"),
@@ -95,8 +86,7 @@ def json_bytes(data):
 
 
 def option_keys(key):
-    return [k for k in EXTRAS if k != key and
-            not (k == "faithful" and key in ("staytrue", "mario", "anaglyph", "silta", "rulezero", "city"))]
+    return [k for k in EXTRAS if not (k == "faithful" and key in ("mario", "anaglyph", "silta", "rulezero", "city"))]
 
 
 def directory(path):
@@ -352,6 +342,8 @@ class Catalogue:
                         hint = "Dans Solo, reprends un monde de cette sélection ou crée un monde en survie. J2 à J4 rejoignent avec Start."
                     if key == "town":
                         hint = "Crée un monde en survie. Ramasse une bûche pour recevoir la charte de la ville."
+                    if key == "mario":
+                        hint = "Après installation, L1 / F1 ouvre le vestiaire. Dans Jeux vidéo, choisis Mario, Bowser ou Yoshi pour chaque pseudo."
                     if key == "rulezero":
                         hint = "Dans Solo, ouvre RULE ZERO sans shaders. Attends tout le monde avant de sonner la cloche."
                     if key == "city":
@@ -542,8 +534,6 @@ class Catalogue:
             return {"skins": bool(wardrobe and wardrobe["enabled"])}
         _, state = self.state(key)
         flags = {k: k in state["extras"] for k in option_keys(key)}
-        if key == "skins":
-            flags["skins"] = True
         if wardrobe:
             flags["skins"] = wardrobe["enabled"]
         if "faithful" in flags:
@@ -554,7 +544,7 @@ class Catalogue:
         options = self.extras(key)
         if option not in options:
             raise ValueError("Option indisponible sur ce profil.")
-        if option == "skins" and (key in ("classic", "skins") or self.wardrobe.current(key)):
+        if option == "skins" and (key == "classic" or self.wardrobe.current(key)):
             from vestiaire_ui import Selection
             values = Selection(self.wardrobe.open(key, progress)).values
             values["enabled"] = not options["skins"]

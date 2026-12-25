@@ -76,7 +76,7 @@ class GraphicsMenuTests(unittest.TestCase):
         graphismes.validate("classic", form.values)
 
     def test_profile_choices_and_locked_options(self):
-        for profile in ("classic", "staytrue", "city", "rulezero"):
+        for profile in ("classic", "phare", "city", "rulezero"):
             form = GraphicsEdit(self.manager, profile)
             for field in form.choices:
                 form.change(field, 1)
@@ -84,7 +84,8 @@ class GraphicsMenuTests(unittest.TestCase):
             self.assertEqual(form.values["quality"], "high")
             self.assertEqual(form.values["distance"], "8")
             self.assertEqual(form.values["shader"], "off" if profile == "rulezero" else "reimagined")
-            self.assertEqual(form.values["texture"], "default" if profile in ("city", "rulezero") else "vanilla")
+            textures = {"classic": "vanilla", "phare": "faithful"}
+            self.assertEqual(form.values["texture"], textures.get(profile, "default"))
 
     def test_unreadable_or_stale_settings_can_be_reset(self):
         for state in (ValueError("illisible"), OSError("disque"), None, {"engine": "inconnu"}):

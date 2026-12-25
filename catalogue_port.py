@@ -14,6 +14,7 @@ from uuid import uuid4
 from zipfile import BadZipFile
 
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
+import anciens_mondes
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
@@ -22,7 +23,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "vestiaire.py", "vestiaire_ui.py") + tuple(INCLUDED_SKINS)
+         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py") + tuple(INCLUDED_SKINS)
 
 
 def load_base():
@@ -71,6 +72,7 @@ def install(base, remove=False):
     base.write_atomic(port, port_bytes(base, True), 0o755)
     if old and old != SOURCE:
         shutil.rmtree(old)
+    anciens_mondes.recover(manager)
     count = sum(x["status"] in ("available", "installed") for x in manager.entries())
     print(f"Catalogue installé · {count} profils disponibles. Ouvre Ports → Minecraft.")
 

@@ -48,7 +48,8 @@ class Library(TestCase):
                 self.assertIn(card.preuve, str(Guide(self.manager, self.rows, key).item))
 
     def test_no_incompatible_content_in_menu_guide_or_filters(self):
-        retired = {"mario-world", "mario-deluxe", "creative", "rpg", "cobblemon", "aether"}
+        retired = {"mario-world", "mario-deluxe", "creative", "rpg", "cobblemon", "aether",
+                   "skins", "faithful", "staytrue"}
         for mode in FILTRES:
             self.assertTrue(retired.isdisjoint(row["id"] for row in filter_cards(self.rows, mode)))
         guide = Guide(self.manager, self.rows, "classic")

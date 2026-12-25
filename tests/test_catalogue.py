@@ -95,9 +95,9 @@ class Profiles(unittest.TestCase):
 
     def test_all_remote_profiles_isolated_and_relaunch(self):
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
-        self.assertEqual(len(keys), 20)
+        self.assertEqual(len(keys), 17)
         self.assertIn("city", keys)
-        self.assertIn("staytrue", keys)
+        self.assertTrue({"skins", "faithful", "staytrue"}.isdisjoint(keys))
         self.assertIn("silta", keys)
         self.assertIn("mario", keys)
         for key in keys:
@@ -114,12 +114,14 @@ class Profiles(unittest.TestCase):
                 with patch("catalogue.fetch", side_effect=AssertionError):
                     self.assertEqual(port.profile_home(self.base, self.c, key), home)
 
-    def test_staytrue_alone_on_all_views(self):
-        self.c.install("staytrue", silent)
-        self.assertEqual(self.c.extras("staytrue"), {"skins": False})
-        profile = self.c.prepare("staytrue", "J1")
-        self.assertIn('resourcePacks:["vanilla", "file/Stay_True_26.3_v2.zip"]', (profile / "options.txt").read_text())
-        self.assertEqual({p.name for p in (profile/".session/mods").iterdir()}, {self.base.MOD, self.base.LAN_MOD})
+    def test_classic_texture_choices_without_separate_profiles(self):
+        self.render_fixture()
+        for texture in ("staytrue", "faithful"):
+            self.c.set_graphics("classic", dict(self.c.graphics("classic"), texture=texture), silent)
+            self.launch_env("classic")
+            filename = self.c.files[cat.graphismes.TEXTURES[texture]]["file"]
+            self.assertIn(f'resourcePacks:["vanilla", "file/{filename}"]', (self.classic / "options.txt").read_text())
+        self.assertFalse(list(self.c.profiles.iterdir()))
 
     def test_version_gate_and_disabled_lan(self):
         self.base.VERSION = "26.4"
@@ -135,7 +137,8 @@ class Profiles(unittest.TestCase):
             self.c.prepare("phare", "Test")
 
     def test_optional_originals_and_disabled_entries(self):
-        for key in ["mario-deluxe", "mario-world", "creative", "rpg", "aether", "cobblemon", "classic", "..", "/tmp"]:
+        for key in ["mario-deluxe", "mario-world", "creative", "rpg", "aether", "cobblemon", "classic", "..", "/tmp",
+                    "skins", "faithful", "staytrue"]:
             with self.assertRaises(ValueError):
                 self.c.install(key, silent)
         for key in ["mario", "end", "silta"]:

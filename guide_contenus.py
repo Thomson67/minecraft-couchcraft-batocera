@@ -90,28 +90,12 @@ DETAILS = {
         "Le catalogue utilise l’édition Refabricated pour Fabric. Évite le JAR Forge. "
         "Pour retrouver tes cultures et ustensiles, rouvre ce monde avec le même profil.",
     ),
-    "skins": (
-        "Cette fiche garde les mondes créés avec les anciens skins. Tu peux maintenant aussi sélectionner "
-        "Minecraft classique ou toute fiche installée. Appuie sur L1 ou F1 pour choisir une tenue.",
-        "Descends sur le pseudo, change la tenue avec gauche ou droite, puis valide avec A. "
-        "En jeu, appuie sur Haut de la croix directionnelle pour voir le personnage.",
-    ),
-    "faithful": (
-        "Crée un monde pour essayer les textures. Pour les utiliser dans une aventure déjà "
-        "installée, active l’option Faithful sur sa fiche si elle est proposée.",
-        "Faithful est le choix initial de ce profil. Dans Graphismes, tu peux aussi le sélectionner "
-        "sur les fiches qui permettent de changer de pack.",
-    ),
-    "staytrue": (
-        "Choisis Installer puis crée un monde dans ce profil. Les textures de bois, de feuillage et de blocs "
-        "s’appliquent à toutes les vues locales. En LAN, installe le pack sur chaque PC qui doit en profiter.",
-        "Portage communautaire de SuwLeBalai. Minecraft 26.3 reconnaît le pack mais ignore sept noms de textures de blocs "
-        "contenant des espaces. Les shaders sont facultatifs dans Graphismes. Le port n’ajoute aucun mod de textures connectées.",
-    ),
     "mario": (
-        "Crée un monde dans Solo pour voir les textures du portage. La partie conserve les "
-        "règles de Minecraft. Le profil ne fournit ni monde Mario ni skins de joueurs.",
-        "Le lanceur récupère les visuels sans les musiques. Legacy4J et le modpack Deluxe ne sont pas inclus. "
+        "Choisis ce profil pour construire ou explorer avec les textures Mario en écran partagé. "
+        "Après installation, L1 ou F1 ouvre le vestiaire. Dans Jeux vidéo, choisis par exemple Mario, Bowser, Yoshi et Toad. "
+        "Lance le jeu et crée un monde dans Solo.",
+        "La partie garde les règles de Minecraft. Le pack visuel ne contient ni carte Mario, ni campagne, ni musiques. "
+        "Les tenues du vestiaire fonctionnent aussi dans Minecraft classique. Legacy4J et le modpack Deluxe ne sont pas inclus. "
         "Pour utiliser ton ZIP d’origine, dépose-le à l’emplacement indiqué avant d’installer ou d’actualiser le profil.",
     ),
     "end": (
