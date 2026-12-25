@@ -16,8 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-bato
 
 Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre version du script de base ou une entrée Ports personnalisée reste intacte. Sur une première installation, actualise la liste des jeux dans EmulationStation.
 
-1. Ouvre **Ports → Minecraft**. Choisis **Anaglyph** pour une première partie à deux.
-2. Appuie sur **A / croix** pour installer. Lorsque la fiche indique **Installé**, valide à nouveau pour ouvrir CLauncher.
+1. Ouvre **Ports → Minecraft**. Commence par **Minecraft classique** ou choisis **Survie à la carte** pour réunir plusieurs mods.
+2. Choisis tes skins avec **L1 / F1**. Appuie sur **A / croix** pour jouer. Si une fiche indique **À installer**, installe-la avec **A** avant de choisir tes skins.
 3. Garde **26.3** et **Fabric** dans CLauncher. Utilise **Start** pour lancer le jeu. Tu peux décocher *Performance Mods* pour éviter des téléchargements inutiles.
 4. Dans **Solo**, ouvre le monde installé ou crée un monde de survie pour les profils sans carte. J2, J3 et J4 appuient chacun à leur tour sur **Start** et choisissent leur profil. À quatre, Couchcraft divise l’écran en quatre vues.
 5. Pour changer de contenu, ferme le jeu et CLauncher avec **Hotkey + Start**, puis rouvre Minecraft dans Ports.
@@ -32,7 +32,8 @@ Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre
 | Lire la suite ou remonter dans le guide | Droite ou gauche | → ou ← |
 | Installer, jouer ou confirmer | A / croix | Entrée |
 | Jouer si le profil est prêt | Start / Options | Entrée |
-| Activer ou retirer les skins locaux | LB / L1 | F1 |
+| Choisir les skins de cette fiche | LB / L1 | F1 |
+| Aller au pack suivant dans le vestiaire | RB / R1 | F2 |
 | Activer ou retirer Faithful 32x | RB / R1 | F2 |
 | Ouvrir les graphismes | Clic sur L3 ou R3 | F6 |
 | Revenir aux valeurs par défaut dans Graphismes | X / carré puis A / croix | F5 puis Entrée |
@@ -40,7 +41,41 @@ Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre
 | Retirer les extensions du profil | Y / triangle | Suppr |
 | Annuler ou quitter | B / rond | Échap |
 
-Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classique prend le relais. Les profils ne se cumulent pas. Les options d’apparence sont proposées individuellement après installation. Faithful reste désactivé sur les profils qui imposent leurs propres textures.
+Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classique prend le relais. Chaque profil a ses options d’apparence. Faithful reste désactivé sur les profils qui imposent leurs propres textures.
+
+### Survie à la carte
+
+Tu veux explorer et cuisiner dans le même monde ? Ouvre **Survie à la carte**, juste sous **Minecraft classique**. La ferme et les donjons sont déjà cochés.
+
+| Activité | Extension | Pour commencer |
+| --- | --- | --- |
+| Cuisine et potager | Farmer’s Delight Refabricated | Plante tes premières cultures et prépare un repas. |
+| Donjons et tavernes | Dungeons and Taverns | Cherche une taverne et son cartographe. |
+| Nouveaux paysages | Terralith | Explore les montagnes et les nouveaux biomes. |
+| Objectifs à réaliser | BlazeandCave’s Advancements | Ouvre **Progrès** pour choisir un défi. Les textes sont en anglais. |
+
+1. Déplace-toi avec **Haut / Bas**. **A / croix** ou **Entrée** coche ou décoche une activité. Choisis-en au moins une.
+2. Appuie sur **Start** ou descends jusqu’au bouton de validation. Le lanceur prépare les mods ensemble et te ramène sur la fiche correspondante.
+3. Choisis tes skins avec **L1** et tes graphismes avec **L3** si tu le souhaites. Appuie sur **A** puis sur **Start** dans CLauncher. Dans **Solo**, crée un monde en survie. Une fois J1 dans le monde, les invités rejoignent avec **Start**.
+
+**Reprendre sa partie.** Les 15 combinaisons ont chacune leurs propres mondes. Sélectionne la fiche déjà installée ou coche de nouveau les mêmes activités dans n’importe quel ordre. Une activité seule retrouve sa fiche d’origine et ses anciennes sauvegardes. Une activité ajoutée ou retirée ouvre une autre sélection. En LAN, prépare la même combinaison sur chaque machine.
+
+Fabric charge les mods au lancement. Retirer un mod qui ajoute des blocs ou change la génération du terrain peut rendre un monde inutilisable. Pour changer les activités, quitte Minecraft puis reviens au catalogue. Les campagnes suivent leurs propres règles et restent séparées.
+
+### Choisir mes skins
+
+Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde.
+
+1. Sur **Minecraft classique** ou une fiche installée, ouvre **Choisir mes skins** avec **L1 / LB** ou **F1**. Le premier accès télécharge les aperçus et les vérifie. Les modèles disponibles restent en cache.
+2. Descends sur le pseudo du joueur. **Gauche / Droite** change la tenue et active les skins. **R1 / F2** passe au pack suivant. Procède de même pour les autres joueurs. Chaque invité doit choisir le bon pseudo en rejoignant la partie.
+3. **A / croix** ou **Entrée** applique le choix à cette fiche. **B / rond** ou **Échap** annule. Tu peux aussi désactiver les skins sur la première ligne.
+4. Appuie sur **A** puis sur **Start** dans CLauncher. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
+
+Le catalogue propose 18 modèles en cinq collections. **Classiques**, **Fantastique** et **Agents** utilisent les créations d’[Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) et l’[ingénieur de Melanie Meier](https://github.com/MelanieMeier/minecraft-wardrobe). **Animaux** et **Ville** proviennent de [SkinStash](https://handmadeskins.com/about/). Le lanceur récupère les PNG auprès des auteurs et charge les tenues avec [CustomSkinLoader](https://modrinth.com/mod/customskinloader).
+
+**Ajouter tes modèles.** Copie ton pack sans le décompresser dans `/userdata/saves/minecraft/skins.zip`. Tu peux aussi copier des PNG ou plusieurs ZIP dans `/userdata/saves/minecraft/skins/mes-skins/`. Les PNG Java 64 × 64 et les anciens 64 × 32 sont acceptés. Rouvre le sélecteur. Le nom de chaque ZIP sert de nom de collection et `skins.zip` apparaît sous **Mon pack**.
+
+Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disponibles sous **PNG personnel**. Le lanceur garde les exemplaires sélectionnés dans `catalogue/vestiaire/` sans modifier les originaux. Si tu changes de pseudo dans CLauncher ou ajoutes un nouvel invité en jeu, ferme le jeu puis rouvre le vestiaire pour choisir sa tenue. Chaque PC utilise ses propres fichiers.
 
 ### Graphismes en écran partagé
 
@@ -74,11 +109,11 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py gra
 
 Sélectionne **Minecraft classique** puis appuie sur **Gauche** ou **F3**, ou clique sur **Guide**. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
 
-Sur une autre fiche, le guide s’ouvre directement sur le contenu choisi. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Les fiches indisponibles expliquent le motif du blocage. **B / rond** ou **Échap** revient à la sélection. La consultation fonctionne hors ligne.
+Sur une autre fiche, le guide s’ouvre directement sur le contenu choisi. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Le catalogue propose les contenus prévus pour Minecraft Java 26.3 avec Fabric. **B / rond** ou **Échap** revient à la sélection. La consultation fonctionne hors ligne.
 
 ### Choisir une aventure à quatre
 
-Clique sur **Campagnes à 4** ou utilise le raccourci de filtre. Les boutons **Solo**, **2 joueurs**, **3 joueurs** et **4 joueurs** couvrent tous les genres. **Tous** réaffiche aussi les contenus indisponibles. Le filtre reste sélectionné pendant la consultation du guide et l’installation. Il ne connecte aucune manette.
+Clique sur **Campagnes à 4** ou utilise le raccourci de filtre. Les boutons **Solo**, **2 joueurs**, **3 joueurs** et **4 joueurs** couvrent tous les genres. Le filtre **Imports** réunit Rule Zero et BetterEnd. Ces fiches apparaissent aussi dans **Tous** quand le fichier requis est présent ou que la fiche est installée. Le filtre reste sélectionné pendant la consultation du guide et l’installation. Il ne connecte aucune manette.
 
 Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la durée, la langue du contenu, la difficulté et des conseils pour jouer en famille. Les durées estimées, la difficulté et les recommandations familiales sont indicatives. Une compatibilité « À confirmer » demande encore une partie réelle sur Batocera. Le guide précise ce qui a été vérifié.
 
@@ -97,7 +132,7 @@ Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la dur
 
 **City of the Dead** se télécharge depuis le Google Drive d’UpsetNoodles. Sélectionnez **Installer** puis ouvrez **Ultimate Warrior [1.1.5]** en Solo et choisissez la campagne coop. Si vous avez déjà le ZIP original, déposez-le dans `/userdata/saves/minecraft/catalogue/imports/` sous le nom `Ultimate Warrior [1.1.5].zip`. Le lanceur accepte aussi le nom précédent `ultimate-warrior-city-of-the-dead-52463-v1.1.5.zip` si le fichier est identique. Il vérifie la taille et l’empreinte SHA-512 avant l’extraction. Un monde déjà commencé reste en place.
 
-**Rule Zero** nécessite le ZIP original avec sa bande-son et ses ressources. Ouvrez la fiche et sélectionnez **Attendre le fichier**. Copiez `RuleZero-26.3.zip` depuis la page de l’auteur dans `/userdata/saves/minecraft/catalogue/imports/`. S’il est déjà présent, choisissez **Installer**. Le lanceur vérifie les chemins, la présence d’un seul monde Java 26.3 et le pack intégré pour les invités LAN. Il ne dispose pas d’une empreinte de référence pour ce ZIP.
+Dans **Imports**, **Rule Zero** nécessite le ZIP original avec sa bande-son et ses ressources. Ouvrez la fiche et sélectionnez **Attendre le fichier**. Copiez `RuleZero-26.3.zip` depuis la page de l’auteur dans `/userdata/saves/minecraft/catalogue/imports/`. S’il est déjà présent, choisissez **Installer**. Le lanceur vérifie les chemins, la présence d’un seul monde Java 26.3 et le pack intégré pour les invités LAN. Il ne dispose pas d’une empreinte de référence pour ce ZIP.
 
 ### Autres contenus à la demande
 
@@ -111,7 +146,7 @@ Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la dur
 | [Terralith](https://modrinth.com/mod/terralith) | Pars explorer les biomes avec Lithostitched. |
 | [BetterNether](https://modrinth.com/mod/betternether) | Franchis le portail du Nether. WunderLib, WorldWeaver et BCLib sont installés avec le profil. |
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
-| [Skins locaux](https://modrinth.com/mod/customskinloader) | Deux skins et prise en charge des PNG par pseudo. |
+| [Skins locaux](https://modrinth.com/mod/customskinloader) | Ancienne fiche conservée pour retrouver ses mondes. Le sélecteur de skins est aussi disponible dans le jeu classique. |
 | [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) | Textures plus détaillées en survie. |
 | [Stay True Updated 26.3 v2](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) | Portage communautaire de SuwLeBalai. Textures 16× et shaders facultatifs. Les textures connectées restent à tester. |
 | [Super Mario Mash-up 1.7](https://modrinth.com/resourcepack/super-mario-mash-up/version/1.7) | Visuels du portage Java. Crée un monde pour découvrir les textures. Carte et skins Mario exclus. |
@@ -121,15 +156,13 @@ Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **
 
 **Stay True Updated** s’installe depuis sa fiche. Ouvre un monde dans ce profil pour essayer les couleurs, la végétation et les variations de blocs. Le pack est reconnu par Java 26.3. Sept fichiers de textures de blocs dont les noms contiennent des espaces sont ignorés. Le lanceur n’ajoute ni OptiFine ni Continuity. Dans **Graphismes**, tu peux utiliser le même pack sur les autres fiches compatibles et activer [Complementary](https://www.complementary.dev/shaders/) avec Omega.
 
-Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fichier de skin 64 × 64 et le nom du profil Minecraft, par exemple `Player2.png`. Au lancement, les exemplaires de [l’armure d’Alexander Tkachev](https://github.com/sasha-tkachev/minecraft-skins) (MIT) et de [Corbin, ingénieur](https://github.com/MelanieMeier/minecraft-wardrobe) (CC0) complètent les fichiers absents pour l’hôte et le premier invité connu. Les licences sont copiées à côté. Après un changement de pseudo ou la création d’un nouvel invité, adapte le nom du PNG. Chaque PC utilise ses propres fichiers.
-
 ### Fichiers des auteurs
 
 **Mario et Silta** s’installent avec A depuis les versions publiées par les auteurs sur Modrinth. Le lanceur demande uniquement les portions des packs contenant les visuels, sans les pistes musicales. Il vérifie la réponse partielle du serveur, la version, les empreintes des portions et le ZIP préparé sur Batocera. Si le serveur refuse une lecture partielle, l’installation s’arrête. Réessaie plus tard ou utilise ton ZIP original.
 
 **[BetterEnd 26.303.0](https://modrinth.com/mod/betterend/version/bJL5FcNQ)** utilise un JAR qui inclut des musiques. Les [conditions de Team BetterX](https://github.com/quiqueck/BetterEnd/blob/release/26.3/LICENSE.ASSETS) prévoient de conserver ses ressources dans le JAR officiel intact. Son téléchargement reste manuel.
 
-1. Sur la fiche BetterEnd, choisis **A · Attendre le fichier**. Tu peux annuler avec **B** ou **Échap**.
+1. Dans **Imports → BetterEnd**, choisis **A · Attendre le fichier**. Tu peux annuler avec **B** ou **Échap**.
 2. Copie le JAR indiqué ci-dessous dans `/userdata/saves/minecraft/catalogue/imports/`, accessible par le partage **saves → minecraft → catalogue → imports**. Garde le fichier intact. Le catalogue peut également réutiliser un exemplaire déjà présent dans le dossier `mods/` du profil classique.
 3. Le lanceur vérifie la taille et le SHA-512, puis installe le profil avec Fabric API, WunderLib, WorldWeaver et BCLib. Si le JAR est déjà présent à l’ouverture du menu, appuie simplement sur **Installer**.
 
@@ -141,7 +174,7 @@ Le mode skins lit `/userdata/saves/minecraft/skins/<pseudo>.png`. Utilise un fic
 
 Si tu disposes d’un des ZIP complets, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
 
-Le pack Mario seul ne requiert pas Legacy4J. [Deluxe 26.3 bêta 2](https://modrinth.com/modpack/super-mario-mash-up-pack-deluxe/version/26.3-beta2) embarque Sodium, Iris et Controlify. Ces versions entrent en conflit avec le rendu du port. [Legacy Worlds](https://modrinth.com/resourcepack/legacy-worlds) et [la carte séparée](https://www.curseforge.com/minecraft/worlds/super-mario-mash-up-world) ne déclarent pas de version 26.3. Ces fiches restent indisponibles, comme Creative Co-Operation, Dungeons & Crafting, Cobblemon et The Aether. Le port ne rétrograde aucun monde.
+Le pack Mario de cette fiche change les textures. Les skins de joueurs se choisissent dans le vestiaire. Le catalogue ne change jamais la version du jeu pour lancer une autre carte.
 
 ### Données, mises à jour et LAN
 
@@ -164,7 +197,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 20 profils automatiques et 2 avec import. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Le menu Graphismes a été essayé sous GTK en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 20 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Le menu Graphismes a été essayé sous GTK en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 ---
 

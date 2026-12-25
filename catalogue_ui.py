@@ -7,13 +7,15 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 
+import survie
+import vestiaire_ui
 from guide import Guide
 from fiches import FILTRES, filter_cards
 
 STATES = {"classic": "Par défaut", "installed": "Installé", "waiting": "Fichier requis",
-          "available": "À installer", "blocked": "Indisponible"}
+          "available": "À installer", "compose": "À composer", "blocked": "Indisponible"}
 PLAYABLE = {"classic", "installed"}
-EXTRAS = {"skins": "L1  Skins PNG", "faithful": "R1  Faithful 32x"}
+EXTRAS = {"skins": "L1  Choisir mes skins", "faithful": "R1  Faithful 32x"}
 CONFIRM = {"update": "Mettre à jour ce profil ?",
            "uninstall": "Retirer le contenu de ce profil ? Les mondes seront conservés."}
 KEYS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right",
@@ -111,7 +113,7 @@ class Selection:
 
     def _filter(self, mode, selected):
         filtered = filter_cards(self.all_entries, mode)
-        self.entries = filtered or self.all_entries
+        self.entries = filtered or filter_cards(self.all_entries, "all")
         self.mode = mode if filtered else "all"
         self.index = next((i for i, item in enumerate(self.entries) if item["id"] == selected), 0)
 
@@ -159,13 +161,15 @@ class Selection:
             return "exit"
         if key in ("play", "activate") and status in PLAYABLE:
             return "play"
+        if key in ("activate", "play") and status == "compose":
+            return "compose"
         if key == "activate" and status == "waiting":
             self.waiting = threading.Event()
             return "watch"
         if key == "activate" and status == "available":
             self.busy = True
             return "install"
-        if status == "installed" and key in EXTRAS and key in self.extras:
+        if status in PLAYABLE and key in EXTRAS and key in self.extras:
             self.busy = True
             return key
         if key in CONFIRM and status == "installed":
@@ -274,7 +278,8 @@ def stylesheet(unit):
     }}
     button.row {{ background-color: #1c3033; }}
     button:hover {{ border-color: #76c1ab; }}
-    button.selected {{ background-color: #204e46; border-color: #9de7ba; }}
+    button.row:hover {{ background-color: #254043; border-color: transparent; }}
+    button.selected, button.row.selected:hover {{ background-color: #204e46; border-color: #9de7ba; }}
     button.filter {{ padding: {unit//3}px {unit*2//3}px; }}
     button.filter.selected {{ background-color: #9de7ba; }}
     button.filter.selected label {{ color: #11332a; font-weight: bold; }}
@@ -305,6 +310,8 @@ def run(manager, helper_path, prepare=None):
     menu = Selection(manager.entries())
     guide = None
     edit = None
+    composing = None
+    dressing = False
     result = None
     closing = False
     window = Gtk.Window(title="Minecraft · Bibliothèque")
@@ -449,6 +456,33 @@ def run(manager, helper_path, prepare=None):
     editor.hide()
     editor.set_no_show_all(True)
 
+    wardrobe = vestiaire_ui.Panel(Gtk, root, unit, button, label, box, lambda key: dispatch(key))
+    survival = box()
+    root.pack_start(survival, True, True, 0)
+    checklist, overview = box(True), box(True)
+    checklist.set_size_request(int(screen.width * .49), -1)
+    for pane in (checklist, overview):
+        pane.get_style_context().add_class("panel")
+        survival.pack_start(pane, True, True, 0)
+    checklist.pack_start(label("ACTIVITÉS", "accent"), False, False, 0)
+    activities = []
+    for i, choice in enumerate(survie.MODS.values()):
+        row = button(choice[1], f"mod:{i}", "row")
+        row.get_child().set_xalign(0)
+        checklist.pack_start(row, True, True, 0)
+        activities.append(row)
+    recipe = label(style="name", wrap=True)
+    name = label(style="accent", wrap=True)
+    tip = label(wrap=True)
+    for part in (recipe, Gtk.Separator(), name, tip,
+                 label("Chaque sélection a ses propres mondes. Coche les mêmes activités pour retrouver une partie.", "muted", True)):
+        overview.pack_start(part, False, False, 0)
+    confirm_survival = button("Start   Préparer ma survie", "play", "primary")
+    overview.pack_end(confirm_survival, False, False, 0)
+    survival.show_all()
+    survival.hide()
+    survival.set_no_show_all(True)
+
     footer = box()
     root.pack_start(footer, False, False, 0)
     spinner = Gtk.Spinner()
@@ -501,7 +535,7 @@ def run(manager, helper_path, prepare=None):
 
     def page_progress(adj):
         limit = adj.get_upper() - adj.get_page_size()
-        page_hint.set_visible(edit is None and limit > 1)
+        page_hint.set_visible(edit is None and not dressing and not composing and limit > 1)
         page_hint.set_text("Suite  →" if adj.get_value() < limit - 1 else
                            "←  Début" if guide is not None else "Début  →")
 
@@ -532,18 +566,49 @@ def run(manager, helper_path, prepare=None):
         back.set_label("B  Retour")
         feedback("↑ ↓ Rubrique     ← → Lire     B / Échap Retour à la bibliothèque")
 
-    def show_graphics(form):
-        nonlocal edit
-        edit = form
+    def begin_form(caption):
         menu.busy = False
         for widget in (body, filters, spinner, page_hint, help_button, graphics_button):
             widget.hide()
         spinner.stop()
-        editor.show()
-        masthead.set_text("Améliorations graphiques")
-        profile_name.set_text(menu.item["title"])
+        masthead.set_text(caption)
         back.set_sensitive(True)
         back.set_label("B  Annuler")
+
+    def show_wardrobe(data):
+        nonlocal dressing
+        dressing = True
+        begin_form("Choisir mes skins")
+        counter.set_text(str(len(data["skins"])) + " modèles")
+        wardrobe.show(data)
+        feedback("↑ ↓ Pseudo     ← → Tenue     R1 / F2 Pack suivant     A / Entrée Valider     B / Échap Annuler")
+
+    def refresh_survival():
+        selected = composing.selected
+        counter.set_text(f"{len(selected)} / {len(activities)} activités")
+        for i, (slug, choice) in enumerate(survie.MODS.items()):
+            row = activities[i]
+            row.set_label(("✓   " if slug in selected else "○   ") + choice[1])
+            style = row.get_style_context()
+            (style.add_class if composing.index == i else style.remove_class)("selected")
+        ready = bool(selected)
+        existing = ready and any(entry["id"] == survie.key_for(selected) and entry["status"] == "installed"
+                                 for entry in menu.all_entries)
+        confirm_survival.set_sensitive(ready)
+        confirm_survival.set_label(("A" if not composing.field else "Start") +
+                                   ("   Retrouver ma survie" if existing else "   Préparer ma survie"))
+        recipe.set_text(survie.title(selected) or "Choisis au moins une activité.")
+        name.set_text(survie.MODS[composing.field][2] if composing.field else "Prêt à jouer ?")
+        tip.set_text(survie.MODS[composing.field][3] if composing.field else
+                     "Valide avec A pour ouvrir la fiche. Tu pourras choisir tes skins et lancer le jeu.")
+        feedback("↑ ↓ Choisir     A / Entrée Cocher     Start Préparer     B / Échap Annuler")
+
+    def show_graphics(form):
+        nonlocal edit
+        edit = form
+        begin_form("Améliorations graphiques")
+        editor.show()
+        profile_name.set_text(menu.item["title"])
         refresh_graphics()
 
     def refresh_graphics():
@@ -570,6 +635,8 @@ def run(manager, helper_path, prepare=None):
         current = guide or menu
         item = current.item
         editor.hide()
+        wardrobe.hide()
+        survival.hide()
         body.show()
         masthead.set_text("Minecraft")
         graphics_button.set_visible(guide is None and item.get("status") in PLAYABLE)
@@ -613,7 +680,7 @@ def run(manager, helper_path, prepare=None):
             field.set_visible(bool(field.get_text()))
         if not menu.busy:
             try:
-                menu.extras = manager.extras(item["id"]) if status == "installed" else {}
+                menu.extras = manager.extras(item["id"]) if status in PLAYABLE else {}
                 if status in PLAYABLE:
                     summary_text = graphics_summary(manager, item["id"])
                     if summary_text:
@@ -627,12 +694,14 @@ def run(manager, helper_path, prepare=None):
         for key, toggle in toggles.items():
             toggle.set_visible(key in menu.extras)
             enabled = menu.extras.get(key, False)
-            toggle.set_label(EXTRAS[key] + ("   ·   Oui" if enabled else "   ·   Non"))
+            state = ("Activés" if enabled else "Désactivés") if key == "skins" else ("Oui" if enabled else "Non")
+            toggle.set_label(EXTRAS[key] + "   ·   " + state)
             style = toggle.get_style_context()
             (style.add_class if enabled else style.remove_class)("selected")
         waiting = menu.waiting is not None
         primary.set_visible(status != "blocked" and not waiting and not (menu.busy and status == "waiting"))
         primary.set_label("A  Confirmer" if menu.confirm else
+                          "A  Choisir mes mods" if status == "compose" else
                           "A  Attendre le fichier" if status == "waiting" else
                           "A  Jouer" if status in PLAYABLE else "A  Installer")
         for action in (update, remove):
@@ -643,7 +712,7 @@ def run(manager, helper_path, prepare=None):
         back.set_sensitive(not menu.busy)
         spinner.set_visible(menu.busy or waiting)
         (spinner.start if menu.busy or waiting else spinner.stop)()
-        shortcuts = "     F1 / F2 Options    F5 MAJ    Suppr Retirer" if status == "installed" else ""
+        shortcuts = "     L1 / F1 Skins" if status in PLAYABLE else ""
         if waiting:
             notice = "En attente du fichier. L’installation démarrera dès sa détection."
         feedback(CONFIRM.get(menu.confirm) or notice or help_text + shortcuts)
@@ -672,6 +741,9 @@ def run(manager, helper_path, prepare=None):
         def progress(text):
             GLib.idle_add(feedback, str(text))
         try:
+            if action == "skins":
+                GLib.idle_add(show_wardrobe, manager.wardrobe.open(selected, progress))
+                return
             if action == "graphics":
                 GLib.idle_add(show_graphics, GraphicsEdit(manager, selected))
                 return
@@ -679,7 +751,12 @@ def run(manager, helper_path, prepare=None):
                 prepare(selected)
                 GLib.idle_add(close_menu, selected)
                 return
-            if action == "set_graphics":
+            if action == "save_skins":
+                text = manager.wardrobe.save(selected, values, progress)
+            elif action == "prepare_survival":
+                selected = manager.compose(values, progress)
+                text = "Ta survie est prête. L1 / F1 pour les skins, A pour jouer."
+            elif action == "set_graphics":
                 text = manager.set_graphics(selected, values, progress)
             elif action in EXTRAS:
                 text = manager.toggle(selected, action, progress)
@@ -717,8 +794,37 @@ def run(manager, helper_path, prepare=None):
             adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if forward else -1))
 
     def dispatch(key):
-        nonlocal guide, edit
+        nonlocal guide, edit, composing, dressing
         if closing or menu.busy:
+            return
+        if dressing:
+            action = wardrobe.command(key)
+            if action == "exit":
+                close_menu(None)
+            elif action in ("return", "apply"):
+                dressing = False
+                if action == "apply":
+                    start_worker("save_skins", wardrobe.values)
+                else:
+                    refresh()
+            return
+        if composing:
+            if key.startswith("mod:"):
+                composing.index = int(key.split(":")[1])
+                key = "activate"
+            action = composing.command(key)
+            if action == "exit":
+                close_menu(None)
+            elif action == "return":
+                composing = None
+                refresh()
+            elif action == "apply":
+                values, composing = tuple(composing.selected), None
+                start_worker("prepare_survival", values)
+            else:
+                refresh_survival()
+                if action == "empty":
+                    feedback("Coche au moins une activité avec A pour continuer.")
             return
         if edit:
             if key.startswith("option:"):
@@ -755,6 +861,11 @@ def run(manager, helper_path, prepare=None):
         action = menu.command(key)
         if action == "exit" or (action == "play" and prepare is None):
             close_menu(menu.item["id"] if action == "play" else None)
+        elif action == "compose":
+            composing = survie.Selection()
+            begin_form("Survie à la carte")
+            survival.show()
+            refresh_survival()
         elif action == "filtered":
             rebuild()
             refresh()

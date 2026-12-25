@@ -1,0 +1,225 @@
+"""Les PNG choisis sont copiés sous les pseudos dans un dossier propre à la fiche."""
+
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import zlib
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+from zipfile import BadZipFile, ZipFile
+
+import apparence
+import catalogue as cat
+
+
+def is_skin(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
+        return False
+    with path.open("rb") as stream:
+        header = stream.read(24)
+    return (len(header) == 24 and header[:16] == b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"
+            and struct.unpack(">II", header[16:]) in ((64, 32), (64, 64)))
+
+
+class Vestiaire:
+    def __init__(self, manager, models):
+        self.manager = manager
+        self.folder = cat.directory(manager.folder / "vestiaire")
+        self.models = {
+            "armure": dict(manager.files["armure"], label="Armure", pack="Classiques"),
+            "ingenieur": dict(manager.files["ingenieur"], label="Ingénieur", pack="Classiques"),
+            **models,
+        }
+
+    def _game(self, key):
+        return self.manager.storage if key == "classic" else self.manager.profile(key)
+
+    def nickname(self, key):
+        base = self.manager.base
+        default = base.data_dir(base.ROOT) / "launcher_settings.json"
+        path = base.ROOT / "profils" / key / ".clauncher/launcher_settings.json"
+        if key == "classic" or not path.is_file():
+            path = default
+        if path.is_file():
+            return json.loads(path.read_text()).get("nickname") or "Joueur1"
+        return "Joueur1"
+
+    def current(self, key):
+        self._game(key)
+        directory = self.folder / key
+        if directory.is_symlink():
+            raise ValueError("Dossier de skins inattendu.")
+        bundle = cat.managed_pointer(directory, ".actif", ".lot-")
+        if not bundle:
+            return None
+        values = json.loads((bundle / "manifest.json").read_text())
+        if not isinstance(values, dict) or type(values.get("enabled")) is not bool or not isinstance(values.get("choices"), dict):
+            raise ValueError("Sélection de skins illisible.")
+        return values
+
+    def _source(self, spec, download=True):
+        target = cat.directory(self.folder / "cache") / spec["file"]
+        if Path(spec["file"]).name != spec["file"] or target.is_symlink():
+            raise ValueError("Chemin de skin invalide.")
+        try:
+            cat.validate_file(target, spec)
+        except ValueError:
+            if not download:
+                raise ValueError("Rouvre les skins avec L1 ou F1 et valide pour réparer les fichiers.")
+            with TemporaryDirectory(dir=target.parent) as tmp:
+                staged = Path(tmp) / target.name
+                cat.fetch(spec, staged)
+                cat.validate_file(staged, spec)
+                staged.replace(target)
+        return target
+
+    def _personal(self, name):
+        return self.manager.storage / "skins" / (name + ".png")
+
+    def _from_zip(self, archive):
+        # Aucun nom de membre du ZIP ne sert de chemin sur Batocera.
+        if archive.stat().st_size > 32 * 1024**2:
+            return
+        cache = cat.directory(self.folder / "imports")
+        with ZipFile(archive) as source:
+            infos = source.infolist()
+            if len(infos) > 1024:
+                return
+            total = 0
+            for entry in infos:
+                if (entry.is_dir() or entry.flag_bits & 1 or entry.file_size > 1024**2
+                        or not entry.filename.lower().endswith(".png") or "__MACOSX" in entry.filename
+                        or ".." in Path(entry.filename).parts or Path(entry.filename).is_absolute()
+                        or "\\" in entry.filename):
+                    continue
+                total += entry.file_size
+                if total > 16 * 1024**2:
+                    return
+                raw = source.read(entry)
+                if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                    continue
+                digest = hashlib.sha256(raw).hexdigest()
+                target = cache / (digest + ".png")
+                if target.is_symlink():
+                    continue
+                if not target.is_file() or cat.checksum(target) != digest:
+                    self.manager.base.write_atomic(target, raw)
+                if is_skin(target):
+                    label = re.sub(r"-[0-9]+$", "", Path(entry.filename).stem)
+                    label = re.sub(r"[-_]+", " ", label).strip().title()
+                    yield dict(id="zip:" + digest, path=target, label=label or "Tenue",
+                               pack=archive.stem[:22] if archive.stem.lower() != "skins" else "Mon pack")
+
+    def _imports_folder(self):
+        root = cat.directory(self.manager.storage / "skins")
+        return cat.directory(root / "mes-skins")
+
+    def _imports(self):
+        folder = self._imports_folder()
+        root = folder.parent
+        for path in sorted(folder.iterdir()) + [root / "skins.zip", self.manager.storage / "skins.zip"]:
+            if path.is_symlink() or not path.is_file():
+                continue
+            if path.suffix.lower() == ".png" and is_skin(path):
+                yield dict(id="local:" + path.name, path=path, label=path.stem, pack="Mes skins")
+            elif path.suffix.lower() == ".zip":
+                try:
+                    yield from self._from_zip(path)
+                except (BadZipFile, ValueError, OSError, RuntimeError, EOFError, zlib.error):
+                    # Une copie réseau inachevée n'empêche pas d'utiliser les autres modèles.
+                    continue
+
+    def open(self, key, progress):
+        game = self._game(key)
+        enabled = self.manager.extras(key)["skins"]
+        progress("Chargement des modèles et des aperçus…")
+        self._imports_folder()
+        names = apparence.players(game, self.nickname(key), self.manager.storage)
+        if not names:
+            raise ValueError("Choisis un pseudo dans CLauncher puis rouvre le vestiaire.")
+        values = self.current(key) or {}
+        choices = values.get("choices", {})
+        custom = {name: self._personal(name) for name in names if is_skin(self._personal(name))}
+        skins = []
+        # Une source momentanément indisponible ne doit pas bloquer les autres lots.
+        def model(key):
+            spec = self.models[key]
+            try:
+                path = self._source(spec)
+                if is_skin(path):
+                    return dict(id=key, path=path, label=spec["label"], pack=spec["pack"])
+            except (OSError, ValueError):
+                return None
+
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            skins.extend(m for m in pool.map(model, self.models) if m)
+        skins.extend({skin["id"]: skin for skin in self._imports()}.values())
+        if not skins and not enabled and len(custom) < len(names):
+            raise ValueError("Aucun modèle disponible. Vérifie Internet ou ajoute un PNG dans skins/mes-skins.")
+        return dict(enabled=enabled, names=names, choices=choices, skins=skins, custom=custom)
+
+    def _loader(self, download):
+        spec = self.manager.files["customskinloader"]
+        source = self._source(spec, download)
+        with ZipFile(source) as jar:
+            if json.loads(jar.read("fabric.mod.json"), strict=False)["id"] != spec["mod_id"]:
+                raise ValueError("Le JAR de skins ne correspond pas à CustomSkinLoader.")
+        return source
+
+    def save(self, key, values, progress):
+        game = self._game(key)
+        if key != "classic":
+            self.manager.state(key)
+        enabled, choices = values["enabled"], values["choices"]
+        names = apparence.players(game, self.nickname(key), self.manager.storage)
+        if type(enabled) is not bool or not isinstance(choices, dict) or not choices.keys() <= set(names):
+            raise ValueError("Pseudos modifiés. Rouvre le vestiaire.")
+        if enabled and (not names or set(names) != choices.keys()):
+            raise ValueError("Choisis un skin pour chaque pseudo.")
+        folder = cat.directory(self.folder / key)
+        previous = cat.managed_pointer(folder, ".actif", ".lot-")
+        with TemporaryDirectory(dir=folder) as tmp:
+            bundle = cat.directory(Path(tmp) / (".lot-" + uuid4().hex))
+            target = cat.directory(bundle / "skins")
+            if enabled:
+                progress("Vérification de CustomSkinLoader et des tenues…")
+                self._loader(True)
+                local = {skin["id"]: skin["path"] for skin in self._imports()}
+                for name, choice in choices.items():
+                    if choice == "custom":
+                        source = self._personal(name)
+                    elif choice in local:
+                        source = local[choice]
+                    elif choice in self.models:
+                        spec = self.models[choice]
+                        source = self._source(spec)
+                        if "githubusercontent.com" in spec["url"]:
+                            licence = "ingenieur-licence" if choice == "ingenieur" else "armure-licence"
+                            path = self._source(self.manager.files[licence])
+                            shutil.copyfile(path, bundle / path.name)
+                    else:
+                        raise ValueError("Modèle absent. Rouvre le vestiaire.")
+                    if not is_skin(source):
+                        raise ValueError(f"Vérifie le PNG de {name}.")
+                    shutil.copyfile(source, target / (name + ".png"))
+            (bundle / "manifest.json").write_bytes(cat.json_bytes(values))
+            bundle.rename(folder / bundle.name)
+            cat.switch(folder, ".actif", bundle.name)
+        if previous:
+            shutil.rmtree(previous)
+        return ("Skins activés. En jeu, appuie sur Haut de la croix directionnelle pour te voir."
+                if enabled else "Skins désactivés pour cette fiche. Tes PNG sont conservés.")
+
+    def equip(self, key, game, mods):
+        source = self._loader(False)
+        target = mods / source.name
+        if os.path.lexists(target):
+            raise ValueError(f"Mod de skins en double · {source.name}")
+        shutil.copyfile(source, target)
+        skins = self.folder / key / ".actif/skins"
+        apparence.connect(game, self.manager.storage, skins, self.manager.base.write_atomic)

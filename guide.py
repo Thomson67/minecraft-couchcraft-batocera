@@ -1,5 +1,6 @@
 """Guide hors ligne. Les versions et contraintes de chaque fiche suivent le catalogue."""
-from catalogue import BLOCKED, CARDS, MC, option_keys
+import survie
+from catalogue import CARDS, MC, option_keys
 from guide_contenus import DETAILS
 
 
@@ -28,19 +29,32 @@ def basics(base):
               "Choisis Solo, puis crée un monde. Pour jouer à deux, attends de voir ton personnage dans le monde "
               "avant d’appuyer sur Start avec la seconde manette. Pour une aventure guidée à deux, essaie Anaglyph."),
              ("Sur une autre Batocera", "La rubrique Installer le port donne la commande à utiliser sur un autre PC.")),
+        page("survie", "Survie à la carte", "Premiers pas",
+             ("1   Choisis tes activités", "Dans la bibliothèque, sélectionne Survie à la carte, puis A. "
+              "Commence avec Cuisine et potager et Donjons et tavernes, déjà cochés. Haut et bas déplacent la sélection. "
+              "A / croix ou Entrée coche ou décoche chaque activité."),
+             ("2   Prépare ta partie", "Start ou le bouton en bas de la liste installe les mods ensemble et ouvre la fiche. "
+              "Choisis tes skins avec L1 ou F1. Appuie sur A pour ouvrir CLauncher puis sur Start pour jouer. "
+              "Dans Solo, crée un monde en survie. Une fois J1 dans le monde, les invités rejoignent avec Start."),
+             ("3   Reprends ton monde", "Choisis directement la fiche préparée ou coche les mêmes activités dans le menu. "
+              "Une seule activité retrouve la fiche d’origine du mod. Les choix différents ont des sauvegardes séparées. "
+              "En LAN, coche les mêmes activités sur les deux PC."),
+             ("Pourquoi choisir avant de jouer ?", "Fabric charge les mods au lancement. Retirer un mod qui ajoute des blocs ou "
+              "du terrain peut endommager un monde. Quitte le jeu et reviens au catalogue pour changer la sélection. "
+              "Les skins et les graphismes peuvent changer sans créer une autre sauvegarde.")),
         page("menu", "Utiliser la bibliothèque", "Premiers pas",
              ("Trouver un contenu", "Haut et bas sélectionnent la fiche. Droite fait défiler le texte. "
               "Gauche ou F3 ouvre ce guide sur la fiche choisie. Dans le guide, haut et bas changent de rubrique, "
               "gauche et droite font défiler le texte et B ou Échap revient à la sélection."),
              ("Installer puis jouer", "A / croix ou Entrée installe un profil disponible. Attends la mention « Installé ». "
               "A ou Start ouvre alors CLauncher. Relâche les boutons, puis appuie de nouveau sur Start pour jouer. "
-              "Une fiche indisponible explique ce qui bloque son installation."),
+              "Garde Minecraft 26.3 et Fabric pour toutes les fiches."),
              ("Changer de profil", "Sauvegarde et quitte le monde. Hotkey + Start / Options ferme le jeu et CLauncher. "
               "Rouvre Ports → Minecraft et choisis le nouveau profil. Le jeu classique reste sélectionné par défaut.")),
         page("filtres", "Combien de joueurs ?", "Premiers pas",
              ("Filtrer les fiches", "Dans la bibliothèque, utilise F4, Tab ou Hotkey + Select pour changer de filtre. "
               "Si Select est la Hotkey, utilise Hotkey + R1. Tu peux aussi cliquer directement sur un filtre. "
-              "Choisis Tous pour retrouver les fiches indisponibles."),
+              "Tous montre les fiches prêtes à jouer ou à installer. Imports regroupe BetterEnd et Rule Zero si tu as les fichiers des auteurs."),
              ("Campagnes à 4", "Ce filtre affiche les récits prévus ou envisagés pour quatre joueurs locaux. "
               "Les lettres de minuit et La boussole des brumes attendent quatre participants. "
               "Le phare de Brume et La fête du moulin proposent des objectifs individuels à réaliser ensemble."),
@@ -77,8 +91,8 @@ def basics(base):
               "Retire ce suffixe pour réactiver l’ouverture automatique. Ce réglage vaut pour tous les profils."),
              ("Extension LAN", f"{FILES}/mods/{base.LAN_MOD}")),
         page("mods", "Installer des mods", "Contenus",
-             ("Un profil à la fois", "Chaque fiche installe ses dépendances et prépare ses propres mondes. "
-              "Les profils ne se combinent pas. Une carte apporte un monde prêt à ouvrir. "
+             ("Choisir ses mods", "Survie à la carte réunit jusqu’à quatre activités dans une même partie. "
+              "Les autres aventures ont leurs propres mondes. Une carte apporte un monde prêt à ouvrir. "
               "Un datapack ajoute des règles ou des objectifs. Un pack de textures seul ne fournit pas de campagne."),
              ("Versions à conserver", f"Utilise Minecraft Java {MC}, Fabric Loader 0.19.5 ou supérieur et Couchcraft 0.2.x. "
               "Garde Fabric dans CLauncher. Décoche Performance Mods pour éviter des téléchargements inutiles. "
@@ -106,12 +120,21 @@ def basics(base):
               "puis installe ou actualise le profil. Le lanceur vérifie la taille et l’empreinte SHA-512 de l’original. "
               "Un autre fichier portant le même nom peut bloquer cette opération.")),
         page("look", "Skins et textures", "Contenus",
-             ("Options d’un profil installé", "Dans la bibliothèque, L1 / LB ou F1 active les skins, R1 / RB ou F2 active Faithful 32x. "
-              "Appuie à nouveau pour retirer l’option. Seules les options disponibles apparaissent. "
-              "Les changements prennent effet au prochain lancement."),
-             ("Ton skin", f"Place un PNG de 64 × 64 pixels dans {FILES}/skins/ avec le pseudo exact, majuscules comprises. "
-              "Par exemple, pour Thomson, utilise Thomson.png. Pour J2, reprends le nom du profil invité. "
-              "Si le pseudo change, adapte le nom du fichier sur chaque PC."),
+             ("1   Ouvre le vestiaire", "Sur Minecraft classique ou une fiche installée, appuie sur L1 / LB ou F1. "
+              "La première ouverture télécharge les modèles. Pour une aventure, installe d’abord la fiche avec A."),
+             ("2   Choisis une tenue", "Descends sur le pseudo du joueur. Gauche et droite font défiler les collections "
+              "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A. B ou Échap annule. Tu peux aussi "
+              "désactiver les skins sur la première ligne. Sur la fiche, appuie sur A puis sur Start dans CLauncher."),
+             ("3   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
+              "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
+              "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
+              "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
+             ("Packs de skins", "Parcours les collections Classiques, Fantastique, Agents, Animaux et Ville avec R1 ou F2. "
+              f"Pour ajouter ton pack, copie le ZIP intact dans {FILES}/skins.zip puis rouvre le vestiaire. "
+              "Il apparaîtra sous Mon pack."),
+             ("Tes propres skins", f"Copie tes PNG Java 64 × 64 ou 64 × 32 ou tes autres ZIP dans {FILES}/skins/mes-skins/. "
+              "Rouvre le vestiaire et cherche la collection Mes skins. Tu peux garder les noms des fichiers. "
+              "Les anciens PNG portant le pseudo exact dans skins/ restent disponibles. En LAN, choisis tes skins sur chaque PC."),
              ("Textures du monde", "Choisis Vanilla, Faithful 32x ou Stay True Updated dans Graphismes. "
               "R1, quand il est disponible, remplace le choix actuel par Faithful. Un deuxième appui revient à Vanilla. "
               "Sur Minecraft classique, « Packs du jeu » te laisse gérer les packs depuis le jeu."),
@@ -178,11 +201,12 @@ def basics(base):
 
 def profile_page(manager, row):
     key, title = row["id"], row["title"]
-    if key in BLOCKED:
-        return page(key, title, "Indisponible", ("Pourquoi cette fiche est bloquée", row["description"]),
-                    ("Compatibilité", f"Le catalogue reste sur Minecraft Java {MC} avec Fabric et Couchcraft. "
-                     "Aucun changement de version ou de monde n’est effectué."), ("Page du projet", row["url"]))
-    start, limits = DETAILS[key]
+    if key in survie.COMBINATIONS:
+        start = "Dans Solo, ouvre ta sauvegarde ou crée un monde en survie. " + " ".join(
+            survie.MODS[mod][3] for mod in survie.COMBINATIONS[key])
+        limits = "Pour retrouver cette partie, conserve cette fiche. En LAN, sélectionne les mêmes activités sur chaque PC."
+    else:
+        start, limits = DETAILS[key]
     card = row["fiche"]
     sections = [("Bien démarrer", start), ("Conditions et limites", limits),
                 (card.joueurs + "  ·  Écran partagé  ·  " + card.ecran, card.validation + "\n" + card.preuve),
@@ -192,9 +216,7 @@ def profile_page(manager, row):
     except (OSError, ValueError, KeyError) as error:
         sections.append(("Profil indisponible", str(error)))
         return page(key, title, "Contenus", *sections)
-    if row["status"] == "blocked":
-        sections.insert(0, ("Installation bloquée", row["reason"]))
-    elif row["status"] != "waiting":
+    if row["status"] != "waiting":
         action = ("A pour jouer ou X / F5 pour vérifier les fichiers." if row["status"] == "installed" else
                   "B pour revenir à la fiche, puis A pour installer. Une fois prêt, A ouvre CLauncher.")
         sections.insert(0, ("Dans la bibliothèque", action))
@@ -207,11 +229,11 @@ def profile_page(manager, row):
     for spec in plan.values():
         if spec["kind"] not in ("license", "skin"):
             files.append(spec["file"])
-    main = CARDS[key][4]
+    main = CARDS[key][4] if key in CARDS else None
     version = plan[main]["version"] if main else ""
-    suffix = "  ·  " + version if version and len(version) <= 24 else ""
+    suffix = "  ·  Version du contenu " + version if version and len(version) <= 24 else ""
     sections.append(("Fichiers et dépendances" + suffix, "\n".join(files)))
-    options = [OPTIONS[o] for o in option_keys(key)] + ["L3, R3 ou F6 pour les graphismes"]
+    options = [OPTIONS[o] for o in (option_keys(key) if key != "skins" else ["skins", *option_keys(key)])] + ["L3, R3 ou F6 pour les graphismes"]
     sections.append(("Options après installation", "  ·  ".join(options)))
     sections.append(("Mondes de ce profil", f"{FILES}/catalogue/profils/{key}/saves/"))
     if row["url"]:
@@ -223,7 +245,7 @@ class Guide:
     """Navigation en lecture seule. La sélection du catalogue reste inchangée."""
     def __init__(self, manager, rows, selected):
         self.entries = basics(manager.base)
-        self.entries.extend(profile_page(manager, row) for row in rows if row["id"] != "classic")
+        self.entries.extend(profile_page(manager, row) for row in rows if row["id"] not in ("classic", "survie"))
         self.index = next((i for i, item in enumerate(self.entries) if item["id"] == selected), 0)
 
     @property

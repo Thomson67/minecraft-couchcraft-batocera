@@ -64,8 +64,13 @@ def check_asset(name, path, spec):
                 raise ValueError(f"Version ou identifiant inattendu · {name}")
 
 
-def personal_mods(folder):
+def personal_mods(folder, *, omega=True, skins=False):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
+    managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS}
+    if omega:
+        managed.add("fabric-api")
+    if skins:
+        managed.update(("customskinloader", "customskinloader-bootstrap"))
     for path in folder.iterdir():
         if path.name.startswith(".") or path.suffix.lower() != ".jar" or not path.is_file():
             continue
@@ -73,7 +78,7 @@ def personal_mods(folder):
             with ZipFile(path) as jar:
                 if "fabric.mod.json" in jar.namelist():
                     meta = json.loads(jar.read("fabric.mod.json"), strict=False)
-                    if (meta.get("id") in (*RENDER_MODS, "fabric-api", "couchcraft", "couchcraft_lan_auto")
+                    if (meta.get("id") in managed
                             or "couchcraft" in meta.get("provides", [])):
                         continue
         except (BadZipFile, ValueError) as error:

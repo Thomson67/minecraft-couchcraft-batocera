@@ -47,18 +47,32 @@ class Library(TestCase):
             if key != "classic":
                 self.assertIn(card.preuve, str(Guide(self.manager, self.rows, key).item))
 
+    def test_no_incompatible_content_in_menu_guide_or_filters(self):
+        retired = {"mario-world", "mario-deluxe", "creative", "rpg", "cobblemon", "aether"}
+        for mode in FILTRES:
+            self.assertTrue(retired.isdisjoint(row["id"] for row in filter_cards(self.rows, mode)))
+        guide = Guide(self.manager, self.rows, "classic")
+        self.assertTrue(retired.isdisjoint(page["id"] for page in guide.entries))
+        self.assertTrue(all("1.21.1" not in row["hint"] for row in self.rows))
+        self.assertIn("bacap", {row["id"] for row in self.rows})
+        self.manager.files["terralith"]["mod_id"] = "controlify"
+        with patch("sys.stderr"):
+            self.assertNotIn("terralith", {row["id"] for row in self.manager.entries()})
+
     def test_player_counts_hide_incompatible_cards(self):
-        self.assertEqual(filter_cards(self.rows, "all"), self.rows)
+        self.assertEqual(filter_cards(self.rows, "all"), [r for r in self.rows if r["status"] != "waiting"])
+        self.assertEqual({row["id"] for row in filter_cards(self.rows, "imports")}, {"rulezero", "end"})
         for count in range(1, 5):
             keys = {row["id"] for row in filter_cards(self.rows, str(count))}
-            self.assertTrue({"classic", "last-adventure", "mario", "phare", "town", "rulezero", "city"} <= keys)
-            self.assertFalse(keys & catalogue.BLOCKED.keys())
+            self.assertTrue({"classic", "survie", "last-adventure", "mario", "phare", "town", "city"} <= keys)
+            self.assertTrue(keys <= set(catalogue.CARDS) | {"survie"})
+            self.assertTrue(keys.isdisjoint({"rulezero", "end"}))
             self.assertEqual("anaglyph" in keys, count == 2)
             for name in ("boussole", "minuit"):
                 self.assertEqual(name in keys, count == 4)
         stories = set(row["id"] for row in filter_cards(self.rows, "stories"))
         self.assertEqual(stories, {"last-adventure", "moisson", "phare", "boussole", "minuit",
-                                   "rulezero", "town", "city"})
+                                   "town", "city"})
 
     def test_filter_keys_selected_card_and_explicit_install(self):
         menu = Selection(self.rows, "last-adventure")
@@ -66,7 +80,7 @@ class Library(TestCase):
         for expected in [*list(FILTRES)[1:], "all"]:
             self.assertEqual(menu.command(PAD["toggle"]), "filtered")
             self.assertEqual(menu.mode, expected)
-            self.assertEqual(menu.item["id"], "last-adventure")
+            self.assertEqual(menu.item["id"], {"imports": "rulezero", "all": "classic"}.get(expected, "last-adventure"))
             self.assertFalse(menu.busy)
         menu.command("filter:4")
         self.assertEqual(menu.command("left"), "guide")
@@ -92,12 +106,12 @@ class Library(TestCase):
             with self.subTest(key=key):
                 spec = self.manager.files[key]
                 name = spec["world"]
-                menu = Selection(self.rows, key, "stories")
+                menu = Selection(self.rows, key, "imports" if key == "rulezero" else "stories")
                 if key == "rulezero":
                     self.assertEqual(menu.item["status"], "waiting")
                     self.assertEqual(menu.command("activate"), "watch")
                     self.assertIsNone(menu.command("filter"))
-                    self.assertEqual(menu.mode, "stories")
+                    self.assertEqual(menu.mode, "imports")
                     menu.command("back")
                     self.assertFalse(self.manager.import_ready(key))
                 else:

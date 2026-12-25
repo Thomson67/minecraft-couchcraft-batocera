@@ -135,7 +135,7 @@ class Profiles(unittest.TestCase):
             self.c.prepare("phare", "Test")
 
     def test_optional_originals_and_disabled_entries(self):
-        for key in [*cat.BLOCKED, "classic", "..", "/tmp"]:
+        for key in ["mario-deluxe", "mario-world", "creative", "rpg", "aether", "cobblemon", "classic", "..", "/tmp"]:
             with self.assertRaises(ValueError):
                 self.c.install(key, silent)
         for key in ["mario", "end", "silta"]:

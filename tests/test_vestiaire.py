@@ -1,0 +1,126 @@
+"""Activation par fiche avec imports personnels et ressources simulées hors réseau."""
+import hashlib
+import struct
+import unittest
+from unittest.mock import patch
+
+import test_catalogue as fixtures
+import vestiaire_ui
+
+
+def skin(name, height=64):
+    return b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 64, height) + name.encode()
+
+
+class Dressing(unittest.TestCase):
+    def setUp(self):
+        self.f = fixtures.Profiles("runTest")
+        self.f.setUp()
+        self.addCleanup(self.f.doCleanups)
+        self.addCleanup(self.f.tearDown)
+        self.f.render_fixture()
+        self.c = self.f.c
+        self.v = self.c.wardrobe
+        self.f.player.unlink()
+        for i, (key, spec) in enumerate(self.v.models.items()):
+            data = skin(key, 32 if i % 2 else 64)
+            spec.update(size=len(data), sha256=hashlib.sha256(data).hexdigest(),
+                        sha512=hashlib.sha512(data).hexdigest())
+            self.f.mock_data[spec["file"]] = data
+            if key in self.c.files:
+                self.c.files[key].update(spec)
+
+    def open(self, key="classic"):
+        return vestiaire_ui.Selection(self.v.open(key, fixtures.silent))
+
+    def test_classic_on_off_and_omega(self):
+        self.assertFalse(self.c.extras("classic")["skins"])
+        existing = self.f.mod.parent / "perso.jar"
+        existing.write_bytes(fixtures.archive({"fabric.mod.json": {"id": "perso"}}))
+        contents = {p.name: p.read_bytes() for p in self.f.mod.parent.iterdir()}
+        form = self.open()
+        self.assertEqual(form.names, ["Joueur1", "Player2", "Player3", "Player4"])
+        self.assertGreaterEqual(len(form.models["Joueur1"]), 18)
+        form.command("faithful")
+        self.assertNotEqual(form.values["choices"]["Joueur1"], "armure")
+        form.values["choices"].update(Joueur1="ingenieur", Player2="mage", Player3="renard", Player4="panda")
+        self.v.save("classic", form.values, fixtures.silent)
+        self.assertTrue(self.c.extras("classic")["skins"])
+        env = self.f.launch_env("classic")
+        self.assertIn("fabric.modsFolder", env["_JAVA_OPTIONS"])
+        mods = self.c.render_root / ".session/mods"
+        for name in (existing.name, self.f.base.LAN_MOD, self.f.base.MOD, self.c.files["customskinloader"]["file"]):
+            self.assertTrue((mods / name).is_file())
+        skins = self.f.classic / "CustomSkinLoader/LocalSkin/skins"
+        for name, key in form.values["choices"].items():
+            self.assertEqual((skins / (name+".png")).read_bytes(), self.f.mock_data[self.v.models[key]["file"]])
+        self.c.set_graphics("classic", dict(self.c.graphics("classic"), engine="omega"), fixtures.silent)
+        with patch("catalogue.fetch", side_effect=AssertionError):
+            self.f.launch_env("classic")
+            self.assertFalse((mods / self.f.base.MOD).exists())
+            self.assertTrue((mods / self.c.files["customskinloader"]["file"]).exists())
+            self.assertEqual(self.open().values, form.values)
+            form.values["enabled"] = False
+            self.v.save("classic", form.values, fixtures.silent)
+            self.f.launch_env("classic")
+            self.assertFalse((mods / self.c.files["customskinloader"]["file"]).exists())
+            self.c.set_graphics("classic", self.c.default_graphics("classic"), fixtures.silent)
+            self.assertNotIn("fabric.modsFolder", self.f.launch_env("classic")["_JAVA_OPTIONS"])
+        self.assertEqual(contents, {p.name: p.read_bytes() for p in self.f.mod.parent.iterdir()})
+
+    def test_local_png_zip_and_personal_skin_intact(self):
+        root = self.c.storage / "skins"
+        folder = root / "mes-skins"
+        folder.mkdir(parents=True)
+        (folder / "plage.png").write_bytes(skin("bleu"))
+        (root / "Joueur1.png").write_bytes(skin("perso"))
+        (root / "skins.zip").write_bytes(fixtures.archive({
+            "skins/tenue-42.png": skin("pack", 32), "autre.json": b"unrelated",
+            "skins/invalide.png": b"invalid", "../../escape.png": skin("escape")}))
+        form = self.open()
+        self.assertEqual(form.values["choices"]["Joueur1"], "custom")
+        models = form.models["Player2"]
+        self.assertEqual(len([k for k in models if k.startswith("zip:")]), 1)
+        imported = next(k for k, v in models.items() if v["label"] == "Tenue")
+        form.values.update(enabled=True)
+        form.values["choices"].update(Joueur1="local:plage.png", Player2=imported)
+        self.v.save("classic", form.values, fixtures.silent)
+        self.f.launch_env("classic")
+        dest = self.c.storage / "CustomSkinLoader/LocalSkin/skins"
+        self.assertEqual((dest / "Joueur1.png").read_bytes(), skin("bleu"))
+        self.assertEqual((dest / "Player2.png").read_bytes(), skin("pack", 32))
+        self.assertFalse((self.f.root / "escape.png").exists())
+        self.assertEqual((root / "Joueur1.png").read_bytes(), skin("perso"))
+        prior = self.v.current("classic")
+        form.values["choices"]["../evil"] = "armure"
+        with self.assertRaises(ValueError):
+            self.v.save("classic", form.values, fixtures.silent)
+        self.assertEqual(self.v.current("classic"), prior)
+
+    def test_profile_isolation_and_old_skins(self):
+        key = self.c.compose(["ferme", "terralith"], fixtures.silent)
+        self.c.toggle(key, "skins", fixtures.silent)
+        self.c.prepare(key, "Joueur1")
+        form = self.open(key)
+        form.values["choices"]["Joueur1"] = "panda"
+        self.v.save(key, form.values, fixtures.silent)
+        game = self.c.prepare(key, "Joueur1")
+        self.assertEqual((game/"CustomSkinLoader/LocalSkin/skins/Joueur1.png").read_bytes(), self.f.mock_data["panda.png"])
+        self.assertFalse(self.c.extras("classic")["skins"])
+        self.assertTrue(self.c.extras(key)["skins"])
+        form.values["enabled"] = False
+        self.v.save(key, form.values, fixtures.silent)
+        self.c.prepare(key, "Joueur1")
+        self.assertFalse((game / ".session/mods" / self.c.files["customskinloader"]["file"]).exists())
+
+    def test_broken_download_keeps_previous_selection(self):
+        form = self.open()
+        form.command("right")
+        self.v.save("classic", form.values, fixtures.silent)
+        name = self.c.files["customskinloader"]["file"]
+        (self.v.folder / "cache" / name).unlink()
+        self.f.mock_data[name] = b"corrupt"
+        prior = self.v.current("classic")
+        with self.assertRaises(ValueError):
+            self.v.save("classic", form.values, fixtures.silent)
+        self.assertEqual(self.v.current("classic"), prior)

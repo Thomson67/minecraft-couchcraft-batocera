@@ -15,8 +15,9 @@ class GraphicsMenuTests(unittest.TestCase):
         self.manager.graphics.side_effect = graphismes.defaults
 
     def test_graphics_only_on_playable_entries_outside_pending_actions(self):
-        for status in ("classic", "installed", "available", "waiting", "blocked"):
-            menu = Selection([{"id": status, "status": status}])
+        for status in ("classic", "installed", "available", "waiting", "compose"):
+            menu = (Selection([{"id": "end", "status": "waiting"}], "end", "imports")
+                    if status == "waiting" else Selection([{"id": status, "status": status}]))
             expected = "graphics" if status in ("classic", "installed") else None
             for key in (KEYS["F6"], PAD["r3"], PAD["l3"]):
                 self.assertEqual(menu.command(key), expected)

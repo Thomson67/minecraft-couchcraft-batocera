@@ -20,7 +20,8 @@ SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
-         "graphismes.py", "rendu_options.py")
+         "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
+         "vestiaire.py", "vestiaire_ui.py")
 
 
 def load_base():
@@ -124,8 +125,7 @@ def prepare_launch(base, manager, key):
     values = manager.graphics(key)
     omega = values["engine"] == "omega"
     if key == "classic":
-        manager.prepare_classic(values)
-        if omega:
+        if manager.prepare_classic(values):
             isolate_mods(env, manager.render_root)
     else:
         env["HOME"] = str(profile_home(base, manager, key, values))

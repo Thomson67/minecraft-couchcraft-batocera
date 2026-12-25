@@ -432,5 +432,135 @@
       "size": 567670,
       "sha512": "a4dd92aad49c96db70c12e5958febb45aea39db9d05705b9e7cab564c3e24c7b41ed39ce900a955747f2505728198b996320117429a26854781ec47264dbad02"
     }
+  },
+  "wardrobe": {
+    "cyclope": {
+      "file": "cyclope.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/blood_sorcerer_cyclops.skin.png",
+      "size": 1706,
+      "sha256": "8ef8cfd2bef21f6bc332631d388caa44f8ecac2db4d7538066eaf1a3be873d93",
+      "label": "Cyclope rouge",
+      "pack": "Fantastique"
+    },
+    "mage": {
+      "file": "mage.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/end_fighter.skin.png",
+      "size": 3794,
+      "sha256": "a813c1ecc6a47e98c1469cf24dfa746a600449697ec32cf87eea78a1adae9fb9",
+      "label": "Mage violet",
+      "pack": "Fantastique"
+    },
+    "golem": {
+      "file": "golem.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/quadynosdynard.skin.png",
+      "size": 3280,
+      "sha256": "0e05c7dbd66c83e9e1e654c8a61ae6ad2d67c682a18e376a6da7d557f295c923",
+      "label": "Golem de mousse",
+      "pack": "Fantastique"
+    },
+    "fantome": {
+      "file": "fantome.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/milkman.skin.png",
+      "size": 963,
+      "sha256": "6249206fa17f453b3b54c7bc2a24a2a5501b42cbf4f0f4537106b05e5a20e034",
+      "label": "Fantôme blanc",
+      "pack": "Fantastique"
+    },
+    "neon": {
+      "file": "neon.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/intelligent_neon_bit.skin.png",
+      "size": 536,
+      "sha256": "beade8b0f2846e89c304ad499bbe3bdc4eb942196bb5d48cf4946a5bf2cfab85",
+      "label": "Néon vert",
+      "pack": "Agents"
+    },
+    "eclaireur": {
+      "file": "eclaireur.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/next-generation%20zombie%20fighter.skin.png",
+      "size": 943,
+      "sha256": "418ac90c1ab8386eb1408dead1bc49d77cc3132660390814dc4c7377322ae901",
+      "label": "Éclaireur",
+      "pack": "Agents"
+    },
+    "costume": {
+      "file": "costume.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/nicodemes.png",
+      "size": 972,
+      "sha256": "93736fb0f6f98c8c570559886ec6c31f303451b6a5f2972ac9e863b05bd3ee34",
+      "label": "Agent en costume",
+      "pack": "Agents"
+    },
+    "rebelle": {
+      "file": "rebelle.png",
+      "url": "https://raw.githubusercontent.com/sasha-tkachev/minecraft-skins/bdbcb4b4887567fdb298cc5d04d65a9fcd3338bc/img/the_last_end_rebel.skin.png",
+      "size": 1008,
+      "sha256": "6fb73f3ad2e55bf786c67bb155a18133680f02d0e7907e060f68cc535ac89b66",
+      "label": "Rebelle bleu",
+      "pack": "Agents"
+    },
+    "chat": {
+      "file": "chat.png",
+      "url": "https://handmadeskins.com/skins/cat-tabby-64.png",
+      "size": 403,
+      "sha256": "c5eef255d0cfa038b39a9b3e2718a67cc51e320d0a4a7fda5b8ed4bedb5fe7b5",
+      "label": "Chat roux",
+      "pack": "SkinStash · Animaux"
+    },
+    "grenouille": {
+      "file": "grenouille.png",
+      "url": "https://handmadeskins.com/skins/cat-froggy-64.png",
+      "size": 374,
+      "sha256": "dd982b4616be99fa4427f16e6b388bfe42e884d0dd63ec8805a4952560e72f78",
+      "label": "Grenouille",
+      "pack": "SkinStash · Animaux"
+    },
+    "panda": {
+      "file": "panda.png",
+      "url": "https://handmadeskins.com/skins/cat-panda-64.png",
+      "size": 356,
+      "sha256": "178933ca6d56096d512e0be16641fbd12fd7f092b11000ff6c6199c9aa584320",
+      "label": "Panda",
+      "pack": "SkinStash · Animaux"
+    },
+    "renard": {
+      "file": "renard.png",
+      "url": "https://handmadeskins.com/skins/cat-foxy-64.png",
+      "size": 389,
+      "sha256": "f659a636856ea0fadcda93a8a592005077578191168b45a9b0bbd18cac043c16",
+      "label": "Renard",
+      "pack": "SkinStash · Animaux"
+    },
+    "hoodie": {
+      "file": "hoodie.png",
+      "url": "https://handmadeskins.com/skins/boy-hoodie-kid-64.png",
+      "size": 403,
+      "sha256": "f5371794bb365692c018f0a6800bbefcf0a827ca32a6a509ef2d824500501215",
+      "label": "Sweat à capuche",
+      "pack": "SkinStash · Ville"
+    },
+    "rosewood": {
+      "file": "rosewood.png",
+      "url": "https://handmadeskins.com/skins/girl-rosewood-64.png",
+      "size": 400,
+      "sha256": "8b974bf1d6d8b338e544c32bad3f29cc2502282214ec319fb356ba0922d02ad4",
+      "label": "Rosewood",
+      "pack": "SkinStash · Ville"
+    },
+    "casquette": {
+      "file": "casquette.png",
+      "url": "https://handmadeskins.com/skins/boy-ballcap-64.png",
+      "size": 387,
+      "sha256": "392845a88df223280eaff8132655dc8f0be2f616bee58162fdb338cd79ced1b8",
+      "label": "Casquette",
+      "pack": "SkinStash · Ville"
+    },
+    "violette": {
+      "file": "violette.png",
+      "url": "https://handmadeskins.com/skins/girl-violet-muse-64.png",
+      "size": 387,
+      "sha256": "39d6e6b5e5f5451338b9d2e2a550d0cee84320f17449e7164088e09499c5c927",
+      "label": "Violette",
+      "pack": "SkinStash · Ville"
+    }
   }
 }

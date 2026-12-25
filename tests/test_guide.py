@@ -31,8 +31,7 @@ class GuideTests(unittest.TestCase):
                 guide = self.open(row["id"])
                 self.assertEqual(guide.item["id"], row["id"])
                 self.assertTrue(all(title and text for title, text in guide.item["sections"]))
-                if row["id"] in catalogue.BLOCKED:
-                    self.assertIn(row["description"], str(guide.item))
+                self.assertNotEqual(row["status"], "blocked")
                 if row["id"] in DETAILS:
                     for spec in self.manager.plan(row["id"], []).values():
                         if spec["kind"] not in ("license", "skin"):
@@ -64,7 +63,7 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(guide.command("activate"), "next")
         self.assertEqual(guide.command("guide"), "return")
         self.assertEqual(guide.command("exit"), "exit")
-        menu = Selection(self.entries, "end")
+        menu = Selection(self.entries, "end", "imports")
         menu.command("activate")
         self.assertIsNone(menu.command("guide"))
         menu.command("back")

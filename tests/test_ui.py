@@ -14,7 +14,7 @@ ENTRIES = [{"id": name, "status": name}
 
 class MenuTests(unittest.TestCase):
     def test_import_wait_is_opt_in_and_cancellable(self):
-        menu = Selection([{"id": "end", "status": "waiting"}, *ENTRIES], "end")
+        menu = Selection([{"id": "end", "status": "waiting"}, *ENTRIES], "end", "imports")
         self.assertIsNone(menu.command("play"))
         self.assertIsNone(menu.waiting)
         self.assertEqual(menu.command(PAD["b"]), "watch")
@@ -45,7 +45,7 @@ class MenuTests(unittest.TestCase):
         done.assert_called_once_with(cancel, "")
 
     def test_import_cancel_during_check_never_signals_install(self):
-        menu = Selection([{"id": "end", "status": "waiting"}])
+        menu = Selection([{"id": "end", "status": "waiting"}], "end", "imports")
         menu.command("activate")
         manager, done = Mock(), Mock()
         manager.import_ready.side_effect = lambda _: menu.command(KEYS["Escape"]) or True
@@ -55,7 +55,7 @@ class MenuTests(unittest.TestCase):
         self.assertFalse(menu.busy)
 
     def test_import_failure_is_reported(self):
-        menu = Selection([{"id": "end", "status": "waiting"}])
+        menu = Selection([{"id": "end", "status": "waiting"}], "end", "imports")
         menu.command("activate")
         manager, done = Mock(), Mock()
         manager.import_ready.side_effect = OSError("disque absent")
@@ -72,16 +72,15 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(menu.command(KEYS["Return"]), "play")
         self.assertEqual(menu.command(PAD["a"]), "exit")
 
-    def test_blocked_and_navigation(self):
-        menu = Selection(ENTRIES, "blocked")
-        for key in ("activate", "play", "update", "uninstall", "skins", "faithful"):
-            self.assertIsNone(menu.command(key))
-        self.assertFalse(menu.busy)
-        self.assertIsNone(menu.confirm)
+    def test_blocked_is_absent_and_navigation_wraps(self):
+        menu = Selection(ENTRIES)
+        self.assertNotIn("blocked", [r["id"] for r in menu.entries])
+        menu.command("down")
+        self.assertEqual(menu.item["id"], "available")
         menu.command("down")
         self.assertEqual(menu.item["id"], "installed")
         menu.command("up")
-        self.assertEqual(menu.item["id"], "blocked")
+        self.assertEqual(menu.item["id"], "available")
 
     def test_start_never_installs_and_no_concurrent_actions(self):
         menu = Selection(ENTRIES, "available")

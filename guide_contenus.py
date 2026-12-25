@@ -91,10 +91,10 @@ DETAILS = {
         "Pour retrouver tes cultures et ustensiles, rouvre ce monde avec le même profil.",
     ),
     "skins": (
-        "Lance le profil une fois, puis ferme le jeu. Place un PNG de 64 × 64 pixels par joueur "
-        "dans /userdata/saves/minecraft/skins/. Pour le pseudo Alex, utilise Alex.png.",
-        "Respecte les majuscules du pseudo. Le lanceur conserve les PNG existants. "
-        "Pour afficher les mêmes skins en LAN, copie-les sur chaque PC.",
+        "Cette fiche garde les mondes créés avec les anciens skins. Tu peux maintenant aussi sélectionner "
+        "Minecraft classique ou toute fiche installée. Appuie sur L1 ou F1 pour choisir une tenue.",
+        "Descends sur le pseudo, change la tenue avec gauche ou droite, puis valide avec A. "
+        "En jeu, appuie sur Haut de la croix directionnelle pour voir le personnage.",
     ),
     "faithful": (
         "Crée un monde pour essayer les textures. Pour les utiliser dans une aventure déjà "

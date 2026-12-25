@@ -75,7 +75,7 @@ FICHES = {
     "silta": Fiche("Plusieurs sessions", "EN, ES, IT et autres", "Soutenue", "Avec aide · combats",
                    "Multi prévu", preuve="L’auteur annonce la coop. Les sorts et interfaces doivent encore être essayés en écran partagé."),
     "skins": Fiche("Libre", "Langue du jeu", "Inchangée", "Selon les skins", "Local sur chaque PC",
-                   preuve="Deux exemples de skins fournis. Pour les autres joueurs, ajoute un PNG au nom de chaque invité."),
+                   preuve="Deux tenues de départ alternent pour quatre pseudos. Tu peux remplacer le PNG de chaque joueur."),
     "faithful": Fiche("Libre", "Langue du jeu", "Inchangée", "Selon le monde", "Local sur chaque PC"),
     "staytrue": Fiche("Libre", "Langue du jeu", "Inchangée", "Selon le monde", "Local sur chaque PC",
                       validation="Pack reconnu par Minecraft 26.3 · Écran partagé à tester",
@@ -90,18 +90,27 @@ for story in narrations.campaigns():
         preuve="La progression demande quatre joueurs actifs dans le même monde. Le récit attend si un joueur quitte la partie.")
 
 
+def survie_card(parts):
+    return Fiche("Libre", "Défis en anglais" if "bacap" in parts else "Langue du jeu",
+                 "Au choix", "Oui en paisible", "Même sélection",
+                 validation="Garde Minecraft 26.3 et Fabric dans CLauncher.",
+                 preuve="Chaque sélection de mods retrouve ses propres mondes. Le jeu en écran partagé reste à tester.")
+
+
 FILTRES = {"all": "Tous", "1": "Solo", "2": "2 joueurs", "3": "3 joueurs", "4": "4 joueurs",
-           "stories": "Campagnes à 4"}
+           "stories": "Campagnes à 4", "imports": "Imports"}
 
 
 def filter_cards(entries, mode):
+    if mode == "imports":
+        return [r for r in entries if r["id"] in {"rulezero", "end"}]
     if mode == "all":
-        return entries
+        return [r for r in entries if r["status"] not in ("waiting", "blocked")]
     players = 4 if mode == "stories" else int(mode)
     result = []
     for row in entries:
-        card = FICHES.get(row["id"])
-        if (row["status"] != "blocked" and card and card.minimum <= players <= card.maximum
+        card = row.get("fiche") or FICHES.get(row["id"])
+        if (row["status"] not in ("waiting", "blocked") and card and card.minimum <= players <= card.maximum
                 and (mode != "stories" or card.recit)):
             result.append(row)
     return result

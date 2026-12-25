@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import sys
 import subprocess
 from tempfile import TemporaryDirectory
 import time
@@ -13,11 +14,13 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
+import apparence
+import survie
 import aventures
 import graphismes
 import mondes
 import narrations
-from fiches import FICHES
+from fiches import FICHES, survie_card
 from packs_visuels import fetch_visual
 
 LOCK = Path(__file__).with_name("catalogue.lock.json")
@@ -30,7 +33,7 @@ LOCAL = "Dépose le JAR de l’auteur dans saves/minecraft/catalogue/imports/."
 # Titre, catégorie, description, source, artefact principal.
 CARDS = {
     "classic": ("Minecraft classique", "Mes mondes",
-                "Retrouve tes mondes, tes mods et tes réglages habituels.", "", None),
+                "Pour débuter, appuie sur A, puis sur Start dans CLauncher. Dans Solo, choisis Créer un nouveau monde ou reprends une sauvegarde.", "", None),
     "anaglyph": ("Anaglyph", "Campagne",
                  "Explorez des ruines en deux couleurs et résolvez des énigmes à deux. Comptez 30 à 45 min.",
                  "https://github.com/Ctarron/Anaglyph", "anaglyph"),
@@ -69,7 +72,7 @@ CARDS = {
               "Cultive un potager et prépare des repas en équipe avec de nouveaux ustensiles.",
               M+"mod/farmers-delight-refabricated", "farmers-delight-refabricated"),
     "skins": ("Skins locaux", "Apparence",
-              "Armure et ingénieur pour J1 et J2. Remplace les PNG par tes skins dans saves/minecraft/skins, avec le pseudo exact.",
+              "Deux tenues de départ pour quatre pseudos. Tu peux aussi activer les skins avec L1 ou F1 sur tes autres fiches.",
               M+"mod/customskinloader", "customskinloader"),
     "faithful": ("Faithful 32x", "Textures",
                  "Survie avec des textures plus fines. L’option R1 est aussi disponible sur les profils compatibles.",
@@ -84,14 +87,6 @@ CARDS = {
             M+"mod/betterend/version/bJL5FcNQ", "betterend"),
     "silta": ("Tales of Silta", "Magie", "Magie, sorts et combats de boss. Installation automatique du datapack et des visuels sans les musiques du pack.",
               M+"datapack/tales-of-silta/version/ToS-2.2-for26.3", "tales-of-silta"),
-}
-BLOCKED = {
-    "mario-deluxe": ("Mario Mash Up Deluxe", "La bêta 2 pour 26.3 inclut Controlify et ses propres versions de Sodium et Iris, incompatibles avec ce port.", M+"modpack/super-mario-mash-up-pack-deluxe"),
-    "mario-world": ("Super Mario World", "Le monde Legacy Worlds ne cible pas Java 26.3. La carte séparée sur CurseForge vise la 1.21.1.", M+"resourcepack/legacy-worlds"),
-    "creative": ("Creative Co-Operation", "La campagne exige une autre configuration de jeu en 1.21.1.", "https://www.minecraftmaps.com/52252-creative-co-operation"),
-    "cobblemon": ("Cobblemon", "Aucune version Fabric 26.3 vérifiée.", M+"mod/cobblemon"),
-    "rpg": ("Dungeons & Crafting", "Modpack prévu pour la 1.21.1.", M+"modpack/dungeons-crafting"),
-    "aether": ("The Aether", "Aucune version Fabric 26.3 vérifiée.", M+"mod/aether"),
 }
 
 
@@ -140,11 +135,12 @@ def fetch(spec, target):
     url = spec["url"]
     if urlsplit(url).scheme != "https" or urlsplit(url).netloc not in {
             "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com",
-            "drive.usercontent.google.com", "mediafilez.forgecdn.net"}:
+            "drive.usercontent.google.com", "mediafilez.forgecdn.net", "handmadeskins.com"}:
         raise ValueError("Source de téléchargement inconnue.")
     result = subprocess.run([
         "curl", "-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-        "--proto-redir", "=https", "--retry", "2", "--max-time", "180", "--connect-timeout", "12",
+        "--proto-redir", "=https", "--retry", "0" if spec.get("pack") else "2",
+        "--max-time", "12" if spec.get("pack") else "180", "--connect-timeout", "12",
         "--max-filesize", str(spec.get("size", 67108864)), "--user-agent",
         "Thomson67/minecraft-couchcraft-batocera/catalogue", "-o", str(target), url], capture_output=True)
     if result.returncode:
@@ -260,9 +256,11 @@ class Catalogue:
         self.files = data["artifacts"]
         self.render_files = data["graphics"]
         self.render_root = directory(self.folder / "graphismes")
+        from vestiaire import Vestiaire
+        self.wardrobe = Vestiaire(self, data["wardrobe"])
 
     def profile(self, key):
-        if key not in CARDS or key == "classic":
+        if key == "classic" or (key not in CARDS and key not in survie.COMBINATIONS):
             raise ValueError("Profil non installable.")
         game = self.profiles / key
         if game.is_symlink() or (game.exists() and not (game/".catalogue-v1").is_file()):
@@ -271,8 +269,9 @@ class Catalogue:
 
     def plan(self, key, extras):
         self.profile(key)
-        main = CARDS[key][4]
-        roots = [main] if main else ["fabric-api"]
+        # Les sauvegardes et les dépendances partagent le même identifiant stable.
+        parts = survie.COMBINATIONS.get(key, (key,))
+        roots = [CARDS[name][4] or "fabric-api" for name in parts]
         return resolve(self.files, roots+[EXTRAS[x] for x in sorted(extras)])
 
     def _candidates(self, spec):
@@ -322,8 +321,16 @@ class Catalogue:
 
     def entries(self):
         rows = []
-        for key, (title, category, desc, url, main) in CARDS.items():
+        cards = dict(CARDS)
+        for key, parts in survie.COMBINATIONS.items():
+            # Ne pas présenter les combinaisons jamais préparées.
+            if (self.profiles / key / ".catalogue-v1").is_file():
+                desc = " · ".join(survie.MODS[part][2] for part in parts)
+                cards[key] = (survie.title(parts), "Ma survie", desc, "", None)
+        for key, (title, category, desc, url, main) in cards.items():
             status, reason, hint = "classic", "", DEFAULT_HINT
+            if key == "classic":
+                hint = "L1 / F1 pour choisir ta tenue. En jeu, appuie sur Haut de la croix directionnelle pour la voir."
             try:
                 if key != "classic":
                     plan = self.plan(key, [])
@@ -341,6 +348,8 @@ class Catalogue:
                             reason = f"{LOCAL}\n{spec['file']}"
                         if spec["kind"] in ("world", "world-import"):
                             hint = f"Ouvre « {spec['world']} » dans Solo. Les invités rejoignent avec Start."
+                    if key in survie.COMBINATIONS:
+                        hint = "Dans Solo, reprends un monde de cette sélection ou crée un monde en survie. J2 à J4 rejoignent avec Start."
                     if key == "town":
                         hint = "Crée un monde en survie. Ramasse une bûche pour recevoir la charte de la ville."
                     if key == "rulezero":
@@ -349,18 +358,26 @@ class Catalogue:
                         hint = "Dans Solo, ouvre « Ultimate Warrior [1.1.5] ». Les invités rejoignent avec Start. Choisis la campagne coop."
                     if key in CAMPAIGNS:
                         hint = "Crée un monde en survie. " + CAMPAIGNS[key]["hint"]
-                    if main:
-                        version = self.files[main]["version"]
-                        if len(version) <= 24:
-                            hint += f"  ·  Version {version}"
             except (OSError, ValueError, KeyError) as error:
-                status, reason = "blocked", str(error)
+                # Ne pas proposer une installation ou un lancement impossible.
+                print(f"Catalogue · {title} ignoré · {error}", file=sys.stderr)
+                continue
+            card = FICHES[key] if key in FICHES else survie_card(survie.COMBINATIONS[key])
             rows.append(dict(id=key, title=title, category=category, description=desc,
-                             hint=hint, reason=reason, status=status, url=url, fiche=FICHES[key]))
-        for key, (title, reason, url) in BLOCKED.items():
-            rows.append(dict(id=key, title=title, category="Compatibilité", status="blocked",
-                             description=reason, reason="", hint="", url=url))
+                             hint=hint, reason=reason, status=status, url=url, fiche=card))
+        # Les parties existantes restent en tête et les imports manuels ont leur propre filtre.
+        rows.sort(key=lambda row: {"classic": 0, "installed": 1}.get(row["status"], 2))
+        rows.insert(1, dict(id="survie", title="Survie à la carte", category="Mes mods",
+                            description="Choisis ce qui te plaît. Cultive un potager, explore des donjons, découvre des paysages ou relève des défis.",
+                            hint="A pour cocher tes activités. Chaque combinaison retrouve ses propres mondes.",
+                            status="compose", reason="", url="", fiche=survie_card(())))
         return rows
+
+    def compose(self, choices, progress):
+        key = survie.key_for(choices)
+        if not managed_pointer(self.profile(key), ".actif", ".lot-"):
+            self.install(key, progress)
+        return key
 
     def state(self, key):
         bundle = managed_pointer(self.profile(key), ".actif", ".lot-")
@@ -372,7 +389,7 @@ class Catalogue:
         return bundle, state
 
     def _render_path(self, key):
-        if key not in CARDS:
+        if key not in CARDS and key not in survie.COMBINATIONS:
             raise ValueError("Profil inconnu.")
         return self.render_root / (key + ".json")
 
@@ -454,8 +471,10 @@ class Catalogue:
         classic = key == "classic"
         omega = values["engine"] == "omega"
         assets = self._render_assets(key, values)
-        if omega and classic:
-            for source in graphismes.personal_mods(game / "mods"):
+        wardrobe = self.wardrobe.current(key)
+        dressed = bool(wardrobe and wardrobe["enabled"])
+        if classic and session:
+            for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
@@ -476,9 +495,11 @@ class Catalogue:
 
         if values["texture"] == "vanilla":
             packs = []
-        if not omega and not classic:
+        if dressed:
+            self.wardrobe.equip(key, game, session / "mods")
+        if not omega and session:
             shutil.copyfile(self.storage / "mods" / self.base.MOD, session / "mods" / self.base.MOD)
-        if not classic or omega:
+        if session:
             lan = self.storage / "mods" / self.base.LAN_MOD
             if lan.is_file() and not lan.with_suffix(".jar.disabled").exists():
                 if checksum(lan) != self.base.ASSETS["lan"][2]:
@@ -488,10 +509,10 @@ class Catalogue:
                          packs, self.base.write_atomic, classic=classic)
 
     def prepare_classic(self, values):
-        if values["engine"] == "classic":
+        if values["engine"] == "classic" and not self.extras("classic")["skins"]:
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()
-            return
+            return False
         previous = managed_pointer(self.render_root, ".session", ".jeu-")
         with TemporaryDirectory(dir=self.render_root) as tmp:
             session = directory(Path(tmp) / (".jeu-" + uuid4().hex))
@@ -502,6 +523,7 @@ class Catalogue:
             switch(self.render_root, ".session", session.name)
         if previous:
             shutil.rmtree(previous)
+        return True
 
     def _clear_classic_session(self):
         previous = managed_pointer(self.render_root, ".session", ".jeu-")
@@ -515,8 +537,15 @@ class Catalogue:
         self._clear_classic_session()
 
     def extras(self, key):
+        wardrobe = self.wardrobe.current(key)
+        if key == "classic":
+            return {"skins": bool(wardrobe and wardrobe["enabled"])}
         _, state = self.state(key)
         flags = {k: k in state["extras"] for k in option_keys(key)}
+        if key == "skins":
+            flags["skins"] = True
+        if wardrobe:
+            flags["skins"] = wardrobe["enabled"]
         if "faithful" in flags:
             flags["faithful"] = self.graphics(key)["texture"] == "faithful"
         return flags
@@ -525,6 +554,11 @@ class Catalogue:
         options = self.extras(key)
         if option not in options:
             raise ValueError("Option indisponible sur ce profil.")
+        if option == "skins" and (key in ("classic", "skins") or self.wardrobe.current(key)):
+            from vestiaire_ui import Selection
+            values = Selection(self.wardrobe.open(key, progress)).values
+            values["enabled"] = not options["skins"]
+            return self.wardrobe.save(key, values, progress)
         _, state = self.state(key)
         for name, spec in self.plan(key, state["extras"]).items():
             if state["versions"].get(name) != spec.get("version_id", spec.get("version")):
@@ -663,8 +697,10 @@ class Catalogue:
                 worlds.append(dest)
                 continue
             if kind == "data":
-                wrapped = bundle / "mods" / (key+".jar")
-                datapack_mod(target, wrapped, key, CARDS[key][0])
+                # L'identité du datapack reste la même dans toutes les combinaisons.
+                part = next(p for p in survie.COMBINATIONS.get(key, (key,)) if CARDS[p][4] == name)
+                wrapped = bundle / "mods" / (part+".jar")
+                datapack_mod(target, wrapped, part, CARDS[part][0])
                 target = wrapped
             elif kind == "fabric":
                 with ZipFile(target) as jar:
@@ -712,29 +748,6 @@ class Catalogue:
         if old:
             shutil.rmtree(old)
 
-    def _skins(self, game, bundle, nickname):
-        import_dir = directory(self.storage / "skins")
-        config = directory(game / "CustomSkinLoader")
-        path = config / "CustomSkinLoader.json"
-        if not os.path.lexists(path):
-            site = {"name": "LocalSkin", "type": "Legacy", "skin": "LocalSkin/skins/{USERNAME}.png",
-                    "model": "auto", "checkPNG": True}
-            self.base.write_atomic(path, json_bytes({"version": "15.2", "loadlist": [site],
-                                                      "forceLoadAllTextures": False, "enableCape": False}))
-        ensure_link(directory(config / "LocalSkin") / "skins", import_dir)
-        guests = game / "config/couchcraft-profiles.json"
-        names = ["Player2"]
-        if guests.is_file():
-            names = [p["name"] for p in json.loads(guests.read_text())["profiles"]]
-        for src in (bundle / "skins").glob("*-LICENSE.txt"):
-            if not os.path.lexists(import_dir / src.name):
-                self.base.write_atomic(import_dir / src.name, src.read_bytes())
-        for player, skin in zip([nickname] + names, ["armure", "ingenieur"]):
-            if re.fullmatch(r"[a-zA-Z0-9_]{1,16}", player):
-                dest = import_dir / (player+".png")
-                if not os.path.lexists(dest):
-                    self.base.write_atomic(dest, (bundle / "skins" / (skin+".png")).read_bytes())
-
     def prepare(self, key, nickname, values=None):
         """Une copie de travail isole les téléchargements automatiques de CLauncher."""
         bundle, state = self.state(key)
@@ -756,6 +769,7 @@ class Catalogue:
             file = bundle / path
             if file.is_symlink() or not file.is_file() or checksum(file) != digest:
                 raise ValueError("Fichier modifié. Mets à jour ce profil pour le réparer.")
+        wardrobe = self.wardrobe.current(key)
         with TemporaryDirectory(dir=game) as tmp:
             session = directory(Path(tmp) / (".jeu-" + uuid4().hex))
             for sub in ("mods", "resourcepacks"):
@@ -763,6 +777,8 @@ class Catalogue:
                 for asset in (bundle / sub).iterdir():
                     if f"{sub}/{asset.name}" not in state["files"]:
                         raise ValueError(f"Contenu inconnu · {asset.name}")
+                    if wardrobe and sub == "mods" and asset.name == self.files["customskinloader"]["file"]:
+                        continue
                     shutil.copyfile(asset, session / sub / asset.name)
             (session / "manifest.json").write_bytes(json_bytes(state))
             for name in ("couchcraft.json", "couchcraft-profiles.json"):
@@ -770,8 +786,8 @@ class Catalogue:
                 dest = game / "config" / name
                 if src.is_file() and not os.path.lexists(dest):
                     base.write_atomic(dest, src.read_bytes())
-            if "customskinloader" in plan:
-                self._skins(game, bundle, nickname)
+            if "customskinloader" in plan and not wardrobe:
+                apparence.apply(game, bundle, nickname, self.storage, self.base.write_atomic)
             self._render_session(key, game, session, values, state["packs"])
             session.rename(game / session.name)
             switch(game, ".session", session.name)
