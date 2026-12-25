@@ -1,0 +1,222 @@
+"""Session Minecraft du catalogue Batocera, avec ou sans l'écran de CLauncher 1.0.3."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from uuid import UUID
+
+
+CLIENT = "net.fabricmc.loader.impl.launch.knot.KnotClient"
+# Seules les options de gestion de la mémoire connues du port sont réutilisées.
+TUNING = frozenset("""
+    -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:MaxGCPauseMillis=100
+    -XX:+ParallelRefProcEnabled -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40
+    -XX:G1HeapRegionSize=4m -XX:G1ReservePercent=15 -XX:G1HeapWastePercent=5
+    -XX:InitiatingHeapOccupancyPercent=20 -XX:G1MixedGCLiveThresholdPercent=90
+    -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=8 -XX:MaxTenuringThreshold=4
+    -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UseCompactObjectHeaders
+""".split())
+
+
+def fabric_version(version, minecraft):
+    match = re.fullmatch(r"fabric-loader-(\d+\.\d+\.\d+)-" + re.escape(minecraft), str(version))
+    if match and tuple(map(int, match[1].split("."))) >= (0, 19, 5):
+        return match[1]
+    return None
+
+
+def read_object(path):
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"Configuration incorrecte · {path.name}")
+    return value
+
+
+def java_parameters(instance, shared, version, loader, mc):
+    # CLauncher a déjà résolu les dépendances et leur ordre pour cette machine.
+    # Ne jamais donner le fichier brut à Java (agents, commandes JVM, autre classe…).
+    args = shlex.split((instance / "java-args.argfile").read_text(encoding="utf-8"))
+    natives = shared / "versions" / version / "natives"
+    if (len(args) < 3 or args[-2] != "-cp" or not natives.is_dir()
+            or f"-Djava.library.path={natives}" not in args[:-2]):
+        raise ValueError("Arguments de la session Fabric à régénérer.")
+    jars = [Path(name) for name in args[-1].split(os.pathsep)]
+    root = shared.resolve(strict=True)
+    if (jars[-1] != shared / "versions" / mc / (mc + ".jar")
+            or not any(p.name == f"fabric-loader-{loader}.jar" for p in jars)):
+        raise ValueError("Version de Minecraft ou de Fabric à vérifier.")
+    for jar in jars:
+        if (not jar.is_absolute() or jar.suffix != ".jar" or not jar.is_file()
+                or not jar.resolve().is_relative_to(root)):
+            raise ValueError(f"Bibliothèque à vérifier · {jar.name}")
+    tuning = [arg for arg in args[:-2] if arg in TUNING or
+              re.fullmatch(r"-XX:ParallelGCThreads=[1-9][0-9]{0,2}", arg)]
+    return tuning, args[-1]
+
+
+def direct_command(base, data):
+    """Réutilise exclusivement l'instance Couchcraft déjà préparée pour ce HOME."""
+    instances = data / "instances"
+    instance = instances / base.INSTANCE
+    if any(p != instance and (p / "instance.json").is_file() for p in instances.iterdir()):
+        raise ValueError("Choisis l’instance dans CLauncher.")
+    config = read_object(data / "launcher_settings.json")
+    profile = read_object(instance / "instance.json")
+    mc = base.VERSION
+    version = profile["version_id"]
+    loader = fabric_version(version, mc)
+    game = instance / ".minecraft"
+    if (not loader or profile["mc_version"] != mc or profile["mod_loader"] != "fabric"
+            or config["selected_version"] != mc or config["mod_loader"] != 1
+            or not game.is_dir()):
+        raise ValueError(f"Prépare le profil avec Minecraft {mc} et Fabric.")
+    nickname = profile["nickname"]
+    memory = profile["memory_mb"]
+    if (not isinstance(nickname, str) or not re.fullmatch(r"[a-zA-Z0-9_]+", nickname)
+            or config["nickname"] != nickname or type(memory) is not int or not 512 <= memory <= 4096):
+        raise ValueError("Confirme ton pseudo et la mémoire dans CLauncher.")
+    shared = data / "shared"
+    if shared.resolve() != (base.data_dir(base.ROOT) / "shared").resolve():
+        raise ValueError("Dossier partagé inattendu.")
+    versions = shared / "versions"
+    fabric = read_object(versions / version / (version + ".json"))
+    vanilla = read_object(versions / mc / (mc + ".json"))
+    if fabric.get("inheritsFrom") != mc or vanilla.get("id") != mc:
+        raise ValueError("Profil Fabric incompatible.")
+    assets = shared / "assets"
+    index = fabric.get("assetIndex", vanilla.get("assetIndex"))
+    if (not isinstance(index, dict) or not re.fullmatch(r"[a-zA-Z0-9_.-]+", str(index.get("id", "")))
+            or not (assets / "indexes" / (str(index["id"]) + ".json")).is_file()):
+        raise ValueError("Index des ressources à vérifier.")
+    tuning, cp = java_parameters(instance, shared, version, loader, mc)
+    # Même identifiant de joueur local que CLauncher pour retrouver l'inventaire.
+    digest = hashlib.md5(("OfflinePlayer:" + nickname).encode(), usedforsecurity=False)
+    player = str(UUID(bytes=digest.digest(), version=3))
+    java = base.ROOT / "runtime/java/current/bin/java"
+    args = [str(java), f"-Xmx{memory}M", "-Xms512M", *tuning,
+            f"-Djava.library.path={versions / version / 'natives'}",
+            "-Dminecraft.launcher.brand=CLauncher", "-Dminecraft.launcher.version=3.0", "-Dfile.encoding=UTF-8"]
+    if (game / "mods").is_dir() and any((game / "mods").iterdir()):
+        args.append(f"-Dfabric.addMods={game / 'mods'}")
+    return args + ["-cp", cp, CLIENT, "--username", nickname, "--uuid", player,
+                   "--accessToken", "null", "--userType", "mojang", "--clientId", "0", "--xuid", "0",
+                   "--version", version, "--gameDir", str(game), "--assetsDir", str(assets),
+                   "--assetIndex", str(index["id"]), "--userProperties", "{}", "--versionType", "release",
+                   "--fullScreen"]
+
+
+def play_direct(base, env):
+    data = Path(env["HOME"]) / ".clauncher"
+    try:
+        command = direct_command(base, data)
+        # La JVM reste fille du port pour le clavier virtuel et Hotkey + Start.
+        with (data / "game.log").open("wb") as output:
+            result = subprocess.run(command, cwd=base.ROOT, env=env, stdout=output,
+                                    stderr=subprocess.STDOUT)
+        if result.returncode in (0, -signal.SIGTERM, 128 + signal.SIGTERM):
+            return True
+        print(f"Minecraft · sortie {result.returncode} · voir {data / 'game.log'}", file=sys.stderr)
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        print(f"Lancement via CLauncher · {error}", file=sys.stderr)
+    return False
+
+
+# Le binaire 1.0.3 fourni par le port écrit ces lignes après le clic sur Play,
+# puis après waitpid(Java). Les erreurs restent affichées pour permettre un nouvel essai.
+START = b"[INFO ] Game log: "
+SUCCESS = "[INFO ] Процесс игры завершился с кодом 0".encode()
+
+
+def request_close(parent):
+    """Équivalent du bouton Fermer, sans toucher à la fenêtre au premier plan."""
+    import ctypes as c
+
+    if not os.environ.get("DISPLAY"):
+        return False
+    windows = subprocess.check_output(
+        ["xdotool", "search", "--all", "--pid", str(parent), "--name", "^CLauncher$"],
+        timeout=2).split()
+    if len(windows) != 1 or os.getppid() != parent:
+        return False
+
+    class ClientMessage(c.Structure):
+        _fields_ = [("type", c.c_int), ("serial", c.c_ulong), ("send_event", c.c_int),
+                    ("display", c.c_void_p), ("window", c.c_ulong), ("message_type", c.c_ulong),
+                    ("format", c.c_int), ("data", c.c_long * 5), ("padding", c.c_long * 16)]
+
+    x = c.CDLL("libX11.so.6")
+    x.XOpenDisplay.restype = c.c_void_p
+    x.XInternAtom.restype = c.c_ulong
+    display = c.c_void_p(x.XOpenDisplay(None))
+    if not display:
+        return False
+    try:
+        protocol = x.XInternAtom(display, b"WM_PROTOCOLS", 1)
+        delete = x.XInternAtom(display, b"WM_DELETE_WINDOW", 1)
+        if not protocol or not delete:
+            return False
+        window = c.c_ulong(int(windows[0]))
+        event = ClientMessage(type=33, display=display, window=window, message_type=protocol, format=32)
+        event.data[0] = delete
+        return bool(x.XSendEvent(display, window, 0, 0, c.byref(event)))
+    finally:
+        x.XCloseDisplay(display)
+
+
+def close_launcher(parent):
+    if os.getppid() != parent:
+        return
+    try:
+        if request_close(parent):
+            for _ in range(30):
+                time.sleep(.1)
+                if os.getppid() != parent:
+                    return
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    # Même repli que Hotkey + Start en l'absence de fenêtre X11/XWayland.
+    if os.getppid() == parent:
+        try:
+            os.kill(parent, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+
+
+def watch(parent, log):
+    started = False
+    pending = b""
+    while os.getppid() == parent:
+        block = log.read(65536)
+        if not block:
+            time.sleep(.15)
+            continue
+        *lines, pending = (pending + block).split(b"\n")
+        for line in lines:
+            if START in line:
+                started = True
+            elif started and line.rstrip().endswith(SUCCESS):
+                close_launcher(parent)
+                return
+
+
+def watch_launcher(app, env, root):
+    # Ouvrir le journal AVANT execve, en ignorant toute session précédente.
+    # Le descripteur est lu par un enfant, le PID de CLauncher reste celui du port.
+    for folder in (app.parent, Path(env["HOME"]) / ".clauncher", root):
+        try:
+            with (folder / "clauncher.log").open("a+b") as log:
+                log.seek(0, os.SEEK_END)
+                subprocess.Popen([sys.executable, "-I", __file__, str(os.getpid())], stdin=log, env=env)
+                return
+        except OSError as error:
+            print(f"Fermeture automatique · {error}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    watch(int(sys.argv[1]), sys.stdin.buffer)

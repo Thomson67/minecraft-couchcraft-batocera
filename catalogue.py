@@ -33,7 +33,7 @@ LOCAL = "Dépose le JAR de l’auteur dans saves/minecraft/catalogue/imports/."
 # Titre, catégorie, description, source, artefact principal.
 CARDS = {
     "classic": ("Minecraft classique", "Mes mondes",
-                "Pour débuter, appuie sur A, puis sur Start dans CLauncher. Dans Solo, choisis Créer un nouveau monde ou reprends une sauvegarde.", "", None),
+                "Appuie sur A pour jouer. Si CLauncher s’ouvre, appuie sur Start. Dans Solo, crée un monde ou reprends une sauvegarde.", "", None),
     "anaglyph": ("Anaglyph", "Campagne",
                  "Explorez des ruines en deux couleurs et résolvez des énigmes à deux. Comptez 30 à 45 min.",
                  "https://github.com/Ctarron/Anaglyph", "anaglyph"),
@@ -380,6 +380,19 @@ class Catalogue:
             raise ValueError("Profil inconnu.")
         return self.render_root / (key + ".json")
 
+    def direct_launch(self):
+        path = self.folder / "lancement-direct"
+        try:
+            return not path.is_symlink() and path.is_file() and path.read_bytes() == b"1\n"
+        except OSError:
+            return False
+
+    def set_direct_launch(self, enabled):
+        path = self.folder / "lancement-direct"
+        if path.is_symlink():
+            raise ValueError("Lien de réglages inattendu.")
+        self.base.write_atomic(path, b"1\n" if enabled else b"0\n")
+
     def default_graphics(self, key):
         return graphismes.defaults(key)
 
@@ -559,7 +572,7 @@ class Catalogue:
         if managed_pointer(self.profile(key), ".actif", ".lot-"):
             raise ValueError("Profil déjà installé.")
         self._publish(key, [], progress, False)
-        return "Profil installé. Appuie sur A pour ouvrir CLauncher."
+        return "Profil installé. Appuie sur A pour jouer."
 
     def update(self, key, progress):
         _, state = self.state(key)

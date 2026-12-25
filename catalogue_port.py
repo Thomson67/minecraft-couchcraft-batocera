@@ -15,6 +15,7 @@ from zipfile import BadZipFile
 
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
 import anciens_mondes
+import lancement
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
@@ -23,7 +24,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py") + tuple(INCLUDED_SKINS)
+         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py") + tuple(INCLUDED_SKINS)
 
 
 def load_base():
@@ -98,8 +99,11 @@ def profile_home(base, manager, key, values=None):
     nickname = config.get("nickname") or "Joueur1"
     config["nickname"] = nickname
     parameters = json.loads(profile.read_text()) if profile.exists() else {"memory_mb": 4096}
+    # Après le premier Play, CLauncher a mémorisé la version exacte du chargeur.
+    if not lancement.fabric_version(parameters.get("version_id"), base.VERSION):
+        parameters["version_id"] = base.VERSION
     parameters.update(name=base.INSTANCE, mc_version=base.VERSION, mod_loader="fabric",
-                      version_id=base.VERSION, nickname=nickname,
+                      nickname=nickname,
                       java_path=str(base.ROOT / "runtime/java/current/bin/java"))
     ensure_link(instance / ".minecraft", game)
     manager.prepare(key, nickname, values)
@@ -144,12 +148,15 @@ def prepare_launch(base, manager, key):
     return app, env
 
 
-def start(base, app, env, lock):
+def start(base, app, env, lock, direct=False):
     root = base.ROOT
     os.set_inheritable(lock.fileno(), True)
     os.chdir(root)
     base.start_input_helper(root, env, "souris", "manette-clauncher.log")
     base.start_input_helper(root, env, "clavier", "clavier-virtuel.log")
+    if direct and lancement.play_direct(base, env):
+        return
+    lancement.watch_launcher(app, env, root)
     os.execve(app, [app], env)
 
 
@@ -206,7 +213,7 @@ def main():
         if key:
             if key not in ready:
                 prepare(key)
-            start(base, *ready[key], lock)
+            start(base, *ready[key], lock, manager.direct_launch())
 
 
 if __name__ == "__main__":

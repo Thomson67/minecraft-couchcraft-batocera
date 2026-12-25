@@ -1,4 +1,4 @@
-"""Sélecteur de profils avant CLauncher. GTK et evdev ne sont requis qu'en mode graphique."""
+"""Sélecteur de profils Minecraft. GTK et evdev ne sont requis qu'en mode graphique."""
 
 import importlib.util
 import os
@@ -42,6 +42,12 @@ GRAPHICS = {
     "backend": ("API graphique", "Vulkan active Omega. En cas d’écran noir, reviens ici et essaie OpenGL. "
                 "Les performances dépendent du pilote et de la session d’affichage."),
 }
+SETTINGS = {
+    "direct": ("Lancement direct", "Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
+               "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
+               "Choisis Non pour retrouver l’écran de version."),
+    **GRAPHICS,
+}
 
 
 def graphics_summary(manager, key):
@@ -60,7 +66,9 @@ def graphics_summary(manager, key):
 class GraphicsEdit:
     """Les modifications restent locales à la fenêtre jusqu’à la validation."""
     def __init__(self, manager, key):
+        self.saved_direct = self.direct = manager.direct_launch()
         self.choices = {name: dict(options) for name, options in manager.graphics_choices(key).items()}
+        self.choices["direct"] = {False: "Non", True: "Oui"}
         self.defaults = manager.default_graphics(key)
         try:
             self.saved = manager.graphics(key)
@@ -73,9 +81,23 @@ class GraphicsEdit:
 
     @property
     def field(self):
-        return tuple(GRAPHICS)[self.index]
+        return tuple(SETTINGS)[self.index]
+
+    def apply(self, manager, key, progress):
+        # Le choix global ne doit pas télécharger les packs ni réparer le rendu à lui seul.
+        if self.direct == self.saved_direct:
+            return manager.set_graphics(key, self.values, progress)
+        graphics_changed = self.values != (self.saved or self.defaults)
+        if graphics_changed:
+            manager.set_graphics(key, self.values, progress)
+        manager.set_direct_launch(self.direct)
+        message = "Lancement direct activé." if self.direct else "CLauncher s’ouvrira avant le jeu."
+        return message + (" Graphismes enregistrés." if graphics_changed else "")
 
     def change(self, field, delta):
+        if field == "direct":
+            self.direct = not self.direct
+            return
         values = tuple(self.choices[field])
         if len(values) < 2:
             return
@@ -97,7 +119,7 @@ class GraphicsEdit:
         if key == "update":
             self.values = self.defaults.copy()
         elif key in ("up", "down"):
-            self.index = (self.index + (1 if key == "down" else -1)) % len(GRAPHICS)
+            self.index = (self.index + (1 if key == "down" else -1)) % len(SETTINGS)
         elif key in ("left", "right"):
             self.change(self.field, 1 if key == "right" else -1)
 
@@ -367,7 +389,7 @@ def run(manager, helper_path, prepare=None):
     counter = label("", "muted")
     help_button = button("←  Guide    F3", "guide")
     header.pack_end(help_button, False, False, 0)
-    graphics_button = button("L3 / R3  Graphismes    F6", "graphics")
+    graphics_button = button("L3 / R3  Réglages    F6", "graphics")
     header.pack_end(graphics_button, False, False, 0)
     header.pack_end(counter, False, False, 0)
     filters = box(spacing=unit // 2)
@@ -417,16 +439,16 @@ def run(manager, helper_path, prepare=None):
     for action in (primary, update, remove):
         buttons.pack_start(action, False, False, 0)
 
-    # Page dédiée pour que les six réglages restent visibles sur un écran 720p.
+    # Page dédiée pour que tous les réglages restent visibles sur un écran 720p.
     editor = box()
     root.pack_start(editor, True, True, 0)
     controls = box(True, unit // 3)
     controls.set_size_request(int(screen.width * .55), -1)
     controls.get_style_context().add_class("panel")
     editor.pack_start(controls, False, False, 0)
-    controls.pack_start(label("PARAMÈTRES DU PROFIL", "accent"), False, False, 0)
+    controls.pack_start(label("LANCEMENT ET GRAPHISMES", "accent"), False, False, 0)
     fields = {}
-    for index, (field, (name, _)) in enumerate(GRAPHICS.items()):
+    for index, (field, (name, _)) in enumerate(SETTINGS.items()):
         row = box(spacing=unit // 3)
         row.get_style_context().add_class("setting")
         caption = label(name)
@@ -450,7 +472,7 @@ def run(manager, helper_path, prepare=None):
     for widget in (profile_name, Gtk.Separator(), field_title, field_help, experiment):
         summary.pack_start(widget, False, False, 0)
     summary.pack_end(button("A   Appliquer", "activate", "primary"), False, False, 0)
-    summary.pack_end(button("X   Valeurs par défaut    F5", "update"), False, False, 0)
+    summary.pack_end(button("X   Réinitialiser le rendu    F5", "update"), False, False, 0)
     # Ne pas additionner les hauteurs des deux pages au premier affichage.
     editor.show_all()
     editor.hide()
@@ -606,30 +628,31 @@ def run(manager, helper_path, prepare=None):
     def show_graphics(form):
         nonlocal edit
         edit = form
-        begin_form("Améliorations graphiques")
+        begin_form("Réglages")
         editor.show()
-        profile_name.set_text(menu.item["title"])
         refresh_graphics()
 
     def refresh_graphics():
+        profile_name.set_text("Tous les profils" if edit.field == "direct" else menu.item["title"])
         for name, (row, value, previous, following) in fields.items():
             options_list = edit.choices[name]
             style = row.get_style_context()
             (style.add_class if name == edit.field else style.remove_class)("selected")
-            value.set_label(options_list[edit.values[name]])
+            value.set_label(options_list[edit.direct if name == "direct" else edit.values[name]])
             # Un clic sur la valeur fixe affiche tout de même la raison du verrouillage.
             for control in (previous, following):
                 control.set_sensitive(len(options_list) > 1)
-        name, tip = GRAPHICS[edit.field]
+        name, tip = SETTINGS[edit.field]
         if len(edit.choices[edit.field]) == 1:
             tip = ("Ce profil impose ses propres textures." if edit.field == "texture" else
                    "Ce réglage est imposé pour conserver la compatibilité avec cette aventure.")
         field_title.set_text(name)
         field_help.set_text(tip)
-        experiment.set_visible(edit.values["engine"] == "omega")
-        counter.set_text("Non appliqué" if edit.values != edit.saved else "Réglages actuels")
-        feedback("Réglages illisibles. Vérifie les valeurs proposées puis applique-les." if edit.saved is None else
-                 "↑ ↓ Choisir     ← → Modifier     A / Entrée Appliquer     X / F5 Réinitialiser     B / Échap Annuler")
+        experiment.set_visible(edit.field != "direct" and edit.values["engine"] == "omega")
+        changed = edit.direct != edit.saved_direct or edit.values != edit.saved
+        counter.set_text("Non appliqué" if changed else "Réglages actuels")
+        feedback("Graphismes illisibles. Vérifie les valeurs proposées puis applique-les." if edit.saved is None else
+                 "↑ ↓ Choisir     ← → Modifier     A / Entrée Appliquer     X / F5 Rendu par défaut     B / Échap Annuler")
 
     def refresh(notice=""):
         current = guide or menu
@@ -703,7 +726,8 @@ def run(manager, helper_path, prepare=None):
         primary.set_label("A  Confirmer" if menu.confirm else
                           "A  Choisir mes mods" if status == "compose" else
                           "A  Attendre le fichier" if status == "waiting" else
-                          "A  Jouer" if status in PLAYABLE else "A  Installer")
+                          ("A  Jouer · Direct" if manager.direct_launch() else "A  Jouer · CLauncher")
+                          if status in PLAYABLE else "A  Installer")
         for action in (update, remove):
             action.set_visible(status == "installed" and not menu.confirm)
         listing.set_sensitive(not menu.confirm and not menu.busy and not waiting)
@@ -757,7 +781,7 @@ def run(manager, helper_path, prepare=None):
                 selected = manager.compose(values, progress)
                 text = "Ta survie est prête. L1 / F1 pour les skins, A pour jouer."
             elif action == "set_graphics":
-                text = manager.set_graphics(selected, values, progress)
+                text = values.apply(manager, selected, progress)
             elif action in EXTRAS:
                 text = manager.toggle(selected, action, progress)
             else:
@@ -773,7 +797,7 @@ def run(manager, helper_path, prepare=None):
 
     def start_worker(action, values=None):
         menu.busy = True
-        refresh("Réglages graphiques…" if action in ("graphics", "set_graphics") else "Préparation du profil…")
+        refresh("Réglages…" if action in ("graphics", "set_graphics") else "Préparation du profil…")
         threading.Thread(target=work, args=(action, menu.item["id"], values)).start()
 
     def import_detected(cancel, error):
@@ -837,8 +861,8 @@ def run(manager, helper_path, prepare=None):
             elif action == "exit":
                 close_menu(None)
             elif action == "activate":
-                values, edit = edit.values.copy(), None
-                start_worker("set_graphics", values)
+                form, edit = edit, None
+                start_worker("set_graphics", form)
             else:
                 refresh_graphics()
             return

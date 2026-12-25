@@ -85,7 +85,7 @@ for story in narrations.campaigns():
 def survie_card(parts):
     return Fiche("Libre", "Défis en anglais" if "bacap" in parts else "Langue du jeu",
                  "Au choix", "Oui en paisible", "Même sélection",
-                 validation="Garde Minecraft 26.3 et Fabric dans CLauncher.",
+                 validation="Si CLauncher s’ouvre, garde Minecraft 26.3 et Fabric.",
                  preuve="Chaque sélection de mods retrouve ses propres mondes. Le jeu en écran partagé reste à tester.")
 
 

@@ -20,7 +20,7 @@ def basics(base):
         page("classic", "Installer Minecraft", "Premiers pas",
              ("1   Ouvre le jeu classique",
               "Si tu vois ce guide, le port est déjà installé. B ou Échap te ramène à la bibliothèque. "
-              "Sélectionne Minecraft classique puis A / croix ou Entrée pour ouvrir CLauncher."),
+              "Sélectionne Minecraft classique puis A / croix ou Entrée pour jouer."),
              ("2   Lance le premier téléchargement",
               f"Connecte Batocera à Internet. Dans CLauncher, garde Minecraft Java {MC} et Fabric. "
               "Choisis ton pseudo, puis appuie sur Start / Options ou clique sur Play une seule fois. "
@@ -29,12 +29,24 @@ def basics(base):
               "Choisis Solo, puis crée un monde. Pour jouer à deux, attends de voir ton personnage dans le monde "
               "avant d’appuyer sur Start avec la seconde manette. Pour une aventure guidée à deux, essaie Anaglyph."),
              ("Sur une autre Batocera", "La rubrique Installer le port donne la commande à utiliser sur un autre PC.")),
+        page("launch", "Lancement direct et sortie", "Premiers pas",
+             ("Passer l’écran de version", "Sur Minecraft classique ou une fiche installée, ouvre Réglages avec L3, R3 ou F6. "
+              "Sur la première ligne, choisis Lancement direct → Oui avec Droite. Valide avec A / croix ou Entrée. "
+              "De retour sur la fiche, appuie sur A pour jouer. Le catalogue reste accessible à chaque démarrage."),
+             ("Première partie sur une fiche", f"Si CLauncher s’ouvre, garde Minecraft {MC} et Fabric, vérifie ton pseudo "
+              "et appuie sur Start / Options ou Play. Le prochain lancement réutilisera ce profil. "
+              "Si des fichiers manquent ou si le démarrage échoue, CLauncher te permet de réessayer."),
+             ("Changer ton pseudo ou la mémoire", "Règle Lancement direct sur Non et valide avec A. Ce choix vaut pour "
+              "toutes les fiches. Chaque fiche garde ses mondes et ses graphismes. X / F5 réinitialise uniquement le rendu."),
+             ("Revenir dans Ports", "Sauvegarde et quitte le monde pour revenir au menu de Minecraft. Choisis ensuite "
+              "Quitter le jeu. CLauncher se ferme automatiquement après la sortie normale du jeu. "
+              "Hotkey + Start / Options reste disponible pour fermer la session.")),
         page("survie", "Survie à la carte", "Premiers pas",
              ("1   Choisis tes activités", "Dans la bibliothèque, sélectionne Survie à la carte, puis A. "
               "Commence avec Cuisine et potager et Donjons et tavernes, déjà cochés. Haut et bas déplacent la sélection. "
               "A / croix ou Entrée coche ou décoche chaque activité."),
              ("2   Prépare ta partie", "Start ou le bouton en bas de la liste installe les mods ensemble et ouvre la fiche. "
-              "Choisis tes skins avec L1 ou F1. Appuie sur A pour ouvrir CLauncher puis sur Start pour jouer. "
+              "Choisis tes skins avec L1 ou F1. Appuie sur A pour jouer, puis sur Start si CLauncher s’ouvre. "
               "Dans Solo, crée un monde en survie. Une fois J1 dans le monde, les invités rejoignent avec Start."),
              ("3   Reprends ton monde", "Choisis directement la fiche préparée ou coche les mêmes activités dans le menu. "
               "Une seule activité retrouve la fiche d’origine du mod. Les choix différents ont des sauvegardes séparées. "
@@ -47,9 +59,9 @@ def basics(base):
               "Gauche ou F3 ouvre ce guide sur la fiche choisie. Dans le guide, haut et bas changent de rubrique, "
               "gauche et droite font défiler le texte et B ou Échap revient à la sélection."),
              ("Installer puis jouer", "A / croix ou Entrée installe un profil disponible. Attends la mention « Installé ». "
-              "A ou Start ouvre alors CLauncher. Relâche les boutons, puis appuie de nouveau sur Start pour jouer. "
+              "Appuie sur A ou Start pour jouer. Si CLauncher s’ouvre, relâche les boutons et appuie sur Start. "
               "Garde Minecraft 26.3 et Fabric pour toutes les fiches."),
-             ("Changer de profil", "Sauvegarde et quitte le monde. Hotkey + Start / Options ferme le jeu et CLauncher. "
+             ("Changer de profil", "Sauvegarde et quitte le monde, puis choisis Quitter le jeu. CLauncher se ferme aussi. "
               "Rouvre Ports → Minecraft et choisis le nouveau profil. Le jeu classique reste sélectionné par défaut.")),
         page("filtres", "Combien de joueurs ?", "Premiers pas",
              ("Filtrer les fiches", "Dans la bibliothèque, utilise F4, Tab ou Hotkey + Select pour changer de filtre. "
@@ -96,7 +108,7 @@ def basics(base):
               "Un datapack ajoute des règles ou des objectifs. Un pack de textures seul ne fournit pas de campagne."),
              ("Versions à conserver", f"Utilise Minecraft Java {MC}, Fabric Loader 0.19.5 ou supérieur et Couchcraft 0.2.x. "
               "Garde Fabric dans CLauncher. Décoche Performance Mods pour éviter des téléchargements inutiles. "
-              "Couchcraft classique désactive Sodium et Iris. Pour les shaders, choisis Omega dans Graphismes. "
+              "Couchcraft classique désactive Sodium et Iris. Pour les shaders, choisis Omega dans Réglages. "
               "Évite un second gestionnaire de manettes."),
              ("Avant de modifier un monde", "Pour les nouveaux biomes, dimensions et structures, commence de préférence un monde neuf. "
               "Ne recharge pas un monde avec des mods essentiels manquants. Fais une copie du dossier du monde avant de changer de version."),
@@ -125,7 +137,7 @@ def basics(base):
               "Pour une aventure, installe d’abord la fiche avec A."),
              ("2   Choisis une tenue", "Descends sur le pseudo du joueur. Gauche et droite font défiler les collections "
               "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A. B ou Échap annule. Tu peux aussi "
-              "désactiver les skins sur la première ligne. Sur la fiche, appuie sur A puis sur Start dans CLauncher."),
+              "désactiver les skins sur la première ligne. Sur la fiche, appuie sur A puis sur Start si CLauncher s’ouvre."),
              ("3   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
@@ -147,20 +159,20 @@ def basics(base):
              ("Ressources du profil", "Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources "
               "pour éviter de masquer les éléments de l’aventure.")),
         page("graphics", "Améliorations graphiques", "Contenus",
-             ("Choisir un profil", "Sur Minecraft classique ou une fiche installée, clique sur Graphismes ou appuie sur "
+             ("Choisir un profil", "Sur Minecraft classique ou une fiche installée, clique sur Réglages ou appuie sur "
               "L3, R3 ou F6. Si un clic de stick sert de Hotkey, utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
              ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "
               "Le choix active Couchcraft Omega Iris. Essaie d’abord la qualité moyenne, 12 chunks et OpenGL. "
-              "A / croix ou Entrée télécharge et vérifie les fichiers. Appuie de nouveau sur A pour ouvrir CLauncher. "
-              "Laisse Fabric et 26.3 sélectionnés. Une fois J1 dans le monde, les invités appuient chacun sur Start."),
+              "A / croix ou Entrée télécharge et vérifie les fichiers. Appuie de nouveau sur A pour jouer. "
+              "Si CLauncher s’ouvre, garde Fabric et 26.3 puis appuie sur Start. Une fois J1 dans le monde, les invités appuient chacun sur Start."),
              ("Limites", "Les quatre vues partagent les mêmes réglages. La limite de joueurs de la fiche reste valable. "
               "Rule Zero garde les shaders désactivés. Le rendu Omega est expérimental. Les mods personnels du jeu classique "
               "peuvent aussi changer le résultat. Évite d’ajouter toi-même Iris, Sodium ou une deuxième version de Couchcraft."),
              ("En cas de ralentissements", "Essaie 8 chunks et la qualité faible, puis désactive les shaders si nécessaire. "
               "Vulkan est une préférence qui active Omega. Le pilote et le jeu déterminent le rendu disponible. "
               "Sur un autre PC du LAN, règle les graphismes séparément."),
-             ("Revenir en arrière", "Jeu fermé, rouvre la même fiche puis Graphismes. X / carré ou F5 rétablit les valeurs "
+             ("Revenir en arrière", "Jeu fermé, rouvre la même fiche puis Réglages. X / carré ou F5 rétablit les graphismes "
               "par défaut du profil. Valide avec A ou Entrée puis relance. Les mondes restent en place. "
               "Sur la fiche principale, X / F5 sert à mettre à jour le profil."),
              ("Fichiers utilisés", "Les versions de Darknior associent Couchcraft Omega lab.3, Iris lab.2 et Sodium lab.2. "
@@ -227,7 +239,7 @@ def profile_page(manager, row):
         return page(key, title, "Contenus", *sections)
     if row["status"] != "waiting":
         action = ("A pour jouer ou X / F5 pour vérifier les fichiers." if row["status"] == "installed" else
-                  "B pour revenir à la fiche, puis A pour installer. Une fois prêt, A ouvre CLauncher.")
+                  "B pour revenir à la fiche, puis A pour installer. Une fois prêt, appuie sur A pour jouer.")
         sections.insert(0, ("Dans la bibliothèque", action))
     for spec in plan.values():
         if spec.get("local") or "visual" in spec:
@@ -242,7 +254,7 @@ def profile_page(manager, row):
     version = plan[main]["version"] if main else ""
     suffix = "  ·  Version du contenu " + version if version and len(version) <= 24 else ""
     sections.append(("Fichiers et dépendances" + suffix, "\n".join(files)))
-    options = [OPTIONS[o] for o in option_keys(key)] + ["L3, R3 ou F6 pour les graphismes"]
+    options = [OPTIONS[o] for o in option_keys(key)] + ["L3, R3 ou F6 pour le lancement et les graphismes"]
     sections.append(("Options après installation", "  ·  ".join(options)))
     sections.append(("Mondes de ce profil", f"{FILES}/catalogue/profils/{key}/saves/"))
     if row["url"]:
