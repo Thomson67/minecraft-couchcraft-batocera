@@ -236,18 +236,20 @@ class Session:
 
 
 @contextmanager
-def guest_address(session):
+def guest_address(session, audio=None):
     """Adresse stable pour Quick Play pendant le chargement et les reconnexions.
 
     Le premier contact peut être un ping Minecraft. Relire le port à chaque
     connexion TCP, sans interrompre une connexion déjà établie.
     """
+    import voice_channel  # Le superviseur CLI est aussi lancé seul avec Python -I.
+
     stop = threading.Event()
-    slots = threading.BoundedSemaphore(4)
+    slots = threading.BoundedSemaphore(1 if audio is not None else 4)
 
     class Forward(socketserver.BaseRequestHandler):
         def handle(self):
-            if not slots.acquire(blocking=False):
+            if not slots.acquire(timeout=3 if audio is not None else 0):
                 return
             try:
                 local = self.request
@@ -258,13 +260,10 @@ def guest_address(session):
                     for side in (local, tunnel):
                         side.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                         side.settimeout(8)
-                    while not stop.is_set():
-                        ready, _, _ = select.select([local, tunnel], [], [], .5)
-                        for source in ready:
-                            chunk = source.recv(65536)
-                            if not chunk:
-                                return
-                            (local if source is tunnel else tunnel).sendall(chunk)
+                    if audio is not None:
+                        voice_channel.relay(local, tunnel, audio, stop, guest=True)
+                    else:
+                        voice_channel.plain(local, tunnel, stop)
             except (OSError, VoxError):
                 return
             finally:

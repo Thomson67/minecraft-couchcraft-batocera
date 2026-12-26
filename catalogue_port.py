@@ -18,6 +18,7 @@ import accueil
 import anciens_mondes
 import lancement
 import online
+import voice
 import langues
 from vestiaire import INCLUDED_SKINS
 
@@ -28,6 +29,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
+         "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "voice_channel.py", "couchcraft-voice.jar",
          "online.py", "online_ui.py", "voxlink.py", "couchcraft-online.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
 
 
@@ -152,6 +154,7 @@ def prepare_launch(base, manager, key):
             env["JAVA_TOOL_OPTIONS"] = options.removesuffix(base.JVM_OPTIONS).rstrip()
         if not env.get("JAVA_TOOL_OPTIONS"):
             env.pop("JAVA_TOOL_OPTIONS", None)
+    voice.prepare(manager, key, env)
     return app, env
 
 
@@ -159,6 +162,7 @@ def start(base, app, env, lock, direct=False):
     root = base.ROOT
     os.set_inheritable(lock.fileno(), True)
     os.chdir(root)
+    voice.start_pad(base, env)
     base.start_input_helper(root, env, "souris", "manette-clauncher.log")
     base.start_input_helper(root, env, "clavier", "clavier-virtuel.log")
     if direct and lancement.play_direct(base, env):

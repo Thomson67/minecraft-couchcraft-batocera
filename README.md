@@ -27,7 +27,7 @@ Ouvre **Ports → Minecraft**. À chaque ouverture, **JOUER** est déjà sélect
 | **JOUER** | Lance le mode actif avec **A / croix**, **Entrée** ou **Start**. |
 | **MODE DE JEU** | Retrouve Minecraft classique, Survie à la carte, les campagnes et les autres aventures. Chaque mode garde ses mondes. |
 | **ONLINE** | [Crée ou rejoins un salon VoxLink](#online-avec-voxlink) pour le mode actif. Le partage Internet est facultatif. |
-| **PARAMÈTRES** | Choisis la **Langue**, règle le démarrage et le rendu dans **Lancement et graphismes**, puis attribue une tenue à chaque pseudo dans **Skins**. |
+| **PARAMÈTRES** | Choisis la **Langue**, règle le démarrage et le rendu dans **Lancement et graphismes**, attribue une tenue à chaque pseudo dans **Skins** et configure le [**Chat vocal**](#chat-vocal). |
 | **AIDE** | Consulte les guides d’installation, les commandes, les conseils pour jouer à plusieurs et les fiches des aventures. |
 
 Pour changer de mode, ouvre **MODE DE JEU** et parcours les fiches avec **Haut / Bas**. Les icônes de manette indiquent les touches disponibles. Si la fiche indique **À installer**, valide avec **A / croix** ou **Entrée** et attends la fin de l’installation. Une fois la fiche prête, valide-la pour revenir à l’accueil, puis choisis **JOUER**. Tu peux aussi lancer une fiche prête directement avec **Start / Options**.
@@ -78,6 +78,30 @@ Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix d
 **Accès et confidentialité.** Un salon privé reste hors de l’annuaire. Ajoute un mot de passe propre à la partie. Il protège l’accès par VoxLink, tandis que le LAN de l’hôte reste accessible directement sur son réseau. Les pseudos locaux ne vérifient pas l’identité des joueurs. Un inconnu peut modifier un monde public. Le code affiché dans le chat peut apparaître dans les journaux locaux de Minecraft. Masque-le avant de les partager.
 
 Le port télécharge [VoxLink CLI 1.0.4 pour Linux x86-64](https://github.com/AUGUHDAR/VoxLink-app/releases/tag/1.0.4) à la demande et vérifie son empreinte SHA-256. Ce service tiers gère les salons et peut utiliser un relais TURN si la connexion directe échoue. La disponibilité et la latence dépendent des réseaux et du service. Le service et les participants peuvent voir ton adresse IP. Le port désactive l’UPnP automatique, le relais pour d’autres joueurs, l’envoi automatique des journaux VoxLink et la synchronisation des mods. Online ne modifie pas les conditions d’accès à Minecraft, à Realms ou aux serveurs qui vérifient les comptes Microsoft.
+
+### Chat vocal
+
+![Paramètres du chat vocal avec les réglages par défaut](interface/vocal.jpg)
+
+Le vocal est **désactivé par défaut**. Pour discuter entre deux PC, mets le lanceur à jour sur les deux machines. En écran partagé, les joueurs d’un même PC partagent **un micro et une voix**. Pour une partie à plusieurs sur le canapé, le mode **Groupe** évite de perdre le contact si les personnages s’éloignent.
+
+1. Sur l’hôte et chaque PC qui souhaite discuter, ouvre **Paramètres → Chat vocal** et sélectionne **Activé**. Les réglages s’appliquent à tous les modes à la prochaine partie.
+2. Choisis le **Microphone** avec Gauche et Droite. **X / F5** actualise la liste. Sur **Tester le micro**, valide avec **A / Entrée**, puis parle pendant cinq secondes. La jauge mesure le niveau sur ce PC sans conserver ni transmettre le son. Si le micro sélectionné a été débranché, reconnecte-le ou choisis une autre entrée avant de jouer.
+3. Sur l’hôte, choisis **Discussion → Proximité** pour entendre les personnages proches ou **Groupe** pour réunir les participants dans un groupe temporaire, quelle que soit la distance.
+4. Enregistre avec **Start / F8** sur chaque PC. À la première activation, le lanceur télécharge [Simple Voice Chat 2.6.28 pour Fabric 26.3](https://modrinth.com/plugin/simple-voice-chat/version/6mgv79ZZ) et vérifie son empreinte SHA-512. Le mod reste en cache pour les prochaines parties.
+5. Pour jouer sur Internet, passe par **Online** et choisis le même mode de jeu sur les deux PC. Les salons avec vocal portent la mention **Chat vocal** dans la liste. Un invité qui laisse le vocal désactivé peut quand même rejoindre le monde. Sur le même réseau, utilise le LAN habituel.
+
+| Réglage | Utilisation en jeu |
+| --- | --- |
+| **Maintenir pour parler** | Par défaut, maintiens **Hotkey + L3** (clic sur le stick gauche) pendant que tu parles. Relâche pour couper la transmission. |
+| **À la voix** | Le son de la pièce peut être transmis dès qu’il dépasse le seuil. Appuie sur le raccourci pour couper ou réactiver le micro pendant la partie. Chaque nouveau lancement réactive la détection si tu conserves ce mode. |
+| **Raccourci manette** | Choisis Hotkey avec L3, R3, L2 ou R2. Si tu désactives le raccourci, attribue une touche clavier dans les commandes de Minecraft pour parler en mode manuel. |
+| **Sensibilité** | Commence à 60 % en mode automatique. Augmente si le début des phrases est coupé, baisse si les bruits de la pièce activent le micro. |
+| **Volume des voix** | Règle le niveau des autres joueurs, indépendamment de la sensibilité de ton micro. |
+
+Les réglages se trouvent dans `/userdata/saves/minecraft/catalogue/vocal.json`. Le lanceur garde le mod et sa configuration dans `/userdata/system/minecraft-couchcraft/vocal/`. Il charge le mod et la [passerelle vocale](bridge/voice/README.md) uniquement quand le vocal est activé. Si tu as déjà installé Simple Voice Chat à la main dans le dossier `mods` classique, évite le doublon en retirant ta copie ou en laissant le vocal du lanceur désactivé.
+
+**Avec VoxLink**, les deux lanceurs transportent les paquets vocaux dans la connexion du jeu. Aucune redirection de port supplémentaire n’est à configurer sur la box. Le port UDP 24456 doit être disponible sur chaque PC qui utilise le vocal. Si ce port est occupé, ferme l’autre partie ou désactive le vocal. Le serveur LAN de l’hôte reste accessible sur son réseau. Une liaison chargée ou un relais distant peut retarder la voix.
 
 ### Passer l’écran de version de CLauncher
 
@@ -206,7 +230,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py gra
 
 ### Guide intégré
 
-Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, **Online avec VoxLink**, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
+Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, **Online avec VoxLink**, le **Chat vocal**, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
 
 Dans **MODE DE JEU**, appuie sur **Gauche** ou **F3** pour ouvrir le guide de la fiche affichée. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Le catalogue propose les contenus prévus pour Minecraft Java 26.3 avec Fabric. **B / rond** ou **Échap** revient à l’écran depuis lequel tu as ouvert le guide. La consultation fonctionne hors ligne.
 
@@ -292,6 +316,12 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 ### Vérifications
 
 La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+
+#### Essai vocal à réaliser sur deux Batocera
+
+1. Vérifie la jauge de chaque micro, puis démarre un salon privé dans **Minecraft classique** avec **Groupe** chez l’hôte. Vérifie que le son passe dans les deux sens en maintenant **Hotkey + L3** et que le silence revient au relâchement.
+2. Ajoute une manette chez l’hôte. Vérifie que les joueurs de ce PC partagent le même micro. Éloigne les personnages sur les deux machines et vérifie que la discussion continue.
+3. Relance avec **Proximité** et **À la voix**. Essaie la sourdine, puis vérifie que le volume diminue avec la distance. Termine par une connexion avec le vocal désactivé sur le PC invité.
 
 #### Essai Online à réaliser sur deux Batocera
 

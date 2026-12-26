@@ -17,6 +17,8 @@ import langues
 import lancement
 import survie
 import voxlink
+import voice
+import voice_channel
 
 BRIDGE = Path(__file__).with_name("couchcraft-online.jar")
 BRIDGE_SHA = "16312cabcbc1deba80ca24d1b48dc32bcbd5c8071ebb91db09ce34503908fe6f"
@@ -88,11 +90,20 @@ def mode_prefix(key):
     return "BC" + hashlib.sha256(key.encode()).hexdigest()[:4].upper()
 
 
+def voice_tag(tag):
+    # Même longueur que BC. Un invité sans micro peut toujours rejoindre le salon.
+    return "BV" + tag[2:]
+
+
+def has_voice(room):
+    return str(room.get("name", "")).startswith("BV")
+
+
 def expected_mode(t, room):
     """Le texte proposé provient du catalogue local, jamais du nom du salon distant."""
     name = room.get("name", "")
     for key in (*catalogue.CARDS, *survie.COMBINATIONS):
-        if name.startswith(mode_prefix(key)):
+        if name.startswith((mode_prefix(key), voice_tag(mode_prefix(key)))):
             title = catalogue.CARDS[key][0] if key in catalogue.CARDS else survie.title(survie.COMBINATIONS[key])
             return " · " + t("Mode de jeu") + " → " + t(title)
     return ""
@@ -118,7 +129,7 @@ def matching_room(room, tag, code=None):
     if code is not None and room["code"] != code:
         return False
     name = room.get("name")
-    return (isinstance(name, str) and name.startswith(tag) and bool(NAME.fullmatch(name[len(tag):]))
+    return (isinstance(name, str) and name.startswith((tag, voice_tag(tag))) and bool(NAME.fullmatch(name[len(tag):]))
             and room.get("gameVersion") in (None, "", catalogue.MC)
             and str(room.get("loader") or "").lower() in ("", "fabric"))
 
@@ -154,10 +165,10 @@ class Rooms:
         rows.sort(key=lambda r: not r["favorite"])
         self.manager.base.write_atomic(self.history, catalogue.json_bytes(rows[:40]))
 
-    def remember(self, code, name, protected):
+    def remember(self, code, name, protected, vocal=False):
         rows = self.saved()
         favorite = any(r["favorite"] for r in rows if r["code"] == code and r["key"] == self.key)
-        entry = dict(code=code, key=self.key, name=name, hasPassword=bool(protected), favorite=favorite)
+        entry = dict(code=code, key=self.key, name=name, hasPassword=bool(protected), voice=vocal, favorite=favorite)
         self._save([entry] + [r for r in rows if r["code"] != code])
 
     def query(self, action, code=None):
@@ -182,7 +193,7 @@ class Rooms:
         for room in rooms:
             if not matching_room(room, tag) or room.get("visible") is False:
                 continue
-            result.append(dict(code=room["code"], name=room["name"][len(tag):], favorite=room["code"] in fav,
+            result.append(dict(code=room["code"], voice=has_voice(room), name=room["name"][len(tag):], favorite=room["code"] in fav,
                                currentPlayers=room.get("currentPlayers"), maxPlayers=room.get("maxPlayers"),
                                hasPassword=bool(room.get("hasPassword")), mode=self.t(self.item["title"])))
         return result
@@ -212,6 +223,14 @@ class Rooms:
                     raise ValueError(message(self.t, "lan"))
                 if not BRIDGE.is_file() or catalogue.checksum(BRIDGE) != BRIDGE_SHA:
                     raise ValueError(message(self.t, "download"))
+                if env.get("COUCHCRAFT_VOICE_MODS"):
+                    # Vérifier la disponibilité avant de quitter le menu. Le mod
+                    # confirmera ensuite la prise réelle du port par la JVM.
+                    try:
+                        voice_channel.open_guest().close()
+                    except OSError:
+                        raise ValueError(voice.text(self.t, "port")) from None
+                    tag = voice_tag(tag)
                 self.client.prepare()
                 if public:
                     snapshot(self.manager, self.key)
@@ -223,25 +242,35 @@ class Rooms:
             if not matching_room(info, tag, code):
                 raise ValueError(message(self.t, "mismatch") + expected_mode(self.t, info))
             session = self.client.join(code, password)
+            audio = None
             try:
                 # Le code pourrait avoir changé de propriétaire entre info et join.
                 if not matching_room(session.room, tag, code):
                     raise ValueError(message(self.t, "mismatch"))
                 if type(session.port) is not int or not 1024 <= session.port <= 65535:
                     raise ValueError(message(self.t, "network"))
+                vocal = has_voice(session.room)
+                if vocal and env.get("COUCHCRAFT_VOICE_MODS"):
+                    try:
+                        audio = voice_channel.open_guest()
+                    except OSError:
+                        raise ValueError(voice.text(self.t, "port")) from None
                 try:
-                    self.remember(code, session.room["name"][len(tag):], password or session.room.get("hasPassword"))
+                    self.remember(code, session.room["name"][len(tag):],
+                                  password or session.room.get("hasPassword"), vocal)
                 except OSError:
                     pass  # Une préférence non enregistrée ne doit pas bloquer la partie.
-                return Game(self, env, command, session=session)
+                return Game(self, env, command, session=session, audio=audio)
             except BaseException:
+                if audio is not None:
+                    audio.close()
                 session.close()
                 raise
         except voxlink.VoxError as error:
             raise ValueError(error_text(self.t, error)) from None
 
 
-def owns_listener(pid, port):
+def owns_listener(pid, port, udp=False):
     """N'exposer que le port annoncé par le mod et réellement en écoute dans CETTE JVM."""
     proc = Path("/proc") / str(pid)
     try:
@@ -253,13 +282,13 @@ def owns_listener(pid, port):
                 continue
             if target.startswith("socket:["):
                 sockets.add(target)
-        for family in ("tcp", "tcp6"):
+        for family in (("udp", "udp6") if udp else ("tcp", "tcp6")):
             table = proc / "net" / family
             if not table.is_file():
                 continue
             for line in table.read_text().splitlines()[1:]:
                 cols = line.split()
-                if (len(cols) > 9 and cols[3] == "0A" and cols[1].endswith(f":{port:04X}")
+                if (len(cols) > 9 and cols[3] == ("07" if udp else "0A") and cols[1].endswith(f":{port:04X}")
                         and f"socket:[{cols[9]}]" in sockets):
                     return True
     except OSError:
@@ -269,11 +298,15 @@ def owns_listener(pid, port):
 
 class Game:
     """Une seule JVM, liée au salon de l'invité ou au premier serveur intégré de l'hôte."""
-    def __init__(self, rooms, env, command, host=None, session=None):
+    def __init__(self, rooms, env, command, host=None, session=None, audio=None):
         self.rooms, self.host, self.session = rooms, host, session
         self.command, self.env = command, env.copy()
+        self.audio = audio
 
     def close(self):
+        if self.audio is not None:
+            self.audio.close()
+            self.audio = None
         if self.session is not None:
             session, self.session = self.session, None
             session.close()
@@ -281,10 +314,15 @@ class Game:
     def _bridge(self, folder):
         self.env["COUCHCRAFT_ONLINE_DIR"] = str(folder)
         # L'option _JAVA_OPTIONS prime sur celle de CLauncher. modsFolder reste inchangé.
-        options = self.env.get("_JAVA_OPTIONS", "")
-        self.env["_JAVA_OPTIONS"] = f'{options} -Dfabric.addMods="{BRIDGE}"'.strip()
+        voice.add_mods(self.env, BRIDGE)
+        if self.env.get("COUCHCRAFT_VOICE_MODS"):
+            self.env["COUCHCRAFT_VOICE_PORT"] = str(voice_channel.PORT)
 
     def _host(self, java, folder):
+        with ExitStack() as stack:
+            self._share(java, folder, stack)
+
+    def _share(self, java, folder, stack):
         from concurrent.futures import ThreadPoolExecutor
 
         t = self.rooms.t
@@ -305,10 +343,26 @@ class Game:
             if not 1024 <= port <= 65535 or not owns_listener(java.pid, port):
                 notice(message(t, "lan"))
                 return
+            endpoint = port
+            vocal = bool(self.env.get("COUCHCRAFT_VOICE_PORT"))
+            if vocal:
+                signals = Path(self.env["COUCHCRAFT_VOICE_DIR"])
+                deadline = time.monotonic() + 6
+                while not (signals / "port-ready").is_file() and not ended():
+                    if (signals / "port-error").is_file() or time.monotonic() > deadline:
+                        notice(voice.text(t, "port"))
+                        return
+                    time.sleep(.1)
+                if ended():
+                    return
+                if not owns_listener(java.pid, voice_channel.PORT, udp=True):
+                    notice(voice.text(t, "port"))
+                    return
+                endpoint = stack.enter_context(voice_channel.host_address(port))
             # Le joueur peut quitter son monde pendant la négociation du tunnel.
             client = self.rooms.client
             with ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(client.host, port, *self.host)
+                future = pool.submit(client.host, endpoint, *self.host)
                 self.host = None
                 while not future.done():
                     if ended():
@@ -323,7 +377,8 @@ class Game:
             while not ended():
                 time.sleep(.15)
                 if time.monotonic() >= check:
-                    if not owns_listener(java.pid, port) or not self.session.alive():
+                    if (not owns_listener(java.pid, port) or not self.session.alive()
+                            or (vocal and not owns_listener(java.pid, voice_channel.PORT, udp=True))):
                         notice(message(t, "closed"))
                         break
                     check = time.monotonic() + 2
@@ -349,8 +404,9 @@ class Game:
                     folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="couchcraft-online-")))
                     self._bridge(folder)
                 else:
-                    address = stack.enter_context(voxlink.guest_address(self.session))
+                    address = stack.enter_context(voxlink.guest_address(self.session, self.audio))
                     self.command.extend(["--quickPlayMultiplayer", address])
+                voice.start_pad(base, self.env)
                 for mode, log in (("souris", "manette-clauncher.log"), ("clavier", "clavier-virtuel.log")):
                     base.start_input_helper(base.ROOT, self.env, mode, log)
                 with (data / "game.log").open("wb") as output:

@@ -13,6 +13,8 @@ import langues
 import legendes
 import online
 import online_ui
+import voice
+import voice_ui
 import survie
 import vestiaire_ui
 from guide import Guide
@@ -409,6 +411,8 @@ def _window(manager, helper_path, prepare, nav):
 
     online_panel = online_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key))
     pages.add_named(online_panel.widget, "online")
+    audio = voice_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key), manager)
+    pages.add_named(audio.widget, "voice")
 
     def new_request():
         nonlocal rooms
@@ -864,6 +868,18 @@ def _window(manager, helper_path, prepare, nav):
         else:
             adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if forward else -1))
 
+    def save_voice(values):
+        try:
+            voice.save(manager, values)
+        except Exception as error:
+            GLib.idle_add(audio.error, t(str(error)))
+        else:
+            GLib.idle_add(leave_voice)
+
+    def leave_voice():
+        audio.reset()
+        refresh()
+
     def connect(request, values):
         try:
             game = prepare(request.key, request, values)
@@ -909,6 +925,16 @@ def _window(manager, helper_path, prepare, nav):
                 pending = threading.Event()
                 online_panel.busy(online.message(t, "prepare"))
                 threading.Thread(target=connect, args=(rooms, online_panel.values)).start()
+            return
+        if audio.form is not None:
+            action = audio.command(key)
+            if action == "return":
+                leave_voice()
+            elif action == "exit":
+                close_menu(None)
+            elif action == "apply":
+                audio.busy(voice.text(t, "install"))
+                threading.Thread(target=save_voice, args=(audio.values,)).start()
             return
         if dressing:
             action = wardrobe.command(key)
@@ -1004,6 +1030,9 @@ def _window(manager, helper_path, prepare, nav):
                 return
         if action == "exit" or (action == "play" and prepare is None):
             close_menu(menu.item["id"] if action == "play" else None)
+        elif action == "voice":
+            audio.open(voice.settings(manager))
+            pages.set_visible_child_name("voice")
         elif action == "online":
             new_request()
             online_panel.open(menu.item)
@@ -1035,7 +1064,10 @@ def _window(manager, helper_path, prepare, nav):
     def keyboard(_, event):
         if rooms is not None and online_panel.keypress(Gdk, event):
             return True
-        key = KEYS.get(Gdk.keyval_name(event.keyval))
+        name = Gdk.keyval_name(event.keyval)
+        key = KEYS.get(name)
+        if name == "F8" and (audio.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
+            key = "play"
         if not key:
             return False
         if event.type == Gdk.EventType.KEY_RELEASE:
@@ -1064,6 +1096,7 @@ def _window(manager, helper_path, prepare, nav):
     try:
         Gtk.main()
     finally:
+        audio.reset()
         menu.cancel_wait()
         if timer is not None:
             GLib.source_remove(timer)

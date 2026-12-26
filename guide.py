@@ -140,6 +140,31 @@ def basics(base):
              ("Confidentialité", "VoxLink est un service tiers. Le service et les joueurs connectés peuvent voir ton adresse IP. "
               "Si la connexion directe échoue, VoxLink peut utiliser un relais. Le code du chat peut figurer dans les journaux locaux de Minecraft. "
               "Masque-le avant de les partager. JOUER reste indépendant de VoxLink.")),
+        page("voice", "Chat vocal", "Jouer à plusieurs",
+             ("1   Active le vocal",
+              "Le vocal est désactivé par défaut. Sur le PC hôte et ceux des invités qui veulent parler, ouvre Paramètres → "
+              "Chat vocal et active-le. Le lanceur installe la même version de Simple Voice Chat sur chaque PC à la "
+              "première activation. Un invité peut jouer sans activer le vocal."),
+             ("2   Vérifie ton micro",
+              "Les joueurs en écran partagé utilisent un seul micro par PC. X ou F5 actualise la liste. Choisis "
+              "l’entrée avec Gauche et Droite, puis valide Tester le micro avec A ou Entrée. Parle pendant 5 secondes."
+              " La jauge indique le niveau local, sans enregistrer ni transmettre ta voix."),
+             ("3   Maintenir pour parler",
+              "Par défaut, maintiens Hotkey + L3 pour parler en jeu. L3 correspond au clic du stick gauche. Relâche "
+              "pour couper le micro. Tu peux choisir un autre bouton. Si tu désactives le raccourci manette, attribue "
+              "une touche à cette action dans les commandes de Minecraft."),
+             ("4   Parler sans appuyer",
+              "En mode « À la voix », les autres joueurs peuvent entendre les conversations dans la pièce. Le raccourci coupe ou réactive "
+              "le micro. Commence à 60 % de sensibilité. Augmente si des mots sont coupés, baisse si le bruit ambiant "
+              "déclenche le micro. « Volume des voix » ajuste le niveau sonore des autres joueurs."),
+             ("5   Choisis la discussion et enregistre",
+              "L’hôte choisit Proximité pour entendre les personnages proches ou Groupe pour réunir les participants "
+              "dans un groupe temporaire, même à distance. Valide les réglages sur chaque PC avec Start ou F8. Ils "
+              "s’appliquent à tous les modes à la prochaine partie."),
+             ("Vocal avec VoxLink",
+              "Dans Online, commence par un salon privé. Tu n’as aucun port à ouvrir sur la box. Un relais peut "
+              "retarder la voix. Si le jeu fonctionne mais que tu n’entends rien, teste les deux micros, vérifie le "
+              "volume et rapproche les personnages en mode Proximité.")),
         page("mods", "Installer des mods", "Contenus",
              ("Choisir ses mods", "Mode de jeu → Survie à la carte réunit jusqu’à quatre activités dans une même partie. "
               "Les autres aventures ont leurs propres mondes. Une carte apporte un monde prêt à ouvrir. "

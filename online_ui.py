@@ -435,6 +435,8 @@ class Panel:
             for index in range(offset, min(offset + PAGE, len(form.rooms))):
                 room = form.rooms[index]
                 extra = [room["code"]]
+                if room.get("voice"):
+                    extra.append(self.t("Chat vocal"))
                 if form.page == "lobby":
                     current, maximum = room.get("currentPlayers"), room.get("maxPlayers")
                     if type(current) is int and type(maximum) is int:
