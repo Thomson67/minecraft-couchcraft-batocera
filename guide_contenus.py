@@ -91,7 +91,7 @@ DETAILS = {
         "Pour retrouver tes cultures et ustensiles, rouvre ce monde avec le même profil.",
     ),
     "end": (
-        "Dans la bibliothèque, choisis « Attendre le fichier » et dépose le JAR indiqué ci-dessous. "
+        "Dans Mode de jeu → Imports, choisis « Attendre le fichier » et dépose le JAR indiqué ci-dessous. "
         "B annule l’attente. S’il est déjà présent, choisis « Installer ». Crée ensuite un monde dédié et rejoins l’End par son portail.",
         "L’auteur demande de garder les ressources dans le JAR officiel intact. Le lanceur ne le télécharge pas. "
         "Il vérifie ton exemplaire puis récupère Fabric API, WunderLib, WorldWeaver et BCLib.",

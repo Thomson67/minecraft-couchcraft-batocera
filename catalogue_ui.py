@@ -7,6 +7,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 
+import accueil
 import survie
 import vestiaire_ui
 from guide import Guide
@@ -323,29 +324,34 @@ def run(manager, helper_path, prepare=None):
         import gi
         gi.require_version("Gtk", "3.0")
         gi.require_version("Gdk", "3.0")
-        from gi.repository import Gtk, Gdk, GLib, Pango
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, Pango
+        font = accueil.register_font()
         if not Gtk.init_check()[0]:
             raise RuntimeError("Écran inaccessible pour le catalogue.")
     except (ImportError, ValueError) as error:
         raise RuntimeError(f"GTK 3 indisponible pour le catalogue · {error}") from error
 
     menu = Selection(manager.entries())
+    nav = accueil.Navigation()
     guide = None
     edit = None
     composing = None
     dressing = False
     result = None
     closing = False
-    window = Gtk.Window(title="Minecraft · Bibliothèque")
+    window = Gtk.Window(title="Minecraft · Couchcraft")
     window.set_decorated(False)
     display = Gdk.Display.get_default()
     monitor = display.get_primary_monitor() or display.get_monitor(0)
     if monitor is None:
         raise RuntimeError("Aucun écran actif pour le catalogue.")
     screen = monitor.get_geometry()
+    # L’accueil superpose ses boutons au décor, sans imposer de taille minimale.
+    window.set_default_size(screen.width, screen.height)
     unit = max(12, min(36, screen.width // 74, screen.height // 42))
     css = Gtk.CssProvider()
-    css.load_from_data(stylesheet(unit))
+    css.load_from_data(stylesheet(unit) + accueil.stylesheet(unit, font).encode())
     Gtk.StyleContext.add_provider_for_screen(window.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     def box(vertical=False, spacing=unit):
@@ -378,9 +384,14 @@ def run(manager, helper_path, prepare=None):
         parent.pack_start(view, expand, True, 0)
         return view
 
+    pages = Gtk.Stack()
+    pages.set_homogeneous(False)
+    window.add(pages)
+    home = accueil.Panel(Gtk, GdkPixbuf, GLib, Pango, manager.base, unit, screen, lambda key: dispatch(key))
+    pages.add_named(home.widget, "home")
     root = box(True)
     root.set_border_width(unit * 2)
-    window.add(root)
+    pages.add_named(root, "details")
     header = box()
     root.pack_start(header, False, False, 0)
     masthead = label("Minecraft", "title")
@@ -518,9 +529,12 @@ def run(manager, helper_path, prepare=None):
     page_hint = label(style="accent")
     footer.pack_end(page_hint, False, False, 0)
     rows = []
-    help_text = "↑ ↓ Choisir     ← Guide     → Lire     Entrée Valider     Échap Retour"
+    help_text = "↑ ↓ Parcourir     ← Guide     → Lire     Entrée Valider"
 
     def feedback(text):
+        if pages.get_visible_child_name() == "home":
+            home.feedback(text)
+            return
         message.set_text(text)
         message.set_tooltip_text(text)
 
@@ -586,10 +600,11 @@ def run(manager, helper_path, prepare=None):
             article.pack_start(section, False, False, 0)
         article.show_all()
         back.set_label("B  Retour")
-        feedback("↑ ↓ Rubrique     ← → Lire     B / Échap Retour à la bibliothèque")
+        feedback("↑ ↓ Rubrique     ← → Lire     B / Échap Retour")
 
     def begin_form(caption):
         menu.busy = False
+        pages.set_visible_child_name("details")
         for widget in (body, filters, spinner, page_hint, help_button, graphics_button):
             widget.hide()
         spinner.stop()
@@ -660,16 +675,21 @@ def run(manager, helper_path, prepare=None):
         editor.hide()
         wardrobe.hide()
         survival.hide()
+        if not guide and nav.page != "modes":
+            pages.set_visible_child_name("home")
+            home.refresh(nav, menu.item, menu.busy, notice)
+            return
+        pages.set_visible_child_name("details")
         body.show()
-        masthead.set_text("Minecraft")
+        masthead.set_text("Aide" if guide else "Mode de jeu")
         graphics_button.set_visible(guide is None and item.get("status") in PLAYABLE)
         graphics_button.set_sensitive(not menu.busy and not menu.confirm)
         help_button.show()
         for index, row in enumerate(rows):
             style = row.get_style_context()
             (style.add_class if index == current.index else style.remove_class)("selected")
-        counter.set_text(f"{'Guide' if guide else 'Bibliothèque'}     {current.index + 1} / {len(rows)}")
-        help_button.set_label("Bibliothèque    F3" if guide else "←  Guide    F3")
+        counter.set_text(f"{current.index + 1} / {len(rows)}")
+        help_button.set_label("Retour    F3" if guide else "←  Guide    F3")
         help_button.set_sensitive(not menu.busy and not menu.confirm and menu.waiting is None)
         title.set_text(item["title"])
         reading.get_vadjustment().set_value(0)
@@ -726,17 +746,16 @@ def run(manager, helper_path, prepare=None):
         primary.set_label("A  Confirmer" if menu.confirm else
                           "A  Choisir mes mods" if status == "compose" else
                           "A  Attendre le fichier" if status == "waiting" else
-                          ("A  Jouer · Direct" if manager.direct_launch() else "A  Jouer · CLauncher")
-                          if status in PLAYABLE else "A  Installer")
+                          "A  Sélectionner" if status in PLAYABLE else "A  Installer")
         for action in (update, remove):
             action.set_visible(status == "installed" and not menu.confirm)
         listing.set_sensitive(not menu.confirm and not menu.busy and not waiting)
-        back.set_label("B  Annuler" if menu.confirm or waiting else "B  Quitter")
+        back.set_label("B  Annuler" if menu.confirm or waiting else "B  Retour")
         buttons.set_sensitive(not menu.busy)
         back.set_sensitive(not menu.busy)
         spinner.set_visible(menu.busy or waiting)
         (spinner.start if menu.busy or waiting else spinner.stop)()
-        shortcuts = "     L1 / F1 Skins" if status in PLAYABLE else ""
+        shortcuts = "     Start Jouer     L1 / F1 Skins" if status in PLAYABLE else ""
         if waiting:
             notice = "En attente du fichier. L’installation démarrera dès sa détection."
         feedback(CONFIRM.get(menu.confirm) or notice or help_text + shortcuts)
@@ -750,7 +769,8 @@ def run(manager, helper_path, prepare=None):
     def finished(selected, text, entries):
         nonlocal menu
         if entries:
-            menu = Selection(entries, selected, menu.mode)
+            nav.sync(entries)
+            menu = Selection(entries, selected if nav.page == "modes" else nav.active, menu.mode)
             rebuild()
         else:
             menu.busy = False
@@ -779,7 +799,7 @@ def run(manager, helper_path, prepare=None):
                 text = manager.wardrobe.save(selected, values, progress)
             elif action == "prepare_survival":
                 selected = manager.compose(values, progress)
-                text = "Ta survie est prête. L1 / F1 pour les skins, A pour jouer."
+                text = "Ta survie est prête. A pour la sélectionner ou Start pour jouer."
             elif action == "set_graphics":
                 text = values.apply(manager, selected, progress)
             elif action in EXTRAS:
@@ -818,7 +838,7 @@ def run(manager, helper_path, prepare=None):
             adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if forward else -1))
 
     def dispatch(key):
-        nonlocal guide, edit, composing, dressing
+        nonlocal menu, guide, edit, composing, dressing
         if closing or menu.busy:
             return
         if dressing:
@@ -879,10 +899,28 @@ def run(manager, helper_path, prepare=None):
             elif action == "exit":
                 close_menu(None)
             return
-        if key in ("right", "page_down", "page_up") or (key == "left" and menu.waiting is not None):
-            scroll_text(key in ("right", "page_down"), wrap=key == "right")
-            return
-        action = menu.command(key)
+        if nav.page != "modes":
+            action = nav.command(key)
+            if action == "refresh":
+                refresh()
+                return
+            if not action:
+                return
+        else:
+            if key in ("right", "page_down", "page_up") or (key == "left" and menu.waiting is not None):
+                scroll_text(key in ("right", "page_down"), wrap=key == "right")
+                return
+            action = menu.command(key)
+            if action == "play" and key == "activate":
+                nav.choose(menu.item)
+            elif action == "exit" and key == "back":
+                nav.command("back")
+            if nav.page != "modes":
+                # Annuler un filtre ou survoler une fiche ne change pas la partie active.
+                menu = Selection(menu.all_entries, nav.active)
+                rebuild()
+                refresh()
+                return
         if action == "exit" or (action == "play" and prepare is None):
             close_menu(menu.item["id"] if action == "play" else None)
         elif action == "compose":
@@ -894,7 +932,7 @@ def run(manager, helper_path, prepare=None):
             rebuild()
             refresh()
         elif action == "guide":
-            guide = Guide(manager, menu.all_entries, menu.item["id"])
+            guide = Guide(manager, menu.all_entries, menu.item["id"] if nav.page == "modes" else "menu")
             rebuild()
             refresh()
         elif action == "watch":

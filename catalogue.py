@@ -33,7 +33,7 @@ LOCAL = "Dépose le JAR de l’auteur dans saves/minecraft/catalogue/imports/."
 # Titre, catégorie, description, source, artefact principal.
 CARDS = {
     "classic": ("Minecraft classique", "Mes mondes",
-                "Appuie sur A pour jouer. Si CLauncher s’ouvre, appuie sur Start. Dans Solo, crée un monde ou reprends une sauvegarde.", "", None),
+                "Dans Solo, crée un monde ou reprends une sauvegarde. Si CLauncher s’ouvre, garde 26.3 et Fabric puis appuie sur Start.", "", None),
     "anaglyph": ("Anaglyph", "Campagne",
                  "Explorez des ruines en deux couleurs et résolvez des énigmes à deux. Comptez 30 à 45 min.",
                  "https://github.com/Ctarron/Anaglyph", "anaglyph"),
@@ -464,7 +464,7 @@ class Catalogue:
         # Ne publier les préférences qu'après vérification du dernier téléchargement.
         self._render_assets(key, values, progress)
         self.base.write_atomic(path, json_bytes(values))
-        return "Graphismes enregistrés. Lance le profil avec A."
+        return "Graphismes enregistrés pour ce mode."
 
     def _render_session(self, key, game, session, values, packs):
         """Une seule pile de rendu par session, y compris pour le jeu classique."""
@@ -572,7 +572,7 @@ class Catalogue:
         if managed_pointer(self.profile(key), ".actif", ".lot-"):
             raise ValueError("Profil déjà installé.")
         self._publish(key, [], progress, False)
-        return "Profil installé. Appuie sur A pour jouer."
+        return "Mode installé. A pour le sélectionner ou Start pour jouer."
 
     def update(self, key, progress):
         _, state = self.state(key)
