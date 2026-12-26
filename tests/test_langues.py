@@ -109,7 +109,7 @@ class Languages(unittest.TestCase):
             for title in catalogue_ui.SETTINGS.values():
                 self.assertIn(title, t.lookup)
             self.assertNotEqual(t(catalogue_ui.DIRECT_HELP), catalogue_ui.DIRECT_HELP)
-            for choice in ("Toujours", "Avec F3"):
+            for choice in ("Toujours", "Avec F3", "Illimité"):
                 self.assertIn(choice, t.lookup)
             for parts in survie.COMBINATIONS.values():
                 self.assertIn(survie.title(parts), t.lookup)

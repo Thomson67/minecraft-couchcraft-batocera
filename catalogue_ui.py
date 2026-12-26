@@ -41,6 +41,7 @@ SETTINGS = {
     "backend": "API graphique",
     "fps": "Afficher les FPS",
     "vsync": "VSync (synchro verticale)",
+    "fps_limit": "Limite de FPS",
 }
 DIRECT_HELP = ("Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
                "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
@@ -313,6 +314,7 @@ def stylesheet(unit, font):
     button.option {{ background-color: transparent; border-color: transparent; padding: {unit//3}px; box-shadow: none; }}
     button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
+    .graphics button.option, .graphics button.arrow {{ padding: {unit//5}px {unit//3}px; }}
     button:disabled {{ opacity: 0.6; }}
     """.encode()
 
@@ -693,7 +695,7 @@ def _window(manager, helper_path, prepare, nav):
             title += "  ·  " + t(edit.choices[field][edit.values[field]])
             field_help.set_text(aide_graphismes.explication(field, edit.values, t.code))
         field_title.set_text(title)
-        experiment.set_visible(field not in ("direct", "fps", "vsync") and edit.values["engine"] == "omega")
+        experiment.set_visible(field not in ("direct", "fps", "vsync", "fps_limit") and edit.values["engine"] == "omega")
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
         if edit.saved is None:

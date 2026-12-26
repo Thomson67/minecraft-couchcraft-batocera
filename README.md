@@ -156,8 +156,11 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
 | VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |
+| [Limite de FPS](interface/limite-fps.jpg) | **30, 60, 90 ou 120 FPS** plafonnent le nombre d’images calculées par seconde. **Illimité** retire le plafond de Minecraft. **Réglage du jeu** restaure la valeur précédente de chaque mode. |
 
-Les FPS et la VSync utilisent **Réglage du jeu** par défaut. Après validation, les choix s’appliquent à chaque mode au prochain lancement. Le port utilise `debug-profile.json` pour les FPS et `enableVsync` dans `options.txt` pour la VSync. Il conserve les autres lignes de débogage et la limite de FPS. Le pilote ou le système peut imposer la synchronisation.
+Le compteur, la VSync et la limite de FPS sont indépendants. Les trois utilisent **Réglage du jeu** par défaut pour conserver les préférences de chaque mode. Le port utilise `debug-profile.json` pour le compteur, puis `enableVsync` et `maxFps` dans `options.txt` pour la synchronisation et la limite. Après validation, les choix s’appliquent au prochain lancement du mode.
+
+**Sur une TV à 60 Hz**, commence par [60 FPS](interface/limite-fps.jpg). À quatre, le plafond vaut pour la fenêtre entière. Si la fréquence varie beaucoup entre 30 et 60 FPS, essaie 30 FPS pour obtenir un rythme plus régulier. Même en mode **Illimité**, la VSync ou le pilote peut encore limiter le nombre d’images affichées.
 
 **Pour comparer deux réglages**, active **Afficher les FPS → Toujours**. Attends que le terrain soit chargé. Note les images par seconde et tourne la caméra. Quitte le jeu, change une seule option et reviens au même endroit avec le même nombre de joueurs. En écran partagé, les FPS mesurent la fluidité de la fenêtre entière. Le compteur peut se répéter dans plusieurs vues avec Couchcraft classique. Avec Omega, regarde d’abord la vue de J1.
 

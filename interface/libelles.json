@@ -982,5 +982,17 @@
     "Aus",
     "Desactivada",
     "Disattivata"
+  ],
+  "Limite de FPS": [
+    "FPS limit",
+    "FPS-Limit",
+    "Límite de FPS",
+    "Limite FPS"
+  ],
+  "Illimité": [
+    "Unlimited",
+    "Unbegrenzt",
+    "Sin límite",
+    "Senza limite"
   ]
 }

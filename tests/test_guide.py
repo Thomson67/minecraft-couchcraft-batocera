@@ -80,6 +80,7 @@ class GuideTests(unittest.TestCase):
         self.assertTrue({"rendu_options.py", "graphismes.py", "aide_graphismes.py"} <= set(FILES))
         guide = self.open("graphics")
         for name in ("Reimagined", "Unbound", "Omega", "OpenGL", "Vulkan", "F6", "F5", "Rule Zero", "Afficher les FPS", "VSync",
+                     "Limite de FPS", "30, 60, 90 ou 120 FPS", "Illimité",
                      "tous les modes", "Tales of Silta", "Anaglyph", "City of the Dead"):
             self.assertIn(name, str(guide.item))
         self.assertIsNone(guide.command("graphics"))

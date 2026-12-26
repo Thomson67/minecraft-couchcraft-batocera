@@ -26,15 +26,61 @@ class Affichage(unittest.TestCase):
         for file in ("classic.json", "global.json"):
             path = self.c.render_root / file
             old = dict(self.c.graphics(), distance="24", engine="omega", shader="unbound")
-            del old["fps"], old["vsync"]
+            del old["fps"], old["vsync"], old["fps_limit"]
             path.write_text(json.dumps(old))
-            self.assertEqual(self.c.graphics(), dict(old, fps="default", vsync="default"))
+            self.assertEqual(self.c.graphics(), dict(old, fps="default", vsync="default", fps_limit="default"))
             self.assertEqual(json.loads(path.read_text()), old)
-        for key in ("fps", "vsync"):
+        for key in ("fps", "vsync", "fps_limit"):
             with self.assertRaises(ValueError):
                 self.choose(**{key: "yes"})
         with self.assertRaises(ValueError):
             graphismes.for_mode("classic", {"distance": "24"})
+
+    def test_old_counter_and_sync_survive_upgrade(self):
+        path = self.c.render_root / "global.json"
+        old = dict(self.c.graphics(), fps="on", vsync="off", distance="16")
+        del old["fps_limit"]
+        path.write_text(json.dumps(old))
+        self.assertEqual(self.c.graphics(), dict(old, fps_limit="default"))
+        self.assertEqual(json.loads(path.read_text()), old)
+        self.options.write_text("version:5023\nmaxFps:80\n")
+        self.f.launch_env("classic")
+        self.assertIn("maxFps:80", self.options.read_text().splitlines())
+
+    def test_limit_is_independent_and_reversible(self):
+        self.options.write_text("version:5023\nmaxFps:80\nenableVsync:true\ninactivityFpsLimit:afk\n")
+        for limit, expected in (("30", 30), ("60", 60), ("90", 90), ("120", 120),
+                                ("unlimited", 260), ("default", 80)):
+            with self.subTest(limit=limit):
+                self.choose(fps_limit=limit)
+                self.f.launch_env("classic")
+                lines = self.options.read_text().splitlines()
+                self.assertEqual([x for x in lines if x.startswith("maxFps:")], [f"maxFps:{expected}"])
+                self.assertIn("enableVsync:true", lines)
+                self.assertIn("inactivityFpsLimit:afk", lines)
+                self.assertFalse(self.debug.exists())
+        self.assertFalse(self.journal.exists())
+        self.f.download.assert_not_called()
+
+    def test_global_limit_restores_each_mode_separately(self):
+        self.f.render_fixture()
+        self.c.install("phare", fixtures.silent)
+        other = self.c.profile("phare") / "options.txt"
+        self.options.write_text("version:5023\nmaxFps:40\n")
+        other.write_text("version:5023\nmaxFps:100\n")
+        self.choose(engine="omega", shader="unbound", backend="vulkan", fps_limit="60", fps="on", vsync="off")
+        for key, path in (("classic", self.options), ("phare", other)):
+            self.f.launch_env(key)
+            self.assertIn("maxFps:60", path.read_text().splitlines())
+            self.assertIn("enableVsync:false", path.read_text().splitlines())
+        self.choose(fps_limit="default")
+        self.f.launch_env("classic")
+        self.assertIn("maxFps:40", self.options.read_text().splitlines())
+        self.assertIn("maxFps:60", other.read_text().splitlines())
+        self.f.launch_env("phare")
+        self.assertIn("maxFps:100", other.read_text().splitlines())
+        self.assertIn("enableVsync:false", other.read_text().splitlines())
+        self.assertEqual(json.loads(self.debug.read_text())["custom"]["minecraft:fps"], "alwaysOn")
 
     def test_no_override_until_enabled_and_idempotent(self):
         self.f.launch_env("classic")
@@ -127,6 +173,8 @@ class Affichage(unittest.TestCase):
         editor.command("up")
         editor.command("left")
         editor.command("up")
+        editor.command("left")
+        editor.command("up")
         editor.command("right")
         self.assertEqual(editor.field, "fps")
         self.assertEqual(editor.command("back"), "return")
@@ -135,6 +183,7 @@ class Affichage(unittest.TestCase):
         self.f.launch_env("classic")
         self.assertTrue(self.debug.is_file())
         self.assertIn("enableVsync:false", self.options.read_text())
+        self.assertIn("maxFps:260", self.options.read_text())
         editor = catalogue_ui.GraphicsEdit(self.c)
         editor.command("update")
         self.assertEqual(editor.values, graphismes.defaults("classic"))
@@ -143,6 +192,7 @@ class Affichage(unittest.TestCase):
             fixtures.port.install(self.f.base, remove=True)
         self.assertFalse(self.debug.exists())
         self.assertIn("enableVsync:true", self.options.read_text())
+        self.assertNotIn("maxFps:", self.options.read_text())
         self.assertFalse(self.journal.exists())
 
     def test_bad_profile_is_not_overwritten(self):
@@ -183,7 +233,7 @@ class Affichage(unittest.TestCase):
     def test_rollback_on_write_error(self):
         self.options.write_text("version:5023\nmaxFps:80\n")
         before = self.options.read_bytes()
-        self.choose(fps="on", vsync="on")
+        self.choose(fps="on", vsync="on", fps_limit="30")
         atomic = self.f.base.write_atomic
 
         def fail(target, content):

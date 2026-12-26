@@ -31,6 +31,8 @@ def choices(key):
         "backend": [("default", "Réglage du jeu"), ("opengl", "OpenGL"), ("vulkan", "Vulkan")],
         "fps": [("default", "Réglage du jeu"), ("on", "Toujours"), ("overlay", "Avec F3")],
         "vsync": [("default", "Réglage du jeu"), ("on", "Activée"), ("off", "Désactivée")],
+        "fps_limit": [("default", "Réglage du jeu"),
+                      *((n, n + " FPS") for n in rendu_options.FPS_LIMITS), ("unlimited", "Illimité")],
     }
 
 
@@ -43,7 +45,9 @@ def defaults(key):
 def for_mode(key, settings):
     """Appliquer les exceptions à la session sans modifier les préférences communes."""
     # Conserver le rendu des anciens fichiers classic.json et global.json.
-    values = {"fps": "default", "vsync": "default", **settings} if isinstance(settings, dict) else settings
+    values = settings
+    if isinstance(settings, dict):
+        values = {"fps": "default", "vsync": "default", "fps_limit": "default", **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:
         values["texture"] = "default"

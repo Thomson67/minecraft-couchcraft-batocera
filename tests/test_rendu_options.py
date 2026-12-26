@@ -62,7 +62,8 @@ class RenduOptions(unittest.TestCase):
         self.assertTrue(options(self.config(), "CUSTOM=abc\\")[2].startswith("CUSTOM=abc\\\n\nSHADER_STYLE=4\n"))
 
     def test_incompatible_or_unknown_values_are_rejected(self):
-        for fields in ({"backend": "metal"}, {"engine": "classic"},
+        for fields in ({"backend": "metal"}, {"engine": "classic"}, {"fps_limit": "260"},
+                       {"fps_limit": "60\nenableVsync:false"}, {"fps_limit": 30},
                        {"engine": "classic", "shader": "off", "backend": "vulkan"},
                        {"distance": "16\nfullscreen:false"}, {"quality": "bad"}, {"shader": "bad"}):
             with self.subTest(fields=fields), self.assertRaises(ValueError):

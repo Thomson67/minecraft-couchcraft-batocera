@@ -125,6 +125,8 @@ class GraphicsMenuTests(unittest.TestCase):
         form.command(KEYS["Up"])
         self.assertEqual(form.field, "direct")
         form.command(KEYS["Up"])
+        self.assertEqual(form.field, "fps_limit")
+        form.command(KEYS["Up"])
         self.assertEqual(form.field, "vsync")
         form.command(KEYS["Up"])
         self.assertEqual(form.field, "fps")
@@ -134,11 +136,25 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(form.values["backend"], "vulkan")
         self.assertEqual(form.values["engine"], "omega")
         form.change("shader", 1)
-        for _ in range(4):
+        for _ in range(len(form.choices)):
+            if form.field == "engine":
+                break
             form.command(KEYS["Down"])
+        self.assertEqual(form.field, "engine")
         form.command(KEYS["Left"])
         self.assertEqual(form.values, dict(graphismes.defaults("classic"), backend="opengl"))
         graphismes.validate("classic", form.values)
+
+    def test_fps_limit_navigation_leaves_counter_and_vsync_alone(self):
+        form = GraphicsEdit(self.manager)
+        form.command("up")
+        for value in ("30", "60", "90", "120", "unlimited", "default"):
+            form.command("right")
+            self.assertEqual(form.values, dict(form.defaults, fps_limit=value))
+        form.command("left")
+        self.assertEqual(form.values["fps_limit"], "unlimited")
+        self.assertEqual(form.command(PAD["a"]), "return")
+        self.manager.set_graphics.assert_not_called()
 
     def test_special_modes_do_not_change_the_global_form(self):
         form = GraphicsEdit(self.manager)

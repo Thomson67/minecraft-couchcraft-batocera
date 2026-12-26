@@ -3,6 +3,10 @@
 import re
 
 
+FPS_LIMITS = ("30", "60", "90", "120")
+# Java 26.3 interprète cette valeur de maxFps comme « Illimité ».
+UNLIMITED_FRAMERATE_CUTOFF = "260"
+
 SHADER_FILE = "ComplementaryUnbound_r5.10.1.zip"
 _STYLES = {"reimagined": "1", "unbound": "4"}
 _QUALITIES = ("low", "medium", "high", "ultra")
@@ -60,9 +64,11 @@ def options(values, existing_shader_text=""):
     distance = values["distance"]
     backend = values["backend"]
     vsync = values.get("vsync", "default")
+    limit = values.get("fps_limit", "default")
     if (engine not in ("classic", "omega") or (shader != "off" and shader not in _STYLES)
             or quality not in _QUALITIES or distance not in ("default", "8", "12", "16", "24", "32")
-            or backend not in ("default", "opengl", "vulkan") or vsync not in ("default", "on", "off")):
+            or backend not in ("default", "opengl", "vulkan") or vsync not in ("default", "on", "off")
+            or limit not in ("default", "unlimited", *FPS_LIMITS)):
         raise ValueError("Réglage graphique inconnu.")
     if engine == "classic" and (shader != "off" or backend == "vulkan"):
         raise ValueError("Choisis Omega pour activer Complementary ou Vulkan.")
@@ -70,6 +76,8 @@ def options(values, existing_shader_text=""):
     minecraft = {}
     if vsync != "default":
         minecraft["enableVsync"] = "true" if vsync == "on" else "false"
+    if limit != "default":
+        minecraft["maxFps"] = UNLIMITED_FRAMERATE_CUTOFF if limit == "unlimited" else limit
     if distance != "default":
         minecraft["renderDistance"] = distance
     if backend != "default":

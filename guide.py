@@ -185,6 +185,10 @@ def basics(base):
              ("Synchronisation verticale (VSync)", "Si l’image semble coupée en deux quand tu tournes la caméra, essaie Activée. Si les commandes te "
               "paraissent lentes, compare avec Désactivée. Le pilote ou le système peut maintenir la synchronisation. "
               "La limite de FPS de Minecraft reste indépendante."),
+             ("Limite de FPS", "Choisis 30, 60, 90 ou 120 FPS, puis valide avec A ou Entrée. Ce plafond vaut pour tout l’écran. Sur "
+              "une TV à 60 Hz, commence à 60 FPS. Si le jeu ralentit à quatre, essaie 30 FPS. Illimité retire le "
+              "plafond du jeu. La VSync ou le pilote peut encore limiter les FPS. Réglage du jeu rétablit la valeur "
+              "précédente de chaque mode."),
              ("Comparer deux réglages", "Gauche et droite affichent l’effet du choix dans le volet de droite. Valide avec A ou Entrée puis joue. "
               "Attends que le terrain soit chargé et note les FPS. Quitte le jeu, change un seul réglage et reviens au "
               "même endroit avec le même nombre de joueurs. Compare aussi la fluidité en tournant la caméra."),

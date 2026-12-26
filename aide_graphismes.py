@@ -3,6 +3,48 @@
 # Les cinq textes de chaque choix suivent l’ordre français, anglais, allemand, espagnol, italien.
 _LANGUES = ("fr", "en", "de", "es", "it")
 _AIDE = {
+    ("fps_limit", "default"): (
+        "Chaque mode reprend sa propre limite de FPS. Les joueurs en écran partagé ont le même plafond. La VSync et le compteur restent réglables séparément.",
+        "Each mode uses its own frame rate limit. All split-screen players share that limit. VSync and the FPS counter are separate settings.",
+        "Jeder Spielmodus verwendet sein bisheriges FPS-Limit. Bei geteiltem Bildschirm gilt es für alle. VSync und FPS-Anzeige bleiben separat einstellbar.",
+        "Cada modo recupera su límite de FPS. A pantalla dividida, el límite es común para todos. La VSync y el contador se ajustan por separado.",
+        "Ogni modalità ripristina il proprio limite di FPS. A schermo condiviso il limite vale per tutti. VSync e contatore si regolano separatamente.",
+    ),
+    ("fps_limit", "30"): (
+        "Limite le jeu à 30 images par seconde. Essaie ce plafond à quatre si le PC ne tient pas 60 FPS. Les mouvements de caméra seront moins fluides.",
+        "Cap the game at 30 frames per second. Try this with four players if your PC struggles to maintain 60 FPS. Camera movement will look less smooth.",
+        "Begrenzt das Spiel auf 30 Bilder pro Sekunde. Probiere das, wenn dein PC zu viert keine 60 FPS hält. Kameraschwenks wirken weniger flüssig.",
+        "Limita el juego a 30 fotogramas por segundo. Prueba este límite si tu PC no mantiene 60 FPS con cuatro jugadores. La cámara se moverá con menos fluidez.",
+        "Limita il gioco a 30 fotogrammi al secondo. Prova così se il PC non mantiene 60 FPS con quattro giocatori. I movimenti della visuale saranno meno fluidi.",
+    ),
+    ("fps_limit", "60"): (
+        "Bon point de départ sur une TV à 60 Hz. Le jeu calcule au maximum 60 images par seconde, ce qui peut réduire la charge de la carte graphique.",
+        "A good starting point on a 60 Hz TV. The game renders at most 60 frames per second, which can reduce GPU load.",
+        "Ein guter Ausgangspunkt für einen Fernseher mit 60 Hz. Das Spiel berechnet höchstens 60 Bilder pro Sekunde. Das kann die Grafikkarte entlasten.",
+        "Un buen punto de partida para un televisor de 60 Hz. El juego genera hasta 60 fotogramas por segundo y puede reducir la carga de la tarjeta gráfica.",
+        "Un buon punto di partenza per una TV a 60 Hz. Il gioco genera al massimo 60 fotogrammi al secondo e può ridurre il carico della scheda video.",
+    ),
+    ("fps_limit", "90"): (
+        "Jusqu’à 90 images par seconde. Essaie ce réglage sur un écran à 90 Hz, ou si tu veux dépasser 60 FPS sans demander au PC de tenir 120 FPS.",
+        "Render up to 90 frames per second. Try this on a 90 Hz screen or to go above 60 FPS without asking your PC to sustain 120 FPS.",
+        "Bis zu 90 Bilder pro Sekunde. Probiere das auf einem 90-Hz-Bildschirm oder wenn du mehr als 60 FPS möchtest, dein PC aber keine 120 FPS hält.",
+        "Hasta 90 fotogramas por segundo. Pruébalo en una pantalla de 90 Hz o si quieres superar los 60 FPS sin exigirle al PC que mantenga 120 FPS.",
+        "Fino a 90 fotogrammi al secondo. Prova questa opzione con uno schermo a 90 Hz o per superare i 60 FPS senza chiedere al PC di mantenerne 120.",
+    ),
+    ("fps_limit", "120"): (
+        "Jusqu’à 120 images par seconde. Sur un écran à 120 Hz ou plus, les mouvements peuvent paraître plus fluides. À quatre avec des shaders, surveille les FPS réels.",
+        "Up to 120 frames per second. Motion can look smoother on screens running at 120 Hz or higher. Check your actual FPS when using shaders with four players.",
+        "Bis zu 120 Bilder pro Sekunde. Ab 120 Hz können Bewegungen flüssiger wirken. Prüfe bei vier Spielern mit Shadern die tatsächlichen FPS.",
+        "Hasta 120 fotogramas por segundo. El movimiento puede verse más fluido en pantallas de 120 Hz o más. Comprueba los FPS reales al jugar entre cuatro con shaders.",
+        "Fino a 120 fotogrammi al secondo. Con uno schermo da almeno 120 Hz il movimento può sembrare più fluido. Controlla gli FPS effettivi se giochi in quattro con gli shader.",
+    ),
+    ("fps_limit", "unlimited"): (
+        "Retire le plafond de Minecraft en jeu. La VSync ou le pilote peut encore limiter les FPS. La carte graphique peut chauffer davantage et les ventilateurs accélérer.",
+        "Remove Minecraft’s frame rate cap during play. VSync or your driver can still limit FPS. The GPU may run hotter and the fans may speed up.",
+        "Hebt das FPS-Limit von Minecraft beim Spielen auf. VSync oder der Treiber können die FPS weiter begrenzen. Die Grafikkarte kann wärmer und der Lüfter lauter werden.",
+        "Quita el límite de Minecraft durante la partida. La VSync o el controlador aún pueden limitar los FPS. La tarjeta gráfica puede calentarse más y los ventiladores acelerar.",
+        "Rimuove il limite di Minecraft durante la partita. VSync o driver possono ancora limitare gli FPS. La scheda video può scaldarsi di più e le ventole accelerare.",
+    ),
     ("vsync", "default"): (
         "Reprend le réglage de Minecraft pour chaque mode. La VSync synchronise les images avec le rafraîchissement de l’écran. Le pilote graphique peut imposer son propre réglage.",
         "Use each mode’s Minecraft setting. VSync times frames to match the screen’s refresh cycle. Your graphics driver can override this setting.",
