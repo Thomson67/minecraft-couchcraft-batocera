@@ -135,7 +135,7 @@ class PadTests(unittest.TestCase):
         self.assertIsNone(vp._private(self.folder))
         self.folder.chmod(0o700)
         self.ptt.touch()
-        (self.folder / "port-ready").touch()
+        (self.folder / "toggle").touch()
         vp._cleanup(self.folder, (-1, -1))
         self.assertTrue(self.ptt.exists())
         vp._cleanup(self.folder, identity)

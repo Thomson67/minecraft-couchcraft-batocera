@@ -12,7 +12,6 @@ import langues
 import reseau
 import test_catalogue
 import test_online
-import voice_channel
 
 
 class Network(unittest.TestCase):
@@ -92,7 +91,7 @@ class Network(unittest.TestCase):
         self.assertNotIn("--quickPlayMultiplayer", game.command)
         self.assertNotIn("COUCHCRAFT_ONLINE_DIR", game.env)
         self.assertEqual(game.command[game.command.index("--username") + 1], "Canape_2")
-        self.assertEqual(f.client.mock_calls, [])
+        f.install.assert_not_called()
         self.assertFalse(f.rooms.history.exists())
         joined = f.rooms.prepare(f.env, dict(test_online.JOIN, nickname="MonInvite"))
         joined.close()
@@ -106,10 +105,8 @@ class Network(unittest.TestCase):
         reseau.save_guest_name(self.manager, "Autre")
         env = dict(f.env, COUCHCRAFT_VOICE_MODS="svc.jar:voice.jar")
         reseau.configure(self.manager, env)
-        with patch("voice_channel.open_guest"):
-            game = f.rooms.prepare(env, test_online.HOST)
-        game._bridge(f.f.root)
-        self.assertEqual(game.env["COUCHCRAFT_VOICE_PORT"], str(voice_channel.PORT))
+        game = f.rooms.prepare(env, test_online.HOST)
+        self.assertEqual(game.env["COUCHCRAFT_VOICE_VOXLINK"], "1")
         self.assertEqual(game.env["COUCHCRAFT_LAN_PORT"], "25565")
         self.assertEqual(game.command[game.command.index("--username") + 1], "Joueur1")
         self.assertEqual(reseau.settings(self.manager), dict(self.values, nickname="Autre"))

@@ -9,7 +9,6 @@ from zipfile import ZipFile
 
 import catalogue
 import catalogue_port
-import online
 import test_catalogue as fixtures
 import voice
 
@@ -34,7 +33,7 @@ class Voice(unittest.TestCase):
         with patch("builtins.print"):
             catalogue_port.install(self.f.base)
         root = self.f.base.ROOT / "bibliotheque"
-        for name in ("voice.py", "voice_channel.py", "voice_mic.py", "voice_pad.py", "voice_ui.py"):
+        for name in ("voice.py", "voice_mic.py", "voice_pad.py", "voice_ui.py"):
             self.assertTrue((root / name).is_file())
         self.assertEqual(catalogue.checksum(root / voice.BRIDGE.name), voice.BRIDGE_SHA)
         with ZipFile(voice.BRIDGE) as jar:
@@ -68,13 +67,35 @@ class Voice(unittest.TestCase):
             self.assertIn("-Dother=2", env["_JAVA_OPTIONS"])
             self.assertIn(voice.SPEC["file"], env["_JAVA_OPTIONS"])
             self.assertIn(voice.BRIDGE.name, env["_JAVA_OPTIONS"])
-            voice.add_mods(env, online.BRIDGE)
+            self.assertNotIn("COUCHCRAFT_VOICE_VOXLINK", env)
+            extra = [self.root / "VoxLink mod.jar", self.root / "fabric-api.jar"]
+            voice.add_mods(env, extra)
+            voice.add_mods(env, extra)
+            self.assertEqual(env["_JAVA_OPTIONS"].count("-Dfabric.addMods="), 1)
             final = env["_JAVA_OPTIONS"].rsplit("-Dfabric.addMods=", 1)[1].strip('"')
             self.assertEqual(final.split(os.pathsep), [str(self.root / voice.SPEC["file"]),
-                                                       str(voice.BRIDGE), str(online.BRIDGE)])
+                                                       str(voice.BRIDGE), *map(str, extra)])
         self.assertFalse((self.f.classic / "mods" / voice.SPEC["file"]).exists())
         voice.save(self.manager, voice.DEFAULTS)
         self.assertNotIn(voice.BRIDGE.name, str(self.f.launch_env("phare")))
+
+    def test_optional_mod_arguments_without_voice(self):
+        prefix = '-Xms512M -Dother=2 -Dfabric.modsFolder="/game a/mods"'
+        one = Path("/extra mods/voxlink.jar")
+        for extra in (one, [one, one]):
+            env = {"_JAVA_OPTIONS": prefix + " -Dfabric.addMods="}
+            voice.add_mods(env, extra)
+            self.assertEqual(env, {"_JAVA_OPTIONS": prefix + f' -Dfabric.addMods="{one}"'})
+        env = {}
+        voice.add_mods(env, [])
+        self.assertEqual(env, {})
+
+    def test_local_launch_clears_previous_online_voice_mode(self):
+        voice.save(self.manager, self.values)
+        env = {"COUCHCRAFT_VOICE_VOXLINK": "1"}
+        voice.prepare(self.manager, "classic", env)
+        self.assertNotIn("COUCHCRAFT_VOICE_VOXLINK", env)
+        self.assertIn("COUCHCRAFT_VOICE_MODS", env)
 
     def test_microphone_and_advanced_options(self):
         voice.save(self.manager, self.values)

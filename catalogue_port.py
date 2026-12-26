@@ -31,8 +31,9 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
          "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
-         "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "voice_channel.py", "couchcraft-voice.jar",
-         "online.py", "online_ui.py", "voxlink.py", "couchcraft-online.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
+         "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "couchcraft-voice.jar",
+         "online.py", "online_ui.py", "voxlink.py", "voxlink_config.py", "voxlink_fabric.py",
+         "couchcraft-online.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
 
 
 def load_base():

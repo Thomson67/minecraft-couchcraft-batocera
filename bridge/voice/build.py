@@ -104,7 +104,7 @@ def build(dest=DEST):
     with TemporaryDirectory() as work:
         root = Path(work)
         compile_classes(root)
-        meta = {"schemaVersion": 1, "id": "couchcraft_voice", "version": "1.0.0", "environment": "client",
+        meta = {"schemaVersion": 1, "id": "couchcraft_voice", "version": "1.1.0", "environment": "client",
                 "name": "Couchcraft Voice", "mixins": [MOD + ".mixins.json"],
                 "entrypoints": {"voicechat": ["fr.couchcraft.voice.VoiceGroup"]},
                 "depends": {"fabricloader": ">=0.19.5", "minecraft": "26.3", "java": ">=25",

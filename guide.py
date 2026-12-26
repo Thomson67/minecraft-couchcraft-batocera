@@ -41,7 +41,7 @@ def basics(base):
              ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A / croix "
               "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A / croix ou Entrée sélectionne le mode "
               "et te ramène sur JOUER. Start / Options lance la fiche directement. B / rond ou Échap garde le mode précédent."),
-             ("ONLINE", "Partage le premier monde que tu ouvriras en Solo ou rejoins un salon par Internet. "
+             ("ONLINE", "Partage un monde en LAN via Internet ou rejoins un salon par code. "
               "Prépare le même mode sur chaque PC. Pour commencer, consulte Online avec VoxLink."),
              ("PARAMÈTRES", "Choisis la langue du menu et du jeu. Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
               "Dans Skins, choisis une tenue par pseudo pour tous les modes. Ouvre Réseau pour héberger ou rejoindre une partie en LAN."),
@@ -140,37 +140,40 @@ def basics(base):
              ("Désactiver le partage automatique", "Au départ, le lanceur reprend l’état du mod LAN installé. "
               "Dans Paramètres → Réseau, désactive Ouverture LAN automatique et enregistre avec Start / Options ou F8. "
               "Ce choix vaut pour tous les modes, sans renommer de fichier. Tu peux toujours rejoindre une partie. "
-              "Pour héberger un salon VoxLink, réactive cette option."),
+              "Pour héberger avec VoxLink, réactive cette option sur le PC hôte."),
              ("Réglages réseau", f"{FILES}/catalogue/reseau.json")),
         page("online", "Online avec VoxLink", "Jouer à plusieurs",
              ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A / croix ou Entrée. Pour Survie à la carte, "
               "coche les mêmes activités. Lance une fois JOUER sur chaque PC. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
-             ("2   Retrouve ta fiche", "À la réouverture, sélectionne de nouveau le mode, puis choisis ONLINE à l’accueil. "
-              "Le lancement direct s’applique à cette session sans modifier tes paramètres. Sur le PC hôte, garde l’ouverture "
-              "LAN automatique activée. La rubrique Réseau local explique comment la rétablir."),
-             ("3   Héberge une partie", "Crée un salon privé et ajoute un mot de passe si tu le souhaites. "
-              "Dans Solo, ouvre d’abord le monde à partager. Envoie à tes amis le code de six caractères affiché dans le chat. "
-              "Quitter le monde ferme le salon. Pour en partager un autre, relance ONLINE."),
-             ("4   Rejoins un ami", "Saisis le code ou choisis un salon dans la liste publique, tes favoris ou l’historique. "
-              "Entre le mot de passe si nécessaire, vérifie le pseudo de l’invité puis valide Rejoindre. "
-              "Ce PC mémorise les codes, jamais les mots de passe. Si un code a expiré, demande le nouveau à l’hôte."),
+             ("2   Retrouve ta fiche", "À la réouverture, sélectionne de nouveau le même profil sur chaque PC, puis choisis ONLINE. "
+              f"Le lanceur installe VoxLink Fabric 1.2.4 pour Minecraft {MC} uniquement dans Online. "
+              "Vérifie que les versions des mods correspondent. VoxLink ne publie pas la liste des mods de l’hôte "
+              "et ne vérifie pas les mods requis chez l’invité."),
+             ("3   Héberge une partie", "Sur le PC hôte, active Ouverture LAN automatique dans Paramètres → Réseau. "
+              "Enregistre avec Start / Options ou F8, puis choisis Online → Créer un salon. "
+              "Avec un mot de passe, le salon est toujours privé. Pour un salon public, choisis Public et laisse le mot de passe vide. "
+              "Ouvre ton monde dans Solo et partage le code affiché en jeu."),
+             ("4   Rejoins un ami", "Dans Online, choisis Rejoindre par code. Saisis le code de l’hôte et le mot de passe éventuel. "
+              "Vérifie le pseudo de l’invité puis valide Rejoindre. La connexion démarre automatiquement. "
+              f"Dans le lanceur, Salons publics affiche uniquement les parties du même mode sous Minecraft {MC} avec Fabric."),
+             ("Favoris et historique", "Les salons enregistrés restent accessibles dans Favoris et historique. "
+              "Pour remplacer un ancien code, l’hôte doit recréer le salon et partager le nouveau code avec les invités."),
              ("Pseudo de l’invité", "Le lanceur propose ton pseudo local ou un nom comme Invite_A4B2C7 si tu utilises Joueur1. "
               "A / croix ouvre le clavier, X / carré efface un caractère et Start / Options valide. Utilise 1 à 16 caractères parmi A–Z, a–z, 0–9 et _. "
               "Ce PC mémorise ton pseudo invité pour tous les modes. Ton pseudo local et celui de l’hôte restent inchangés."),
              ("« Ce nom est déjà pris »", "Reviens dans Online et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
               "Pour retrouver ton inventaire dans un monde, reprends exactement ton ancien pseudo, majuscules comprises. "
               "Une fois le pseudo mémorisé, choisis sa tenue dans Paramètres → Skins."),
-             ("« Session non valide »", "Le profil local du lanceur ne fournit pas de session Microsoft. VoxLink relie les PC. Si Minecraft exige une session authentifiée, changer ton pseudo ou rendre le salon privé ne suffit pas. Sur le même réseau, vérifie séparément la connexion dans Multijoueur avec le monde LAN de l’hôte."),
              ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "
               "Anaglyph demande deux personnes en tout. Les lettres de minuit et La boussole des brumes en demandent exactement quatre. "
               "VoxLink ne copie aucun mod depuis un autre PC."),
              ("Avant de rendre un salon public", "Un salon public peut attirer des inconnus. Les pseudos locaux ne prouvent pas l’identité. "
               "Après confirmation, le lanceur sauvegarde les mondes du profil dans catalogue/sauvegardes/ avant le démarrage. "
-              "Prévois assez de place. Le mot de passe du salon ne protège pas les accès directs depuis ton réseau local."),
-             ("Confidentialité", "VoxLink est un service tiers. Le service et les joueurs connectés peuvent voir ton adresse IP. "
-              "Si la connexion directe échoue, VoxLink peut utiliser un relais. Le code du chat peut figurer dans les journaux locaux de Minecraft. "
-              "Masque-le avant de les partager. JOUER reste indépendant de VoxLink.")),
+              "Prévois assez de place. Même en privé, le mot de passe du salon ne protège pas les accès directs depuis ton réseau local."),
+             ("Confidentialité", "VoxLink et les joueurs connectés peuvent voir ton adresse IP. Masque les codes des salons avant de partager tes journaux. "
+              "Le lanceur désactive l’envoi des journaux, la recherche de mises à jour de VoxLink, l’ouverture automatique de ports par UPnP "
+              "et le relais par d’autres joueurs. Un serveur relais TURN reste possible.")),
         page("voice", "Chat vocal", "Jouer à plusieurs",
              ("1   Active le vocal",
               "Le vocal est désactivé par défaut. Sur le PC hôte et ceux des invités qui veulent parler, ouvre Paramètres → "
@@ -193,8 +196,9 @@ def basics(base):
               "dans un groupe temporaire, même à distance. Valide les réglages sur chaque PC avec Start / Options ou F8. Ils "
               "s’appliquent à tous les modes à la prochaine partie."),
              ("Vocal avec VoxLink",
-              "Dans Online, commence par un salon privé. Tu n’as aucun port à ouvrir sur la box. Un relais peut "
-              "retarder la voix. Si le jeu fonctionne mais que tu n’entends rien, teste les deux micros, vérifie le "
+              "Active Simple Voice Chat dans Paramètres → Chat vocal sur le PC hôte et sur chaque PC invité qui veut parler. "
+              "VoxLink utilise son transport vocal natif (UDP 24454) uniquement si le vocal est activé. "
+              "Si tu n’entends rien, teste les deux micros, vérifie le "
               "volume et rapproche les personnages en mode Proximité.")),
         page("mods", "Installer des mods", "Contenus",
              ("Choisir ses mods", "Mode de jeu → Survie à la carte réunit jusqu’à quatre activités dans une même partie. "

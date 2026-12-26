@@ -152,7 +152,7 @@ def _private(folder):
 def _cleanup(folder, identity):
     # Ne retirer que nos marqueurs et seulement dans le répertoire initial.
     if identity and _private(folder) == identity:
-        for name in ("ptt", "toggle", "port-ready", "port-error"):
+        for name in ("ptt", "toggle"):
             (folder / name).unlink(missing_ok=True)
         with suppress(OSError):
             folder.rmdir()

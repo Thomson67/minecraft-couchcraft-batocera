@@ -27,8 +27,9 @@ public final class VoiceControls {
     private static final Path PTT = INPUT == null ? null : INPUT.resolve("ptt");
     private static final Path TOGGLE = INPUT == null ? null : INPUT.resolve("toggle");
     private static final String LANG = System.getenv().getOrDefault("COUCHCRAFT_VOICE_LANG", "fr");
-    private static boolean published;
-    private static int pending;
+    // VoxLink Fabric 1.2.4 relaie les datagrammes de Simple Voice Chat sur ce port.
+    private static final int VOXLINK_PORT = 24454;
+    private static final boolean VOXLINK = "1".equals(System.getenv("COUCHCRAFT_VOICE_VOXLINK"));
 
     /** Ne jamais laisser le micro ouvert après débranchement ou arrêt du lecteur de manette. */
     public static boolean held() {
@@ -61,21 +62,15 @@ public final class VoiceControls {
         message(label);
     }
 
-    /** Seul le premier monde ouvert en Online peut demander le port vocal réservé. */
-    public static synchronized int claimPort(int lan) {
-        if (published || INPUT == null || directory("COUCHCRAFT_ONLINE_DIR") == null) return lan;
-        published = true;
-        pending = "24456".equals(System.getenv("COUCHCRAFT_VOICE_PORT")) ? 24456 : 0;
-        return pending == 0 ? lan : pending;
+    /** Simple Voice Chat utilise sinon le port LAN, souvent aléatoire sur un serveur intégré. */
+    public static int publishedPort(int lan) {
+        return VOXLINK ? VOXLINK_PORT : lan;
     }
 
-    public static synchronized void checkPort() {
-        if (pending == 0) return;
-        int target = pending;
-        pending = 0;
+    public static void checkPort() {
+        if (!VOXLINK) return;
         Server server = Voicechat.SERVER.getServer();
-        boolean ready = server != null && server.getPort() == target;
-        if (!ready) {
+        if (server == null || server.getPort() != VOXLINK_PORT) {
             String label = switch (LANG) {
                 case "en" -> "Voice chat unavailable";
                 case "de" -> "Sprachchat nicht verfügbar";
@@ -83,12 +78,7 @@ public final class VoiceControls {
                 case "it" -> "Chat vocale non disponibile";
                 default -> "Chat vocal indisponible";
             };
-            message(label + " · UDP " + target);
-        }
-        try {
-            Files.createFile(INPUT.resolve(ready ? "port-ready" : "port-error"));
-        } catch (IOException ignored) {
-            System.err.println("Couchcraft · Voice status unavailable");
+            message(label + " · UDP " + VOXLINK_PORT);
         }
     }
 

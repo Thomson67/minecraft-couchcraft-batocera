@@ -1,5 +1,6 @@
 """Orchestration des parties Online. Aucun service lancé depuis Jouer ou à l'installation."""
 from contextlib import ExitStack
+import base64
 import hashlib
 import json
 import os
@@ -9,27 +10,26 @@ import signal
 import subprocess
 import sys
 import tempfile
-import time
 
 import catalogue
 import graphismes
 import langues
 import lancement
 import reseau
-import survie
 import voxlink
 import voice
-import voice_channel
+import voxlink_fabric
 
 BRIDGE = Path(__file__).with_name("couchcraft-online.jar")
-BRIDGE_SHA = "16312cabcbc1deba80ca24d1b48dc32bcbd5c8071ebb91db09ce34503908fe6f"
+BRIDGE_SHA = "21e5ac4784078f766491df9fb5e3b7ddc41e0bda0a030cabf702b3663e3af36c"
 CODE = re.compile(r"[A-HJ-NP-Z2-9]{6}")
-NAME = re.compile(r"[A-Za-z0-9 _-]{1,16}")
+NAME = re.compile(r"[A-Za-z0-9 _-]{1,11}")
+OLD_NAME = re.compile(r"[A-Za-z0-9 _-]{1,16}")
 
 # Le chat et les erreurs réseau ne reçoivent jamais le texte libre d'un pair ni la réponse brute du service.
 TEXT = {
-    "prepare": ("Préparation du profil et de VoxLink…", "Preparing profile and VoxLink…",
-                "Profil und VoxLink werden vorbereitet…", "Preparando el perfil y VoxLink…", "Preparazione del profilo e di VoxLink…"),
+    "prepare": ("Préparation du profil et de VoxLink Fabric…", "Preparing profile and VoxLink Fabric…",
+                "Profil und VoxLink Fabric werden vorbereitet…", "Preparando el perfil y VoxLink Fabric…", "Preparazione del profilo e di VoxLink Fabric…"),
     "profile": ("Lance ce mode une fois avec JOUER et Play dans CLauncher, puis réessaie.",
                 "Start this mode once with PLAY and Play in CLauncher, then try again.",
                 "Starte diesen Modus zuerst mit SPIELEN und Play in CLauncher.",
@@ -48,11 +48,16 @@ TEXT = {
                  "VoxLink nicht verfügbar oder Datei unbekannt. Prüfe die Verbindung und installiere erneut.",
                  "VoxLink no disponible o archivo desconocido. Comprueba la conexión y reinstala.",
                  "VoxLink non disponibile o file non riconosciuto. Verifica la connessione e reinstalla."),
-    "password": ("Vérifie le mot de passe du salon.", "Check the room password.", "Prüfe das Raumpasswort.",
-                 "Comprueba la contraseña de la sala.", "Verifica la password della stanza."),
-    "expired": ("Salon fermé ou code inconnu.", "Room closed or unknown code.", "Raum geschlossen oder Code unbekannt.",
-                "Sala cerrada o código desconocido.", "Stanza chiusa o codice sconosciuto."),
-    "full": ("Salon complet.", "Room full.", "Raum voll.", "Sala llena.", "Stanza piena."),
+    "conflict": ("Une copie de VoxLink est déjà active. Retire le JAR ajouté à la main dans mods.",
+                 "VoxLink is already active. Remove the manually installed JAR from mods.",
+                 "VoxLink ist bereits aktiv. Entferne die manuell installierte JAR aus mods.",
+                 "VoxLink ya está activo. Retira el JAR instalado manualmente de mods.",
+                 "VoxLink è già attivo. Rimuovi il JAR installato manualmente da mods."),
+    "config": ("Configuration VoxLink illisible. Vérifie config/voxlink.json dans ce profil.",
+               "Check this profile’s config/voxlink.json. VoxLink settings cannot be read.",
+               "Prüfe config/voxlink.json im Profil. Die VoxLink-Einstellungen sind nicht lesbar.",
+               "Revisa config/voxlink.json del perfil. La configuración de VoxLink no se puede leer.",
+               "Controlla config/voxlink.json nel profilo. Le impostazioni di VoxLink non sono leggibili."),
     "invalid": ("Vérifie les champs du salon.", "Check the room details.", "Prüfe die Raumangaben.",
                 "Comprueba los datos de la sala.", "Verifica i dati della stanza."),
     "nickname_save": ("Impossible de mémoriser le pseudo de l’invité sur ce PC.",
@@ -75,46 +80,12 @@ def message(t, key):
     return TEXT[key][list(langues.LANGUAGES).index(t.code)]
 
 
-def error_text(t, error):
-    code = str(error.code).upper()
-    if "PASSWORD" in code:
-        key = "password"
-    elif "FULL" in code:
-        key = "full"
-    elif code in ("ROOM_NOT_FOUND", "ROOM_EXPIRED", "ROOM_CLOSED", "INVALID_CODE"):
-        key = "expired"
-    elif code in ("CHECKSUM", "DOWNLOAD", "CLI", "SETTINGS", "PRIVACY", "IO"):
-        key = "download"
-    elif code == "INCOMPATIBLE":
-        key = "mismatch"
-    elif code == "INVALID_PARAMS":
-        key = "invalid"
-    else:
-        key = "network"
-    return message(t, key)
-
-
-def mode_prefix(key):
-    return "BC" + hashlib.sha256(key.encode()).hexdigest()[:4].upper()
-
-
 def voice_tag(tag):
-    # Même longueur que BC. Un invité sans micro peut toujours rejoindre le salon.
-    return "BV" + tag[2:]
+    return "V" + tag[1:]
 
 
 def has_voice(room):
-    return str(room.get("name", "")).startswith("BV")
-
-
-def expected_mode(t, room):
-    """Le texte proposé provient du catalogue local, jamais du nom du salon distant."""
-    name = room.get("name", "")
-    for key in (*catalogue.CARDS, *survie.COMBINATIONS):
-        if name.startswith((mode_prefix(key), voice_tag(mode_prefix(key)))):
-            title = catalogue.CARDS[key][0] if key in catalogue.CARDS else survie.title(survie.COMBINATIONS[key])
-            return " · " + t("Mode de jeu") + " → " + t(title)
-    return ""
+    return room["name"].startswith("V")
 
 
 def profile_tag(manager, key):
@@ -128,18 +99,20 @@ def profile_tag(manager, key):
         mods = sorted(value for path, value in state["files"].items()
                       if path.startswith("mods/") and "customskinloader" not in path.lower())
     data = json.dumps([catalogue.MC, "fabric", key, mods]).encode()
-    return mode_prefix(key) + hashlib.sha256(data).hexdigest()[:8].upper() + " "
+    # Le formulaire natif limite le nom à 20 caractères, dont 11 pour le joueur.
+    return "F" + base64.b32encode(hashlib.sha256(data).digest())[:7].decode("ascii") + " "
 
 
 def matching_room(room, tag, code=None):
-    if not isinstance(room, dict) or not CODE.fullmatch(str(room.get("code", ""))):
+    if (not isinstance(room, dict) or not isinstance(room.get("code"), str)
+            or not CODE.fullmatch(room["code"])):
         return False
     if code is not None and room["code"] != code:
         return False
     name = room.get("name")
     return (isinstance(name, str) and name.startswith((tag, voice_tag(tag))) and bool(NAME.fullmatch(name[len(tag):]))
-            and room.get("gameVersion") in (None, "", catalogue.MC)
-            and str(room.get("loader") or "").lower() in ("", "fabric"))
+            and room.get("gameVersion") == catalogue.MC
+            and str(room.get("loader") or "").lower() == "fabric")
 
 
 def snapshot(manager, key):
@@ -153,7 +126,7 @@ class Rooms:
         self.manager, self.item, self.t = manager, item, t
         self.key = item["id"]
         self.history = manager.folder / "salons.json"
-        self.client = voxlink.Client(manager.base.ROOT)
+        self.client = voxlink.Client()
 
     def guest_name(self):
         return reseau.guest_name(self.manager, self.key)
@@ -169,7 +142,7 @@ class Rooms:
             return []
         return [r for r in rows if isinstance(r, dict) and isinstance(r.get("code"), str)
                 and CODE.fullmatch(r["code"]) and isinstance(r.get("name"), str)
-                and NAME.fullmatch(r["name"]) and isinstance(r.get("key"), str)
+                and OLD_NAME.fullmatch(r["name"]) and isinstance(r.get("key"), str)
                 and isinstance(r.get("favorite"), bool)][:40]
 
     def _save(self, rows):
@@ -198,11 +171,11 @@ class Rooms:
         fav = {row["code"] for row in rows if row["favorite"] and row["key"] == self.key}
         try:
             rooms = self.client.lobby()
-        except voxlink.VoxError as error:
-            raise ValueError(error_text(self.t, error)) from None
+        except voxlink.DirectoryError:
+            raise ValueError(message(self.t, "network")) from None
         result = []
         for room in rooms:
-            if not matching_room(room, tag) or room.get("visible") is False:
+            if not matching_room(room, tag) or room.get("visible") is False or room.get("hasPassword"):
                 continue
             result.append(dict(code=room["code"], voice=has_voice(room), name=room["name"][len(tag):], favorite=room["code"] in fav,
                                currentPlayers=room.get("currentPlayers"), maxPlayers=room.get("maxPlayers"),
@@ -224,193 +197,92 @@ class Rooms:
             raise ValueError(message(self.t, "profile")) from None
         if role == "lan":
             return Game(self, env, command)
-        tag = profile_tag(self.manager, self.key)
         if not isinstance(password, str) or not re.fullmatch(r"[ -~]{0,32}", password):
             raise ValueError(message(self.t, "invalid"))
-        try:
-            if role == "host":
-                name, public, limit = values["name"].strip(), values["public"], values["limit"]
-                card = self.item["fiche"]
-                maximum = 8 if self.key in ("classic", "rulezero") else card.maximum
-                if (not NAME.fullmatch(name) or type(public) is not bool or type(limit) is not int
-                        or not 2 <= limit <= maximum):
-                    raise ValueError(message(self.t, "invalid"))
-                if not reseau.settings(self.manager)["enabled"]:
-                    raise ValueError(message(self.t, "lan"))
-                try:
-                    reseau.extension(self.manager)
-                except (OSError, ValueError):
-                    raise ValueError(message(self.t, "lan")) from None
-                if not BRIDGE.is_file() or catalogue.checksum(BRIDGE) != BRIDGE_SHA:
-                    raise ValueError(message(self.t, "download"))
-                if env.get("COUCHCRAFT_VOICE_MODS"):
-                    # Vérifier la disponibilité avant de quitter le menu. Le mod
-                    # confirmera ensuite la prise réelle du port par la JVM.
-                    try:
-                        voice_channel.open_guest().close()
-                    except OSError:
-                        raise ValueError(voice.text(self.t, "port")) from None
-                    tag = voice_tag(tag)
-                self.client.prepare()
-                if public:
-                    snapshot(self.manager, self.key)
-                return Game(self, env, command, host=(tag + name, password, public, limit))
-            code = str(values.get("code", "")).upper()
-            if role != "join" or not CODE.fullmatch(code):
+        password = password.strip()
+        tag = profile_tag(self.manager, self.key)
+        target, public, limit = str(values.get("code", "")).upper(), False, 0
+        if role == "host":
+            name, public, limit = values.get("name"), values.get("public"), values.get("limit")
+            maximum = 8 if self.key in ("classic", "rulezero") else self.item["fiche"].maximum
+            if (not isinstance(name, str) or not NAME.fullmatch(name.strip()) or type(public) is not bool
+                    or type(limit) is not int or not 2 <= limit <= maximum or (public and password)):
                 raise ValueError(message(self.t, "invalid"))
-            info = self.client.info(code)
-            if not matching_room(info, tag, code):
-                raise ValueError(message(self.t, "mismatch") + expected_mode(self.t, info))
-            session = self.client.join(code, password)
-            audio = None
+            if not reseau.settings(self.manager)["enabled"]:
+                raise ValueError(message(self.t, "lan"))
             try:
-                # Le code pourrait avoir changé de propriétaire entre info et join.
-                if not matching_room(session.room, tag, code):
-                    raise ValueError(message(self.t, "mismatch"))
-                if type(session.port) is not int or not 1024 <= session.port <= 65535:
-                    raise ValueError(message(self.t, "network"))
-                vocal = has_voice(session.room)
-                if vocal and env.get("COUCHCRAFT_VOICE_MODS"):
-                    try:
-                        audio = voice_channel.open_guest()
-                    except OSError:
-                        raise ValueError(voice.text(self.t, "port")) from None
-                try:
-                    reseau.save_guest_name(self.manager, guest_name)
-                except (OSError, ValueError):
-                    raise ValueError(message(self.t, "nickname_save")) from None
-                try:
-                    self.remember(code, session.room["name"][len(tag):],
-                                  password or session.room.get("hasPassword"), vocal)
-                except OSError:
-                    pass  # Une préférence non enregistrée ne doit pas bloquer la partie.
-                return Game(self, env, command, session=session, audio=audio)
-            except BaseException:
-                if audio is not None:
-                    audio.close()
-                session.close()
-                raise
-        except voxlink.VoxError as error:
-            raise ValueError(error_text(self.t, error)) from None
+                reseau.extension(self.manager)
+            except (OSError, ValueError):
+                raise ValueError(message(self.t, "lan")) from None
+            target = (voice_tag(tag) if env.get("COUCHCRAFT_VOICE_MODS") else tag) + name.strip()
+        elif role != "join" or not CODE.fullmatch(target):
+            raise ValueError(message(self.t, "invalid"))
 
-
-def owns_listener(pid, port, udp=False):
-    """N'exposer que le port annoncé par le mod et réellement en écoute dans CETTE JVM."""
-    proc = Path("/proc") / str(pid)
-    try:
-        sockets = set()
-        for fd in (proc / "fd").iterdir():
+        # Les JAR restent hors du répertoire mods des mondes et ne sont ajoutés
+        # qu'à la JVM de cette partie. Aucun salon n'est encore créé ni rejoint.
+        try:
+            if BRIDGE.is_symlink() or not BRIDGE.is_file() or catalogue.checksum(BRIDGE) != BRIDGE_SHA:
+                raise ValueError
+            mods = voxlink_fabric.mods(self.manager, self.key, env)
+        except voxlink_fabric.ConfigError:
+            raise ValueError(message(self.t, "config")) from None
+        except voxlink_fabric.Conflict:
+            raise ValueError(message(self.t, "conflict")) from None
+        except (OSError, ValueError):
+            raise ValueError(message(self.t, "download")) from None
+        if self.client.cancelled.is_set():
+            raise ValueError(message(self.t, "network"))
+        if public:
+            snapshot(self.manager, self.key)
+        if role == "join":
             try:
-                target = os.readlink(fd)
-            except OSError:
-                continue
-            if target.startswith("socket:["):
-                sockets.add(target)
-        for family in (("udp", "udp6") if udp else ("tcp", "tcp6")):
-            table = proc / "net" / family
-            if not table.is_file():
-                continue
-            for line in table.read_text().splitlines()[1:]:
-                cols = line.split()
-                if (len(cols) > 9 and cols[3] == ("07" if udp else "0A") and cols[1].endswith(f":{port:04X}")
-                        and f"socket:[{cols[9]}]" in sockets):
-                    return True
-    except OSError:
-        pass
-    return False
+                reseau.save_guest_name(self.manager, guest_name)
+            except (OSError, ValueError):
+                raise ValueError(message(self.t, "nickname_save")) from None
+        game = Game(self, env, command)
+        voice.add_mods(game.env, [*mods, BRIDGE])
+        if role == "host" and env.get("COUCHCRAFT_VOICE_MODS"):
+            game.env["COUCHCRAFT_VOICE_VOXLINK"] = "1"
+        game.request = (role, target, str(limit), "1" if public else "0", password, tag,
+                        *[message(self.t, key) for key in ("code", "closed", "network", "mismatch")])
+        return game
 
 
 class Game:
-    """Une seule JVM, liée au salon de l'invité ou au premier serveur intégré de l'hôte."""
-    def __init__(self, rooms, env, command, host=None, session=None, audio=None):
-        self.rooms, self.host, self.session = rooms, host, session
-        self.command, self.env = command, env.copy()
-        self.audio = audio
+    """Une seule JVM. Seul le mod Fabric crée ou rejoint le salon."""
+    def __init__(self, rooms, env, command):
+        self.rooms, self.command, self.env = rooms, command, env.copy()
+        for key in ("COUCHCRAFT_ONLINE_DIR", "COUCHCRAFT_ONLINE_FD", "COUCHCRAFT_VOICE_VOXLINK"):
+            self.env.pop(key, None)
+        self.request = None
 
     def close(self):
-        if self.audio is not None:
-            self.audio.close()
-            self.audio = None
-        if self.session is not None:
-            session, self.session = self.session, None
-            session.close()
+        self.request = None
 
-    def _bridge(self, folder):
-        self.env["COUCHCRAFT_ONLINE_DIR"] = str(folder)
-        # L'option _JAVA_OPTIONS prime sur celle de CLauncher. modsFolder reste inchangé.
-        voice.add_mods(self.env, BRIDGE)
-        if self.env.get("COUCHCRAFT_VOICE_MODS"):
-            self.env["COUCHCRAFT_VOICE_PORT"] = str(voice_channel.PORT)
+    def _pipe(self, stack):
+        # Requête courte à usage unique, sans mot de passe dans argv, l'environnement
+        # ou un fichier. Seule la JVM reçoit le descripteur de lecture sous Linux.
+        payload = ("\n".join(self.request) + "\n").encode("utf-8")
+        self.request = None
+        if len(payload) > 4096:
+            raise ValueError(message(self.rooms.t, "invalid"))
+        read, write = os.pipe()
+        stack.callback(os.close, read)
+        with os.fdopen(write, "wb") as stream:
+            stream.write(payload)
+        return read
 
-    def _host(self, java, folder):
-        with ExitStack() as stack:
-            self._share(java, folder, stack)
-
-    def _share(self, java, folder, stack):
-        from concurrent.futures import ThreadPoolExecutor
-
-        t = self.rooms.t
-        closed, portfile = folder / "closed", folder / "port"
-
-        def ended():
-            return java.poll() is not None or closed.exists()
-
-        def notice(text):
-            self.rooms.manager.base.write_atomic(folder / "notice", text.encode("utf-8"))
-
-        while not ended() and not portfile.exists():
-            time.sleep(.15)
-        if ended():
-            return
+    def _remember(self, path, code, tag):
+        # Un échec de connexion ne doit jamais alimenter les favoris.
         try:
-            port = int(portfile.read_text())
-            if not 1024 <= port <= 65535 or not owns_listener(java.pid, port):
-                notice(message(t, "lan"))
+            if not path.is_file() or path.is_symlink() or path.stat().st_size > 128:
                 return
-            endpoint = port
-            vocal = bool(self.env.get("COUCHCRAFT_VOICE_PORT"))
-            if vocal:
-                signals = Path(self.env["COUCHCRAFT_VOICE_DIR"])
-                deadline = time.monotonic() + 6
-                while not (signals / "port-ready").is_file() and not ended():
-                    if (signals / "port-error").is_file() or time.monotonic() > deadline:
-                        notice(voice.text(t, "port"))
-                        return
-                    time.sleep(.1)
-                if ended():
-                    return
-                if not owns_listener(java.pid, voice_channel.PORT, udp=True):
-                    notice(voice.text(t, "port"))
-                    return
-                endpoint = stack.enter_context(voice_channel.host_address(port))
-            # Le joueur peut quitter son monde pendant la négociation du tunnel.
-            client = self.rooms.client
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(client.host, endpoint, *self.host)
-                self.host = None
-                while not future.done():
-                    if ended():
-                        client.cancel()
-                        break
-                    time.sleep(.15)
-                self.session = future.result()
-            if ended() or not owns_listener(java.pid, port):
-                return
-            notice(message(t, "code") + " • " + self.session.room["code"])
-            check = time.monotonic() + 2
-            while not ended():
-                time.sleep(.15)
-                if time.monotonic() >= check:
-                    if (not owns_listener(java.pid, port) or not self.session.alive()
-                            or (vocal and not owns_listener(java.pid, voice_channel.PORT, udp=True))):
-                        notice(message(t, "closed"))
-                        break
-                    check = time.monotonic() + 2
-        except voxlink.VoxError as error:
-            if not ended():
-                notice(error_text(t, error))
-        finally:
-            self.close()
+            actual, name, protected = path.read_text(encoding="utf-8").splitlines()
+            room = dict(code=actual, name=name, gameVersion=catalogue.MC, loader="fabric")
+            if matching_room(room, tag, code) and protected in ("0", "1"):
+                self.rooms.remember(code, name[len(tag):], protected == "1", has_voice(room))
+        except (OSError, ValueError):
+            pass
 
     def play(self):
         base = self.rooms.manager.base
@@ -424,27 +296,28 @@ class Game:
         old = {}
         try:
             with ExitStack() as stack:
-                if self.host:
-                    folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="couchcraft-online-")))
-                    self._bridge(folder)
-                elif self.session is not None:
-                    address = stack.enter_context(voxlink.guest_address(self.session, self.audio))
-                    self.command.extend(["--quickPlayMultiplayer", address])
                 voice.start_pad(base, self.env)
                 for mode, log in (("souris", "manette-clauncher.log"), ("clavier", "clavier-virtuel.log")):
                     base.start_input_helper(base.ROOT, self.env, mode, log)
+                history = None
                 with (data / "game.log").open("wb") as output:
-                    java = subprocess.Popen(self.command, cwd=base.ROOT, env=self.env,
-                                            stdout=output, stderr=subprocess.STDOUT)
+                    with ExitStack() as fds:
+                        inherited = ()
+                        if self.request:
+                            if self.request[0] == "join":
+                                folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="couchcraft-online-")))
+                                self.env["COUCHCRAFT_ONLINE_DIR"] = str(folder)
+                                history = (folder / "joined", self.request[1], self.request[5])
+                            fd = self._pipe(fds)
+                            self.env["COUCHCRAFT_ONLINE_FD"] = str(fd)
+                            inherited = (fd,)
+                        java = subprocess.Popen(self.command, cwd=base.ROOT, env=self.env, pass_fds=inherited,
+                                                stdout=output, stderr=subprocess.STDOUT)
                     for sig in (signal.SIGTERM, signal.SIGINT):
                         old[sig] = signal.signal(sig, stop)
-                    if self.host:
-                        try:
-                            self._host(java, folder)
-                        except (OSError, ValueError):
-                            print("VoxLink · " + message(self.rooms.t, "closed"), file=sys.stderr)
-                            self.close()
                     result = java.wait()
+                    if history:
+                        self._remember(*history)
                     if result not in (0, -signal.SIGTERM, 128 + signal.SIGTERM):
                         print(f"Minecraft · sortie {result} · {data / 'game.log'}", file=sys.stderr)
         finally:

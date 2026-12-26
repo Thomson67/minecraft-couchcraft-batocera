@@ -107,13 +107,13 @@ public final class VoiceProbe {
             assert new Join(server).result != first;
         }
         boolean failed = args[0].equals("conflict");
-        assert VoiceControls.claimPort(45678) == (lan ? 45678 : 24456);
-        Voicechat.SERVER.getServer().port = failed ? 0 : 24456;
+        assert VoiceControls.publishedPort(45678) == (lan ? 45678 : 24454);
+        Voicechat.SERVER.getServer().port = failed ? 0 : lan ? 45678 : 24454;
+        Minecraft.getInstance().player.message = null;
         VoiceControls.checkPort();
-        assert Files.exists(input.resolve("port-ready")) == (!lan && !failed);
-        assert Files.exists(input.resolve("port-error")) == failed;
-        if (failed) assert Minecraft.getInstance().player.message.contains("24456");
-        assert VoiceControls.claimPort(45679) == 45679;
+        if (failed) assert Minecraft.getInstance().player.message.contains("24454");
+        else assert Minecraft.getInstance().player.message == null;
+        assert VoiceControls.publishedPort(45679) == (lan ? 45679 : 24454);
         System.out.println("OK · " + args[0]);
     }
 }

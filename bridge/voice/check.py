@@ -1,6 +1,7 @@
 """Essai de la passerelle sans jeu, avec contrôle optionnel du JAR 2.6.28 fourni en argument."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -37,6 +38,18 @@ def check_signatures(jar):
     print("OK · Simple Voice Chat")
 
 
+def check_voxlink(jar):
+    """Vérifier le relais du mod sans charger ni lancer son code."""
+    registry = subprocess.check_output(["java", "-m", "jdk.jdeps/com.sun.tools.javap.Main", "-p", "-c",
+                                       "-cp", jar, "icu.wuhui.voxlink.room.TransportBridgeRegistry"], text=True)
+    method = registry.partition("static void startVoiceForwardBridge(")[2].partition("\n\n")[0]
+    if ("ConnectionManager.startVoiceForwardBridge:" not in registry
+            or not re.search(r"\bsipush\s+24454\b", method)
+            or 'UdpForwardBridge."<init>"' not in method):
+        raise RuntimeError("Relais UDP 24454 de VoxLink à vérifier")
+    print("OK · VoxLink UDP 24454")
+
+
 def run():
     with ZipFile(DEST) as jar:
         for name in jar.namelist():
@@ -51,10 +64,9 @@ def run():
             folder = root / case
             (folder / "config").mkdir(parents=True)
             env = dict(PATH=os.defpath, COUCHCRAFT_VOICE_DIR=str(folder),
-                       COUCHCRAFT_VOICE_CONFIG=str(folder / "config"), COUCHCRAFT_VOICE_LANG="fr",
-                       COUCHCRAFT_VOICE_PORT="24456")
+                       COUCHCRAFT_VOICE_CONFIG=str(folder / "config"), COUCHCRAFT_VOICE_LANG="fr")
             if case != "lan":
-                env.update(COUCHCRAFT_ONLINE_DIR=str(folder), COUCHCRAFT_VOICE_GROUP="1")
+                env.update(COUCHCRAFT_VOICE_VOXLINK="1", COUCHCRAFT_VOICE_GROUP="1")
             subprocess.run(["java", "-ea", "-cp", cp, "fr.couchcraft.voice.mixin.VoiceProbe", case],
                            check=True, env=env)
 
@@ -63,3 +75,5 @@ if __name__ == "__main__":
     run()
     if len(sys.argv) > 1:
         check_signatures(Path(sys.argv[1]))
+    if len(sys.argv) > 2:
+        check_voxlink(Path(sys.argv[2]))

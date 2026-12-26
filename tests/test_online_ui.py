@@ -122,6 +122,63 @@ class OnlineUI(unittest.TestCase):
         form.command("activate")
         self.assertFalse(form.draft["public"])
 
+    def test_password_makes_room_private_and_cannot_be_lost_by_toggling_visibility(self):
+        form = selection()
+        form.command("online:0")
+        form.command("online:1")
+        self.assertTrue(form.draft["public"])
+        form.command("down")
+        enter(form, "  Tea & coffee  ")
+        self.assertEqual(form.draft["password"], "Tea & coffee")
+        self.assertFalse(form.draft["public"])
+        self.assertEqual(form.notice, "password_private")
+        form.command("up")
+        for key in ("right", "left", "activate", "online:1"):
+            form.command(key)
+            self.assertEqual(form.notice, "password_private")
+            self.assertEqual(form.draft["password"], "Tea & coffee")
+            self.assertFalse(form.draft["public"])
+        self.assertEqual(form.command("play"), "launch")
+        self.assertEqual(form.page, "host")
+        form.command("online:2")
+        for _ in form.keyboard.value:
+            form.command("update")
+        form.command("play")
+        self.assertFalse(form.draft["public"])
+        self.assertEqual(form.draft["password"], "")
+        form.command("online:1")
+        self.assertIsNone(form.command("play"))
+        self.assertEqual((form.page, form.field), ("confirm", "cancel"))
+
+    def test_cancelled_or_blank_password_does_not_change_visibility(self):
+        form = selection()
+        form.command("online:0")
+        form.command("online:1")
+        form.command("online:2")
+        form.keyboard.insert("A")
+        form.command("back")
+        self.assertEqual(form.draft["password"], "")
+        self.assertTrue(form.draft["public"])
+        enter(form, "   ")
+        self.assertEqual(form.draft["password"], "")
+        self.assertTrue(form.draft["public"])
+        self.assertIsNone(form.command("play"))
+        self.assertEqual((form.page, form.field), ("confirm", "cancel"))
+
+    def test_host_and_guest_trim_the_same_password_only_on_save(self):
+        for item in ("online:0", "online:1"):
+            form = selection()
+            form.command(item)
+            if form.page == "join":
+                enter(form, "abc234")
+            form.index = ui.FIELDS[form.page].index("password")
+            enter(form, "  abc def  ")
+            self.assertEqual(form.draft["password"], "abc def")
+            form.command("activate")
+            form.command("update")
+            form.command("back")
+            self.assertEqual(form.draft["password"], "abc def")
+
     def test_pc_limit_is_independent_of_split_players(self):
         story = next(key for key, card in fiches.FICHES.items() if card.minimum == 4)
         for key, upper in (("classic", 8), ("rulezero", 8), ("anaglyph", 2), (story, 4), ("city", 4)):
@@ -144,7 +201,7 @@ class OnlineUI(unittest.TestCase):
         self.assertIsNone(form.command("play"))
         self.assertEqual(form.notice, "unnamed")
         enter(form, "A/+B_-12345678901234567")
-        self.assertEqual(form.draft["name"], "AB_-123456789012")
+        self.assertEqual(form.draft["name"], "AB_-1234567")
         form.command("down")
         form.command("down")
         form.command("activate")

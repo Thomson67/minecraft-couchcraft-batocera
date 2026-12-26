@@ -84,12 +84,14 @@ Si le port fixe est occupé, le jeu signale l’échec du partage. Reviens à **
 
 ![Menu Online de Minecraft classique avec les quatre choix de connexion](interface/online.jpg)
 
-**JOUER** conserve le fonctionnement local et LAN habituel. Pour jouer entre deux réseaux Internet, commence par un salon privé et un monde d’essai. Aucune redirection de port n’est à configurer sur la box.
+**ONLINE** utilise [VoxLink Fabric 1.2.4](https://modrinth.com/mod/voxlink/version/1yxkyz6M) pour Minecraft Java 26.3. **JOUER** et les parties LAN habituelles restent indépendants. Pour commencer, essaie un salon privé sur un monde d’essai. Aucune redirection de port n’est à configurer sur la box.
+
+**Mise à jour depuis la version CLI** — Ferme Minecraft et CLauncher puis mets à jour le port sur chaque PC. Recrée le salon depuis **ONLINE** et utilise le nouveau code. Tes mondes, ton pseudo invité, tes réglages et tes favoris restent en place. Les anciens codes peuvent être périmés. L’ancien exécutable peut rester en cache, le lanceur ne l’utilise plus.
 
 1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Lance une première fois ce profil avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric**. Une fois au menu de Minecraft, quitte le jeu.
 2. **Pour chaque session**, rouvre le port, sélectionne de nouveau la fiche et choisis **ONLINE** à l’accueil. Le mode revient à Minecraft classique au démarrage. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
-3. **Chez l’hôte**, ouvre **Créer un salon**, laisse **Privé** et choisis un mot de passe si tu le souhaites. Ajuste **PC maximum**, hôte compris, puis valide. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
-4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité**, puis valide **Rejoindre**. Minecraft tente ensuite la connexion automatiquement. La partie reste enregistrée chez l’hôte.
+3. **Chez l’hôte**, ouvre **Créer un salon**, donne-lui un nom de 11 caractères maximum et laisse **Privé**. Tu peux ajouter un mot de passe. Ajuste **PC maximum**, hôte compris, puis valide. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
+4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité**, puis valide **Rejoindre**. Dès que Minecraft arrive à l’écran titre, le mod ouvre son écran de connexion et tente de rejoindre le salon. Si Minecraft demande un réglage au premier démarrage, termine-le pour atteindre l’écran titre. La partie reste enregistrée chez l’hôte.
 5. **Pour arrêter le partage**, l’hôte sauvegarde et quitte le monde. Ouvrir un autre monde dans la même session ne crée pas de nouveau salon. Pour le partager, quitte Minecraft et repasse par **ONLINE**.
 
 ![Choix du pseudo invité pour rejoindre un salon](interface/invite.jpg)
@@ -103,15 +105,17 @@ Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix d
 | Trouver une partie | **Salons publics** affiche les salons identifiés par ce port pour le profil actif sous Minecraft 26.3 Fabric. Choisis la bonne fiche avant d’ouvrir Online. |
 | Retrouver un salon | Dans **Favoris et historique**, **X / carré** ajoute ou retire un favori. Les codes sont conservés sur ce PC sans les mots de passe. Ils peuvent expirer, même dans les favoris. Demande alors un nouveau code à l’hôte. |
 | Résoudre « Ce nom est déjà pris » | Sur le PC invité, change le **Pseudo de l’invité** dans **Online** ou **Paramètres → Réseau**. Choisis un nom différent de ceux de l’hôte et de tous les autres joueurs, y compris en écran partagé. Pour retrouver ton inventaire dans un monde déjà visité, reprends exactement ton ancien pseudo, majuscules comprises. |
-| Comprendre « Session non valide » | Le lanceur utilise un profil local. VoxLink relie les deux PC mais ne fournit pas de session Minecraft authentifiée. Si Minecraft exige une telle session, le profil local ne suffit pas. Modifier le pseudo, le mot de passe ou la visibilité ne crée pas de session Microsoft. |
-| Rendre une partie visible sur VoxLink | Passe **Visibilité** sur **Public** et confirme avec **Publier et jouer**. Avant le démarrage, le lanceur sauvegarde les mondes du profil dans `/userdata/saves/minecraft/catalogue/sauvegardes/`. Prévois l’espace nécessaire. Un monde créé ensuite ne figure pas dans cette copie. |
+| Comprendre « Session non valide » | Vérifie que les deux PC sont à jour et que l’hôte a recréé son salon avec **ONLINE**. Un échec de récupération du profil avant la tentative de connexion ne suffit pas à en identifier la cause. Si le serveur exige une session Minecraft authentifiée, il faut une session valide. |
+| Rendre une partie visible sur VoxLink | Laisse le champ **Mot de passe** vide, passe **Visibilité** sur **Public** et confirme avec **Publier et jouer**. Un mot de passe rend automatiquement le salon privé. Avant le démarrage, le lanceur sauvegarde les mondes du profil dans `/userdata/saves/minecraft/catalogue/sauvegardes/`. Prévois l’espace nécessaire. Un monde créé ensuite ne figure pas dans cette copie. |
 | Corriger un profil incompatible | Vérifie la fiche et les versions sur chaque PC, actualise le profil si nécessaire avec **X / F5**, puis relance-le une fois en local. VoxLink n’installe aucun mod fourni par l’hôte. Vérifie séparément les mods personnels et les imports. |
 
 **PC maximum compte les machines.** Couchcraft permet l’écran partagé chez l’hôte. Chaque PC invité apporte un seul joueur. Les limites des cartes comptent toutes les personnes, y compris celles qui partagent le même écran. Anaglyph demande deux joueurs au total. Les lettres de minuit et La boussole des brumes exigent exactement quatre participants. La combinaison écran partagé et Internet reste à valider sur Batocera.
 
 **Accès et confidentialité.** Un salon privé reste hors de l’annuaire. Ajoute un mot de passe propre à la partie. Il protège l’accès par VoxLink, tandis que le LAN de l’hôte reste accessible directement sur son réseau. Les pseudos locaux ne vérifient pas l’identité des joueurs. Un inconnu peut modifier un monde public. Le code affiché dans le chat peut apparaître dans les journaux locaux de Minecraft. Masque-le avant de les partager.
 
-Le port télécharge [VoxLink CLI 1.0.4 pour Linux x86-64](https://github.com/AUGUHDAR/VoxLink-app/releases/tag/1.0.4) à la demande et vérifie son empreinte SHA-256. Ce service tiers gère les salons et peut utiliser un relais TURN si la connexion directe échoue. La disponibilité et la latence dépendent des réseaux et du service. Le service et les participants peuvent voir ton adresse IP. Le port désactive l’UPnP automatique, le relais pour d’autres joueurs, l’envoi automatique des journaux VoxLink et la synchronisation des mods. Online ne modifie pas les conditions d’accès à Minecraft, à Realms ou aux serveurs qui vérifient les comptes Microsoft.
+Au premier lancement Online, le port télécharge le JAR officiel de VoxLink et ajoute Fabric API si elle manque au profil actif. Il vérifie la taille, l’empreinte SHA-512 et les métadonnées des téléchargements. Les JAR restent en cache, hors des dossiers `mods` personnels. Si tu as déjà installé VoxLink à la main, retire ta copie avant de lancer Online. Les salons publics sont lus depuis l’annuaire HTTPS de VoxLink. Le [pont Fabric](bridge/README.md) transmet la demande au mod dans Minecraft. Un mot de passe saisi dans le lanceur ne figure ni dans les arguments Java ni dans l’historique.
+
+VoxLink est un service tiers. La qualité de la connexion dépend des réseaux et de la disponibilité du service. Le service et les participants peuvent voir ton adresse IP. Le lanceur désactive l’UPnP automatique, le relais pour d’autres joueurs, l’envoi automatique des journaux, la vérification des mises à jour de VoxLink, la publication de la liste de mods et leur vérification à la connexion. Un relais TURN reste possible. Online conserve les règles d’accès à Minecraft.
 
 ### Chat vocal
 
@@ -135,7 +139,7 @@ Le vocal est **désactivé par défaut**. Pour discuter entre deux PC, mets le l
 
 Les réglages se trouvent dans `/userdata/saves/minecraft/catalogue/vocal.json`. Le lanceur garde le mod et sa configuration dans `/userdata/system/minecraft-couchcraft/vocal/`. Il charge le mod et la [passerelle vocale](bridge/voice/README.md) uniquement quand le vocal est activé. Si tu as déjà installé Simple Voice Chat à la main dans le dossier `mods` classique, évite le doublon en retirant ta copie ou en laissant le vocal du lanceur désactivé.
 
-**Avec VoxLink**, les deux lanceurs transportent les paquets vocaux dans la connexion du jeu. Aucune redirection de port supplémentaire n’est à configurer sur la box. Le port UDP 24456 doit être disponible sur chaque PC qui utilise le vocal. Si ce port est occupé, ferme l’autre partie ou désactive le vocal. Le serveur LAN de l’hôte reste accessible sur son réseau. Une liaison chargée ou un relais distant peut retarder la voix.
+**Avec VoxLink**, active le vocal sur les deux PC pour discuter. Le transport UDP du mod utilise le port **24454**. S’il est déjà utilisé, ferme la partie qui l’occupe ou désactive le vocal. Aucune redirection de port supplémentaire n’est à configurer sur la box. Le serveur LAN de l’hôte reste accessible sur son réseau. Une liaison chargée ou un relais distant peut retarder la voix.
 
 ### Passer l’écran de version de CLauncher
 
@@ -381,9 +385,9 @@ La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtr
 #### Essai Online à réaliser sur deux Batocera
 
 1. Utilise deux connexions Internet distinctes. Prépare **Minecraft classique** en local sur les deux PC, puis crée un salon privé avec mot de passe sur un monde d’essai. Si les deux PC utilisent `Joueur1`, vérifie que le formulaire propose un pseudo invité différent.
-2. Sur le PC invité, vérifie que le salon n’apparaît pas dans la liste publique. Essaie un mauvais mot de passe, puis le bon. Vérifie que le jeu rejoint le monde de l’hôte et que les deux joueurs se voient. Essaie ensuite une deuxième manette chez l’hôte.
+2. Sur le PC invité, vérifie que le salon n’apparaît pas dans la liste publique. Essaie un mauvais mot de passe puis relance **Online** avec le bon. Vérifie que le mod affiche la tentative de connexion dans Minecraft. Vérifie que le jeu rejoint le monde de l’hôte et que les deux joueurs se voient. Essaie ensuite une deuxième manette chez l’hôte.
 3. Quitte le monde hôte et vérifie que l’invité est déconnecté. Ouvre un autre monde dans la même session et vérifie que l’ancien code ne permet pas de le rejoindre.
-4. Recommence avec **Survie à la carte**. Vérifie que le pseudo invité est conservé et que **JOUER** a gardé le pseudo local. Vérifie qu’une autre combinaison est refusée, puis teste la même sélection des deux côtés.
+4. Recommence avec **Survie à la carte**. Vérifie que le pseudo invité est conservé et que **JOUER** a gardé le pseudo local. Vérifie qu’un salon public d’une autre combinaison reste masqué, puis teste la même sélection des deux côtés.
 5. Si tu souhaites tester la liste publique, utilise uniquement le monde d’essai. Annule une première publication, puis confirme la suivante. Vérifie la sauvegarde, la présence du salon sur le second PC et sa disparition après fermeture.
 
 ---
@@ -464,6 +468,6 @@ Couchcraft classique désactive Sodium et Iris. Le mode Omega du catalogue charg
 
 - [CLauncher](https://github.com/chepupel123/CLauncher)
 - [Couchcraft](https://github.com/zortos293/Couchcraft)
-- [VoxLink CLI](https://github.com/AUGUHDAR/VoxLink-app/blob/1.0.4/docs/en/commands.md) pour le menu Online de la branche `test/catalogue`
+- [VoxLink Fabric](https://modrinth.com/mod/voxlink/version/1yxkyz6M) pour le menu Online de la branche `test/catalogue`
 - [Fabric](https://fabricmc.net/)
 - [Eclipse Temurin](https://adoptium.net/)

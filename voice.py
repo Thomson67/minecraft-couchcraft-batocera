@@ -12,7 +12,7 @@ import langues
 import voice_mic
 
 BRIDGE = Path(__file__).with_name("couchcraft-voice.jar")
-BRIDGE_SHA = "07fbd1061cf74409dca751a1387b6537475e7c7e80880e6800d6e23df9ed2665"
+BRIDGE_SHA = "ed95ed2a387122e5047e218bbdacc5fc28d165a3c2b1d811eae5735edb0cec97"
 SPEC = {
     "file": "voicechat-fabric-2.6.28+26.3.jar",
     "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/6mgv79ZZ/voicechat-fabric-2.6.28%2B26.3.jar",
@@ -40,11 +40,6 @@ MESSAGES = {
                  "Sprachmod bereits installiert. Entferne das Duplikat oder deaktiviere den Sprachchat im Launcher.",
                  "Ya hay un mod de voz. Quita el duplicado o desactiva el chat de voz en el lanzador.",
                  "Mod vocale già installata. Rimuovi il duplicato o disattiva la chat vocale nel launcher."),
-    "port": ("Port vocal local occupé ou indisponible. Ferme l’autre partie ou désactive le chat vocal.",
-             "Local voice port busy or unavailable. Close the other game or disable voice chat.",
-             "Sprachport belegt oder nicht verfügbar. Schließe das andere Spiel oder deaktiviere den Sprachchat.",
-             "Puerto de voz local ocupado o no disponible. Cierra el otro juego o desactiva el chat de voz.",
-             "Porta vocale locale occupata o non disponibile. Chiudi l’altra partita o disattiva la chat vocale."),
 }
 
 
@@ -146,15 +141,23 @@ def _check_installed(folder, t):
 
 
 def add_mods(env, extra=None):
-    """HotSpot traite _JAVA_OPTIONS après le -Dfabric.addMods de CLauncher."""
-    paths = [env["COUCHCRAFT_VOICE_MODS"]] if env.get("COUCHCRAFT_VOICE_MODS") else []
-    if extra:
-        paths.append(str(extra))
+    """Combiner les JAR du vocal et d’Online sans remplacer les autres options Java."""
+    voice = env.get("COUCHCRAFT_VOICE_MODS", "")
+    paths = voice.split(os.pathsep) if voice else []
+    if isinstance(extra, (str, os.PathLike)):
+        extra = (extra,)
+    paths.extend(str(path) for path in extra or ())
+    if not paths:
+        return
+    # HotSpot lit _JAVA_OPTIONS après la ligne de commande. Remplacer uniquement
+    # le suffixe du port (isolation de la session, vocal ou même liste déjà posée).
+    assignment = f'-Dfabric.addMods="{os.pathsep.join(dict.fromkeys(paths))}"'
     previous = env.get("_JAVA_OPTIONS", "").rstrip()
-    if extra and env.get("COUCHCRAFT_VOICE_MODS"):
-        previous = previous.removesuffix(f'-Dfabric.addMods="{paths[0]}"').rstrip()
+    previous = previous.removesuffix(assignment).rstrip()
+    if voice:
+        previous = previous.removesuffix(f'-Dfabric.addMods="{voice}"').rstrip()
     previous = previous.removesuffix("-Dfabric.addMods=").rstrip()
-    env["_JAVA_OPTIONS"] = f'{previous} -Dfabric.addMods="{os.pathsep.join(paths)}"'.strip()
+    env["_JAVA_OPTIONS"] = f"{previous} {assignment}".lstrip()
 
 
 def prepare(manager, key, env):

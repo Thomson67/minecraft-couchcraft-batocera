@@ -11,7 +11,8 @@ LABELS = {
     "join": ("Rejoindre par code", "Join by code", "Mit Code beitreten", "Unirse con código", "Entra con codice"),
     "lobby": ("Salons publics", "Public rooms", "Öffentliche Räume", "Salas públicas", "Stanze pubbliche"),
     "history": ("Favoris et historique", "Favourites and history", "Favoriten und Verlauf", "Favoritos e historial", "Preferiti e cronologia"),
-    "name": ("Nom du salon", "Room name", "Raumname", "Nombre de la sala", "Nome stanza"),
+    "name": ("Nom du salon (11 caractères max.)", "Room name (up to 11 characters)",
+             "Raumname (max. 11 Zeichen)", "Nombre de la sala (máx. 11 caracteres)", "Nome stanza (max 11 caratteri)"),
     "nickname": ("Pseudo de l’invité", "Guest name", "Gastname", "Nombre del invitado", "Nome dell’ospite"),
     "password": ("Mot de passe", "Password", "Passwort", "Contraseña", "Password"),
     "optional": ("Facultatif", "Optional", "Optional", "Opcional", "Facoltativa"),
@@ -42,26 +43,31 @@ LABELS = {
                 "Ponle nombre a la sala.", "Dai un nome alla stanza."),
     "failure": ("Salons indisponibles. Réessaie.", "Rooms unavailable. Try again.", "Räume nicht verfügbar. Versuche es erneut.",
                 "Salas no disponibles. Vuelve a intentarlo.", "Stanze non disponibili. Riprova."),
-    "first": ("Choisis ton profil dans Mode de jeu et lance-le une fois en local. Chaque PC doit utiliser le même profil et un pseudo différent.",
-              "Select your game mode and play it locally once. Use the same profile and different player names.",
-              "Wähle deinen Spielmodus und starte ihn einmal lokal. Verwendet dasselbe Profil und verschiedene Spielernamen.",
-              "Elige un modo y juega una vez en local. Usad el mismo perfil y nombres distintos.",
-              "Scegli una modalità e avviala una volta in locale. Usate lo stesso profilo e nomi diversi."),
-    "invite": ("Ouvre le monde voulu en Solo. Le code apparaît dans le chat. Le salon se ferme quand tu quittes ce monde.",
-               "Open your world in Singleplayer. The code appears in chat. Leaving that world closes the room.",
-               "Öffne die Welt im Einzelspieler. Der Code erscheint im Chat. Beim Verlassen der Welt schließt sich der Raum.",
-               "Abre tu mundo en Un jugador. El código aparece en el chat. Al salir del mundo se cierra la sala.",
-               "Apri il mondo in Giocatore singolo. Il codice appare in chat. Uscendo dal mondo chiudi la stanza."),
-    "private_tip": ("Le salon reste hors de la liste publique. Ajoute un mot de passe et partage le code avec tes proches.",
-                    "The room stays off the public list. Add a password and share the code with friends.",
-                    "Der Raum bleibt unsichtbar in der öffentlichen Liste. Lege ein Passwort fest und teile den Code mit Freunden.",
-                    "La sala no aparece en la lista pública. Añade una contraseña y comparte el código con amigos.",
-                    "La stanza non compare in elenco. Scegli una password e condividi il codice con gli amici."),
-    "public_tip": ("Des inconnus pourront trouver ton salon sur VoxLink et modifier ton monde en le rejoignant. Une sauvegarde sera créée avant le lancement.",
-                   "Your room will appear on VoxLink. Strangers can join and change your world. A backup will be made before launch.",
-                   "Dein Raum erscheint auf VoxLink. Fremde können beitreten und deine Welt verändern. Vor dem Start wird eine Sicherung erstellt.",
-                   "Tu sala aparecerá en VoxLink. Desconocidos pueden entrar y cambiar tu mundo. Se hará una copia de seguridad antes de iniciar.",
-                   "La stanza sarà visibile su VoxLink. Gli estranei possono entrare e modificare il mondo. Prima di iniziare verrà eseguito un backup."),
+    "first": ("Sur chaque PC, lance une fois le même mode en local. Choisissez des pseudos différents. Online charge le mod VoxLink pour cette partie.",
+              "Play the same mode locally once on each PC. Use different player names. Online loads the VoxLink mod for this session.",
+              "Startet auf jedem PC einmal denselben Modus lokal. Wählt verschiedene Spielernamen. Online lädt die Mod VoxLink für diese Partie.",
+              "Inicia una vez el mismo modo en local en cada PC. Usad nombres distintos. Online carga el mod VoxLink para esta partida.",
+              "Avvia la stessa modalità una volta in locale su ogni PC. Usate nomi diversi. Online carica la mod VoxLink per questa partita."),
+    "invite": ("Ouvre ton monde dans Solo. Attends que VoxLink affiche le code de 6 caractères dans le chat, puis donne-le à tes invités.",
+               "Open your world in Singleplayer. Wait for VoxLink to show the 6-character code in chat, then share it with your guests.",
+               "Öffne deine Welt im Einzelspieler. Warte, bis VoxLink den sechsstelligen Code im Chat anzeigt, und gib ihn deinen Gästen.",
+               "Abre tu mundo en Un jugador. Espera a que VoxLink muestre el código de 6 caracteres en el chat y compártelo con tus invitados.",
+               "Apri il mondo in Giocatore singolo. Aspetta che VoxLink mostri il codice di 6 caratteri nella chat e invialo agli ospiti."),
+    "private_tip": ("Le salon reste hors de la liste publique. Tu peux ajouter un mot de passe. Quitter le monde ferme le salon.",
+                    "The room stays off the public list. You can add a password. Leaving the world closes the room.",
+                    "Der Raum bleibt unsichtbar in der öffentlichen Liste. Du kannst ein Passwort festlegen. Beim Verlassen der Welt schließt sich der Raum.",
+                    "La sala no aparece en la lista pública. Puedes añadir una contraseña. Al salir del mundo se cierra la sala.",
+                    "La stanza non compare in elenco. Puoi aggiungere una password. Uscendo dal mondo chiudi la stanza."),
+    "password_private": ("Un salon avec mot de passe reste privé. Pour le publier, efface d’abord le mot de passe.",
+                         "Password-protected rooms are private. Clear the password first to make this room public.",
+                         "Räume mit Passwort sind privat. Entferne zuerst das Passwort, um den Raum öffentlich zu machen.",
+                         "Las salas con contraseña son privadas. Borra la contraseña antes de publicar la sala.",
+                         "Le stanze con password sono private. Rimuovi la password prima di rendere pubblica la stanza."),
+    "public_tip": ("Le salon sera public et sans mot de passe. Des inconnus pourront modifier ton monde. Une sauvegarde sera créée avant le lancement.",
+                   "The room will be public with no password. Strangers can join and change your world. A backup will be made before launch.",
+                   "Der Raum wird öffentlich und hat kein Passwort. Fremde können deine Welt verändern. Vor dem Start wird eine Sicherung erstellt.",
+                   "La sala será pública y no tendrá contraseña. Desconocidos podrán modificar tu mundo. Se hará una copia de seguridad antes de iniciar.",
+                   "La stanza sarà pubblica e senza password. Gli estranei potranno modificare il mondo. Prima di iniziare verrà eseguito un backup."),
     "privacy": ("Les participants peuvent voir ton adresse IP. Les pseudos locaux ne sont pas vérifiés.",
                 "Participants may see your IP address. Local names are not verified.",
                 "Teilnehmer können deine IP-Adresse sehen. Lokale Namen werden nicht geprüft.",
@@ -77,11 +83,11 @@ LABELS = {
               "Ein Spieler pro Gast-PC. Geteilter Bildschirm ist beim Gastgeber möglich.",
               "Un jugador por PC invitado. El anfitrión puede usar pantalla dividida.",
               "Un giocatore per PC ospite. Lo schermo condiviso è disponibile sul PC dell’host."),
-    "login": ("« Session non valide » ? Ce profil local ne fournit pas de session Microsoft. Changer de pseudo ne règle pas cette erreur.",
-              "Invalid session? This local profile does not sign in with Microsoft. Changing your name will not fix this error.",
-              "Ungültige Sitzung? Dieses lokale Profil meldet dich nicht bei Microsoft an. Ein anderer Name hilft hier nicht.",
-              "¿Sesión no válida? Este perfil local no inicia sesión en Microsoft. Cambiar de nombre no resuelve este error.",
-              "Sessione non valida? Questo profilo locale non accede a Microsoft. Cambiare nome non risolve questo errore."),
+    "login": ("À l’écran titre de Minecraft, attends que VoxLink tente de te connecter automatiquement. En cas d’échec, vérifie le code avec l’hôte.",
+              "Wait at the Minecraft title screen while VoxLink tries to connect automatically. If it fails, check the code with the host.",
+              "Warte im Minecraft-Titelbildschirm, während VoxLink die Verbindung automatisch versucht. Prüfe bei Problemen den Code mit dem Gastgeber.",
+              "Espera en la pantalla de título mientras VoxLink intenta conectarte automáticamente. Si falla, comprueba el código con el anfitrión.",
+              "Attendi nella schermata iniziale mentre VoxLink tenta di connetterti automaticamente. Se non riesci a entrare, verifica il codice con l’host."),
     "nickname_tip": ("Choisis un pseudo différent de celui de l’hôte et des autres joueurs. Garde le même pour retrouver ton inventaire.",
                      "Use a name different from the host and all other players. Keep the same name to recover your inventory.",
                      "Wähle einen anderen Namen als der Gastgeber und die anderen Spieler. Behalte ihn, um dein Inventar wiederzufinden.",
@@ -108,7 +114,8 @@ MENU = ("host", "join", "lobby", "history")
 FIELDS = {"menu": MENU, "host": ("name", "visibility", "password", "limit", "host"),
           "join": ("code", "password", "nickname", "connect"), "confirm": ("cancel", "publish")}
 CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-LENGTH = {"code": 6, "name": 16, "password": 32, "nickname": 16}
+# Le catalogue réserve 9 des 20 caractères du nom VoxLink à l’identifiant du profil.
+LENGTH = {"code": 6, "name": 11, "password": 32, "nickname": 16}
 PAGE = 5
 
 
@@ -209,9 +216,15 @@ class Selection:
         if self.keyboard:
             action = self.keyboard.command(key)
             if action == "save":
-                if self.field == "code" and self.draft["code"] != self.keyboard.value:
+                value = self.keyboard.value
+                if self.field in ("name", "password"):
+                    value = value.strip()
+                if self.field == "code" and self.draft["code"] != value:
                     self.draft["password"] = ""  # Ne pas réutiliser le secret d’un autre salon.
-                self.draft[self.field] = self.keyboard.value
+                if self.page == "host" and self.field == "password" and value and self.draft["public"]:
+                    self.draft["public"] = False
+                    self.notice = "password_private"
+                self.draft[self.field] = value
             if action:
                 self.keyboard = None
             return
@@ -261,7 +274,10 @@ class Selection:
                     return "launch"
             elif key in ("left", "right", "activate"):
                 if self.field == "visibility":
-                    self.draft["public"] = not self.draft["public"]
+                    if self.draft["password"]:
+                        self.notice = "password_private"
+                    else:
+                        self.draft["public"] = not self.draft["public"]
                 elif self.field == "limit":
                     delta = -1 if key == "left" else 1
                     step = self.draft["limit"] - self.minimum + delta
@@ -502,13 +518,14 @@ class Panel:
         if form.page == "menu":
             notes = ("first", "privacy")
         elif page == "host":
-            notes = ("invite", "devices", "public_tip" if form.draft["public"] else "private_tip")
+            tip = "public_tip" if form.draft["public"] else "private_tip"
+            notes = ("invite", "devices", "password_private" if form.draft["password"] else tip)
         elif page == "confirm":
             panel.add(self._label(form.draft["name"], "name", 1))
             notes = ("public_tip", "privacy")
         elif page == "join":
-            tip = {"nickname": "nickname_edit", "connect": "login"}.get(form.field, "guest")
-            notes = ("nickname_tip", tip, "privacy")
+            tip = "nickname_edit" if form.field == "nickname" else "guest"
+            notes = ("login", "nickname_tip", tip, "privacy")
         else:
             notes = ("recent" if page == "history" else "browse", "guest")
             if not form.rooms and not self.request:
@@ -521,7 +538,8 @@ class Panel:
             panel.add(self._label(tr("players") + "   " + total, "accent"))
         panel.add(self.Gtk.Separator())
         for note in notes:
-            panel.add(self._label(tr(note), "warning" if note in ("privacy", "public_tip") else "", 5))
+            warning = note in ("privacy", "public_tip") or note == form.notice
+            panel.add(self._label(tr(note), "warning" if warning else "", 5))
         if form.item["id"] == "recipes" and page in ("host", "join"):
             panel.add(self._label(self.t(form.item["fiche"].preuve), "muted", 4))
 
@@ -537,7 +555,7 @@ class Panel:
             child.destroy()
         header = self._box()
         header.add(self._label("Online", "heading"))
-        header.add(self._label("VoxLink", "muted"))
+        header.add(self._label("VoxLink Fabric", "muted"))
         header.pack_start(self._label(self.t(form.item["title"]), "name", 1), True, True, 0)
         if form.page in ("lobby", "history") and len(form.rooms) > PAGE:
             header.add(self.pads.button("LEFT", "", "left"))
@@ -557,12 +575,14 @@ class Panel:
         rows.set_sensitive(not self.request and not self.locked)
         for index, line, details in self._rows():
             field = FIELDS[form.page][index] if form.page in FIELDS else None
-            adjustable = field == "visibility" or (field == "limit" and form.minimum != form.maximum)
+            adjustable = ((field == "visibility" and not form.draft["password"])
+                          or (field == "limit" and form.minimum != form.maximum))
             button = self._row(f"online:{index}", index == form.index, line, details, adjustable)
             rows.pack_start(button, False, False, 0)
         footer = self._box()
         footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
-        if message or form.notice:
+        # La contrainte du mot de passe est expliquée dans le panneau. Le salon privé reste lançable.
+        if message or (form.notice and form.notice != "password_private"):
             footer.pack_start(self._label(message or tr(form.notice), "warning", 3), True, True, 0)
         else:
             footer.add(self.pads.hint("UD", self.t("Choisir")))

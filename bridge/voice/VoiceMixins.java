@@ -27,7 +27,7 @@ abstract class VoicePort {
     // Seul le paramètre de notification vocale change. Minecraft conserve son port LAN.
     @ModifyVariable(method = "onPublishServer(I)V", at = @At("HEAD"), argsOnly = true, index = 1)
     private int batoVoice$choosePort(int lan) {
-        return VoiceControls.claimPort(lan);
+        return VoiceControls.publishedPort(lan);
     }
 
     @Inject(method = "onPublishServer(I)V", at = @At("RETURN"))
