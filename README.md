@@ -4,7 +4,7 @@ Port autonome pour Batocera **x86-64**, avec Minecraft Java, Fabric et Couchcraf
 
 ## Catalogue sur la branche test/catalogue
 
-Cette branche ajoute un menu en français dans **Ports → Minecraft**. Le profil classique reste sélectionné par défaut. Les autres profils ont leurs propres mondes et configurations. Ils utilisent Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Le port reste indépendant de PartyDeck.
+Cette branche ajoute un menu en cinq langues dans **Ports → Minecraft**. Minecraft classique reste sélectionné par défaut. Tous les modes partagent les mêmes réglages graphiques et le même vestiaire. Chaque mode garde ses propres mondes. Le port utilise Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Il reste indépendant de PartyDeck.
 
 ### Installer la branche
 
@@ -26,12 +26,24 @@ Ouvre **Ports → Minecraft**. À chaque ouverture, **JOUER** est déjà sélect
 | --- | --- |
 | **JOUER** | Lance le mode actif avec **A / croix**, **Entrée** ou **Start**. |
 | **MODE DE JEU** | Retrouve Minecraft classique, Survie à la carte, les campagnes et les autres aventures. Chaque mode garde ses mondes. |
-| **PARAMÈTRES** | Choisis **Lancement et graphismes** pour régler le démarrage et le rendu, ou **Skins** pour habiller les joueurs. |
+| **PARAMÈTRES** | Choisis la **Langue**, règle le démarrage et le rendu dans **Lancement et graphismes**, puis attribue une tenue à chaque pseudo dans **Skins**. |
 | **AIDE** | Consulte les guides d’installation, les commandes, les conseils pour jouer à plusieurs et les fiches des aventures. |
 
-Pour changer de mode, ouvre **MODE DE JEU** et parcours les fiches avec **Haut / Bas**. Si la fiche indique **À installer**, valide avec **A / croix** ou **Entrée** et attends la fin de l’installation. Une fois la fiche prête, valide-la pour revenir à l’accueil, puis choisis **JOUER**. Tu peux aussi lancer une fiche prête directement avec **Start / Options**.
+Pour changer de mode, ouvre **MODE DE JEU** et parcours les fiches avec **Haut / Bas**. Les icônes de manette indiquent les touches disponibles. Si la fiche indique **À installer**, valide avec **A / croix** ou **Entrée** et attends la fin de l’installation. Une fois la fiche prête, valide-la pour revenir à l’accueil, puis choisis **JOUER**. Tu peux aussi lancer une fiche prête directement avec **Start / Options**.
 
 **B / rond** ou **Échap** revient à l’écran précédent. Dans la liste des modes, ce retour conserve le mode actif. À l’accueil, il quitte le lanceur.
+
+| Mode de jeu | Aide |
+| --- | --- |
+| ![Fiche de Minecraft classique avec commandes à la manette](interface/modes.jpg) | ![Guide du menu principal](interface/aide.jpg) |
+
+### Changer de langue
+
+![Choix de la langue dans Paramètres](interface/langue.jpg)
+
+Ouvre **PARAMÈTRES → Langue**. Valide avec **A / croix** ou **Entrée** pour afficher les choix. Sélectionne le français (par défaut), l’anglais, l’allemand, l’espagnol ou l’italien avec **Haut / Bas**, puis valide une seconde fois pour enregistrer. **B / rond** ou **Échap** annule.
+
+Le menu et l’aide changent de langue immédiatement. À chaque démarrage, le catalogue applique la langue choisie à Minecraft, même si tu l’avais modifiée en jeu. Les dialogues, les objectifs des cartes et les mods dépendent des traductions fournies par leurs auteurs. L’écran de version de CLauncher 1.0.3 reste en anglais car cette version propose uniquement l’anglais et le russe.
 
 ### Première partie
 
@@ -55,22 +67,21 @@ Sur une fiche qui n’a pas encore servi, CLauncher s’ouvre pour préparer le 
 | Valider une entrée, installer ou choisir un mode | A / croix | Entrée |
 | Lancer le mode actif depuis JOUER | A / croix ou Start / Options | Entrée |
 | Lancer une fiche prête sans revenir à l’accueil | Start / Options | — |
-| Changer le filtre de joueurs | Hotkey + Select, ou Hotkey + R1 si Select est la Hotkey | F4 ou Tab |
+| Changer le filtre de joueurs | Hotkey + Select, ou Hotkey + RB / R1 si Select est la Hotkey | F4 ou Tab |
 | Ouvrir le guide depuis l’accueil | AIDE | F3 |
 | Ouvrir le guide sur la fiche affichée | Gauche | ← ou F3 |
 | Faire défiler le descriptif | Droite | → ou Page suivante |
 | Changer de rubrique dans le guide | Haut ou bas | ↑ ou ↓ |
 | Lire la suite ou remonter dans le guide | Droite ou gauche | → ou ← |
-| Choisir les skins depuis l’accueil ou une fiche prête | LB / L1 | F1 |
+| Choisir les skins depuis l’accueil ou Paramètres | LB / L1 | F1 |
 | Aller au pack suivant dans le vestiaire | RB / R1 | F2 |
-| Activer ou retirer Faithful 32x | RB / R1 | F2 |
-| Ouvrir Lancement et graphismes depuis l’accueil ou une fiche prête | Clic sur L3 ou R3 | F6 |
+| Ouvrir Lancement et graphismes depuis l’accueil ou Paramètres | Clic sur L3 ou R3 | F6 |
 | Réinitialiser uniquement le rendu dans Lancement et graphismes | X / carré puis A / croix | F5 puis Entrée |
 | Vérifier et mettre à jour le profil | X / carré | F5 |
 | Retirer les extensions du profil | Y / triangle | Suppr |
 | Annuler, revenir ou quitter depuis l’accueil | B / rond | Échap |
 
-Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classique prend le relais. Chaque profil a ses options d’apparence. Faithful reste désactivé sur les profils qui imposent leurs propres textures.
+Le menu accepte aussi la souris. Si GTK 3 est indisponible, le démarrage classique prend le relais.
 
 Le fond et la police [Jersey 10](interface/OFL.txt) sont fournis avec le catalogue. Le lanceur lit le logo dans le jeu installé sur ta machine. Si le logo est absent, il affiche le titre pixelisé visible sur la capture.
 
@@ -95,11 +106,11 @@ Fabric charge les mods au lancement. Retirer un mod qui ajoute des blocs ou chan
 
 ### Choisir mes skins
 
-Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde.
+Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde. **Un pseudo garde sa tenue dans tous les modes** sur ce PC. Après la mise à jour, le lanceur reprend le vestiaire de Minecraft classique. Si tu n’en avais pas, il utilise le plus récent parmi les modes installés. Les anciens fichiers restent en place.
 
-1. Sélectionne le mode à personnaliser, puis ouvre **PARAMÈTRES → Skins**. Le raccourci **L1 / LB** ou **F1** fonctionne aussi depuis l’accueil ou une fiche prête. Sur la première ligne, appuie sur **Droite** pour activer les skins. La première activation télécharge CustomSkinLoader.
+1. Ouvre **PARAMÈTRES → Skins**. Tu peux aussi appuyer sur **L1 / LB** ou **F1** à l’accueil ou dans **PARAMÈTRES**. Sur la première ligne, appuie sur **Droite** pour activer les skins. La première activation télécharge CustomSkinLoader.
 2. Descends sur le pseudo du joueur. **Gauche / Droite** change la tenue et active les skins. **R1 / F2** passe au pack suivant. Procède de même pour les autres joueurs. Chaque invité doit choisir le bon pseudo en rejoignant la partie.
-3. **A / croix** ou **Entrée** applique le choix à cette fiche. **B / rond** ou **Échap** annule. Tu peux aussi désactiver les skins sur la première ligne.
+3. **A / croix** ou **Entrée** enregistre les tenues pour tous les modes. **B / rond** ou **Échap** annule. Tu peux aussi désactiver les skins sur la première ligne.
 4. Choisis **JOUER** à l’accueil, puis appuie sur **Start** si CLauncher s’ouvre. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
 
 Le catalogue propose **66 modèles en 12 collections**. Le lanceur installe directement 48 skins. Le vestiaire conserve tes choix précédents et tes PNG personnels. Pour passer de Mario à Spider-Man, sélectionne le pseudo qui porte Mario et appuie une fois sur **R1 / F2**.
@@ -120,31 +131,33 @@ Le catalogue propose **66 modèles en 12 collections**. Le lanceur installe dire
 
 Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disponibles sous **PNG personnel**. Le lanceur garde les exemplaires sélectionnés dans `catalogue/vestiaire/` sans modifier les originaux. Si tu changes de pseudo dans CLauncher ou ajoutes un nouvel invité en jeu, ferme le jeu puis rouvre le vestiaire pour choisir sa tenue. Chaque PC utilise ses propres fichiers.
 
-### Graphismes en écran partagé
+### Graphismes communs à tous les modes
 
-Pour **Minecraft classique**, ouvre **PARAMÈTRES → Lancement et graphismes → Textures** pour choisir [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448). Faithful augmente le niveau de détail. Le portage 16× de Stay True par SuwLeBalai modifie notamment les bois et la végétation. Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le port n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
+Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Le lanceur applique tes choix à tous les modes et à toutes les vues sur ce PC. La limite de joueurs de chaque aventure reste valable.
 
-Le raccourci **L3**, **R3** ou **F6** ouvre aussi les réglages graphiques depuis l’accueil ou une fiche prête. Si un clic de stick sert de Hotkey, utilise l’autre. Chaque fiche mémorise ses graphismes. Les quatre vues utilisent le même rendu. La limite de joueurs de chaque aventure reste valable.
+**Après la mise à jour**, le lanceur reprend les graphismes de **Minecraft classique** comme réglage commun. Si tu avais choisi un autre rendu pour une aventure, tu peux retrouver ce rendu en le sélectionnant dans **PARAMÈTRES**. Il s’appliquera alors à tous les modes compatibles.
 
 1. Choisis un réglage avec **Haut / Bas** et change sa valeur avec **Gauche / Droite**. Pour un premier essai à quatre, sélectionne **Reimagined**, **Moyenne**, **12 chunks** et **OpenGL**.
 2. Appuie sur **A / croix** ou **Entrée** pour télécharger et vérifier les composants. **B / rond** ou **Échap** annule les changements en cours. Une erreur de téléchargement conserve la sélection précédente.
 3. Choisis **JOUER** à l’accueil. Si CLauncher s’ouvre, garde **26.3** et **Fabric** puis appuie sur **Start**. Une fois le monde chargé par J1, chaque invité appuie sur **Start**. Pour réduire la charge, essaie 8 chunks, la qualité faible ou Omega sans shaders.
-4. Pour revenir aux réglages initiaux, ferme le jeu, rouvre **Lancement et graphismes** pour le même mode et appuie sur **X / carré** ou **F5**, puis **A**. Relance le profil. Sur une fiche installée, X / F5 sert à la mise à jour.
+4. Pour réinitialiser les graphismes de tous les modes, rouvre **PARAMÈTRES → Lancement et graphismes** et appuie sur **X / carré** ou **F5**, puis **A**. Ton choix de lancement direct reste inchangé. Sur une fiche installée, X / F5 sert à la mise à jour.
 
 | Réglage | Choix et limites |
 | --- | --- |
 | Moteur | Couchcraft classique par défaut. Couchcraft Omega Iris expérimental avec ou sans shaders. |
-| Shaders | Désactivés, Reimagined ou Unbound. Choisir un style active Omega. Rule Zero garde les shaders désactivés. |
+| Shaders | Désactivés, Reimagined ou Unbound. Choisir un style active Omega. Le lanceur désactive les shaders pour Rule Zero et reprend ton choix pour les autres modes. |
 | Qualité | Faible, Moyenne, Haute, Ultra. S’applique aux shaders uniquement. |
-| Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » laisse le jeu classique gérer tes packs. Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources. |
+| Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
+
+Sur la ligne **Textures**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le port n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
 
 Le mode Omega reprend les versions de [Darknior](https://github.com/Darknior/Bato-Minecraft/tree/v0.3.5) pour [CouchcraftOmegaIris lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0), [Iris lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0) et [Sodium lab.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.2.0). Le port charge ces trois JAR avec Fabric API dans le dossier de la session. Le JAR original de Couchcraft reste en place. Dans Minecraft classique, les autres JAR personnels sont repris dans cette session et peuvent affecter la compatibilité. Évite de cumuler les moteurs ou les mods de manette.
 
 Les deux styles utilisent le même [ZIP officiel Complementary Unbound r5.10.1](https://modrinth.com/shader/complementary-unbound/version/6R8q1g3h). Le menu Iris affichera donc ce nom même en mode Reimagined. Le port définit `SHADER_STYLE` et les options de qualité dans le fichier `.zip.txt` adjacent. Les choix explicites du lanceur sont réappliqués au lancement.
 
-Les téléchargements vérifiés et les choix par fiche se trouvent dans `/userdata/saves/minecraft/catalogue/graphismes/`. Les fichiers `*.origine.json` mémorisent les réglages à restaurer. Garde-les en place. Pour réparer le cache, ouvre **Lancement et graphismes** et valide à nouveau. Si le jeu reste noir après un changement, essaie OpenGL ou réinitialise les graphismes. Depuis SSH, jeu fermé, tu peux aussi exécuter la commande suivante en remplaçant `classic` par l’identifiant du profil concerné.
+Le dossier `/userdata/saves/minecraft/catalogue/graphismes/` contient les téléchargements vérifiés et, après validation, tes réglages communs dans `global.json`. Les fichiers `*.origine.json` mémorisent les valeurs à restaurer dans chaque mode. Garde-les en place. Pour réparer le cache, ouvre **Lancement et graphismes** et valide à nouveau. Si le jeu reste noir après un changement, essaie OpenGL ou réinitialise les graphismes. Depuis SSH, jeu fermé, cette commande rétablit les graphismes par défaut de tous les modes.
 
 ```sh
 python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py graphismes classic --defaut
@@ -152,7 +165,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py gra
 
 ### Guide intégré
 
-Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
+Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
 
 Dans **MODE DE JEU**, appuie sur **Gauche** ou **F3** pour ouvrir le guide de la fiche affichée. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Le catalogue propose les contenus prévus pour Minecraft Java 26.3 avec Fabric. **B / rond** ou **Échap** revient à l’écran depuis lequel tu as ouvert le guide. La consultation fonctionne hors ligne.
 
@@ -168,7 +181,7 @@ Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la dur
 | **La boussole des brumes** | FR · Quatre joueurs requis. Suivez la piste de Nori, traversez un gué puis remontez des galeries au sommet. Environ 45 à 90 min. | Automatique |
 | [The Last Adventure](https://github.com/jannispkz/mc-the-last-adventure) | EN · Six portes, six épreuves et deux combats de boss. Le groupe doit progresser ensemble. | Automatique |
 | [New in Town](https://modrinth.com/datapack/new-in-town) | EN · Fondez et défendez une colonie. Ramassez une bûche et ouvrez le livre *Town Charter* sur un terrain dégagé, loin de l’eau. | Automatique, version 2.27.1 |
-| [Rule Zero](https://www.curseforge.com/minecraft/worlds/rule-zero/files/10306543) | EN · Cinq chapitres, 20 à 30 min. Flashs et vue inversée. Désactivez les shaders et attendez tous les invités avant de sonner la cloche. | ZIP local 1.0.1 |
+| [Rule Zero](https://www.curseforge.com/minecraft/worlds/rule-zero/files/10306543) | EN · Cinq chapitres, 20 à 30 min. Flashs et vue inversée. Le lanceur désactive les shaders pour cette carte. Attendez tous les invités avant de sonner la cloche. | ZIP local 1.0.1 |
 | [Ultimate Warrior · City of the Dead](https://www.planetminecraft.com/project/ultimate-warrior-city-of-the-dead/) | EN à confirmer · Explorez une ville infestée de zombies. Choisissez la campagne coop. | Automatique, version 1.1.5 |
 | **Le phare de Brume** | FR · Rallumez le phare. Chaque joueur valide ses six objectifs. | Automatique |
 | **La fête du moulin** | FR · Partagez les récoltes pour sauver le banquet. Progression individuelle. | Automatique |
@@ -214,7 +227,7 @@ Si tu disposes du ZIP complet de Tales of Silta, garde le nom indiqué et dépos
 
 ### Données, mises à jour et LAN
 
-**Retrouver les anciens mondes.** La mise à jour copie une fois les mondes des anciennes fiches Skins locaux, Faithful 32x, Stay True Updated et Super Mario Mash-up dans **Minecraft classique → Solo**. Le dossier de chaque copie commence par le nom de l’ancienne fiche entre crochets. Le nom donné au monde dans Minecraft reste identique. Un numéro distingue les dossiers en cas de conflit. Continue ta partie sur la copie, avec les skins et les graphismes de Minecraft classique.
+**Retrouver les anciens mondes.** La mise à jour copie une fois les mondes des anciennes fiches Skins locaux, Faithful 32x, Stay True Updated et Super Mario Mash-up dans **Minecraft classique → Solo**. Le dossier de chaque copie commence par le nom de l’ancienne fiche entre crochets. Le nom donné au monde dans Minecraft reste identique. Un numéro distingue les dossiers en cas de conflit. Continue ta partie sur la copie.
 
 Les originaux restent sous `/userdata/saves/minecraft/catalogue/profils/`, dans `skins/saves/`, `faithful/saves/`, `staytrue/saves/` et `mario/saves/`. Prévois assez de place pour les copies. Le programme signale en SSH les dossiers qu’il ne peut pas copier, par exemple si un monde contient un lien symbolique. Après correction, relance l’installation. Le dossier `catalogue/mondes-repris/` garde la trace des copies terminées pour ne pas les recréer à chaque mise à jour.
 
@@ -237,7 +250,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. L’écran de réglages graphiques a été essayé sous GTK en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 ---
 

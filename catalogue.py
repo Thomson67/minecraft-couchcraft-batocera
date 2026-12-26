@@ -14,7 +14,6 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
-import apparence
 import survie
 import aventures
 import graphismes
@@ -24,7 +23,6 @@ from fiches import FICHES, survie_card
 from packs_visuels import fetch_visual
 
 LOCK = Path(__file__).with_name("catalogue.lock.json")
-EXTRAS = {"skins": "customskinloader", "faithful": "faithful-32x"}
 CAMPAIGNS = {entry["id"]: entry for entry in narrations.campaigns() + aventures.campaigns()}
 MC = "26.3"
 M = "https://modrinth.com/"
@@ -80,10 +78,6 @@ CARDS = {
 
 def json_bytes(data):
     return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode()
-
-
-def option_keys(key):
-    return [k for k in EXTRAS if not (k == "faithful" and key in ("anaglyph", "silta", "rulezero", "city"))]
 
 
 def directory(path):
@@ -254,12 +248,14 @@ class Catalogue:
             raise ValueError(f"Dossier de profil étranger · {game}")
         return game
 
-    def plan(self, key, extras):
+    def plan(self, key, extras=()):
         self.profile(key)
+        if extras:
+            raise ValueError("Les graphismes et les skins se choisissent dans Paramètres.")
         # Les sauvegardes et les dépendances partagent le même identifiant stable.
         parts = survie.COMBINATIONS.get(key, (key,))
         roots = [CARDS[name][4] or "fabric-api" for name in parts]
-        return resolve(self.files, roots+[EXTRAS[x] for x in sorted(extras)])
+        return resolve(self.files, roots)
 
     def _candidates(self, spec):
         # Le partage SMB peut ajouter un suffixe au nom. Ne jamais charger directement
@@ -317,7 +313,7 @@ class Catalogue:
         for key, (title, category, desc, url, main) in cards.items():
             status, reason, hint = "classic", "", DEFAULT_HINT
             if key == "classic":
-                hint = "L1 / F1 pour choisir ta tenue. En jeu, appuie sur Haut de la croix directionnelle pour la voir."
+                hint = "À l’accueil, ouvre Paramètres → Skins pour choisir tes tenues. En jeu, appuie sur Haut de la croix directionnelle pour les voir."
             try:
                 if key != "classic":
                     plan = self.plan(key, [])
@@ -340,7 +336,7 @@ class Catalogue:
                     if key == "town":
                         hint = "Crée un monde en survie. Ramasse une bûche pour recevoir la charte de la ville."
                     if key == "rulezero":
-                        hint = "Dans Solo, ouvre RULE ZERO sans shaders. Attends tout le monde avant de sonner la cloche."
+                        hint = "Dans Solo, ouvre RULE ZERO. Les shaders sont désactivés automatiquement dans ce mode. Attends tout le monde avant de sonner la cloche."
                     if key == "city":
                         hint = "Dans Solo, ouvre « Ultimate Warrior [1.1.5] ». Les invités rejoignent avec Start. Choisis la campagne coop."
                     if key in CAMPAIGNS:
@@ -375,11 +371,6 @@ class Catalogue:
             raise ValueError("Manifeste incompatible.")
         return bundle, state
 
-    def _render_path(self, key):
-        if key not in CARDS and key not in survie.COMBINATIONS:
-            raise ValueError("Profil inconnu.")
-        return self.render_root / (key + ".json")
-
     def direct_launch(self):
         path = self.folder / "lancement-direct"
         try:
@@ -399,19 +390,17 @@ class Catalogue:
     def graphics_choices(self, key):
         return graphismes.choices(key)
 
-    def graphics(self, key):
-        path = self._render_path(key)
-        if path.is_symlink():
+    def graphics(self, key="classic"):
+        if key not in CARDS and key not in survie.COMBINATIONS:
+            raise ValueError("Profil inconnu.")
+        path = self.render_root / "global.json"
+        # À la mise à jour, reprendre le jeu classique sans écraser les anciens fichiers.
+        if not os.path.lexists(path):
+            path = self.render_root / "classic.json"
+        if path.is_symlink() or (path.exists() and not path.is_file()):
             raise ValueError("Lien de réglages inattendu.")
-        if path.is_file():
-            values = json.loads(path.read_text())
-            graphismes.validate(key, values)
-            return values
-        values = self.default_graphics(key)
-        # Reprendre le raccourci R1 des profils créés avant le menu Graphismes.
-        if key != "classic" and "faithful" in self.state(key)[1]["extras"]:
-            values["texture"] = "faithful"
-        return values
+        values = json.loads(path.read_text()) if path.is_file() else self.default_graphics("classic")
+        return graphismes.for_mode(key, values)
 
     def _render_assets(self, key, values, progress=None):
         """Un cache commun, jamais chargé directement par le jeu."""
@@ -434,17 +423,16 @@ class Catalogue:
                 raise ValueError("Nom de composant graphique incorrect.")
             if progress:
                 progress(f"{i}/{len(names)}  ·  {filename}")
-            sub = "mods" if filename.endswith(".jar") else "resourcepacks"
             target = cache / filename
-            if bundle and (bundle / sub / filename).is_file():
-                target = bundle / sub / filename
+            if bundle and name == "fabric-api" and (bundle / "mods" / filename).is_file():
+                target = bundle / "mods" / filename
             try:
                 validate_file(target, spec)
             except ValueError as error:
                 if target.parent != cache or target.is_symlink():
                     raise
                 if progress is None:
-                    raise ValueError(f"{filename} à réparer. Ouvre Graphismes puis valide de nouveau.") from error
+                    raise ValueError(f"{filename} à réparer. Ouvre Paramètres → Lancement et graphismes puis valide.") from error
                 with TemporaryDirectory(dir=cache) as tmp:
                     staged = Path(tmp) / filename
                     fetch(spec, staged)
@@ -455,16 +443,16 @@ class Catalogue:
         return assets
 
     def set_graphics(self, key, values, progress):
-        path = self._render_path(key)
+        if key != "classic":
+            raise ValueError("Les graphismes se règlent pour tous les modes dans Paramètres.")
+        path = self.render_root / "global.json"
         if path.is_symlink():
             raise ValueError("Lien de réglages inattendu.")
-        if key != "classic":
-            self.state(key)
         graphismes.validate(key, values)
         # Ne publier les préférences qu'après vérification du dernier téléchargement.
         self._render_assets(key, values, progress)
         self.base.write_atomic(path, json_bytes(values))
-        return "Graphismes enregistrés pour ce mode."
+        return "Graphismes enregistrés pour tous les modes."
 
     def _render_session(self, key, game, session, values, packs):
         """Une seule pile de rendu par session, y compris pour le jeu classique."""
@@ -538,45 +526,17 @@ class Catalogue:
 
     def extras(self, key):
         wardrobe = self.wardrobe.current(key)
-        if key == "classic":
-            return {"skins": bool(wardrobe and wardrobe["enabled"])}
-        _, state = self.state(key)
-        flags = {k: k in state["extras"] for k in option_keys(key)}
-        if wardrobe:
-            flags["skins"] = wardrobe["enabled"]
-        if "faithful" in flags:
-            flags["faithful"] = self.graphics(key)["texture"] == "faithful"
-        return flags
-
-    def toggle(self, key, option, progress):
-        options = self.extras(key)
-        if option not in options:
-            raise ValueError("Option indisponible sur ce profil.")
-        if option == "skins" and (key == "classic" or self.wardrobe.current(key)):
-            from vestiaire_ui import Selection
-            values = Selection(self.wardrobe.open(key, progress)).values
-            values["enabled"] = not options["skins"]
-            return self.wardrobe.save(key, values, progress)
-        _, state = self.state(key)
-        for name, spec in self.plan(key, state["extras"]).items():
-            if state["versions"].get(name) != spec.get("version_id", spec.get("version")):
-                raise ValueError("Mets à jour le profil avant de modifier son apparence.")
-        if option == "faithful":
-            values = self.graphics(key)
-            values["texture"] = "vanilla" if options[option] else "faithful"
-            return self.set_graphics(key, values, progress)
-        self._publish(key, sorted(set(state["extras"]) ^ {option}), progress, False)
-        return "Apparence modifiée. Les changements seront visibles au prochain lancement."
+        return {"skins": bool(wardrobe and wardrobe["enabled"])}
 
     def install(self, key, progress):
         if managed_pointer(self.profile(key), ".actif", ".lot-"):
             raise ValueError("Profil déjà installé.")
-        self._publish(key, [], progress, False)
+        self._publish(key, progress, False)
         return "Mode installé. A pour le sélectionner ou Start pour jouer."
 
     def update(self, key, progress):
-        _, state = self.state(key)
-        self._publish(key, state["extras"], progress, True)
+        self.state(key)
+        self._publish(key, progress, True)
         self._render_assets(key, self.graphics(key), progress)
         return "Profil vérifié et remis à la version du catalogue. Sauvegarde conservée."
 
@@ -722,15 +682,15 @@ class Catalogue:
             records[str(target.relative_to(bundle))] = checksum(target)
         return records, packs, worlds
 
-    def _publish(self, key, extras, progress, backup):
-        plan = self.plan(key, extras)
+    def _publish(self, key, progress, backup):
+        plan = self.plan(key)
         game = self._layout(key)
         old = managed_pointer(game, ".actif", ".lot-")
         with TemporaryDirectory(dir=game, prefix=".stage-") as tmp:
             work = Path(tmp)
             bundle = directory(work / (".lot-" + uuid4().hex))
             files, packs, worlds = self._build(key, plan, work, bundle, old, progress)
-            record = {"id": key, "minecraft": MC, "extras": extras, "files": files, "packs": packs,
+            record = {"id": key, "minecraft": MC, "extras": [], "files": files, "packs": packs,
                       "versions": {n: spec.get("version_id", spec.get("version")) for n, spec in plan.items()}}
             (bundle / "manifest.json").write_bytes(json_bytes(record))
             if backup:
@@ -752,31 +712,41 @@ class Catalogue:
         game = self._layout(key)
         base = self.base
         base.mod_version(self.storage / "mods" / base.MOD)
-        if values is None:
-            values = self.graphics(key)
+        values = self.graphics(key) if values is None else graphismes.for_mode(key, values)
         previous = managed_pointer(game, ".session", ".jeu-")
-        plan = self.plan(key, state["extras"])
+        plan = self.plan(key)
         for name, spec in plan.items():
             if state["versions"].get(name) != spec.get("version_id", spec.get("version")):
                 raise ValueError("Le catalogue a changé. Mets à jour ce profil avant de jouer.")
         if not isinstance(state.get("files"), dict):
             raise ValueError("Manifeste incomplet.")
+        # Les anciens lots pouvaient embarquer Faithful et CustomSkinLoader.
+        # Les écarter uniquement de la session, y compris si le vestiaire est désactivé.
+        ignored = set()
+        if "faithful" in state["extras"]:
+            ignored.add("resourcepacks/" + self.files["faithful-32x"]["file"])
+        if "skins" in state["extras"]:
+            ignored.add("mods/" + self.files["customskinloader"]["file"])
+            ignored.update(path for path in state["files"] if path.startswith("skins/"))
+        state["extras"] = []
+        state["packs"] = [pack for pack in state["packs"] if "resourcepacks/" + pack not in ignored]
+        for path in ignored:
+            state["files"].pop(path, None)
         for path, digest in state["files"].items():
             if Path(path).parent not in (Path("mods"), Path("resourcepacks"), Path("skins")):
                 raise ValueError("Chemin de manifeste invalide.")
             file = bundle / path
             if file.is_symlink() or not file.is_file() or checksum(file) != digest:
                 raise ValueError("Fichier modifié. Mets à jour ce profil pour le réparer.")
-        wardrobe = self.wardrobe.current(key)
         with TemporaryDirectory(dir=game) as tmp:
             session = directory(Path(tmp) / (".jeu-" + uuid4().hex))
             for sub in ("mods", "resourcepacks"):
                 directory(session / sub)
                 for asset in (bundle / sub).iterdir():
+                    if f"{sub}/{asset.name}" in ignored:
+                        continue
                     if f"{sub}/{asset.name}" not in state["files"]:
                         raise ValueError(f"Contenu inconnu · {asset.name}")
-                    if wardrobe and sub == "mods" and asset.name == self.files["customskinloader"]["file"]:
-                        continue
                     shutil.copyfile(asset, session / sub / asset.name)
             (session / "manifest.json").write_bytes(json_bytes(state))
             for name in ("couchcraft.json", "couchcraft-profiles.json"):
@@ -784,8 +754,6 @@ class Catalogue:
                 dest = game / "config" / name
                 if src.is_file() and not os.path.lexists(dest):
                     base.write_atomic(dest, src.read_bytes())
-            if "customskinloader" in plan and not wardrobe:
-                apparence.apply(game, bundle, nickname, self.storage, self.base.write_atomic)
             self._render_session(key, game, session, values, state["packs"])
             session.rename(game / session.name)
             switch(game, ".session", session.name)

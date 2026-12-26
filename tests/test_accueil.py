@@ -1,12 +1,15 @@
 """Parcours de l’accueil hors ligne, sans interface graphique ni copie du jeu."""
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 import accueil
 import catalogue_port
+import legendes
 from catalogue_ui import KEYS, PAD, Selection
 from guide import Guide
 import test_catalogue as fixtures
@@ -64,6 +67,21 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(self.home.command("home:3"), "guide")
         self.assertEqual(self.home.command("home:0"), "play")
 
+    def test_language_navigation_cancel_and_confirm_preserve_the_mode(self):
+        home = accueil.Navigation("de")
+        home.choose(PHARE)
+        home.command("home:2")
+        home.command("home:2")
+        self.assertEqual(home.page, "language")
+        self.assertEqual(home.rows[home.index], ("de", "Deutsch"))
+        home.command("down")
+        self.assertEqual(home.command(PAD["a"]), "refresh")
+        self.assertEqual((home.page, home.index, home.language), ("settings", 2, "de"))
+        home.command(PAD["b"])
+        self.assertEqual(home.command("home:4"), "save_language")
+        self.assertEqual(home.rows[home.index], ("it", "Italiano"))
+        self.assertEqual(home.active, "phare")
+
     def test_uninstall_returns_to_classic(self):
         self.home.choose(PHARE)
         self.home.sync([CLASSIC, PHARE])
@@ -73,6 +91,25 @@ class NavigationTests(unittest.TestCase):
         self.home.choose(PHARE)
         self.home.sync([CLASSIC])
         self.assertEqual(self.home.active, "classic")
+
+
+class LegendTests(unittest.TestCase):
+    def test_controller_detection_and_positions(self):
+        self.assertTrue(legendes.sony(SimpleNamespace(name="DualSense Wireless Controller")))
+        self.assertTrue(legendes.sony(SimpleNamespace(info=SimpleNamespace(vendor=0x054c))))
+        self.assertFalse(legendes.sony(SimpleNamespace(name="8BitDo Ultimate")))
+        self.assertEqual([legendes.PS[k] for k in "ABXY"], ["×", "○", "□", "△"])
+        self.assertEqual((legendes.LABELS["R1"], legendes.PS["R1"]), ("RB", "R1"))
+
+    def test_face_and_direction_icons_are_self_contained(self):
+        for key in (*legendes.DIRECTIONS, *legendes.FACE, "START", "SELECT"):
+            for ps in (False, True):
+                svg = ET.fromstring(legendes.svg(key, ps))
+                self.assertEqual(svg.attrib["viewBox"], "0 0 32 32")
+                self.assertTrue(all(node.tag.split("}")[-1] in ("svg", "path", "g", "circle")
+                                    for node in svg.iter()))
+        for key in (*legendes.FACE, "SELECT"):
+            self.assertNotEqual(legendes.svg(key, True), legendes.svg(key, False))
 
 
 class ThemeTests(unittest.TestCase):

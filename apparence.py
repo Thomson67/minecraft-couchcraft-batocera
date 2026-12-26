@@ -95,13 +95,13 @@ def _directory(path):
     return path
 
 
-def connect(game, storage, target, atomic):
+def connect(game, storage, target, atomic, *, previous=()):
     config = _directory(game / "CustomSkinLoader")
     link = _directory(config / "LocalSkin") / "skins"
     if not os.path.lexists(link):
         link.symlink_to(target, target_is_directory=True)
     elif not link.is_symlink() or link.readlink() != target:
-        if not link.is_symlink() or link.readlink() != storage / "skins":
+        if not link.is_symlink() or link.readlink() not in (storage / "skins", *previous):
             raise ValueError(f"Dossier de skins déjà utilisé · {link}")
         with TemporaryDirectory(dir=link.parent) as tmp:
             staged = Path(tmp) / "skins"

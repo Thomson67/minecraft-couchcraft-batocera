@@ -12,7 +12,8 @@ DETAILS = {
         "la même version du profil pour poursuivre votre monde.",
     ),
     "rulezero": (
-        "Copiez le ZIP 1.0.1 de jannispkz dans imports. Dans Solo, ouvrez RULE ZERO sans shaders. "
+        "Copiez le ZIP 1.0.1 de jannispkz dans imports. Dans Solo, ouvrez RULE ZERO. "
+        "Le lanceur désactive automatiquement les shaders pour cette carte. "
         "Si l’avertissement de monde expérimental s’affiche, confirmez une seule fois puis attendez. "
         "J2 à J4 rejoignent avant que J1 sonne la cloche.",
         "Voix et sous-titres anglais. Flashs, changements soudains de couleur et vue inversée. "

@@ -65,7 +65,7 @@ class MenuTests(unittest.TestCase):
     def test_classic_is_default_and_has_no_management_actions(self):
         menu = Selection(ENTRIES)
         self.assertEqual(menu.item["id"], "classic")
-        for key in ("update", "uninstall", "skins", "faithful"):
+        for key in ("update", "uninstall", "skins", "pack"):
             self.assertIsNone(menu.command(key))
         self.assertIsNone(menu.confirm)
         self.assertEqual(menu.command(PAD["start"]), "play")
@@ -104,13 +104,12 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(menu.command("activate"), "uninstall")
         self.assertTrue(menu.busy)
 
-    def test_only_available_extras_can_toggle(self):
-        for choice, key in (("skins", "F1"), ("faithful", "F2")):
-            menu = Selection(ENTRIES, "installed")
-            self.assertIsNone(menu.command(choice))
-            menu.extras = {choice: False}
-            self.assertEqual(menu.command(KEYS[key]), choice)
-            self.assertTrue(menu.busy)
+    def test_no_appearance_on_mode_cards(self):
+        for status in ("classic", "installed", "available"):
+            menu = Selection(ENTRIES, status)
+            for key in ("F1", "F2", "F6"):
+                self.assertIsNone(menu.command(KEYS[key]))
+                self.assertFalse(menu.busy)
 
 
 class GamepadTests(unittest.TestCase):
@@ -142,7 +141,7 @@ class GamepadTests(unittest.TestCase):
         self.assertEqual(actions(545, -545, 304, -304), ["down", "activate"])
         self.assertEqual(actions(305, -305, 315, -315), ["back", "play"])
         self.assertEqual(actions(307, -307, 308, -308), ["update", "uninstall"])
-        self.assertEqual(actions(310, -310, 311, -311), ["skins", "faithful"])
+        self.assertEqual(actions(310, -310, 311, -311), ["skins", "pack"])
         self.assertEqual(actions(316, 314, -314, -316), ["filter"])
         pad.mapping["select"] = pad.mapping["hotkey"]
         configure_pad(pad, codes)

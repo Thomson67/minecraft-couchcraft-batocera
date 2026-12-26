@@ -1,0 +1,986 @@
+{
+  "JOUER": [
+    "PLAY",
+    "SPIELEN",
+    "JUGAR",
+    "GIOCA"
+  ],
+  "MODE DE JEU": [
+    "GAME MODE",
+    "SPIELMODUS",
+    "MODO DE JUEGO",
+    "MODALITÀ DI GIOCO"
+  ],
+  "Mode de jeu": [
+    "Game mode",
+    "Spielmodus",
+    "Modo de juego",
+    "Modalità di gioco"
+  ],
+  "PARAMÈTRES": [
+    "SETTINGS",
+    "EINSTELLUNGEN",
+    "AJUSTES",
+    "IMPOSTAZIONI"
+  ],
+  "AIDE": [
+    "HELP",
+    "HILFE",
+    "AYUDA",
+    "AIUTO"
+  ],
+  "Aide": [
+    "Help",
+    "Hilfe",
+    "Ayuda",
+    "Aiuto"
+  ],
+  "Langue": [
+    "Language",
+    "Sprache",
+    "Idioma",
+    "Lingua"
+  ],
+  "Skins": [
+    "Skins",
+    "Skins",
+    "Skins",
+    "Skin"
+  ],
+  "Lancement et graphismes": [
+    "Launch and graphics",
+    "Start und Grafik",
+    "Inicio y gráficos",
+    "Avvio e grafica"
+  ],
+  "LANCEMENT ET GRAPHISMES": [
+    "LAUNCH AND GRAPHICS",
+    "START UND GRAFIK",
+    "INICIO Y GRÁFICOS",
+    "AVVIO E GRAFICA"
+  ],
+  "Tous les modes": [
+    "All game modes",
+    "Alle Spielmodi",
+    "Todos los modos",
+    "Tutte le modalità"
+  ],
+  "Lancement direct": [
+    "Direct launch",
+    "Direktstart",
+    "Inicio directo",
+    "Avvio diretto"
+  ],
+  "Mettre à jour ce profil ?": [
+    "Update this mode?",
+    "Diesen Modus aktualisieren?",
+    "¿Actualizar este modo?",
+    "Aggiornare questa modalità?"
+  ],
+  "Retirer le contenu de ce profil ? Les mondes seront conservés.": [
+    "Remove this mode’s content? Your worlds will be kept.",
+    "Inhalte dieses Modus entfernen? Die Welten bleiben erhalten.",
+    "¿Quitar el contenido de este modo? Tus mundos se conservarán.",
+    "Rimuovere i contenuti di questa modalità? I mondi saranno conservati."
+  ],
+  "Par défaut": [
+    "Default",
+    "Standard",
+    "Predeterminado",
+    "Predefinito"
+  ],
+  "Installé": [
+    "Installed",
+    "Installiert",
+    "Instalado",
+    "Installato"
+  ],
+  "Fichier requis": [
+    "File needed",
+    "Datei benötigt",
+    "Requiere archivo",
+    "File richiesto"
+  ],
+  "À installer": [
+    "Not installed",
+    "Nicht installiert",
+    "Sin instalar",
+    "Da installare"
+  ],
+  "À composer": [
+    "Customize",
+    "Anpassen",
+    "Personalizable",
+    "Da configurare"
+  ],
+  "Indisponible": [
+    "Unavailable",
+    "Nicht verfügbar",
+    "No disponible",
+    "Non disponibile"
+  ],
+  "j.": [
+    "players",
+    "Spieler",
+    "jug.",
+    "gioc."
+  ],
+  "Guide": [
+    "Guide",
+    "Anleitung",
+    "Guía",
+    "Guida"
+  ],
+  "Retour": [
+    "Back",
+    "Zurück",
+    "Volver",
+    "Indietro"
+  ],
+  "Annuler": [
+    "Cancel",
+    "Abbrechen",
+    "Cancelar",
+    "Annulla"
+  ],
+  "Valider": [
+    "Confirm",
+    "Bestätigen",
+    "Aceptar",
+    "Conferma"
+  ],
+  "Quitter": [
+    "Quit",
+    "Beenden",
+    "Salir",
+    "Esci"
+  ],
+  "Parcourir": [
+    "Browse",
+    "Blättern",
+    "Explorar",
+    "Sfoglia"
+  ],
+  "Lire": [
+    "Read",
+    "Lesen",
+    "Leer",
+    "Leggi"
+  ],
+  "Jouer": [
+    "Play",
+    "Spielen",
+    "Jugar",
+    "Gioca"
+  ],
+  "Rubrique": [
+    "Section",
+    "Abschnitt",
+    "Sección",
+    "Sezione"
+  ],
+  "Page suivante": [
+    "Next page",
+    "Nächste Seite",
+    "Pág. siguiente",
+    "Pagina seguente"
+  ],
+  "Suite  →": [
+    "More  →",
+    "Weiter  →",
+    "Más  →",
+    "Avanti  →"
+  ],
+  "←  Début": [
+    "←  Top",
+    "←  Anfang",
+    "←  Inicio",
+    "←  Inizio"
+  ],
+  "Début  →": [
+    "Top  →",
+    "Anfang  →",
+    "Inicio  →",
+    "Inizio  →"
+  ],
+  "Confirmer": [
+    "Confirm",
+    "Bestätigen",
+    "Confirmar",
+    "Conferma"
+  ],
+  "Choisir mes mods": [
+    "Choose mods",
+    "Mods wählen",
+    "Elegir mods",
+    "Scegli le mod"
+  ],
+  "Attendre le fichier": [
+    "Wait for file",
+    "Auf Datei warten",
+    "Esperar archivo",
+    "Attendi file"
+  ],
+  "Sélectionner": [
+    "Select",
+    "Auswählen",
+    "Seleccionar",
+    "Seleziona"
+  ],
+  "Installer": [
+    "Install",
+    "Installieren",
+    "Instalar",
+    "Installa"
+  ],
+  "Mettre à jour": [
+    "Update",
+    "Aktualisieren",
+    "Actualizar",
+    "Aggiorna"
+  ],
+  "Retirer": [
+    "Remove",
+    "Entfernen",
+    "Quitar",
+    "Rimuovi"
+  ],
+  "Choisir": [
+    "Choose",
+    "Wählen",
+    "Elegir",
+    "Scegli"
+  ],
+  "Appliquer": [
+    "Apply",
+    "Anwenden",
+    "Aplicar",
+    "Applica"
+  ],
+  "Modifier": [
+    "Change",
+    "Ändern",
+    "Cambiar",
+    "Modifica"
+  ],
+  "Réglages": [
+    "Settings",
+    "Einstellungen",
+    "Ajustes",
+    "Impostazioni"
+  ],
+  "Réglages actuels": [
+    "Current settings",
+    "Aktuelle Einstellungen",
+    "Ajustes actuales",
+    "Impostazioni attuali"
+  ],
+  "Non appliqué": [
+    "Unsaved",
+    "Nicht gespeichert",
+    "Sin guardar",
+    "Da salvare"
+  ],
+  "Réinitialiser le rendu": [
+    "Reset graphics",
+    "Grafik zurücksetzen",
+    "Restablecer gráficos",
+    "Ripristina grafica"
+  ],
+  "Rendu par défaut": [
+    "Reset graphics",
+    "Grafik zurücksetzen",
+    "Gráficos por defecto",
+    "Grafica predefinita"
+  ],
+  "Oui": [
+    "Yes",
+    "Ja",
+    "Sí",
+    "Sì"
+  ],
+  "Non": [
+    "No",
+    "Nein",
+    "No",
+    "No"
+  ],
+  "Moteur": [
+    "Engine",
+    "Engine",
+    "Motor",
+    "Motore"
+  ],
+  "Couchcraft classique": [
+    "Classic Couchcraft",
+    "Couchcraft Classic",
+    "Couchcraft clásico",
+    "Couchcraft classico"
+  ],
+  "Shaders Complementary": [
+    "Complementary shaders",
+    "Complementary-Shader",
+    "Shaders Complementary",
+    "Shader Complementary"
+  ],
+  "Qualité des shaders": [
+    "Shader quality",
+    "Shader-Qualität",
+    "Calidad de shaders",
+    "Qualità degli shader"
+  ],
+  "Textures": [
+    "Textures",
+    "Texturen",
+    "Texturas",
+    "Texture"
+  ],
+  "Distance de rendu": [
+    "Render distance",
+    "Sichtweite",
+    "Distancia de visión",
+    "Distanza di rendering"
+  ],
+  "API graphique": [
+    "Graphics API",
+    "Grafik-API",
+    "API gráfica",
+    "API grafica"
+  ],
+  "Réglage du jeu": [
+    "Game setting",
+    "Spieleinstellung",
+    "Ajuste del juego",
+    "Come nel gioco"
+  ],
+  "Packs du jeu": [
+    "Game packs",
+    "Spielpakete",
+    "Packs del juego",
+    "Pacchetti del gioco"
+  ],
+  "Ressources du profil": [
+    "Required resources",
+    "Benötigte Ressourcen",
+    "Recursos del modo",
+    "Risorse necessarie"
+  ],
+  "Faible": [
+    "Low",
+    "Niedrig",
+    "Baja",
+    "Bassa"
+  ],
+  "Moyenne": [
+    "Medium",
+    "Mittel",
+    "Media",
+    "Media"
+  ],
+  "Haute": [
+    "High",
+    "Hoch",
+    "Alta",
+    "Alta"
+  ],
+  "Activés": [
+    "On",
+    "Ein",
+    "Activados",
+    "Attivi"
+  ],
+  "Désactivés": [
+    "Off",
+    "Aus",
+    "Desactivados",
+    "Disattivati"
+  ],
+  "Graphismes illisibles. Vérifie les valeurs proposées puis applique-les.": [
+    "Could not read graphics settings. Review and apply the suggested values.",
+    "Grafikdaten nicht lesbar. Prüfe und übernimm die vorgeschlagenen Werte.",
+    "No se pudieron leer los ajustes gráficos. Revisa y aplica los valores sugeridos.",
+    "Impossibile leggere le impostazioni grafiche. Verifica e applica i valori proposti."
+  ],
+  "Lancement direct activé.": [
+    "Direct launch enabled.",
+    "Direktstart aktiviert.",
+    "Inicio directo activado.",
+    "Avvio diretto attivato."
+  ],
+  "CLauncher s’ouvrira avant le jeu.": [
+    "CLauncher will open before the game.",
+    "CLauncher öffnet sich vor dem Spiel.",
+    "CLauncher se abrirá antes del juego.",
+    "CLauncher si aprirà prima del gioco."
+  ],
+  "Graphismes enregistrés.": [
+    "Graphics saved.",
+    "Grafik gespeichert.",
+    "Gráficos guardados.",
+    "Grafica salvata."
+  ],
+  "Graphismes enregistrés pour tous les modes.": [
+    "Graphics saved for all modes.",
+    "Grafik für alle Modi gespeichert.",
+    "Gráficos guardados para todos los modos.",
+    "Grafica salvata per tutte le modalità."
+  ],
+  "Omega est expérimental. Les réglages sont communs aux quatre vues. Le rendu à quatre reste à tester.": [
+    "Omega is experimental. All four views share the same settings. Four-player rendering still needs testing.",
+    "Omega ist experimentell. Alle vier Ansichten teilen sich die Einstellungen. Der Test zu viert steht noch aus.",
+    "Omega es experimental. Las cuatro vistas comparten ajustes. Falta probar el juego a cuatro.",
+    "Omega è sperimentale. Le quattro visuali condividono le impostazioni. Il gioco a quattro è ancora da verificare."
+  ],
+  "Oui permet de passer l’écran de version de CLauncher pour tous les profils. Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. Choisis Non pour retrouver l’écran de version.": [
+    "Skip the version screen for all modes. CLauncher opens when setup is incomplete. Choose No to show it again.",
+    "Überspringt die Versionswahl für alle Modi. Bei fehlenden Dateien öffnet sich CLauncher. Wähle Nein für die Versionswahl.",
+    "Omite la selección de versión en todos los modos. CLauncher se abre si falta completar la instalación. Elige No para volver a verlo.",
+    "Salta la scelta della versione per tutte le modalità. CLauncher si apre se manca qualche file. Scegli No per rivederlo."
+  ],
+  "Couchcraft classique conserve le rendu habituel. Omega permet les shaders et Vulkan. Revenir au moteur classique désactive les shaders.": [
+    "Classic Couchcraft keeps the usual graphics. Omega adds shaders and Vulkan. Selecting Classic disables shaders.",
+    "Couchcraft Classic nutzt die gewohnte Grafik. Omega bietet Shader und Vulkan. Classic deaktiviert die Shader.",
+    "Couchcraft clásico mantiene los gráficos habituales. Omega incluye shaders y Vulkan. Volver al clásico desactiva los shaders.",
+    "Couchcraft classico mantiene la grafica abituale. Omega offre shader e Vulkan. Il motore classico disattiva gli shader."
+  ],
+  "Reimagined garde le style de Minecraft. Unbound privilégie un rendu réaliste. Le choix active Omega pour toutes les vues. Rule Zero garde les shaders désactivés.": [
+    "Reimagined keeps the original look. Unbound adds realistic lighting. Both use Omega for all views. Rule Zero disables shaders.",
+    "Reimagined bewahrt den gewohnten Stil. Unbound bietet realistischeres Licht. Beide nutzen Omega. Rule Zero läuft ohne Shader.",
+    "Reimagined conserva el estilo original. Unbound ofrece iluminación realista. Ambos usan Omega para todas las vistas. Rule Zero desactiva los shaders.",
+    "Reimagined mantiene lo stile originale. Unbound offre luci più realistiche. Entrambi usano Omega. Rule Zero disattiva gli shader."
+  ],
+  "Ce réglage s’applique si les shaders sont actifs. À quatre, commence en qualité moyenne et baisse-la si le jeu ralentit.": [
+    "Only applies with shaders enabled. For four players, start on Medium and lower it if the game slows down.",
+    "Nur bei aktiven Shadern. Starte zu viert mit Mittel und senke die Qualität bei Bedarf.",
+    "Solo afecta a los shaders activos. Para cuatro jugadores empieza por Media y bájala si el juego se ralentiza.",
+    "Vale solo con gli shader attivi. In quattro inizia da Media e riducila se il gioco rallenta."
+  ],
+  "Choisis l’apparence des blocs indépendamment des shaders. Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs ressources.": [
+    "Choose block textures independently of shaders. Anaglyph, Tales of Silta, Rule Zero and City of the Dead keep their required packs.",
+    "Blocktexturen sind unabhängig von Shadern. Anaglyph, Tales of Silta, Rule Zero und City of the Dead behalten ihre Pakete.",
+    "Elige las texturas de los bloques al margen de los shaders. Anaglyph, Tales of Silta, Rule Zero y City of the Dead conservan sus recursos.",
+    "Scegli le texture dei blocchi indipendentemente dagli shader. Anaglyph, Tales of Silta, Rule Zero e City of the Dead mantengono le proprie risorse."
+  ],
+  "Plus la distance augmente, plus le jeu doit afficher de terrain par joueur. Essaie 8 à 12 chunks pour gagner en fluidité.": [
+    "Greater distances draw more terrain per player. Try 8 to 12 chunks for smoother play.",
+    "Eine größere Sichtweite lädt mehr Gelände pro Spieler. Probiere 8 bis 12 Chunks für flüssigeres Spielen.",
+    "A mayor distancia, más terreno se dibuja por jugador. Prueba de 8 a 12 chunks para ganar fluidez.",
+    "Una distanza maggiore mostra più terreno per giocatore. Prova da 8 a 12 chunk per migliorare la fluidità."
+  ],
+  "Vulkan active Omega. En cas d’écran noir, reviens ici et essaie OpenGL. Les performances dépendent du pilote et de la session d’affichage.": [
+    "Vulkan enables Omega. If you see a black screen, try OpenGL. Performance depends on your driver and display session.",
+    "Vulkan aktiviert Omega. Bei schwarzem Bildschirm versuche OpenGL. Die Leistung hängt von Treiber und Anzeige ab.",
+    "Vulkan activa Omega. Si la pantalla se queda en negro, prueba OpenGL. El rendimiento depende del controlador y de la sesión gráfica.",
+    "Vulkan attiva Omega. Se lo schermo diventa nero, prova OpenGL. Le prestazioni dipendono dal driver e dalla sessione grafica."
+  ],
+  "Skins pour tous les modes": [
+    "Skins for all modes",
+    "Skins für alle Modi",
+    "Skins para todos los modos",
+    "Skin per tutte le modalità"
+  ],
+  "Choisir mes skins": [
+    "Choose skins",
+    "Skins auswählen",
+    "Elegir skins",
+    "Scegli le skin"
+  ],
+  "modèles": [
+    "skins",
+    "Skins",
+    "modelos",
+    "modelli"
+  ],
+  "CHOISIS PAR PSEUDO": [
+    "CHOOSE BY NAME",
+    "NACH NAME WÄHLEN",
+    "ELIGE POR NOMBRE",
+    "SCEGLI PER NOME"
+  ],
+  "PSEUDOS": [
+    "NAMES",
+    "NAMEN",
+    "NOMBRES",
+    "NOMI"
+  ],
+  "Pseudo": [
+    "Name",
+    "Name",
+    "Nombre",
+    "Nome"
+  ],
+  "Tenue": [
+    "Outfit",
+    "Outfit",
+    "Traje",
+    "Abito"
+  ],
+  "Pack suivant": [
+    "Next pack",
+    "Nächstes Paket",
+    "Pack siguiente",
+    "Prossimo pacchetto"
+  ],
+  "Le skin suit le pseudo choisi en rejoignant la partie.": [
+    "Each player keeps their skin when joining with the same name.",
+    "Jeder Skin gehört zum gewählten Spielernamen.",
+    "La skin se aplica al nombre elegido al unirse a la partida.",
+    "La skin segue il nome scelto quando si entra in partita."
+  ],
+  "Appuie à droite pour activer les skins, puis sur A pour enregistrer.": [
+    "Press Right to turn skins on, then A to save.",
+    "Rechts aktiviert die Skins. Speichere mit A.",
+    "Pulsa Derecha para activar las skins y A para guardar.",
+    "Premi Destra per attivare le skin, poi A per salvare."
+  ],
+  "Dans le monde, utilise Haut sur la croix directionnelle ou F5 pour voir ton personnage.": [
+    "In the world, press Up on the D-pad or F5 to see your character.",
+    "Drücke im Spiel auf dem Steuerkreuz nach oben oder F5, um deine Figur zu sehen.",
+    "En el mundo, pulsa Arriba en la cruceta o F5 para ver tu personaje.",
+    "Nel mondo, premi Su sulla croce direzionale o F5 per vedere il personaggio."
+  ],
+  "Aperçu indisponible": [
+    "No preview",
+    "Keine Vorschau",
+    "Sin vista previa",
+    "Anteprima non disponibile"
+  ],
+  "Aucun skin": [
+    "No skin",
+    "Kein Skin",
+    "Sin skin",
+    "Nessuna skin"
+  ],
+  "Tenue enregistrée": [
+    "Saved outfit",
+    "Gespeichertes Outfit",
+    "Traje guardado",
+    "Abito salvato"
+  ],
+  "PNG personnel": [
+    "Custom PNG",
+    "Eigenes PNG",
+    "PNG personal",
+    "PNG personale"
+  ],
+  "Mon pack": [
+    "My pack",
+    "Mein Paket",
+    "Mi pack",
+    "Il mio pacchetto"
+  ],
+  "Mes skins": [
+    "My skins",
+    "Meine Skins",
+    "Mis skins",
+    "Le mie skin"
+  ],
+  "Jeux vidéo": [
+    "Video games",
+    "Videospiele",
+    "Videojuegos",
+    "Videogiochi"
+  ],
+  "Mangas et jeux": [
+    "Manga and games",
+    "Manga und Spiele",
+    "Manga y juegos",
+    "Manga e giochi"
+  ],
+  "Dessins animés": [
+    "Cartoons",
+    "Zeichentrick",
+    "Dibujos animados",
+    "Cartoni animati"
+  ],
+  "Animaux et fêtes": [
+    "Animals and holidays",
+    "Tiere und Feste",
+    "Animales y fiestas",
+    "Animali e feste"
+  ],
+  "Styles": [
+    "Styles",
+    "Stile",
+    "Estilos",
+    "Stili"
+  ],
+  "Classiques": [
+    "Classics",
+    "Klassiker",
+    "Clásicos",
+    "Classici"
+  ],
+  "Fantastique": [
+    "Fantasy",
+    "Fantasy",
+    "Fantasía",
+    "Fantasy"
+  ],
+  "Agents": [
+    "Agents",
+    "Agenten",
+    "Agentes",
+    "Agenti"
+  ],
+  "SkinStash · Animaux": [
+    "SkinStash · Animals",
+    "SkinStash · Tiere",
+    "SkinStash · Animales",
+    "SkinStash · Animali"
+  ],
+  "SkinStash · Ville": [
+    "SkinStash · City",
+    "SkinStash · Stadt",
+    "SkinStash · Ciudad",
+    "SkinStash · Città"
+  ],
+  "Skins activés pour tous les modes.": [
+    "Skins enabled for all modes.",
+    "Skins für alle Modi aktiviert.",
+    "Skins activadas en todos los modos.",
+    "Skin attive in tutte le modalità."
+  ],
+  "Skins désactivés pour tous les modes. Tes PNG sont conservés.": [
+    "Skins off for all modes. Your PNGs are kept.",
+    "Skins für alle Modi deaktiviert. Deine PNGs bleiben erhalten.",
+    "Skins desactivadas en todos los modos. Se conservan tus PNG.",
+    "Skin disattivate in tutte le modalità. I PNG sono conservati."
+  ],
+  "ACTIVITÉS": [
+    "ACTIVITIES",
+    "AKTIVITÄTEN",
+    "ACTIVIDADES",
+    "ATTIVITÀ"
+  ],
+  "activités": [
+    "activities",
+    "Aktivitäten",
+    "actividades",
+    "attività"
+  ],
+  "Préparer ma survie": [
+    "Prepare survival",
+    "Survival vorbereiten",
+    "Preparar supervivencia",
+    "Prepara sopravvivenza"
+  ],
+  "Retrouver ma survie": [
+    "Resume survival",
+    "Survival fortsetzen",
+    "Retomar supervivencia",
+    "Riprendi sopravvivenza"
+  ],
+  "Choisis au moins une activité.": [
+    "Choose at least one activity.",
+    "Wähle mindestens eine Aktivität.",
+    "Elige al menos una actividad.",
+    "Scegli almeno un’attività."
+  ],
+  "Prêt à jouer ?": [
+    "Ready to play?",
+    "Bereit zum Spielen?",
+    "¿Listo para jugar?",
+    "Pronto a giocare?"
+  ],
+  "Valide avec A pour ouvrir la fiche. Start permet ensuite de jouer.": [
+    "Press A to open this mode, then Start to play.",
+    "Öffne den Modus mit A. Starte dann mit Start.",
+    "Pulsa A para abrir el modo y luego Start para jugar.",
+    "Premi A per aprire la scheda, poi Start per giocare."
+  ],
+  "Coche au moins une activité avec A pour continuer.": [
+    "Select at least one activity with A to continue.",
+    "Wähle mit A mindestens eine Aktivität aus.",
+    "Marca al menos una actividad con A para continuar.",
+    "Seleziona almeno un’attività con A per continuare."
+  ],
+  "Chaque sélection a ses propres mondes. Coche les mêmes activités pour retrouver une partie.": [
+    "Each combination has separate worlds. Select the same activities to return to a game.",
+    "Jede Kombination hat eigene Welten. Wähle dieselben Aktivitäten, um weiterzuspielen.",
+    "Cada combinación tiene sus propios mundos. Elige las mismas actividades para retomar la partida.",
+    "Ogni combinazione ha i propri mondi. Scegli le stesse attività per riprendere la partita."
+  ],
+  "Cocher": [
+    "Toggle",
+    "Markieren",
+    "Marcar",
+    "Seleziona"
+  ],
+  "Préparer": [
+    "Prepare",
+    "Vorbereiten",
+    "Preparar",
+    "Prepara"
+  ],
+  "Préparation du profil…": [
+    "Preparing game…",
+    "Spiel wird vorbereitet…",
+    "Preparando el juego…",
+    "Preparazione in corso…"
+  ],
+  "Réglages…": [
+    "Settings…",
+    "Einstellungen…",
+    "Ajustes…",
+    "Impostazioni…"
+  ],
+  "En attente du fichier. L’installation démarrera dès sa détection.": [
+    "Waiting for the file. Installation starts automatically when it is detected.",
+    "Warte auf Datei. Die Installation beginnt automatisch, sobald sie erkannt wird.",
+    "Esperando el archivo. La instalación comenzará al detectarlo.",
+    "In attesa del file. L’installazione inizierà appena sarà disponibile."
+  ],
+  "Mode installé. A pour le sélectionner ou Start pour jouer.": [
+    "Mode installed. Press A to select it or Start to play.",
+    "Modus installiert. A zum Auswählen oder Start zum Spielen.",
+    "Modo instalado. Pulsa A para elegirlo o Start para jugar.",
+    "Modalità installata. Premi A per selezionarla o Start per giocare."
+  ],
+  "Ta survie est prête. A pour la sélectionner ou Start pour jouer.": [
+    "Your survival game is ready. Press A to select or Start to play.",
+    "Survival ist bereit. A zum Auswählen oder Start zum Spielen.",
+    "Tu partida de supervivencia está lista. Pulsa A para elegirla o Start para jugar.",
+    "La partita è pronta. Premi A per selezionarla o Start per giocare."
+  ],
+  "Profil vérifié et remis à la version du catalogue. Sauvegarde conservée.": [
+    "Mode checked and updated. Your save is safe.",
+    "Modus geprüft und aktualisiert. Der Spielstand bleibt erhalten.",
+    "Modo verificado y actualizado. Se conserva la partida.",
+    "Modalità verificata e aggiornata. Salvataggio conservato."
+  ],
+  "Extensions retirées. Mondes, réglages et skins conservés.": [
+    "Add-ons removed. Worlds, settings and skins kept.",
+    "Erweiterungen entfernt. Welten, Einstellungen und Skins bleiben erhalten.",
+    "Extensiones eliminadas. Se conservan los mundos, ajustes y skins.",
+    "Estensioni rimosse. Mondi, impostazioni e skin conservati."
+  ],
+  "Manette indisponible": [
+    "Controller unavailable",
+    "Controller nicht verfügbar",
+    "Mando no disponible",
+    "Controller non disponibile"
+  ],
+  "Utilise la souris ou le clavier.": [
+    "Use the mouse or keyboard.",
+    "Nutze Maus oder Tastatur.",
+    "Usa el ratón o el teclado.",
+    "Usa il mouse o la tastiera."
+  ],
+  "Opération interrompue": [
+    "Operation interrupted",
+    "Vorgang unterbrochen",
+    "Operación interrumpida",
+    "Operazione interrotta"
+  ],
+  "Aventure": [
+    "Adventure",
+    "Abenteuer",
+    "Aventura",
+    "Avventura"
+  ],
+  "Comics": [
+    "Comics",
+    "Comics",
+    "Cómics",
+    "Fumetti"
+  ],
+  "Sacha": [
+    "Ash",
+    "Ash",
+    "Ash",
+    "Ash"
+  ],
+  "Yoshi rétro": [
+    "Retro Yoshi",
+    "Retro-Yoshi",
+    "Yoshi retro",
+    "Yoshi rétro"
+  ],
+  "Chevaucheur": [
+    "Rider",
+    "Reiter",
+    "Jinete",
+    "Cavaliere"
+  ],
+  "Mage azur": [
+    "Azure mage",
+    "Azurmagier",
+    "Mago celeste",
+    "Mago azzurro"
+  ],
+  "Pirate squelette": [
+    "Skeleton pirate",
+    "Skelettpirat",
+    "Pirata esqueleto",
+    "Pirata scheletro"
+  ],
+  "Aviateur": [
+    "Aviator",
+    "Flieger",
+    "Aviador",
+    "Aviatore"
+  ],
+  "Herobrine chic": [
+    "Stylish Herobrine",
+    "Edler Herobrine",
+    "Herobrine elegante",
+    "Herobrine elegante"
+  ],
+  "Armure de cuir": [
+    "Leather armor",
+    "Lederrüstung",
+    "Armadura de cuero",
+    "Armatura di cuoio"
+  ],
+  "Grenouille pirate": [
+    "Pirate frog",
+    "Piratenfrosch",
+    "Rana pirata",
+    "Rana pirata"
+  ],
+  "Père Noël": [
+    "Santa Claus",
+    "Weihnachtsmann",
+    "Papá Noel",
+    "Babbo Natale"
+  ],
+  "Lutine de Noël": [
+    "Christmas elf",
+    "Weihnachtselfe",
+    "Elfa navideña",
+    "Elfa di Natale"
+  ],
+  "Manchot de Noël": [
+    "Festive penguin",
+    "Festtagspinguin",
+    "Pingüino navideño",
+    "Pinguino natalizio"
+  ],
+  "Panda géant": [
+    "Giant panda",
+    "Riesenpanda",
+    "Panda gigante",
+    "Panda gigante"
+  ],
+  "Veste rouge": [
+    "Red jacket",
+    "Rote Jacke",
+    "Chaqueta roja",
+    "Giacca rossa"
+  ],
+  "Rose pastel": [
+    "Pastel pink",
+    "Pastellrosa",
+    "Rosa pastel",
+    "Rosa pastello"
+  ],
+  "Cravate rouge": [
+    "Red tie",
+    "Rote Krawatte",
+    "Corbata roja",
+    "Cravatta rossa"
+  ],
+  "Chaîne en or": [
+    "Gold chain",
+    "Goldkette",
+    "Cadena de oro",
+    "Catena d’oro"
+  ],
+  "Armure": [
+    "Armor",
+    "Rüstung",
+    "Armadura",
+    "Armatura"
+  ],
+  "Ingénieur": [
+    "Engineer",
+    "Ingenieur",
+    "Ingeniero",
+    "Ingegnere"
+  ],
+  "Cyclope rouge": [
+    "Red cyclops",
+    "Roter Zyklop",
+    "Cíclope rojo",
+    "Ciclope rosso"
+  ],
+  "Mage violet": [
+    "Purple mage",
+    "Violetter Magier",
+    "Mago violeta",
+    "Mago viola"
+  ],
+  "Golem de mousse": [
+    "Moss golem",
+    "Moosgolem",
+    "Gólem de musgo",
+    "Golem di muschio"
+  ],
+  "Fantôme blanc": [
+    "White ghost",
+    "Weißer Geist",
+    "Fantasma blanco",
+    "Fantasma bianco"
+  ],
+  "Néon vert": [
+    "Neon green",
+    "Neongrün",
+    "Verde neón",
+    "Verde neon"
+  ],
+  "Éclaireur": [
+    "Scout",
+    "Späher",
+    "Explorador",
+    "Esploratore"
+  ],
+  "Agent en costume": [
+    "Agent in a suit",
+    "Agent im Anzug",
+    "Agente con traje",
+    "Agente in abito"
+  ],
+  "Rebelle bleu": [
+    "Blue rebel",
+    "Blauer Rebell",
+    "Rebelde azul",
+    "Ribelle blu"
+  ],
+  "Chat roux": [
+    "Ginger cat",
+    "Roter Kater",
+    "Gato naranja",
+    "Gatto rosso"
+  ],
+  "Grenouille": [
+    "Frog",
+    "Frosch",
+    "Rana",
+    "Rana"
+  ],
+  "Renard": [
+    "Fox",
+    "Fuchs",
+    "Zorro",
+    "Volpe"
+  ],
+  "Sweat à capuche": [
+    "Hoodie",
+    "Kapuzenpulli",
+    "Sudadera",
+    "Felpa con cappuccio"
+  ],
+  "Casquette": [
+    "Cap",
+    "Kappe",
+    "Gorra",
+    "Berretto"
+  ],
+  "Violette": [
+    "Violet",
+    "Violett",
+    "Violeta",
+    "Violetta"
+  ]
+}

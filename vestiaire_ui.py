@@ -18,6 +18,10 @@ class Selection:
             if name in data.get("custom", {}):
                 models["custom"] = dict(id="custom", label="PNG personnel", pack="Mes skins",
                                         path=data["custom"][name])
+            if name in data.get("restored", {}):
+                saved = data["choices"][name]
+                models[saved] = dict(id=saved, label="Tenue enregistrée", pack="Mes skins",
+                                     path=data["restored"][name])
             self.models[name] = models
             if models:
                 saved = data["choices"].get(name)
@@ -44,7 +48,7 @@ class Selection:
                     self.index = ((self.page + (1 if key == "right" else -1)) % pages) * self.PAGE + 1
                 return
             self.index = self.page * self.PAGE + int(row) if row != "0" else 0
-        if key == "faithful" and self.names:
+        if key == "pack" and self.names:
             # R1 / F2 change de collection uniquement dans le vestiaire.
             self.index = self.index or 1
             name = self.names[self.index - 1]
@@ -135,7 +139,8 @@ def _front(path):
 
 
 class Panel:
-    def __init__(self, Gtk, root, unit, button, label, box, dispatch):
+    def __init__(self, Gtk, root, unit, button, label, box, dispatch, pads, t):
+        self.t = t
         from gi.repository import GdkPixbuf, Pango
 
         self.nearest = GdkPixbuf.InterpType.NEAREST
@@ -175,14 +180,14 @@ class Panel:
                 row.pack_start(child, False, False, 0)
             return row, face, title, value
 
-        self.rows = [setting(0, "Skins du profil", True)]
+        self.rows = [setting(0, "Skins pour tous les modes", True)]
         self.nav = box(spacing=unit // 2)
         controls.pack_start(self.nav, False, False, 0)
         self.count = label("", "accent")
         self.nav.pack_start(self.count, True, True, 0)
         self.pages = box(spacing=unit // 3)
         self.nav.pack_end(self.pages, False, False, 0)
-        self.nav.pack_end(button("R1  Pack suivant", "faithful", "filter"), False, False, 0)
+        self.nav.pack_end(pads.button("R1", t("Pack suivant"), "pack", "filter", "F2"), False, False, 0)
         self.pages.pack_start(button("‹", "skin:page:left", "arrow"), False, False, 0)
         self.pages.pack_start(button("›", "skin:page:right", "arrow"), False, False, 0)
         for i in range(1, Selection.PAGE + 1):
@@ -200,7 +205,7 @@ class Panel:
             if child is not self.figure:
                 child.set_justify(Gtk.Justification.CENTER)
             preview.pack_start(child, child is self.figure, True, 0)
-        preview.pack_end(button("A   Appliquer", "activate", "primary"), False, False, 0)
+        preview.pack_end(pads.button("A", t("Appliquer"), "activate", "primary", "Enter"), False, False, 0)
         self.widget.show_all()
         self.widget.hide()
         self.widget.set_no_show_all(True)
@@ -228,13 +233,13 @@ class Panel:
         first = form.page * Selection.PAGE
         total = len(form.names)
         self.pages.set_visible(total > Selection.PAGE)
-        self.count.set_text("CHOISIS PAR PSEUDO" if total <= Selection.PAGE else
-                            f"PSEUDOS    {first + 1} – {min(first + Selection.PAGE, total)} / {total}")
-        self.tip.set_text("Le skin suit le pseudo choisi en rejoignant la partie." if enabled else
-                          "Appuie à droite pour activer les skins, puis sur A pour enregistrer.")
+        self.count.set_text(self.t("CHOISIS PAR PSEUDO") if total <= Selection.PAGE else
+                            self.t("PSEUDOS") + f"    {first + 1} – {min(first + Selection.PAGE, total)} / {total}")
+        self.tip.set_text(self.t("Le skin suit le pseudo choisi en rejoignant la partie." if enabled else
+                                 "Appuie à droite pour activer les skins, puis sur A pour enregistrer."))
         self.figure.clear()
         self.player.set_text("")
-        self.title.set_text("Aperçu indisponible")
+        self.title.set_text(self.t("Aperçu indisponible"))
         self.pack.set_text("")
         for line, (row, face, title, value) in enumerate(self.rows):
             index = first + line if line else 0
@@ -244,19 +249,19 @@ class Panel:
             style = row.get_style_context()
             (style.add_class if form.index == index else style.remove_class)("selected")
             if not line:
-                value.set_label("Activés" if enabled else "Désactivés")
+                value.set_label(self.t("Activés" if enabled else "Désactivés"))
                 continue
             name = form.names[index - 1]
             title.set_text(name)
             face.clear()
             models = form.models[name]
             if not models:
-                value.set_label("Aucun skin")
+                value.set_label(self.t("Aucun skin"))
                 continue
             key = form.values["choices"][name]
             skin = models[key]
-            value.set_label(skin["label"][:17])
-            value.set_tooltip_text(skin["label"])
+            value.set_label(self.t(skin["label"])[:17])
+            value.set_tooltip_text(self.t(skin["label"]))
             path = skin["path"]
             if path not in self.cache:
                 self.cache[path] = _front(path)
@@ -266,8 +271,8 @@ class Panel:
                 face.set_from_pixbuf(head.scale_simple(unit * 3, unit * 3, self.nearest))
             if index == max(form.index, 1):
                 self.player.set_text(name)
-                self.pack.set_text(f'{skin["pack"]}    ·    {list(models).index(key) + 1} / {len(models)}')
+                self.pack.set_text(f'{self.t(skin["pack"])}    ·    {list(models).index(key) + 1} / {len(models)}')
                 if image:
                     scale = max(1, unit // 2)
                     self.figure.set_from_pixbuf(image.scale_simple(16 * scale, 32 * scale, self.nearest))
-                    self.title.set_text(skin["label"][:30])
+                    self.title.set_text(self.t(skin["label"])[:30])

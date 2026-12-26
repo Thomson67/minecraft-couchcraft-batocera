@@ -1,4 +1,4 @@
-"""Activation par fiche avec imports personnels et ressources simulées hors réseau."""
+"""Vestiaire commun avec imports personnels et ressources simulées hors réseau."""
 import hashlib
 import struct
 import unittest
@@ -59,12 +59,12 @@ class Dressing(unittest.TestCase):
         for expected in packs:
             model = form.models["Joueur1"][form.values["choices"]["Joueur1"]]
             self.assertEqual(model["pack"], expected)
-            form.command("faithful")
+            form.command("pack")
         self.assertEqual(form.values["choices"]["Joueur1"], first)
         for name, pack, label in zip(form.names, packs[1:5], ("Spider-Man", "Goku Super Saiyan",
                                                               "Homer Simpson", "Stormtrooper")):
             for _ in range(packs.index(pack)):
-                form.command("faithful")
+                form.command("pack")
             model = form.models[name][form.values["choices"][name]]
             self.assertEqual(model["label"], label)
             form.command("down")
@@ -96,7 +96,7 @@ class Dressing(unittest.TestCase):
         form = self.open()
         self.assertEqual(form.names, ["Joueur1", "Player2", "Player3", "Player4"])
         self.assertEqual(len(form.models["Joueur1"]), 66)
-        form.command("faithful")
+        form.command("pack")
         self.assertEqual(form.models["Joueur1"][form.values["choices"]["Joueur1"]]["label"], "Spider-Man")
         form.values["choices"].update(Joueur1="ingenieur", Player2="mage", Player3="renard", Player4="panda")
         self.v.save("classic", form.values, fixtures.silent)
@@ -152,21 +152,65 @@ class Dressing(unittest.TestCase):
             self.v.save("classic", form.values, fixtures.silent)
         self.assertEqual(self.v.current("classic"), prior)
 
-    def test_profile_isolation_and_old_skins(self):
+    def test_shared_activation_and_guests_from_installed_modes(self):
         key = self.c.compose(["ferme", "terralith"], fixtures.silent)
-        self.c.toggle(key, "skins", fixtures.silent)
-        self.c.prepare(key, "Joueur1")
-        form = self.open(key)
-        form.values["choices"]["Joueur1"] = "panda"
-        self.v.save(key, form.values, fixtures.silent)
         game = self.c.prepare(key, "Joueur1")
-        self.assertEqual((game/"CustomSkinLoader/LocalSkin/skins/Joueur1.png").read_bytes(), self.f.mock_data["panda.png"])
-        self.assertFalse(self.c.extras("classic")["skins"])
-        self.assertTrue(self.c.extras(key)["skins"])
+        (game / "config/couchcraft-profiles.json").write_text('{"profiles":[{"name":"Thomson2"}]}')
+        form = self.open()
+        self.assertIn("Thomson2", form.names)
+        form.values["enabled"] = True
+        form.values["choices"].update(Joueur1="panda", Thomson2="mage")
+        self.v.save("classic", form.values, fixtures.silent)
+        self.assertEqual(self.open(key).values, form.values)
+        self.f.launch_env("classic")
+        self.c.prepare(key, "Joueur1")
+        for root in (game, self.f.classic):
+            skins = root / "CustomSkinLoader/LocalSkin/skins"
+            self.assertEqual(skins.resolve(), (self.v.common / ".actif/skins").resolve())
+            self.assertEqual((skins / "Joueur1.png").read_bytes(), self.f.mock_data["panda.png"])
+            self.assertEqual((skins / "Thomson2.png").read_bytes(), self.f.mock_data["mage.png"])
         form.values["enabled"] = False
         self.v.save(key, form.values, fixtures.silent)
+        self.assertFalse(self.c.extras(key)["skins"])
+        self.assertFalse(self.c.extras("classic")["skins"])
         self.c.prepare(key, "Joueur1")
         self.assertFalse((game / ".session/mods" / self.c.files["customskinloader"]["file"]).exists())
+        self.assertNotIn("fabric.modsFolder", self.f.launch_env("classic")["_JAVA_OPTIONS"])
+
+    def test_legacy_skin_links_and_missing_personal_file(self):
+        key = self.c.compose(["ferme", "terralith"], fixtures.silent)
+        personal = self.c.storage / "skins/Joueur1.png"
+        personal.parent.mkdir(exist_ok=True)
+        personal.write_bytes(skin("personnel"))
+        form = self.open()
+        form.values["enabled"] = True
+        self.v.save(key, form.values, fixtures.silent)
+        legacy = self.v.folder / key
+        self.v.common.rename(legacy)
+        game = self.c.prepare(key, "Joueur1")
+        skins = game / "CustomSkinLoader/LocalSkin/skins"
+        self.assertEqual(skins.resolve(), (legacy / ".actif/skins").resolve())
+        personal.unlink()
+        self.assertEqual(self.open().values, form.values)
+        form.values["enabled"] = False
+        self.v.save("classic", form.values, fixtures.silent)
+        form = self.open()
+        form.values["enabled"] = True
+        self.v.save("classic", form.values, fixtures.silent)
+        self.c.prepare(key, "Joueur1")
+        self.assertEqual(skins.resolve(), (self.v.common / ".actif/skins").resolve())
+        for path in (skins, legacy / ".actif/skins"):
+            self.assertEqual((path / "Joueur1.png").read_bytes(), skin("personnel"))
+
+    def test_legacy_classic_precedes_other_installed_profiles(self):
+        key = self.c.compose(["ferme"], fixtures.silent)
+        for slug, model in (("classic", "mage"), (key, "panda")):
+            form = self.open()
+            form.values["enabled"] = True
+            form.values["choices"]["Joueur1"] = model
+            self.v.save(slug, form.values, fixtures.silent)
+            self.v.common.rename(self.v.folder / slug)
+        self.assertEqual(self.open(key).values["choices"]["Joueur1"], "mage")
 
     def test_broken_download_keeps_previous_selection(self):
         form = self.open()

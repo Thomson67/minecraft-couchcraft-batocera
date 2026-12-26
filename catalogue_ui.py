@@ -8,6 +8,8 @@ import time
 import xml.etree.ElementTree as ET
 
 import accueil
+import langues
+import legendes
 import survie
 import vestiaire_ui
 from guide import Guide
@@ -16,28 +18,27 @@ from fiches import FILTRES, filter_cards
 STATES = {"classic": "Par défaut", "installed": "Installé", "waiting": "Fichier requis",
           "available": "À installer", "compose": "À composer", "blocked": "Indisponible"}
 PLAYABLE = {"classic", "installed"}
-EXTRAS = {"skins": "L1  Choisir mes skins", "faithful": "R1  Faithful 32x"}
 CONFIRM = {"update": "Mettre à jour ce profil ?",
            "uninstall": "Retirer le contenu de ce profil ? Les mondes seront conservés."}
 KEYS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right",
         "Return": "activate", "KP_Enter": "activate", "Escape": "back",
         "Page_Up": "page_up", "Page_Down": "page_down", "F5": "update", "Delete": "uninstall",
         "F3": "guide", "F4": "filter", "Tab": "filter",
-        "F1": "skins", "F2": "faithful", "F6": "graphics"}
+        "F1": "skins", "F2": "pack", "F6": "graphics"}
 # EmulationStation nomme le bouton du bas « b » et celui de droite « a ».
 PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "uninstall", "toggle": "filter",
-       "pageup": "skins", "pagedown": "faithful", "l3": "graphics", "r3": "graphics"}
+       "pageup": "skins", "pagedown": "pack", "l3": "graphics", "r3": "graphics"}
 
 
 GRAPHICS = {
     "engine": ("Moteur", "Couchcraft classique conserve le rendu habituel. Omega permet les shaders et Vulkan. "
                "Revenir au moteur classique désactive les shaders."),
     "shader": ("Shaders Complementary", "Reimagined garde le style de Minecraft. Unbound privilégie un rendu réaliste. "
-               "Le style choisi s’applique à toutes les vues et active Omega."),
+               "Le choix active Omega pour toutes les vues. Rule Zero garde les shaders désactivés."),
     "quality": ("Qualité des shaders", "Ce réglage s’applique si les shaders sont actifs. "
                 "À quatre, commence en qualité moyenne et baisse-la si le jeu ralentit."),
     "texture": ("Textures", "Choisis l’apparence des blocs indépendamment des shaders. "
-                "Quand il est proposé sur la fiche, le raccourci R1 modifie aussi ce choix."),
+                "Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs ressources."),
     "distance": ("Distance de rendu", "Plus la distance augmente, plus le jeu doit afficher de terrain par joueur. "
                  "Essaie 8 à 12 chunks pour gagner en fluidité."),
     "backend": ("API graphique", "Vulkan active Omega. En cas d’écran noir, reviens ici et essaie OpenGL. "
@@ -51,28 +52,16 @@ SETTINGS = {
 }
 
 
-def graphics_summary(manager, key):
-    values = manager.graphics(key)
-    if values == manager.default_graphics(key):
-        return ""
-    choices = {k: dict(v) for k, v in manager.graphics_choices(key).items()}
-    fields = ["engine"]
-    if values["shader"] != "off":
-        fields.extend(("shader", "quality"))
-    fields.extend(k for k in ("texture", "distance", "backend") if values[k] != "default")
-    text = " · ".join(choices[k][values[k]] for k in fields)
-    return text + (" · Expérimental" if values["engine"] == "omega" else "")
-
-
 class GraphicsEdit:
     """Les modifications restent locales à la fenêtre jusqu’à la validation."""
-    def __init__(self, manager, key):
+    def __init__(self, manager):
         self.saved_direct = self.direct = manager.direct_launch()
-        self.choices = {name: dict(options) for name, options in manager.graphics_choices(key).items()}
+        self.reset_requested = False
+        self.choices = {name: dict(options) for name, options in manager.graphics_choices("classic").items()}
         self.choices["direct"] = {False: "Non", True: "Oui"}
-        self.defaults = manager.default_graphics(key)
+        self.defaults = manager.default_graphics("classic")
         try:
-            self.saved = manager.graphics(key)
+            self.saved = manager.graphics("classic")
             if any(self.saved[name] not in self.choices[name] for name in GRAPHICS):
                 raise ValueError("Choix indisponible")
         except (OSError, ValueError, TypeError, KeyError):
@@ -84,16 +73,16 @@ class GraphicsEdit:
     def field(self):
         return tuple(SETTINGS)[self.index]
 
-    def apply(self, manager, key, progress):
+    def apply(self, manager, progress):
         # Le choix global ne doit pas télécharger les packs ni réparer le rendu à lui seul.
         if self.direct == self.saved_direct:
-            return manager.set_graphics(key, self.values, progress)
-        graphics_changed = self.values != (self.saved or self.defaults)
+            return manager.set_graphics("classic", self.values, progress)
+        graphics_changed = self.reset_requested or self.values != (self.saved or self.defaults)
         if graphics_changed:
-            manager.set_graphics(key, self.values, progress)
+            manager.set_graphics("classic", self.values, progress)
         manager.set_direct_launch(self.direct)
         message = "Lancement direct activé." if self.direct else "CLauncher s’ouvrira avant le jeu."
-        return message + (" Graphismes enregistrés." if graphics_changed else "")
+        return message + (" · Graphismes enregistrés." if graphics_changed else "")
 
     def change(self, field, delta):
         if field == "direct":
@@ -118,6 +107,7 @@ class GraphicsEdit:
         if key in ("exit", "activate"):
             return key
         if key == "update":
+            self.reset_requested = True
             self.values = self.defaults.copy()
         elif key in ("up", "down"):
             self.index = (self.index + (1 if key == "down" else -1)) % len(SETTINGS)
@@ -132,7 +122,6 @@ class Selection:
         self.confirm = None
         self.waiting = None
         self.busy = False
-        self.extras = {}
 
     def _filter(self, mode, selected):
         filtered = filter_cards(self.all_entries, mode)
@@ -178,8 +167,6 @@ class Selection:
             return
         if key in ("guide", "left"):
             return "guide"
-        if key == "graphics" and status in PLAYABLE:
-            return "graphics"
         if key == "back":
             return "exit"
         if key in ("play", "activate") and status in PLAYABLE:
@@ -192,9 +179,6 @@ class Selection:
         if key == "activate" and status == "available":
             self.busy = True
             return "install"
-        if status in PLAYABLE and key in EXTRAS and key in self.extras:
-            self.busy = True
-            return key
         if key in CONFIRM and status == "installed":
             self.confirm = key
         elif key in ("up", "down"):
@@ -245,7 +229,7 @@ def pad_actions(pad, now):
     return [PAD.get(action, action) for action in actions]
 
 
-def poll_pads(helper_path, window, command):
+def poll_pads(helper_path, window, command, controller=None):
     import evdev
 
     spec = importlib.util.spec_from_file_location("entrees_minecraft", helper_path)
@@ -266,6 +250,8 @@ def poll_pads(helper_path, window, command):
                 seen = paths
                 for path in devices.keys() - known:
                     configure_pad(devices[path], evdev.ecodes)
+                if controller and not known and devices:
+                    controller(next(iter(devices.values())).device)
             except (OSError, ValueError, ET.ParseError) as error:
                 print(f"Catalogue · détection manettes · {error}", file=sys.stderr)
         for path, pad in list(devices.items()):
@@ -275,7 +261,9 @@ def poll_pads(helper_path, window, command):
                 devices.pop(path).device.close()
                 seen.discard(path)
                 continue
-            if window.is_active():
+            if window.is_active() and actions:
+                if controller:
+                    controller(pad.device)
                 for action in actions:
                     command(action)
         return True
@@ -283,42 +271,69 @@ def poll_pads(helper_path, window, command):
     return tick, devices
 
 
-def stylesheet(unit):
+def stylesheet(unit, font):
+    face = '"Jersey 10", sans-serif' if font else 'sans-serif'
+    border, lift = max(1, unit//10), max(3, unit//4)
     return f"""
-    * {{ font-family: sans-serif; font-size: {unit}px; color: #ecf1ed; }}
-    window, viewport, scrolledwindow {{ background-color: #111d20; }}
-    .panel, .panel viewport, .panel scrolledwindow {{ background-color: #1c3033; }}
-    .panel {{ border-radius: 12px; padding: {unit}px; }}
-    .title {{ font-size: {unit*2}px; font-weight: bold; }}
-    .name {{ font-weight: bold; font-size: {int(unit*1.14)}px; }}
-    .muted {{ color: #b6c8c9; font-size: {int(unit*.92)}px; }}
-    .accent {{ color: #9de7ba; font-weight: bold; }}
-    .warning {{ color: #ffce90; font-weight: bold; }}
-    button {{
-      min-height: {unit}px; min-width: 0; border-radius: 7px; background-image: none;
-      background-color: #294549; border: 2px solid transparent; padding: {unit//2}px {unit}px;
-      box-shadow: none; text-shadow: none;
+    * {{ font-family: sans-serif; font-size: {unit}px; color: #f0f5fc; }}
+    window {{ background-color: #101a2b; }}
+    viewport, scrolledwindow {{ background-color: transparent; }}
+    .shade {{ background-color: rgba(3,13,27,.44); }}
+    .panel {{
+      background-color: rgba(13,28,47,.90); border-radius: 3px; padding: {unit}px;
+      border: {border}px solid #091525; box-shadow: inset 0 {border*2}px rgba(192,220,250,.22);
     }}
-    button.row {{ background-color: #1c3033; }}
-    button:hover {{ border-color: #76c1ab; }}
-    button.row:hover {{ background-color: #254043; border-color: transparent; }}
-    button.selected, button.row.selected:hover {{ background-color: #204e46; border-color: #9de7ba; }}
+    .heading, .title {{
+      font-family: {face}; font-size: {int(unit*(2.55 if font else 1.65))}px;
+      font-weight: {"normal" if font else "bold"}; color: #fff; text-shadow: 0 {border*2}px #08131d;
+    }}
+    .heading {{ font-size: {int(unit*(3.25 if font else 1.9))}px; }}
+    .name {{ font-weight: bold; font-size: {int(unit*1.12)}px; }}
+    .muted {{ color: #c1d3e6; font-size: {int(unit*.9)}px; }}
+    .accent {{ color: #b6ec91; font-weight: bold; }}
+    .warning {{ color: #ffd796; font-weight: bold; }}
+    .legend {{ font-size: {int(unit*.94)}px; color: #f7fbff; font-weight: bold; text-shadow: 0 1px #0a1626; }}
+    .keycap {{ color: #122335; background-color: #f3f8ff; font-size: {int(unit*.78)}px;
+               border-radius: 5px; font-weight: bold; padding: 1px {unit//3}px;
+               box-shadow: 0 2px #8397ad; text-shadow: none; }}
+    button {{
+      min-height: {unit}px; min-width: 0; border-radius: {border*2}px; background-image: none;
+      background-color: rgba(26,44,66,.96); border: {border}px solid #061323;
+      padding: {unit//2}px {unit*3//4}px; text-shadow: 0 1px #0a1522;
+      box-shadow: inset 0 {border*2}px rgba(190,218,248,.26), inset 0 -{lift}px rgba(3,12,22,.55);
+    }}
+    button.row {{ background-color: rgba(20,37,57,.92); padding: {unit//2}px {unit}px; }}
+    button:hover {{ border-color: #dceeff; background-color: #31516b; }}
+    button.selected, button.primary, .setting.selected {{
+      background-color: #3a7d2c; border-color: #d7fdbd;
+      box-shadow: inset 0 {border*2}px #75b853, inset 0 -{lift}px #204d20;
+    }}
+    button.selected label, .setting.selected label {{ color: white; }}
+    button.primary:hover {{ background-color: #49943b; }}
     button.filter {{ padding: {unit//3}px {unit*2//3}px; }}
-    button.filter.selected {{ background-color: #9de7ba; }}
-    button.filter.selected label {{ color: #11332a; font-weight: bold; }}
-    button.primary {{ font-weight: bold; background-color: #9de7ba; }}
-    button.primary label {{ color: #11332a; }}
-    button.primary:hover {{ background-color: #bcffcd; }}
-    .setting {{ border-radius: 9px; border: 2px solid transparent; padding: {unit//3}px; }}
-    .setting.selected {{ background-color: #204e46; border-color: #9de7ba; }}
-    button.option {{ background-color: transparent; padding: {unit//3}px; }}
-    button.option:hover {{ background-color: #294549; border-color: transparent; }}
+    button.filter label {{ font-size: {int(unit*.93)}px; }}
+    button.filter.selected {{ font-weight: bold; }}
+    .setting {{ border-radius: 3px; border: 2px solid transparent; padding: {unit//3}px; }}
+    button.option {{ background-color: transparent; border-color: transparent; padding: {unit//3}px; box-shadow: none; }}
+    button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
     button:disabled {{ opacity: 0.6; }}
     """.encode()
 
 
+_RELOAD = object()
+
+
 def run(manager, helper_path, prepare=None):
+    nav = accueil.Navigation(langues.preference(manager))
+    while True:
+        result = _window(manager, helper_path, prepare, nav)
+        if result is not _RELOAD:
+            return result
+
+
+def _window(manager, helper_path, prepare, nav):
+    t = langues.Text(nav.language)
     os.environ.setdefault("NO_AT_BRIDGE", "1")
     try:
         import gi
@@ -332,8 +347,7 @@ def run(manager, helper_path, prepare=None):
     except (ImportError, ValueError) as error:
         raise RuntimeError(f"GTK 3 indisponible pour le catalogue · {error}") from error
 
-    menu = Selection(manager.entries())
-    nav = accueil.Navigation()
+    menu = Selection(manager.entries(), nav.active)
     guide = None
     edit = None
     composing = None
@@ -351,7 +365,7 @@ def run(manager, helper_path, prepare=None):
     window.set_default_size(screen.width, screen.height)
     unit = max(12, min(36, screen.width // 74, screen.height // 42))
     css = Gtk.CssProvider()
-    css.load_from_data(stylesheet(unit) + accueil.stylesheet(unit, font).encode())
+    css.load_from_data(stylesheet(unit, font) + accueil.stylesheet(unit, font).encode())
     Gtk.StyleContext.add_provider_for_screen(window.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     def box(vertical=False, spacing=unit):
@@ -359,7 +373,7 @@ def run(manager, helper_path, prepare=None):
                        spacing=spacing)
 
     def label(text="", style="", wrap=False):
-        widget = Gtk.Label(label=text, xalign=0)
+        widget = Gtk.Label(label=t(text), xalign=0)
         if style:
             widget.get_style_context().add_class(style)
         if wrap:
@@ -370,7 +384,7 @@ def run(manager, helper_path, prepare=None):
         return widget
 
     def button(text, key, style=""):
-        widget = Gtk.Button(label=text)
+        widget = Gtk.Button(label=t(text))
         widget.set_can_focus(False)
         if style:
             widget.get_style_context().add_class(style)
@@ -387,28 +401,36 @@ def run(manager, helper_path, prepare=None):
     pages = Gtk.Stack()
     pages.set_homogeneous(False)
     window.add(pages)
-    home = accueil.Panel(Gtk, GdkPixbuf, GLib, Pango, manager.base, unit, screen, lambda key: dispatch(key))
+    pads = legendes.Legends(Gtk, GdkPixbuf, GLib, unit, lambda key: dispatch(key))
+    home = accueil.Panel(Gtk, GdkPixbuf, GLib, Pango, manager.base, unit, screen, lambda key: dispatch(key), pads, t)
     pages.add_named(home.widget, "home")
-    root = box(True)
+    landscape = box(True, 0)
+    landscape.get_style_context().add_class("landscape")
+    pages.add_named(landscape, "details")
+    shade = box(True, 0)
+    shade.get_style_context().add_class("shade")
+    landscape.pack_start(shade, True, True, 0)
+    root = box(True, unit*3//4)
     root.set_border_width(unit * 2)
-    pages.add_named(root, "details")
+    shade.pack_start(root, True, True, 0)
     header = box()
     root.pack_start(header, False, False, 0)
-    masthead = label("Minecraft", "title")
+    masthead = label("", "heading")
     header.pack_start(masthead, False, False, 0)
-    header.pack_start(label("Fabric   ·   Couchcraft", "accent"), False, False, 0)
     counter = label("", "muted")
-    help_button = button("←  Guide    F3", "guide")
+    header.pack_start(counter, False, False, 0)
+    help_button = pads.button("LEFT", t("Guide"), "guide", shortcut="F3")
     header.pack_end(help_button, False, False, 0)
-    graphics_button = button("L3 / R3  Réglages    F6", "graphics")
-    header.pack_end(graphics_button, False, False, 0)
-    header.pack_end(counter, False, False, 0)
     filters = box(spacing=unit // 2)
     root.pack_start(filters, False, False, 0)
     tabs = {mode: button(text, "filter:" + mode, "filter") for mode, text in FILTRES.items()}
     for tab in tabs.values():
         filters.pack_start(tab, False, False, 0)
-    filters.pack_end(label("Filtrer    HK + Select / R1    ·    F4", "muted"), False, False, 0)
+    filter_hint = box(spacing=unit//3)
+    for element in (pads.icon("HK"), label("+"), pads.icon("SELECT"), label("/"), pads.icon("R1"), label("F4", "keycap")):
+        element.set_valign(Gtk.Align.CENTER)
+        filter_hint.pack_start(element, False, False, 0)
+    filters.pack_end(filter_hint, False, False, 0)
     body = box()
     root.pack_start(body, True, True, 0)
     items = box(True, unit // 3)
@@ -437,16 +459,11 @@ def run(manager, helper_path, prepare=None):
         details.pack_start(field, False, False, 0)
     article = box(True, unit)
     details.pack_start(article, False, False, 0)
-    options = box(spacing=unit // 2)
-    panel.pack_start(options, False, False, 0)
-    toggles = {key: button("", key) for key in EXTRAS}
-    for toggle in toggles.values():
-        options.pack_start(toggle, False, False, 0)
     buttons = box(spacing=unit // 2)
     panel.pack_start(buttons, False, False, 0)
-    primary = button("", "activate", "primary")
-    update = button("X  Mettre à jour", "update")
-    remove = button("Y  Retirer", "uninstall")
+    primary = pads.button("A", "", "activate", "primary", "Enter")
+    update = pads.button("X", t("Mettre à jour"), "update", shortcut="F5")
+    remove = pads.button("Y", t("Retirer"), "uninstall", shortcut="Del")
     for action in (primary, update, remove):
         buttons.pack_start(action, False, False, 0)
 
@@ -472,7 +489,8 @@ def run(manager, helper_path, prepare=None):
             row.pack_start(control, False, False, 0)
         fields[field] = (row, value, arrow_left, arrow_right)
         controls.pack_start(row, True, True, 0)
-    summary = box(True)
+    summary = box(True, unit // 3)
+    summary.set_size_request(int(screen.width * .36), -1)
     summary.get_style_context().add_class("panel")
     editor.pack_start(summary, True, True, 0)
     profile_name = label(style="name", wrap=True)
@@ -482,14 +500,14 @@ def run(manager, helper_path, prepare=None):
                        "Le rendu à quatre reste à tester.", "warning", True)
     for widget in (profile_name, Gtk.Separator(), field_title, field_help, experiment):
         summary.pack_start(widget, False, False, 0)
-    summary.pack_end(button("A   Appliquer", "activate", "primary"), False, False, 0)
-    summary.pack_end(button("X   Réinitialiser le rendu    F5", "update"), False, False, 0)
+    summary.pack_end(pads.button("A", t("Appliquer"), "activate", "primary", "Enter"), False, False, 0)
+    summary.pack_end(pads.button("X", t("Réinitialiser le rendu"), "update", shortcut="F5"), False, False, 0)
     # Ne pas additionner les hauteurs des deux pages au premier affichage.
     editor.show_all()
     editor.hide()
     editor.set_no_show_all(True)
 
-    wardrobe = vestiaire_ui.Panel(Gtk, root, unit, button, label, box, lambda key: dispatch(key))
+    wardrobe = vestiaire_ui.Panel(Gtk, root, unit, button, label, box, lambda key: dispatch(key), pads, t)
     survival = box()
     root.pack_start(survival, True, True, 0)
     checklist, overview = box(True), box(True)
@@ -510,7 +528,7 @@ def run(manager, helper_path, prepare=None):
     for part in (recipe, Gtk.Separator(), name, tip,
                  label("Chaque sélection a ses propres mondes. Coche les mêmes activités pour retrouver une partie.", "muted", True)):
         overview.pack_start(part, False, False, 0)
-    confirm_survival = button("Start   Préparer ma survie", "play", "primary")
+    confirm_survival = pads.button("START", t("Préparer ma survie"), "play", "primary")
     overview.pack_end(confirm_survival, False, False, 0)
     survival.show_all()
     survival.hide()
@@ -524,19 +542,30 @@ def run(manager, helper_path, prepare=None):
     message.set_lines(3)
     message.set_ellipsize(Pango.EllipsizeMode.END)
     footer.pack_start(message, True, True, 0)
-    back = button("B  Quitter", "back")
+    hints = box(spacing=unit*3//2)
+    footer.pack_start(hints, True, True, 0)
+    back = pads.button("B", t("Retour"), "back", "leave", "Esc")
     footer.pack_end(back, False, False, 0)
     page_hint = label(style="accent")
     footer.pack_end(page_hint, False, False, 0)
     rows = []
-    help_text = "↑ ↓ Parcourir     ← Guide     → Lire     Entrée Valider"
-
     def feedback(text):
+        text = t(text)
         if pages.get_visible_child_name() == "home":
             home.feedback(text)
             return
+        hints.hide()
+        message.show()
         message.set_text(text)
         message.set_tooltip_text(text)
+
+    def legends(*items):
+        message.hide()
+        for child in hints.get_children():
+            child.destroy()
+        for code, text in items:
+            hints.pack_start(pads.hint(code, t(text)), False, False, 0)
+        hints.show_all()
 
     def rebuild():
         for row in rows:
@@ -552,11 +581,13 @@ def run(manager, helper_path, prepare=None):
             name.set_max_width_chars(31)
             name.set_ellipsize(Pango.EllipsizeMode.END)
             content.pack_start(name, False, False, 0)
-            subtitle = entry["category"] if guide else f'{entry["category"]}   ·   {STATES[entry["status"]]}'
+            subtitle = t(entry["category"])
+            if not guide:
+                subtitle += "   ·   " + t(STATES[entry["status"]])
             if not guide and entry.get("fiche"):
                 f = entry["fiche"]
                 count = str(f.minimum) if f.minimum == f.maximum else f"{f.minimum}–{f.maximum}"
-                subtitle = f"{count} j.   ·   " + subtitle
+                subtitle = count + " " + t("j.") + "   ·   " + subtitle
             status = label(subtitle, "muted")
             status.set_ellipsize(Pango.EllipsizeMode.END)
             content.pack_start(status, False, False, 0)
@@ -572,8 +603,8 @@ def run(manager, helper_path, prepare=None):
     def page_progress(adj):
         limit = adj.get_upper() - adj.get_page_size()
         page_hint.set_visible(edit is None and not dressing and not composing and limit > 1)
-        page_hint.set_text("Suite  →" if adj.get_value() < limit - 1 else
-                           "←  Début" if guide is not None else "Début  →")
+        page_hint.set_text(t("Suite  →") if adj.get_value() < limit - 1 else
+                           t("←  Début") if guide is not None else t("Début  →"))
 
     def after_layout(*_):
         # Les nouvelles lignes n'ont pas encore de coordonnées au changement de vue.
@@ -585,8 +616,8 @@ def run(manager, helper_path, prepare=None):
     reading.get_vadjustment().connect("value-changed", page_progress)
 
     def show_article(item):
-        category.set_text(item["category"].upper())
-        for field in (description, facts, verification, hint, reason, source, options, buttons, spinner, filters):
+        category.set_text(t(item["category"]).upper())
+        for field in (description, facts, verification, hint, reason, source, buttons, spinner, filters):
             field.hide()
         for child in article.get_children():
             child.destroy()
@@ -599,46 +630,46 @@ def run(manager, helper_path, prepare=None):
             section.pack_start(paragraph, False, False, 0)
             article.pack_start(section, False, False, 0)
         article.show_all()
-        back.set_label("B  Retour")
-        feedback("↑ ↓ Rubrique     ← → Lire     B / Échap Retour")
+        pads.change(back, t("Retour"))
+        legends(("UD", "Rubrique"), ("LR", "Lire"), ("A", "Page suivante"))
 
     def begin_form(caption):
         menu.busy = False
         pages.set_visible_child_name("details")
-        for widget in (body, filters, spinner, page_hint, help_button, graphics_button):
+        for widget in (body, filters, spinner, page_hint, help_button):
             widget.hide()
         spinner.stop()
-        masthead.set_text(caption)
+        masthead.set_text(t(caption))
         back.set_sensitive(True)
-        back.set_label("B  Annuler")
+        pads.change(back, t("Annuler"))
 
     def show_wardrobe(data):
         nonlocal dressing
         dressing = True
         begin_form("Choisir mes skins")
-        counter.set_text(str(len(data["skins"])) + " modèles")
+        counter.set_text(str(len(data["skins"])) + " " + t("modèles"))
         wardrobe.show(data)
-        feedback("↑ ↓ Pseudo     ← → Tenue     R1 / F2 Pack suivant     A / Entrée Valider     B / Échap Annuler")
+        legends(("UD", "Pseudo"), ("LR", "Tenue"), ("R1", "Pack suivant"), ("A", "Valider"))
 
     def refresh_survival():
         selected = composing.selected
-        counter.set_text(f"{len(selected)} / {len(activities)} activités")
+        counter.set_text(f"{len(selected)} / {len(activities)} " + t("activités"))
         for i, (slug, choice) in enumerate(survie.MODS.items()):
             row = activities[i]
-            row.set_label(("✓   " if slug in selected else "○   ") + choice[1])
+            row.set_label(("✓   " if slug in selected else "○   ") + t(choice[1]))
             style = row.get_style_context()
             (style.add_class if composing.index == i else style.remove_class)("selected")
         ready = bool(selected)
         existing = ready and any(entry["id"] == survie.key_for(selected) and entry["status"] == "installed"
                                  for entry in menu.all_entries)
         confirm_survival.set_sensitive(ready)
-        confirm_survival.set_label(("A" if not composing.field else "Start") +
-                                   ("   Retrouver ma survie" if existing else "   Préparer ma survie"))
-        recipe.set_text(survie.title(selected) or "Choisis au moins une activité.")
-        name.set_text(survie.MODS[composing.field][2] if composing.field else "Prêt à jouer ?")
-        tip.set_text(survie.MODS[composing.field][3] if composing.field else
-                     "Valide avec A pour ouvrir la fiche. Tu pourras choisir tes skins et lancer le jeu.")
-        feedback("↑ ↓ Choisir     A / Entrée Cocher     Start Préparer     B / Échap Annuler")
+        pads.change(confirm_survival, t("Retrouver ma survie" if existing else "Préparer ma survie"),
+                    "A" if not composing.field else "START")
+        recipe.set_text(t(survie.title(selected) or "Choisis au moins une activité."))
+        name.set_text(t(survie.MODS[composing.field][2] if composing.field else "Prêt à jouer ?"))
+        tip.set_text(t(survie.MODS[composing.field][3] if composing.field else
+                       "Valide avec A pour ouvrir la fiche. Start permet ensuite de jouer."))
+        legends(("UD", "Choisir"), ("A", "Cocher"), ("START", "Préparer"))
 
     def show_graphics(form):
         nonlocal edit
@@ -648,26 +679,25 @@ def run(manager, helper_path, prepare=None):
         refresh_graphics()
 
     def refresh_graphics():
-        profile_name.set_text("Tous les profils" if edit.field == "direct" else menu.item["title"])
+        profile_name.set_text(t("Tous les modes"))
         for name, (row, value, previous, following) in fields.items():
             options_list = edit.choices[name]
             style = row.get_style_context()
             (style.add_class if name == edit.field else style.remove_class)("selected")
-            value.set_label(options_list[edit.direct if name == "direct" else edit.values[name]])
+            value.set_label(t(options_list[edit.direct if name == "direct" else edit.values[name]]))
             # Un clic sur la valeur fixe affiche tout de même la raison du verrouillage.
             for control in (previous, following):
                 control.set_sensitive(len(options_list) > 1)
         name, tip = SETTINGS[edit.field]
-        if len(edit.choices[edit.field]) == 1:
-            tip = ("Ce profil impose ses propres textures." if edit.field == "texture" else
-                   "Ce réglage est imposé pour conserver la compatibilité avec cette aventure.")
-        field_title.set_text(name)
-        field_help.set_text(tip)
+        field_title.set_text(t(name))
+        field_help.set_text(t(tip))
         experiment.set_visible(edit.field != "direct" and edit.values["engine"] == "omega")
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
-        counter.set_text("Non appliqué" if changed else "Réglages actuels")
-        feedback("Graphismes illisibles. Vérifie les valeurs proposées puis applique-les." if edit.saved is None else
-                 "↑ ↓ Choisir     ← → Modifier     A / Entrée Appliquer     X / F5 Rendu par défaut     B / Échap Annuler")
+        counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
+        if edit.saved is None:
+            feedback("Graphismes illisibles. Vérifie les valeurs proposées puis applique-les.")
+        else:
+            legends(("UD", "Choisir"), ("LR", "Modifier"), ("A", "Appliquer"), ("X", "Rendu par défaut"))
 
     def refresh(notice=""):
         current = guide or menu
@@ -677,21 +707,18 @@ def run(manager, helper_path, prepare=None):
         survival.hide()
         if not guide and nav.page != "modes":
             pages.set_visible_child_name("home")
-            home.refresh(nav, menu.item, menu.busy, notice)
+            home.refresh(nav, menu.item, menu.busy, t(notice))
             return
         pages.set_visible_child_name("details")
         body.show()
-        masthead.set_text("Aide" if guide else "Mode de jeu")
-        graphics_button.set_visible(guide is None and item.get("status") in PLAYABLE)
-        graphics_button.set_sensitive(not menu.busy and not menu.confirm)
-        help_button.show()
+        masthead.set_text(t("Aide" if guide else "Mode de jeu").upper())
+        help_button.set_visible(guide is None)
         for index, row in enumerate(rows):
             style = row.get_style_context()
             (style.add_class if index == current.index else style.remove_class)("selected")
         counter.set_text(f"{current.index + 1} / {len(rows)}")
-        help_button.set_label("Retour    F3" if guide else "←  Guide    F3")
         help_button.set_sensitive(not menu.busy and not menu.confirm and menu.waiting is None)
-        title.set_text(item["title"])
+        title.set_text(t(item["title"]))
         reading.get_vadjustment().set_value(0)
         page_progress(reading.get_vadjustment())
         GLib.idle_add(reveal)
@@ -711,54 +738,39 @@ def run(manager, helper_path, prepare=None):
         verification.set_visible(card is not None)
         prefix = ""
         if card:
-            verification.set_text(card.validation)
-            prefix = card.joueurs + "   ·   "
+            verification.set_text(t(card.validation))
+            prefix = t(card.joueurs) + "   ·   "
             for (caption, value), (name, text) in zip(cells, card.lignes()[1:]):
-                caption.set_text(name)
-                value.set_text(text)
-        category.set_text(prefix + f'{item["category"].upper()}     ·     {STATES[status]}')
+                caption.set_text(t(name))
+                value.set_text(t(text))
+        category.set_text(prefix + t(item["category"]).upper() + "     ·     " + t(STATES[status]))
         for field, key in ((description, "description"), (hint, "hint"),
                            (reason, "reason"), (source, "url")):
-            field.set_text(item.get(key) or "")
+            field.set_text(t(item.get(key) or ""))
             field.set_visible(bool(field.get_text()))
-        if not menu.busy:
-            try:
-                menu.extras = manager.extras(item["id"]) if status in PLAYABLE else {}
-                if status in PLAYABLE:
-                    summary_text = graphics_summary(manager, item["id"])
-                    if summary_text:
-                        verification.set_text(summary_text if status == "classic" else
-                                              summary_text + "\n" + card.validation)
-            except (OSError, ValueError, KeyError) as error:
-                menu.extras = {}
-                notice = notice or f"Options indisponibles · {error}"
-        options.set_visible(bool(menu.extras) and not menu.confirm)
-        options.set_sensitive(not menu.busy)
-        for key, toggle in toggles.items():
-            toggle.set_visible(key in menu.extras)
-            enabled = menu.extras.get(key, False)
-            state = ("Activés" if enabled else "Désactivés") if key == "skins" else ("Oui" if enabled else "Non")
-            toggle.set_label(EXTRAS[key] + "   ·   " + state)
-            style = toggle.get_style_context()
-            (style.add_class if enabled else style.remove_class)("selected")
         waiting = menu.waiting is not None
         primary.set_visible(status != "blocked" and not waiting and not (menu.busy and status == "waiting"))
-        primary.set_label("A  Confirmer" if menu.confirm else
-                          "A  Choisir mes mods" if status == "compose" else
-                          "A  Attendre le fichier" if status == "waiting" else
-                          "A  Sélectionner" if status in PLAYABLE else "A  Installer")
+        pads.change(primary, t("Confirmer" if menu.confirm else
+                               "Choisir mes mods" if status == "compose" else
+                               "Attendre le fichier" if status == "waiting" else
+                               "Sélectionner" if status in PLAYABLE else "Installer"))
         for action in (update, remove):
             action.set_visible(status == "installed" and not menu.confirm)
         listing.set_sensitive(not menu.confirm and not menu.busy and not waiting)
-        back.set_label("B  Annuler" if menu.confirm or waiting else "B  Retour")
+        pads.change(back, t("Annuler" if menu.confirm or waiting else "Retour"))
         buttons.set_sensitive(not menu.busy)
         back.set_sensitive(not menu.busy)
         spinner.set_visible(menu.busy or waiting)
         (spinner.start if menu.busy or waiting else spinner.stop)()
-        shortcuts = "     Start Jouer     L1 / F1 Skins" if status in PLAYABLE else ""
         if waiting:
             notice = "En attente du fichier. L’installation démarrera dès sa détection."
-        feedback(CONFIRM.get(menu.confirm) or notice or help_text + shortcuts)
+        if menu.confirm or notice:
+            feedback(CONFIRM.get(menu.confirm) or notice)
+        else:
+            controls = [("UD", "Parcourir"), ("RIGHT", "Lire")]
+            if status in PLAYABLE:
+                controls.append(("START", "Jouer"))
+            legends(*controls)
 
     def select(index):
         if not menu.busy and not menu.confirm and menu.waiting is None:
@@ -786,24 +798,22 @@ def run(manager, helper_path, prepare=None):
             GLib.idle_add(feedback, str(text))
         try:
             if action == "skins":
-                GLib.idle_add(show_wardrobe, manager.wardrobe.open(selected, progress))
+                GLib.idle_add(show_wardrobe, manager.wardrobe.open("classic", progress))
                 return
             if action == "graphics":
-                GLib.idle_add(show_graphics, GraphicsEdit(manager, selected))
+                GLib.idle_add(show_graphics, GraphicsEdit(manager))
                 return
             if action == "play":
                 prepare(selected)
                 GLib.idle_add(close_menu, selected)
                 return
             if action == "save_skins":
-                text = manager.wardrobe.save(selected, values, progress)
+                text = manager.wardrobe.save("classic", values, progress)
             elif action == "prepare_survival":
                 selected = manager.compose(values, progress)
                 text = "Ta survie est prête. A pour la sélectionner ou Start pour jouer."
             elif action == "set_graphics":
-                text = values.apply(manager, selected, progress)
-            elif action in EXTRAS:
-                text = manager.toggle(selected, action, progress)
+                text = values.apply(manager, progress)
             else:
                 text = getattr(manager, action)(selected, progress)
         except Exception as error:
@@ -901,6 +911,18 @@ def run(manager, helper_path, prepare=None):
             return
         if nav.page != "modes":
             action = nav.command(key)
+            if action == "save_language":
+                code = nav.rows[nav.index][0]
+                try:
+                    langues.Text(code)
+                    langues.save(manager, code)
+                except (ValueError, OSError) as error:
+                    feedback(str(error))
+                    return
+                nav.language = code
+                nav.command("back")
+                close_menu(_RELOAD)
+                return
             if action == "refresh":
                 refresh()
                 return
@@ -970,7 +992,7 @@ def run(manager, helper_path, prepare=None):
     devices = {}
     timer = None
     try:
-        tick, devices = poll_pads(helper_path, window, dispatch)
+        tick, devices = poll_pads(helper_path, window, dispatch, pads.controller)
         timer = GLib.timeout_add(20, tick)
     except (ImportError, OSError) as error:
         feedback(f"Manette indisponible · {error} · Utilise la souris ou le clavier.")
@@ -982,5 +1004,6 @@ def run(manager, helper_path, prepare=None):
             GLib.source_remove(timer)
         for pad in devices.values():
             pad.device.close()
+        Gtk.StyleContext.remove_provider_for_screen(window.get_screen(), css)
         window.destroy()
     return result

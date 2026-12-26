@@ -1,6 +1,6 @@
 """Guide hors ligne. Les versions et contraintes de chaque fiche suivent le catalogue."""
 import survie
-from catalogue import CARDS, MC, option_keys
+from catalogue import CARDS, MC
 from guide_contenus import DETAILS
 
 
@@ -8,7 +8,6 @@ INSTALL = ("curl -fsSL https://raw.githubusercontent.com/Thomson67/"
            "minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash")
 SYSTEM = "/userdata/system/minecraft-couchcraft"
 FILES = "/userdata/saves/minecraft"
-OPTIONS = {"skins": "L1 / F1 pour les skins locaux", "faithful": "R1 / F2 pour Faithful 32x"}
 
 
 def page(key, title, group, *sections):
@@ -35,11 +34,21 @@ def basics(base):
              ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A "
               "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A ou Entrée sélectionne le mode "
               "et te ramène sur JOUER. Start / Options lance la fiche directement. B ou Échap garde le mode précédent."),
-             ("PARAMÈTRES", "Commence par choisir ton mode de jeu. Ouvre ensuite Lancement et graphismes pour régler "
-              "le démarrage ou l’image. Dans Skins, choisis une tenue pour chaque joueur."),
-             ("AIDE", "Haut et Bas changent de rubrique. Gauche et Droite font défiler le texte. "
+             ("PARAMÈTRES", "Choisis la langue du menu et du jeu. Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
+              "Dans Skins, choisis une tenue par pseudo. Le vestiaire est commun à toutes tes parties sur ce PC."),
+             ("AIDE", "Les icônes de manette indiquent les commandes disponibles comme dans Mode de jeu. "
+              "Haut et Bas changent de rubrique. Gauche et Droite font défiler le texte. "
               "Dans Mode de jeu, Gauche ou F3 ouvre le guide de la fiche affichée."),
              ("Retour et sortie", "B / rond ou Échap remonte d’un écran. À l’accueil, cette commande quitte le lanceur.")),
+        page("language", "Changer de langue", "Premiers pas",
+             ("Choisir la langue", "À l’accueil, ouvre Paramètres → Langue avec A / croix ou Entrée. "
+              "Avec Haut et Bas, choisis le français (par défaut), l’anglais, l’allemand, l’espagnol ou l’italien. "
+              "Valide à nouveau pour enregistrer. B / rond ou Échap annule."),
+             ("Quand le changement s’applique", "Le menu et l’aide changent de langue immédiatement. "
+              "Minecraft reprend ton choix dans tous les modes au prochain lancement."),
+             ("Langue des aventures", "Les dialogues et les objectifs des cartes restent dans leur langue d’origine. "
+              "Consulte la ligne Langues de la fiche avant de commencer. L’écran de version de CLauncher 1.0.3 "
+              "reste en anglais car il propose uniquement l’anglais et le russe.")),
         page("launch", "Lancement direct et sortie", "Premiers pas",
              ("Passer l’écran de version", "À l’accueil, ouvre Paramètres → Lancement et graphismes ou utilise L3, R3 ou F6. "
               "Sur la première ligne, choisis Lancement direct → Oui avec Droite. Valide avec A / croix ou Entrée. "
@@ -48,7 +57,7 @@ def basics(base):
               "et appuie sur Start / Options ou Play. Le prochain lancement réutilisera ce profil. "
               "Si des fichiers manquent ou si le démarrage échoue, CLauncher te permet de réessayer."),
              ("Changer ton pseudo ou la mémoire", "Règle Lancement direct sur Non et valide avec A. Ce choix vaut pour "
-              "toutes les fiches. Chaque fiche garde ses mondes et ses graphismes. X / F5 réinitialise uniquement le rendu."),
+              "tous les modes. Chaque mode garde ses mondes. Dans Lancement et graphismes, X / F5 réinitialise uniquement le rendu."),
              ("Revenir dans Ports", "Sauvegarde et quitte le monde pour revenir au menu de Minecraft. Choisis ensuite "
               "Quitter le jeu. CLauncher se ferme automatiquement après la sortie normale du jeu. "
               "Hotkey + Start / Options reste disponible pour fermer la session.")),
@@ -79,8 +88,8 @@ def basics(base):
               "sont indicatifs. Lis les avertissements concernant les flashs, les combats et la langue avant de choisir.")),
         page("controls", "Manette et clavier", "Commandes",
              ("Dans le lanceur", "Haut et Bas déplacent la sélection. A / croix ou Entrée valide. B / rond ou Échap revient "
-              "en arrière. Depuis l’accueil ou une fiche prête, L1 / LB ou F1 ouvre les skins, L3 / R3 ou F6 ouvre les "
-              "réglages et F3 ouvre le guide. Sur une fiche, Droite fait défiler le texte et Gauche ouvre son guide."),
+              "en arrière. Depuis l’accueil ou Paramètres, L1 / LB ou F1 ouvre les skins, L3 / R3 ou F6 ouvre "
+              "Lancement et graphismes. Dans Mode de jeu, Droite fait défiler le texte et Gauche ou F3 ouvre le guide de la fiche."),
              ("Dans CLauncher", "Déplace le pointeur avec le stick gauche ou la croix directionnelle. "
               "A sur Xbox ou croix sur PlayStation clique. Start / Options ou F8 déclenche Play."),
              ("Écrire avec J1", "Clique dans le champ de texte. Hotkey + Select ouvre le clavier virtuel. "
@@ -138,15 +147,17 @@ def basics(base):
               "puis installe ou actualise le profil. Le lanceur vérifie la taille et l’empreinte SHA-512 de l’original. "
               "Un autre fichier portant le même nom peut bloquer cette opération.")),
         page("look", "Skins et textures", "Contenus",
-             ("1   Ouvre le vestiaire", "Choisis ton mode de jeu puis ouvre Paramètres → Skins. Tu peux aussi appuyer sur "
-              "L1 / LB ou F1 à l’accueil ou sur une fiche prête. Sur la première ligne, appuie sur Droite pour activer les skins."),
+             ("1   Ouvre le vestiaire", "Ouvre Paramètres → Skins. Tu peux aussi appuyer sur L1 / LB ou F1 à l’accueil "
+              "ou dans Paramètres. Sur la première ligne, appuie sur Droite pour activer les skins."),
              ("2   Choisis une tenue", "Descends sur le pseudo du joueur. Gauche et droite font défiler les tenues "
-              "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A. B ou Échap annule. Tu peux aussi "
-              "désactiver les skins sur la première ligne. À l’accueil, valide JOUER puis appuie sur Start si CLauncher s’ouvre."),
+              "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A. B ou Échap annule. "
+              "Chaque pseudo garde sa tenue dans tous les modes. Pour désactiver les skins, reviens à la première ligne."),
              ("3   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
+             ("Après la mise à jour", "Le vestiaire de Minecraft classique est prioritaire. Vérifie les tenues de chaque pseudo "
+              "dans Paramètres → Skins et valide une seule fois pour tous les modes."),
              ("48 skins inclus", "Sur ton pseudo, appuie sur R1 ou F2 pour changer de collection. Après Jeux vidéo "
               "viennent Comics, Mangas et jeux, Dessins animés, Aventure, Animaux et fêtes, puis Styles. "
               "Depuis Mario, un appui te donne Spider-Man et deux appuis te donnent Goku. "
@@ -157,28 +168,33 @@ def basics(base):
              ("Tes propres skins", f"Copie tes PNG Java 64 × 64 ou 64 × 32 ou tes autres ZIP dans {FILES}/skins/mes-skins/. "
               "Rouvre le vestiaire et cherche la collection Mes skins. Tu peux garder les noms des fichiers. "
               "Les anciens PNG portant le pseudo exact dans skins/ restent disponibles. En LAN, choisis tes skins sur chaque PC."),
-             ("Textures du monde", "Pour Minecraft classique, ouvre Paramètres → Lancement et graphismes → Textures. "
+             ("Textures du monde", "Ouvre Paramètres → Lancement et graphismes → Textures. "
               "Choisis Vanilla, Faithful 32x pour plus de détails ou Stay True Updated pour changer la végétation et les blocs. "
-              "R1, quand il est disponible, remplace le choix actuel par Faithful. Un deuxième appui revient à Vanilla. "
-              "Sur Minecraft classique, « Packs du jeu » te laisse gérer les packs depuis le jeu."),
-             ("Ressources du profil", "Anaglyph, Silta, Rule Zero et City of the Dead conservent leurs ressources "
-              "pour éviter de masquer les éléments de l’aventure.")),
+              "« Packs du jeu » garde tes packs dans Minecraft classique et applique Vanilla aux autres modes."),
+             ("Ressources des aventures", "Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours "
+              "leurs ressources pour que les éléments de l’aventure restent visibles.")),
         page("graphics", "Améliorations graphiques", "Contenus",
-             ("Choisir un profil", "Choisis ton mode de jeu puis ouvre Paramètres → Lancement et graphismes. "
-              "Tu peux aussi utiliser L3, R3 ou F6. Si un clic de stick sert de Hotkey, utilise l’autre. Haut et bas changent de ligne. "
+             ("Un réglage commun", "Ouvre Paramètres → Lancement et graphismes pour régler le rendu de tous les modes. "
+              "Depuis l’accueil ou Paramètres, tu peux aussi utiliser L3, R3 ou F6. Si un clic de stick sert de Hotkey, "
+              "utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
+             ("Après la mise à jour", "Le lanceur reprend les graphismes de Minecraft classique pour tous les modes. "
+              "Les anciennes préférences des aventures restent sur le disque. Chaque aventure conserve ses mondes."),
              ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "
               "Le choix active Couchcraft Omega Iris. Essaie d’abord la qualité moyenne, 12 chunks et OpenGL. "
               "A / croix ou Entrée télécharge et vérifie les fichiers. Choisis ensuite JOUER à l’accueil. "
               "Si CLauncher s’ouvre, garde Fabric et 26.3 puis appuie sur Start. Une fois J1 dans le monde, les invités appuient chacun sur Start."),
              ("Limites", "Les quatre vues partagent les mêmes réglages. La limite de joueurs de la fiche reste valable. "
-              "Rule Zero garde les shaders désactivés. Le rendu Omega est expérimental. Les mods personnels du jeu classique "
+              "Le lanceur désactive les shaders pour Rule Zero et rétablit ton choix sur les autres modes. "
+              "Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs propres textures. "
+              "Le rendu Omega est expérimental. Les mods personnels du jeu classique "
               "peuvent aussi changer le résultat. Évite d’ajouter toi-même Iris, Sodium ou une deuxième version de Couchcraft."),
              ("En cas de ralentissements", "Essaie 8 chunks et la qualité faible, puis désactive les shaders si nécessaire. "
               "Vulkan est une préférence qui active Omega. Le pilote et le jeu déterminent le rendu disponible. "
               "Sur un autre PC du LAN, règle les graphismes séparément."),
-             ("Revenir en arrière", "Jeu fermé, choisis le même mode puis ouvre Lancement et graphismes. X / carré ou F5 rétablit les graphismes "
-              "par défaut du profil. Valide avec A ou Entrée puis relance. Les mondes restent en place. "
+             ("Revenir en arrière", "Dans Paramètres → Lancement et graphismes, appuie sur X / carré ou F5, puis valide "
+              "avec A ou Entrée. Les graphismes de tous les modes reviennent aux valeurs par défaut. "
+              "Tes mondes, tes skins et le lancement direct restent inchangés. "
               "Sur une fiche installée, X / F5 sert à mettre à jour le profil."),
              ("Fichiers utilisés", "Les versions de Darknior associent Couchcraft Omega lab.3, Iris lab.2 et Sodium lab.2. "
               "Iris affiche ComplementaryUnbound r5.10.1 pour les deux styles. Le lanceur change le réglage de style "
@@ -260,8 +276,6 @@ def profile_page(manager, row):
     version = plan[main]["version"] if main else ""
     suffix = "  ·  Version du contenu " + version if version and len(version) <= 24 else ""
     sections.append(("Fichiers et dépendances" + suffix, "\n".join(files)))
-    options = [OPTIONS[o] for o in option_keys(key)] + ["L3, R3 ou F6 pour le lancement et les graphismes"]
-    sections.append(("Options après installation", "  ·  ".join(options)))
     sections.append(("Mondes de ce profil", f"{FILES}/catalogue/profils/{key}/saves/"))
     if row["url"]:
         sections.append(("Page du projet", row["url"]))

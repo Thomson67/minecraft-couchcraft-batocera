@@ -1,4 +1,5 @@
 """Le guide reste contextuel, hors ligne et sans action d'installation."""
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -7,8 +8,9 @@ from unittest.mock import patch
 import catalogue
 from catalogue_port import FILES, load_base
 from catalogue_ui import KEYS, Selection
-from guide import Guide, INSTALL
+from guide import Guide, INSTALL, basics
 from guide_contenus import DETAILS
+from langues import LANGUAGES
 
 
 class GuideTests(unittest.TestCase):
@@ -77,9 +79,35 @@ class GuideTests(unittest.TestCase):
     def test_graphics_guide_and_files_installed(self):
         self.assertTrue({"rendu_options.py", "graphismes.py"} <= set(FILES))
         guide = self.open("graphics")
-        for name in ("Reimagined", "Unbound", "Omega", "OpenGL", "Vulkan", "F6", "F5", "Rule Zero"):
+        for name in ("Reimagined", "Unbound", "Omega", "OpenGL", "Vulkan", "F6", "F5", "Rule Zero",
+                     "tous les modes", "Tales of Silta", "Anaglyph", "City of the Dead"):
             self.assertIn(name, str(guide.item))
         self.assertIsNone(guide.command("graphics"))
+
+    def test_graphics_and_skins_help_only_in_global_settings(self):
+        look = str(self.open("look").item)
+        for name in ("Paramètres → Skins", "tous les modes", "R1 ou F2 passe au pack suivant",
+                     "Lancement et graphismes → Textures", "Faithful 32x", "Stay True Updated"):
+            self.assertIn(name, look)
+        for row in self.entries:
+            if row["id"] in DETAILS:
+                page = str(self.open(row["id"]).item)
+                for shortcut in ("L3", "F6", "L1 / F1", "R1 / F2"):
+                    self.assertNotIn(shortcut, page, row["id"])
+
+    def test_general_guide_translations_cover_every_section(self):
+        labels = set()
+        for page in basics(self.manager.base):
+            labels.update((page["title"], page["category"]))
+            for heading, body in page["sections"]:
+                labels.update((heading, body))
+        for code in LANGUAGES.keys() - {"fr"}:
+            with self.subTest(language=code):
+                path = Path(catalogue.__file__).with_name("interface") / f"guide-{code}.json"
+                translations = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(set(translations), labels)
+                self.assertTrue(all(isinstance(value, str) and value.strip() for value in translations.values()))
+                self.assertEqual(translations[INSTALL], INSTALL)
 
     def test_navigation_wraps_and_install_command_matches_readme(self):
         guide = self.open("classic")

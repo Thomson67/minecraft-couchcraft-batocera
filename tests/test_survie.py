@@ -78,7 +78,7 @@ class Survie(unittest.TestCase):
         key = c.compose(parts, fixtures.silent)
         game = c.profile(key)
         (game / "saves/world").write_text("combo")
-        c.set_graphics(key, dict(c.graphics(key), engine="omega", shader="unbound"), fixtures.silent)
+        c.set_graphics("classic", dict(c.graphics(), engine="omega", shader="unbound"), fixtures.silent)
         self.f.launch_env(key)
         self.assertIn(c.render_files["couchcraft_omega"]["file"], {p.name for p in (game / ".session/mods").iterdir()})
         c.uninstall(key, fixtures.silent)

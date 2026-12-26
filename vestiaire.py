@@ -1,4 +1,4 @@
-"""Les PNG choisis sont copiés sous les pseudos dans un dossier propre à la fiche."""
+"""Un vestiaire partagé associe les mêmes PNG aux pseudos dans chaque mode."""
 
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -15,6 +15,7 @@ from zipfile import BadZipFile, ZipFile
 
 import apparence
 import catalogue as cat
+import survie
 
 # L’ordre des collections détermine le parcours avec R1 et les quatre tenues initiales.
 PACKS = {
@@ -67,6 +68,7 @@ class Vestiaire:
     def __init__(self, manager, models):
         self.manager = manager
         self.folder = cat.directory(manager.folder / "vestiaire")
+        self.common = self.folder / "commun"
         self.models = {
             "armure": dict(manager.files["armure"], label="Armure", pack="Classiques"),
             "ingenieur": dict(manager.files["ingenieur"], label="Ingénieur", pack="Classiques"),
@@ -86,12 +88,41 @@ class Vestiaire:
             return json.loads(path.read_text()).get("nickname") or "Joueur1"
         return "Joueur1"
 
+    def _installed(self):
+        for key in sorted(set(cat.CARDS).union(survie.COMBINATIONS) - {"classic"}):
+            game = self.manager.profiles / key
+            if (not game.is_symlink() and (game / ".catalogue-v1").is_file()
+                    and (game / ".actif").is_symlink()):
+                yield key, game
+
+    def players(self):
+        # Un invité créé dans une aventure peut ne pas exister en classique.
+        names = apparence.players(self.manager.storage, self.nickname("classic"))
+        for key, game in self._installed():
+            try:
+                nickname = self.nickname(key)
+            except (OSError, ValueError, AttributeError):
+                continue
+            names.extend(apparence.players(game, nickname, self.manager.storage))
+        return list(dict.fromkeys(names))
+
+    def _selection(self):
+        # Ne pas déplacer les anciens lots. Le premier enregistrement crée le lot commun.
+        for folder in (self.common, self.folder / "classic"):
+            if folder.is_symlink():
+                raise ValueError("Dossier de skins inattendu.")
+            if cat.managed_pointer(folder, ".actif", ".lot-"):
+                return folder
+        previous = []
+        for key, _ in self._installed():
+            folder = self.folder / key
+            if not folder.is_symlink() and cat.managed_pointer(folder, ".actif", ".lot-"):
+                previous.append(folder)
+        return max(previous, key=lambda p: (p / ".actif").lstat().st_mtime_ns, default=self.common)
+
     def current(self, key):
         self._game(key)
-        directory = self.folder / key
-        if directory.is_symlink():
-            raise ValueError("Dossier de skins inattendu.")
-        bundle = cat.managed_pointer(directory, ".actif", ".lot-")
+        bundle = cat.managed_pointer(self._selection(), ".actif", ".lot-")
         if not bundle:
             return None
         values = json.loads((bundle / "manifest.json").read_text())
@@ -107,7 +138,7 @@ class Vestiaire:
             cat.validate_file(target, spec)
         except ValueError:
             if not download:
-                raise ValueError("Rouvre les skins avec L1 ou F1 et valide pour réparer les fichiers.")
+                raise ValueError("Rouvre Paramètres → Skins et valide pour réparer les fichiers.")
             with TemporaryDirectory(dir=target.parent) as tmp:
                 staged = Path(tmp) / target.name
                 cat.fetch(spec, staged)
@@ -179,14 +210,13 @@ class Vestiaire:
                     continue
 
     def open(self, key, progress):
-        game = self._game(key)
-        enabled = self.manager.extras(key)["skins"]
+        values = self.current(key) or {}
+        enabled = values.get("enabled", False)
         progress("Chargement des modèles et des aperçus…")
         self._imports_folder()
-        names = apparence.players(game, self.nickname(key), self.manager.storage)
+        names = self.players()
         if not names:
             raise ValueError("Choisis un pseudo dans CLauncher puis rouvre le vestiaire.")
-        values = self.current(key) or {}
         choices = values.get("choices", {})
         custom = {name: self._personal(name) for name in names if is_skin(self._personal(name))}
         included = {skin["id"]: skin for skin in self._included()}
@@ -206,7 +236,17 @@ class Vestiaire:
         skins.extend({skin["id"]: skin for skin in self._imports() if skin["id"] not in included}.values())
         if not skins and not enabled and len(custom) < len(names):
             raise ValueError("Aucun modèle disponible. Vérifie Internet ou ajoute un PNG dans skins/mes-skins.")
-        return dict(enabled=enabled, names=names, choices=choices, skins=skins, custom=custom)
+        # Une tenue importée reste sélectionnable même après le retrait du ZIP.
+        previous = self._selection() / ".actif/skins"
+        restored = {}
+        known = {skin["id"] for skin in skins}
+        for name in names:
+            choice = choices.get(name)
+            if choice and choice not in known and not (choice == "custom" and name in custom):
+                path = previous / (name + ".png")
+                if is_skin(path):
+                    restored[name] = path
+        return dict(enabled=enabled, names=names, choices=choices, skins=skins, custom=custom, restored=restored)
 
     def _loader(self, download):
         spec = self.manager.files["customskinloader"]
@@ -217,16 +257,15 @@ class Vestiaire:
         return source
 
     def save(self, key, values, progress):
-        game = self._game(key)
-        if key != "classic":
-            self.manager.state(key)
+        existing = self.current(key) or {}
+        saved = self._selection() / ".actif/skins"
         enabled, choices = values["enabled"], values["choices"]
-        names = apparence.players(game, self.nickname(key), self.manager.storage)
+        names = self.players()
         if type(enabled) is not bool or not isinstance(choices, dict) or not choices.keys() <= set(names):
             raise ValueError("Pseudos modifiés. Rouvre le vestiaire.")
         if enabled and (not names or set(names) != choices.keys()):
             raise ValueError("Choisis un skin pour chaque pseudo.")
-        folder = cat.directory(self.folder / key)
+        folder = cat.directory(self.common)
         previous = cat.managed_pointer(folder, ".actif", ".lot-")
         with TemporaryDirectory(dir=folder) as tmp:
             bundle = cat.directory(Path(tmp) / (".lot-" + uuid4().hex))
@@ -237,7 +276,12 @@ class Vestiaire:
                 local = {skin["id"]: skin["path"] for skin in self._imports()}
                 local.update((skin["id"], skin["path"]) for skin in self._included())
                 for name, choice in choices.items():
-                    if choice == "custom":
+                    old = saved / (name + ".png")
+                    if (choice == existing.get("choices", {}).get(name) and is_skin(old)
+                            and choice not in local and choice not in self.models
+                            and not (choice == "custom" and is_skin(self._personal(name)))):
+                        source = old
+                    elif choice == "custom":
                         source = self._personal(name)
                     elif choice in local:
                         source = local[choice]
@@ -253,13 +297,18 @@ class Vestiaire:
                     if not is_skin(source):
                         raise ValueError(f"Vérifie le PNG de {name}.")
                     shutil.copyfile(source, target / (name + ".png"))
+            elif existing:
+                for name in names:
+                    old = saved / (name + ".png")
+                    if existing["choices"].get(name) == choices.get(name) and is_skin(old):
+                        shutil.copyfile(old, target / old.name)
             (bundle / "manifest.json").write_bytes(cat.json_bytes(values))
             bundle.rename(folder / bundle.name)
             cat.switch(folder, ".actif", bundle.name)
         if previous:
             shutil.rmtree(previous)
-        return ("Skins activés. En jeu, appuie sur Haut de la croix directionnelle pour te voir."
-                if enabled else "Skins désactivés pour cette fiche. Tes PNG sont conservés.")
+        return ("Skins activés pour tous les modes."
+                if enabled else "Skins désactivés pour tous les modes. Tes PNG sont conservés.")
 
     def equip(self, key, game, mods):
         source = self._loader(False)
@@ -267,5 +316,6 @@ class Vestiaire:
         if os.path.lexists(target):
             raise ValueError(f"Mod de skins en double · {source.name}")
         shutil.copyfile(source, target)
-        skins = self.folder / key / ".actif/skins"
-        apparence.connect(game, self.manager.storage, skins, self.manager.base.write_atomic)
+        skins = self._selection() / ".actif/skins"
+        previous = (self.folder / slug / ".actif/skins" for slug in (*cat.CARDS, *survie.COMBINATIONS))
+        apparence.connect(game, self.manager.storage, skins, self.manager.base.write_atomic, previous=previous)

@@ -263,17 +263,16 @@ class Profiles(unittest.TestCase):
         skins = cat.directory(self.classic / "skins")
         (skins / "Thomson.png").write_bytes(b"mine")
         self.c.install("terralith", silent)
-        self.c.toggle("terralith", "skins", silent)
-        self.c.toggle("terralith", "faithful", silent)
+        self.c.set_graphics("classic", dict(self.c.graphics(), texture="faithful"), silent)
         game = self.c.prepare("terralith", "Thomson")
         self.assertEqual((skins / "Thomson.png").read_bytes(), b"mine")
-        self.assertEqual((skins / "Thomson2.png").read_bytes(), b"ingenieur")
+        self.assertFalse((skins / "Thomson2.png").exists())
         self.assertIn("Faithful", (game/"options.txt").read_text())
         self.assertIn("lithostitched", " ".join(p.name for p in (game/".session/mods").iterdir()))
-        self.c.toggle("terralith", "faithful", silent)
+        self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
         self.c.prepare("terralith", "Thomson")
         self.assertNotIn("Faithful", (game/"options.txt").read_text())
-        self.assertTrue(self.c.extras("terralith")["skins"])
+        self.assertEqual((skins / "Thomson.png").read_bytes(), b"mine")
 
     def test_repair_and_runtime_changes(self):
         self.c.install("ferme", silent)
@@ -403,11 +402,11 @@ class Profiles(unittest.TestCase):
         self.render_fixture()
         self.lan.rename(self.lan.with_suffix(".jar.disabled"))
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
+        values = dict(self.c.graphics(), engine="omega", shader="unbound", texture="staytrue")
+        self.c.set_graphics("classic", values, silent)
         for key in keys:
             with self.subTest(key=key):
                 self.c.install(key, silent)
-                values = dict(self.c.graphics(key), engine="omega", shader="unbound")
-                self.c.set_graphics(key, values, silent)
                 with patch("catalogue.fetch", side_effect=AssertionError):
                     env = self.launch_env(key)
                 game = self.c.profile(key)
@@ -419,50 +418,105 @@ class Profiles(unittest.TestCase):
                 self.assertNotIn(self.base.LAN_MOD, mods)
                 for mod in ("couchcraft_omega", "sodium", "iris"):
                     self.assertIn(self.c.render_files[mod]["file"], mods)
-                self.assertEqual(self.c.graphics("classic")["engine"], "classic")
-                self.c.set_graphics(key, self.c.default_graphics(key), silent)
+                self.assertEqual(self.c.graphics(), values)
+                self.assertEqual("Stay_True_" in (game / "options.txt").read_text(),
+                                 key not in {"anaglyph", "silta", "city"})
+        self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
+        for key in keys:
+            with self.subTest(reset=key):
+                game = self.c.profile(key)
                 self.launch_env(key)
                 self.assertTrue((game / ".session/mods" / self.base.MOD).exists())
+                self.assertNotIn("Stay_True_", (game / "options.txt").read_text())
                 self.assertFalse((game / "config/iris.properties").exists())
                 self.assertFalse((self.c.render_root / (key + ".origine.json")).exists())
 
-    def test_graphics_respects_campaigns_and_shortcuts(self):
+    def test_graphics_respects_campaigns_without_changing_shared_preferences(self):
         self.render_fixture()
+        values = dict(self.c.graphics(), engine="omega", shader="unbound", texture="faithful", distance="8")
+        self.c.set_graphics("classic", values, silent)
         for key in ("anaglyph", "silta", "rulezero", "city"):
             self.assertEqual(list(dict(self.c.graphics_choices(key)["texture"])), ["default"])
+            self.assertEqual(self.c.graphics(key)["texture"], "default")
         self.assertEqual(list(dict(self.c.graphics_choices("rulezero")["shader"])), ["off"])
+        spec = self.c.files["rulezero"]
+        level = gzip.compress(b"\x0a\x00\x00\x0a\x00\x04Data\x03\x00\x0bDataVersion\x00\x00\x13\x9f\x00\x00")
+        (self.c.imports / spec["file"]).write_bytes(archive({
+            "map/level.dat": level, "map/resourcepacks/resources.zip": archive({"pack.mcmeta": {}})}))
+        self.c.install("rulezero", silent)
+        game = self.c.prepare("rulezero", "J1")
+        self.assertIn("enableShaders=false", (game / "config/iris.properties").read_text())
+        self.assertIn("-ressources.zip", (game / "options.txt").read_text())
+        self.assertIn("renderDistance:8", (game / "options.txt").read_text())
         self.c.install("silta", silent)
         with self.assertRaises(ValueError):
-            self.c.set_graphics("silta", dict(self.c.graphics("silta"), texture="faithful"), silent)
-        self.c.set_graphics("silta", dict(self.c.graphics("silta"), engine="omega", shader="unbound"), silent)
+            self.c.set_graphics("silta", self.c.graphics("silta"), silent)
         self.assertIn(self.c.files["silta-resources"]["file"], (self.c.prepare("silta", "J1") / "options.txt").read_text())
         self.c.install("phare", silent)
-        self.c.set_graphics("phare", dict(self.c.graphics("phare"), texture="staytrue"), silent)
-        self.c.toggle("phare", "skins", silent)
-        self.assertEqual(self.c.graphics("phare")["texture"], "staytrue")
-        self.c.toggle("phare", "faithful", silent)
-        self.assertTrue(self.c.extras("phare")["faithful"])
-        self.assertNotIn("Stay_True", (self.c.prepare("phare", "J1") / "options.txt").read_text())
+        self.assertEqual(self.c.graphics("phare"), values)
+        self.assertIn("Faithful", (self.c.prepare("phare", "J1") / "options.txt").read_text())
         self.assertEqual(self.c.graphics("silta")["shader"], "unbound")
+        self.assertEqual(self.c.graphics(), values)
 
-    def test_existing_faithful_profile_before_graphics_menu(self):
-        self.c._publish("phare", ["faithful"], silent, False)
-        self.assertTrue(self.c.extras("phare")["faithful"])
+    def test_old_profile_extras_never_override_shared_appearance_or_download_again(self):
+        self.c.install("phare", silent)
+        bundle, state = self.c.state("phare")
+        manifest = bundle / "manifest.json"
+        state["extras"] = ["skins", "faithful"]
+        pack = self.c.files["faithful-32x"]["file"]
+        loader = self.c.files["customskinloader"]["file"]
+        state["packs"] = [pack]
+        for filename in ("resourcepacks/" + pack, "mods/" + loader, "skins/armure.png"):
+            (bundle / filename).write_bytes(b"anciennes options")
+            state["files"][filename] = cat.checksum(bundle / filename)
+        manifest.write_bytes(cat.json_bytes(state))
+        self.assertEqual(self.c.extras("phare"), {"skins": False})
         with patch("catalogue.fetch", side_effect=AssertionError):
             game = self.c.prepare("phare", "J1")
-            self.assertIn("Faithful", (game / "options.txt").read_text())
-            self.c.toggle("phare", "faithful", silent)
-            self.c.prepare("phare", "J1")
-            self.assertFalse(self.c.extras("phare")["faithful"])
             self.assertNotIn("Faithful", (game / "options.txt").read_text())
+            self.assertFalse((game / ".session/resourcepacks" / pack).exists())
+            self.assertFalse((game / ".session/mods" / loader).exists())
+            self.assertEqual(json.loads(manifest.read_text()), state)
+            self.c.update("phare", silent)
+            self.assertEqual(self.c.state("phare")[1]["extras"], [])
+
+    def test_migration_uses_classic_once_and_preserves_old_graphics_files(self):
+        self.c.install("phare", silent)
+        self.download.reset_mock()
+        folder = self.c.render_root
+        previous = {"classic.json": dict(self.c.graphics(), distance="12"),
+                    "phare.json": dict(self.c.graphics("phare"), distance="32", texture="faithful")}
+        for name, old in previous.items():
+            (folder / name).write_bytes(cat.json_bytes(old))
+        self.assertEqual(self.c.graphics("phare")["distance"], "12")
+        self.assertEqual(self.c.graphics("phare")["texture"], "vanilla")
+        self.assertFalse((folder / "global.json").exists())
+        self.c.set_graphics("classic", dict(self.c.graphics(), distance="24"), silent)
+        self.assertEqual(json.loads((folder / "global.json").read_text())["distance"], "24")
+        self.assertEqual(self.c.graphics("phare")["distance"], "24")
+        for name, old in previous.items():
+            self.assertEqual((folder / name).read_bytes(), cat.json_bytes(old))
+        self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
+        self.assertEqual(self.c.graphics("phare")["distance"], "default")
+        self.download.assert_not_called()
+
+    def test_unexpected_graphics_symlinks_are_never_followed(self):
+        path = self.c.render_root / "global.json"
+        path.symlink_to(self.original)
+        with self.assertRaises(ValueError):
+            self.c.graphics("phare")
+        with self.assertRaises(ValueError):
+            self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
 
     def test_graphics_recovery_ssh(self):
         (self.c.render_root / "classic.json").write_text("illisible")
-        with patch("sys.argv", ["catalogue_port.py", "graphismes", "classic", "--defaut"]), \
-                patch.object(port, "load_base", return_value=self.base), patch("builtins.print"), \
-                patch("platform.machine", return_value="x86_64"), patch("shutil.which", return_value="ok"):
-            port.main()
-        self.assertEqual(self.c.graphics("classic"), self.c.default_graphics("classic"))
+        for args in (["--defaut"], ["classic", "--defaut"]):
+            with patch("sys.argv", ["catalogue_port.py", "graphismes", *args]), \
+                    patch.object(port, "load_base", return_value=self.base), patch("builtins.print"), \
+                    patch("platform.machine", return_value="x86_64"), patch("shutil.which", return_value="ok"):
+                port.main()
+            self.assertEqual(self.c.graphics("classic"), self.c.default_graphics("classic"))
+            self.assertEqual(self.c.graphics("phare"), self.c.default_graphics("phare"))
         self.download.assert_not_called()
 
     def test_graphics_cache_failure_and_repair(self):

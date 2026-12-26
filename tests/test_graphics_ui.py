@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-from catalogue_ui import GraphicsEdit, KEYS, PAD, Selection, configure_pad, graphics_summary, pad_actions
+from catalogue_ui import GraphicsEdit, KEYS, PAD, Selection, configure_pad, pad_actions
+import accueil
 import graphismes
 
 
@@ -15,37 +16,29 @@ class GraphicsMenuTests(unittest.TestCase):
         self.manager.graphics.side_effect = graphismes.defaults
         self.manager.direct_launch.return_value = False
 
-    def test_graphics_only_on_playable_entries_outside_pending_actions(self):
-        for status in ("classic", "installed", "available", "waiting", "compose"):
-            menu = (Selection([{"id": "end", "status": "waiting"}], "end", "imports")
-                    if status == "waiting" else Selection([{"id": status, "status": status}]))
-            expected = "graphics" if status in ("classic", "installed") else None
-            for key in (KEYS["F6"], PAD["r3"], PAD["l3"]):
-                self.assertEqual(menu.command(key), expected)
-            self.assertEqual(menu.command("left"), "guide")
-            menu.command("update")
-            if status == "installed":
-                self.assertIsNone(menu.command("graphics"))
-            menu.busy = True
-            self.assertIsNone(menu.command("graphics"))
-
-    def test_graphics_summary_stays_on_the_selected_card(self):
-        self.assertEqual(graphics_summary(self.manager, "classic"), "")
-        self.manager.graphics.side_effect = lambda key: dict(graphismes.defaults(key), engine="omega",
-            shader="reimagined", quality="medium", texture="staytrue", backend="opengl", distance="12")
-        for label in ("Omega", "Reimagined", "Moyenne", "Stay True", "OpenGL", "12 chunks", "Expérimental"):
-            self.assertIn(label, graphics_summary(self.manager, "classic"))
+    def test_graphics_shortcuts_are_global_only(self):
+        for key in (KEYS["F6"], PAD["r3"], PAD["l3"]):
+            home = accueil.Navigation()
+            self.assertEqual(home.command(key), "graphics")
+            home.command("settings")
+            self.assertEqual(home.command(key), "graphics")
+            for status in ("classic", "installed", "available", "waiting", "compose"):
+                menu = (Selection([{"id": "end", "status": "waiting"}], "end", "imports")
+                        if status == "waiting" else Selection([{"id": status, "status": status}]))
+                self.assertIsNone(menu.command(key))
+                self.assertFalse(menu.busy)
+                self.assertEqual(menu.command("left"), "guide")
 
     def test_cancel_reset_and_confirm_do_not_edit_persisted_settings(self):
         saved = dict(graphismes.defaults("classic"), engine="omega", shader="unbound")
         self.manager.graphics.side_effect = lambda _: saved
-        form = GraphicsEdit(self.manager, "classic")
+        form = GraphicsEdit(self.manager)
         form.command("down")
         form.command("right")
         self.assertEqual(form.values["engine"], "classic")
         self.assertEqual(form.command(PAD["a"]), "return")
         self.assertEqual(saved["shader"], "unbound")
-        form = GraphicsEdit(self.manager, "classic")
+        form = GraphicsEdit(self.manager)
         for key in (PAD["y"], KEYS["F5"]):
             form.command(key)
             self.assertEqual(form.values, graphismes.defaults("classic"))
@@ -57,7 +50,7 @@ class GraphicsMenuTests(unittest.TestCase):
 
     def test_direct_is_global_and_can_be_cancelled_by_pad_or_keyboard(self):
         for cancel in (PAD["a"], KEYS["Escape"], KEYS["F6"]):
-            form = GraphicsEdit(self.manager, "classic")
+            form = GraphicsEdit(self.manager)
             self.assertEqual(form.field, "direct")
             self.assertFalse(form.direct)
             form.command(KEYS["Right"])
@@ -71,44 +64,53 @@ class GraphicsMenuTests(unittest.TestCase):
             self.manager.direct_launch.return_value = current
             for existing in (dict(graphismes.defaults("phare"), engine="omega"), ValueError("illisible")):
                 self.manager.graphics.side_effect = [existing]
-                form = GraphicsEdit(self.manager, "phare")
+                form = GraphicsEdit(self.manager)
                 form.command(KEYS["Left"])
                 self.assertEqual(form.command(PAD["b"]), "activate")
-                form.apply(self.manager, "phare", None)
+                form.apply(self.manager, None)
                 self.manager.set_direct_launch.assert_called_once_with(not current)
                 self.manager.set_direct_launch.reset_mock()
         self.manager.set_graphics.assert_not_called()
 
     def test_combined_changes_and_graphics_reset_are_separate(self):
-        form = GraphicsEdit(self.manager, "classic")
+        form = GraphicsEdit(self.manager)
         form.command("right")
         form.command("down")
         form.command("right")
         graphics = dict(graphismes.defaults("classic"), engine="omega")
-        form.apply(self.manager, "classic", None)
+        form.apply(self.manager, None)
         self.manager.set_graphics.assert_called_once_with("classic", graphics, None)
         self.manager.set_direct_launch.assert_called_once_with(True)
         self.manager.set_direct_launch.reset_mock()
         self.manager.direct_launch.return_value = True
         self.manager.graphics.side_effect = [graphics]
-        form = GraphicsEdit(self.manager, "classic")
+        form = GraphicsEdit(self.manager)
         form.command(KEYS["F5"])
         self.assertTrue(form.direct)
-        form.apply(self.manager, "classic", None)
+        form.apply(self.manager, None)
         self.manager.set_graphics.assert_called_with("classic", graphismes.defaults("classic"), None)
         self.manager.set_direct_launch.assert_not_called()
 
+    def test_explicit_reset_repairs_unreadable_graphics_with_direct_launch(self):
+        self.manager.graphics.side_effect = ValueError("illisible")
+        form = GraphicsEdit(self.manager)
+        form.command(KEYS["F5"])
+        form.command("right")
+        form.apply(self.manager, None)
+        self.manager.set_graphics.assert_called_once_with("classic", graphismes.defaults("classic"), None)
+        self.manager.set_direct_launch.assert_called_once_with(True)
+
     def test_failed_graphics_do_not_silently_change_launch_mode(self):
-        form = GraphicsEdit(self.manager, "classic")
+        form = GraphicsEdit(self.manager)
         form.command("right")
         form.change("shader", 1)
         self.manager.set_graphics.side_effect = OSError("téléchargement interrompu")
         with self.assertRaises(OSError):
-            form.apply(self.manager, "classic", None)
+            form.apply(self.manager, None)
         self.manager.set_direct_launch.assert_not_called()
 
     def test_keyboard_navigation_and_engine_dependencies(self):
-        form = GraphicsEdit(self.manager, "classic")
+        form = GraphicsEdit(self.manager)
         form.command(KEYS["Down"])
         self.assertEqual(form.field, "engine")
         form.command(KEYS["Down"])
@@ -134,22 +136,24 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(form.values, dict(graphismes.defaults("classic"), backend="opengl"))
         graphismes.validate("classic", form.values)
 
-    def test_profile_choices_and_locked_options(self):
-        for profile in ("classic", "phare", "city", "rulezero"):
-            form = GraphicsEdit(self.manager, profile)
-            for field in form.choices:
-                form.change(field, 1)
-                graphismes.validate(profile, form.values)
-            self.assertEqual(form.values["quality"], "high")
-            self.assertEqual(form.values["distance"], "8")
-            self.assertEqual(form.values["shader"], "off" if profile == "rulezero" else "reimagined")
-            textures = {"classic": "vanilla", "phare": "faithful"}
-            self.assertEqual(form.values["texture"], textures.get(profile, "default"))
+    def test_special_modes_do_not_change_the_global_form(self):
+        form = GraphicsEdit(self.manager)
+        for field in form.choices:
+            form.change(field, 1)
+            graphismes.validate("classic", form.values)
+        self.assertEqual(form.values["quality"], "high")
+        self.assertEqual(form.values["distance"], "8")
+        form.change("texture", 1)
+        self.assertEqual(graphismes.for_mode("rulezero", form.values)["shader"], "off")
+        self.assertEqual(graphismes.for_mode("city", form.values)["texture"], "default")
+        self.assertEqual(graphismes.for_mode("phare", form.values), form.values)
+        self.assertEqual(form.values["texture"], "faithful")
+        self.assertEqual(form.values["shader"], "reimagined")
 
     def test_unreadable_or_stale_settings_can_be_reset(self):
         for state in (ValueError("illisible"), OSError("disque"), None, {"engine": "inconnu"}):
             self.manager.graphics.side_effect = [state]
-            form = GraphicsEdit(self.manager, "classic")
+            form = GraphicsEdit(self.manager)
             self.assertIsNone(form.saved)
             form.change("texture", -1)
             form.command("update")
@@ -178,7 +182,7 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(events(317), ["graphics"])
         self.assertEqual(events(317), [])
         self.assertEqual(events(-317, 318), ["graphics"])
-        self.assertEqual(events(-318, 311, -311), ["faithful"])
+        self.assertEqual(events(-318, 311, -311), ["pack"])
         self.assertEqual(events(316, 317), [])
         self.assertEqual(events(-317, -316), [])
         pad.mapping["hotkey"] = pad.mapping["l3"]

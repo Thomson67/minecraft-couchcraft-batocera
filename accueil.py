@@ -1,22 +1,27 @@
 """Accueil du port. La sélection du joueur est distincte du curseur du catalogue."""
 from pathlib import Path
+from langues import LANGUAGES
 from zipfile import BadZipFile, ZipFile
 
 
 ART = Path(__file__).resolve().parent / "interface"
 FILES = ("accueil.py", "interface/lac.jpg", "interface/Jersey10-Regular.ttf", "interface/OFL.txt")
 HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
-SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"))
+SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"), ("language", "Langue"))
+LANGUAGE = tuple(LANGUAGES.items())
 
 
 class Navigation:
-    def __init__(self):
+    def __init__(self, language="fr"):
+        self.language = language
         self.active = "classic"
         self.page = "home"
         self.index = 0
 
     @property
     def rows(self):
+        if self.page == "language":
+            return LANGUAGE
         return SETTINGS if self.page == "settings" else HOME
 
     def choose(self, item):
@@ -36,6 +41,9 @@ class Navigation:
         if key == "back":
             if self.page == "home":
                 return "exit"
+            if self.page == "language":
+                self.page, self.index = "settings", 2
+                return "refresh"
             self.index = 2 if self.page == "settings" else 1
             self.page = "home"
             return "refresh"
@@ -45,8 +53,13 @@ class Navigation:
         if key.startswith("home:"):
             self.index = int(key.partition(":")[2])
             key = "activate"
+        if self.page == "language":
+            return "save_language" if key == "activate" else None
         if key == "activate":
             key = self.rows[self.index][0]
+        if key == "language":
+            self.page, self.index = "language", list(LANGUAGES).index(self.language)
+            return "refresh"
         if key in ("settings", "modes"):
             self.page, self.index = key, 0
             return "refresh"
@@ -118,6 +131,7 @@ def stylesheet(unit, font):
     .launch .menu-name {{
       font-family: {face}; font-weight: {"normal" if font else "bold"}; font-size: {size}px;
     }}
+    .launch .sub-name {{ font-size: {int(unit * (1.72 if font else 1.04))}px; }}
     .launch .mode-name {{ color: #bfdaec; font-size: {int(unit*.96)}px; }}
     .launch.current .mode-name {{ color: #ecffd9; }}
     .launch .more {{ font-size: {unit*3//2}px; color: #e0ecf4; font-weight: bold; }}
@@ -134,6 +148,7 @@ def stylesheet(unit, font):
 
 # Petits pictogrammes monochromes sur une grille de 24 unités.
 ICONS = {
+    "language": "M2 3h7V1h3v2h7v3h-3l-3 6 2 2-2 2-3-2-5 5-2-2 5-5-3-4h3l2 2 2-4H2zm12 9h4l5 11h-3l-1-3h-6l-1 3H9zm2 2-2 4h4z",
     "play": "M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z",
     "modes": "M12 1L23 7 12 13 1 7ZM2 9l9 5v9l-9-5zm20 0v9l-9 5v-9z",
     "settings": "M2 5h4V2h5v3h11v2H11v3H6V7H2zm0 11h11v-3h5v3h4v2h-4v3h-5v-3H2z",
@@ -144,7 +159,8 @@ ICONS = {
 
 
 class Panel:
-    def __init__(self, Gtk, GdkPixbuf, GLib, Pango, base, unit, screen, dispatch):
+    def __init__(self, Gtk, GdkPixbuf, GLib, Pango, base, unit, screen, dispatch, pads, t):
+        self.pads, self.t = pads, t
         self.widget = Gtk.Overlay()
         background = Gtk.Box()
         background.get_style_context().add_class("landscape")
@@ -207,15 +223,12 @@ class Panel:
             edition.pack_start(part, isinstance(part, Gtk.Box), True, 0)
 
         self.buttons = {}
-        for page, choices in (("home", HOME), ("settings", SETTINGS)):
+        for page, choices in (("home", HOME), ("settings", SETTINGS), ("language", LANGUAGE)):
             group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=unit*2//3)
             column.pack_start(group, False, False, 0)
             self.buttons[page] = (group, [])
             if page == "settings":
-                self.profile = label("", "legend")
-                self.profile.set_max_width_chars(1)
-                self.profile.set_ellipsize(Pango.EllipsizeMode.END)
-                group.pack_start(self.profile, False, False, unit//2)
+                group.pack_start(label(t("Tous les modes"), "legend"), False, False, unit//2)
             for i, (key, text) in enumerate(choices):
                 button = Gtk.Button()
                 button.set_can_focus(False)
@@ -223,12 +236,14 @@ class Panel:
                 button.get_style_context().add_class("launch")
                 inner = Gtk.Box(spacing=unit)
                 button.add(inner)
-                glyph = icon(key)
+                glyph = icon(key) if key in ICONS else None
                 if glyph:
                     inner.pack_start(glyph, False, False, 0)
                 caption = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
                 caption.set_valign(Gtk.Align.CENTER)
-                name = label(text, "menu-name")
+                name = label(text if page == "language" else t(text), "menu-name")
+                if page == "settings":
+                    name.get_style_context().add_class("sub-name")
                 name.set_single_line_mode(True)
                 caption.pack_start(name, False, False, 0)
                 inner.pack_start(caption, True, True, 0)
@@ -237,7 +252,12 @@ class Panel:
                     self.mode.set_ellipsize(Pango.EllipsizeMode.END)
                     self.mode.set_max_width_chars(1)
                     caption.pack_start(self.mode, False, False, 0)
-                if key != "play":
+                if key == "language":
+                    inner.pack_end(label(LANGUAGES[t.code], "mode-name"), False, False, 0)
+                elif page == "language":
+                    if key == t.code:
+                        inner.pack_end(label("✓", "more"), False, False, 0)
+                elif key != "play":
                     inner.pack_end(label("›", "more"), False, False, 0)
                 button.connect("clicked", lambda _, index=i: dispatch(f"home:{index}"))
                 group.pack_start(button, False, False, 0)
@@ -249,11 +269,8 @@ class Panel:
         bottom.set_margin_start(margin)
         bottom.set_margin_end(3 * unit)
         self.widget.add_overlay(bottom)
-        bottom.pack_start(label("A  Valider", "legend"), False, False, 0)
-        self.back = Gtk.Button()
-        self.back.set_can_focus(False)
-        self.back.get_style_context().add_class("leave")
-        self.back.connect("clicked", lambda *_: dispatch("back"))
+        bottom.pack_start(pads.hint("A", t("Valider")), False, False, 0)
+        self.back = pads.button("B", "", "back", "leave", "Esc")
         bottom.pack_start(self.back, False, False, 0)
         bottom.pack_end(label(f"Minecraft {base.VERSION}   ·   Fabric", "version"), False, False, 0)
 
@@ -284,9 +301,8 @@ class Panel:
                 for index, button in enumerate(buttons):
                     style = button.get_style_context()
                     (style.add_class if index == nav.index else style.remove_class)("current")
-        self.mode.set_text(current["title"])
-        self.mode.set_tooltip_text(current["title"])
-        self.profile.set_text(current["title"])
-        self.back.set_label("B  Quitter" if nav.page == "home" else "B  Retour")
+        self.mode.set_text(self.t(current["title"]))
+        self.mode.set_tooltip_text(self.t(current["title"]))
+        self.pads.change(self.back, self.t("Quitter" if nav.page == "home" else "Retour"))
         self.widget.set_sensitive(not busy)
         self.feedback(notice)

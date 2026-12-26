@@ -17,6 +17,7 @@ from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_poi
 import accueil
 import anciens_mondes
 import lancement
+import langues
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
@@ -25,7 +26,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py") + accueil.FILES + tuple(INCLUDED_SKINS)
+         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
 
 
 def load_base():
@@ -139,6 +140,9 @@ def prepare_launch(base, manager, key):
     else:
         env["HOME"] = str(profile_home(base, manager, key, values))
         isolate_mods(env, manager.profile(key))
+    game = manager.storage if key == "classic" else manager.profile(key)
+    data = base.data_dir(root) if key == "classic" else Path(env["HOME"]) / ".clauncher"
+    langues.apply(manager, game, data)
     if omega:
         # Retirer seulement le paramètre que notre port vient d'ajouter.
         options = env.get("JAVA_TOOL_OPTIONS", "").rstrip()
@@ -167,10 +171,12 @@ def main():
                         choices=("installer", "retirer", "lister", "ajouter", "actualiser", "supprimer",
                                  "graphismes", "jouer"))
     parser.add_argument("profil", nargs="?")
-    parser.add_argument("--defaut", action="store_true", help="Rétablir les graphismes du profil.")
+    parser.add_argument("--defaut", action="store_true", help="Rétablir les graphismes de tous les modes.")
     args = parser.parse_args()
     if args.defaut and args.action != "graphismes":
-        parser.error("--defaut s’utilise avec graphismes et un identifiant de profil.")
+        parser.error("--defaut s’utilise avec graphismes.")
+    if args.defaut and args.profil not in (None, "classic"):
+        parser.error("Réglage commun à tous les modes. Utilise graphismes --defaut pour le réinitialiser.")
     base = load_base()
     if platform.machine() != "x86_64" or not shutil.which("batocera-version"):
         parser.exit(1, "Ce port nécessite Batocera x86-64.\n")
@@ -183,15 +189,15 @@ def main():
             for entry in manager.entries():
                 print(f"{entry['id']:16} {entry['status']:10} {entry['title']}  {entry['reason']}")
             return
+        if args.action == "graphismes":
+            if args.defaut:
+                manager.set_graphics("classic", manager.default_graphics("classic"), print)
+                print("Graphismes par défaut pour tous les modes au prochain lancement.")
+            print(json.dumps(manager.graphics(args.profil or "classic"), ensure_ascii=False, indent=2))
+            return
         if args.action != "jouer":
             if not args.profil:
                 parser.error("Indique un identifiant de profil après la commande.")
-            if args.action == "graphismes":
-                if args.defaut:
-                    manager.set_graphics(args.profil, manager.default_graphics(args.profil), print)
-                    print("Réglages par défaut au prochain lancement.")
-                print(json.dumps(manager.graphics(args.profil), ensure_ascii=False, indent=2))
-                return
             action = {"ajouter": manager.install, "actualiser": manager.update, "supprimer": manager.uninstall}
             print(action[args.action](args.profil, print))
             return

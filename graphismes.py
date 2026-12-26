@@ -1,4 +1,4 @@
-"""Choix par profil et écriture réversible des préférences Minecraft et Iris."""
+"""Réglages communs, contraintes des cartes et écriture réversible pour Minecraft et Iris."""
 
 import json
 import re
@@ -10,6 +10,7 @@ import rendu_options
 TEXTURES = {"faithful": "faithful-32x", "staytrue": "stay-true-updated"}
 RENDER_MODS = ("couchcraft_omega", "sodium", "iris")
 SHADER = "complementary-unbound"
+FIXED_TEXTURES = {"anaglyph", "silta", "rulezero", "city"}
 
 
 def choices(key):
@@ -19,7 +20,7 @@ def choices(key):
     textures = [("vanilla", "Vanilla"), ("faithful", "Faithful 32x"), ("staytrue", "Stay True Updated")]
     if key == "classic":
         textures.insert(0, ("default", "Packs du jeu"))
-    elif key in ("anaglyph", "silta", "rulezero", "city"):
+    elif key in FIXED_TEXTURES:
         textures = [("default", "Ressources du profil")]
     return {
         "engine": [("classic", "Couchcraft classique"), ("omega", "Couchcraft Omega Iris")],
@@ -37,13 +38,27 @@ def defaults(key):
     return values
 
 
+def for_mode(key, settings):
+    """Appliquer les exceptions à la session sans modifier les préférences communes."""
+    validate("classic", settings)
+    values = settings.copy()
+    if key in FIXED_TEXTURES:
+        values["texture"] = "default"
+    elif key != "classic" and values["texture"] == "default":
+        # Seul le jeu classique dispose des packs personnels du joueur.
+        values["texture"] = "vanilla"
+    if key == "rulezero":
+        values["shader"] = "off"
+    return values
+
+
 def validate(key, values):
     fields = choices(key)
     if not isinstance(values, dict) or values.keys() != fields.keys():
-        raise ValueError("Réglages graphiques incomplets. Utilise F6 puis F5 pour les réinitialiser.")
+        raise ValueError("Réglages incomplets. Ouvre Paramètres → Lancement et graphismes puis utilise F5.")
     for name, pairs in fields.items():
         if not isinstance(values[name], str) or values[name] not in dict(pairs):
-            raise ValueError(f"Choix graphique incompatible avec ce profil · {name}")
+            raise ValueError(f"Choix graphique incompatible · {name}")
     rendu_options.options(values)
 
 
