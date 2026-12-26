@@ -11,6 +11,8 @@ import accueil
 import aide_graphismes
 import langues
 import legendes
+import online
+import online_ui
 import survie
 import vestiaire_ui
 from guide import Guide
@@ -402,6 +404,17 @@ def _window(manager, helper_path, prepare, nav):
     pads = legendes.Legends(Gtk, GdkPixbuf, GLib, unit, lambda key: dispatch(key))
     home = accueil.Panel(Gtk, GdkPixbuf, GLib, Pango, manager.base, unit, screen, lambda key: dispatch(key), pads, t)
     pages.add_named(home.widget, "home")
+    rooms = None
+    pending = None
+
+    online_panel = online_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key))
+    pages.add_named(online_panel.widget, "online")
+
+    def new_request():
+        nonlocal rooms
+        rooms = online.Rooms(manager, menu.item, t)
+        online_panel.query = rooms.query
+
     landscape = box(True, 0)
     landscape.get_style_context().add_class("landscape")
     pages.add_named(landscape, "details")
@@ -851,9 +864,51 @@ def _window(manager, helper_path, prepare, nav):
         else:
             adj.set_value(adj.get_value() + adj.get_page_increment() * (1 if forward else -1))
 
+    def connect(request, values):
+        try:
+            game = prepare(request.key, request, values)
+        except Exception as error:
+            GLib.idle_add(connected, None, t(str(error)))
+        else:
+            GLib.idle_add(connected, game, "")
+
+    def connected(game, error):
+        nonlocal pending
+        cancelled = pending.is_set()
+        pending = None
+        if cancelled or error:
+            if game:
+                game.close()
+            new_request()
+            online_panel.error("" if cancelled else error)
+            return
+        online_panel.reset()
+        close_menu(game)
+
     def dispatch(key):
-        nonlocal menu, guide, edit, composing, dressing
+        nonlocal menu, guide, edit, composing, dressing, rooms, pending
         if closing or menu.busy:
+            return
+        if rooms is not None:
+            if pending is not None:
+                if key in ("back", "exit") and not pending.is_set():
+                    pending.set()
+                    rooms.client.cancel()
+                return
+            if online_panel.request and key in ("back", "exit"):
+                rooms.client.cancel()
+                new_request()
+            action = online_panel.command(key)
+            if action == "return":
+                rooms = None
+                refresh()
+            elif action == "exit":
+                close_menu(None)
+            elif action == "launch":
+                new_request()
+                pending = threading.Event()
+                online_panel.busy(online.message(t, "prepare"))
+                threading.Thread(target=connect, args=(rooms, online_panel.values)).start()
             return
         if dressing:
             action = wardrobe.command(key)
@@ -949,6 +1004,10 @@ def _window(manager, helper_path, prepare, nav):
                 return
         if action == "exit" or (action == "play" and prepare is None):
             close_menu(menu.item["id"] if action == "play" else None)
+        elif action == "online":
+            new_request()
+            online_panel.open(menu.item)
+            pages.set_visible_child_name("online")
         elif action == "compose":
             composing = survie.Selection()
             begin_form("Survie à la carte")
@@ -974,6 +1033,8 @@ def _window(manager, helper_path, prepare, nav):
     pressed = set()
 
     def keyboard(_, event):
+        if rooms is not None and online_panel.keypress(Gdk, event):
+            return True
         key = KEYS.get(Gdk.keyval_name(event.keyval))
         if not key:
             return False

@@ -23,8 +23,8 @@ class NavigationTests(unittest.TestCase):
     def setUp(self):
         self.home = accueil.Navigation()
 
-    def test_four_entries_start_on_classic(self):
-        self.assertEqual([text for _, text in self.home.rows], ["JOUER", "MODE DE JEU", "PARAMÈTRES", "AIDE"])
+    def test_five_entries_start_on_classic(self):
+        self.assertEqual([text for _, text in self.home.rows], ["JOUER", "MODE DE JEU", "ONLINE", "PARAMÈTRES", "AIDE"])
         self.assertEqual(self.home.active, "classic")
         for key in (PAD["b"], KEYS["Return"], PAD["start"]):
             self.assertEqual(self.home.command(key), "play")
@@ -57,20 +57,21 @@ class NavigationTests(unittest.TestCase):
         self.home.choose(PHARE)
         for key, command in (("F1", "skins"), ("F3", "guide"), ("F6", "graphics")):
             self.assertEqual(self.home.command(KEYS[key]), command)
-        self.home.command("home:2")
+        self.assertEqual(self.home.command("home:2"), "online")
+        self.home.command("home:3")
         self.assertEqual(self.home.page, "settings")
         self.assertEqual(self.home.command("activate"), "graphics")
         self.home.command("down")
         self.assertEqual(self.home.command("activate"), "skins")
         self.assertEqual(self.home.command("back"), "refresh")
         self.assertEqual((self.home.page, self.home.active), ("home", "phare"))
-        self.assertEqual(self.home.command("home:3"), "guide")
+        self.assertEqual(self.home.command("home:4"), "guide")
         self.assertEqual(self.home.command("home:0"), "play")
 
     def test_language_navigation_cancel_and_confirm_preserve_the_mode(self):
         home = accueil.Navigation("de")
         home.choose(PHARE)
-        home.command("home:2")
+        home.command("home:3")
         home.command("home:2")
         self.assertEqual(home.page, "language")
         self.assertEqual(home.rows[home.index], ("de", "Deutsch"))
@@ -121,7 +122,7 @@ class ThemeTests(unittest.TestCase):
         manager = fixture.c
         guide = Guide(manager, manager.entries(), "menu")
         labels = [title for title, _ in guide.item["sections"]]
-        self.assertEqual(labels[:4], [name for _, name in accueil.HOME])
+        self.assertEqual(labels[:5], [name for _, name in accueil.HOME])
         with patch("builtins.print"):
             for _ in range(2):
                 catalogue_port.install(fixture.base)

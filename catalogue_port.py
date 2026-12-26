@@ -17,6 +17,7 @@ from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_poi
 import accueil
 import anciens_mondes
 import lancement
+import online
 import langues
 from vestiaire import INCLUDED_SKINS
 
@@ -26,7 +27,8 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
+         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
+         "online.py", "online_ui.py", "voxlink.py", "couchcraft-online.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
 
 
 def load_base():
@@ -205,8 +207,11 @@ def main():
         # pour afficher une erreur ou permettre la réparation du profil.
         ready = {}
 
-        def prepare(selected):
-            ready[selected] = prepare_launch(base, manager, selected)
+        def prepare(selected, rooms=None, values=None):
+            app, env = prepare_launch(base, manager, selected)
+            if rooms is not None:
+                return rooms.prepare(env, values)
+            ready[selected] = app, env
 
         key = args.profil
         if not key:
@@ -217,6 +222,9 @@ def main():
             except (RuntimeError, ImportError) as error:
                 print(f"{error} Démarrage classique.", file=sys.stderr)
                 key = "classic"
+        if isinstance(key, online.Game):
+            key.play()
+            return
         if key:
             if key not in ready:
                 prepare(key)

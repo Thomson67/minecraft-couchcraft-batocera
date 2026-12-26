@@ -26,6 +26,7 @@ Ouvre **Ports → Minecraft**. À chaque ouverture, **JOUER** est déjà sélect
 | --- | --- |
 | **JOUER** | Lance le mode actif avec **A / croix**, **Entrée** ou **Start**. |
 | **MODE DE JEU** | Retrouve Minecraft classique, Survie à la carte, les campagnes et les autres aventures. Chaque mode garde ses mondes. |
+| **ONLINE** | [Crée ou rejoins un salon VoxLink](#online-avec-voxlink) pour le mode actif. Le partage Internet est facultatif. |
 | **PARAMÈTRES** | Choisis la **Langue**, règle le démarrage et le rendu dans **Lancement et graphismes**, puis attribue une tenue à chaque pseudo dans **Skins**. |
 | **AIDE** | Consulte les guides d’installation, les commandes, les conseils pour jouer à plusieurs et les fiches des aventures. |
 
@@ -50,6 +51,33 @@ Le menu et l’aide changent de langue immédiatement. À chaque démarrage, le 
 1. Choisis **JOUER**. Si CLauncher s’ouvre, garde **26.3** et **Fabric**. Choisis ton pseudo et appuie sur **Start**. Tu peux décocher *Performance Mods* pour éviter des téléchargements inutiles.
 2. Dans **Solo**, ouvre le monde fourni avec l’aventure ou crée un monde de survie. Une fois J1 dans le monde, J2, J3 et J4 appuient chacun à leur tour sur **Start** et choisissent leur profil. À quatre, Couchcraft divise l’écran en quatre vues.
 3. Pour revenir à EmulationStation, sauvegarde et quitte le monde, puis sélectionne **Quitter le jeu** dans le menu principal de Minecraft. CLauncher se ferme automatiquement après une sortie normale. **Hotkey + Start** reste disponible.
+
+### Online avec VoxLink
+
+![Menu Online de Minecraft classique avec les quatre choix de connexion](interface/online.jpg)
+
+**JOUER** conserve le fonctionnement local et LAN habituel. Pour jouer entre deux réseaux Internet, commence par un salon privé et un monde d’essai. Aucune redirection de port n’est à configurer sur la box.
+
+1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Lance une première fois ce profil avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric** et utilise un pseudo différent sur chaque PC. Une fois au menu de Minecraft, quitte le jeu.
+2. **Pour chaque session**, rouvre le port, sélectionne de nouveau la fiche et choisis **ONLINE** à l’accueil. Le mode revient à Minecraft classique au démarrage. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#écran-partagé-et-lan) activée.
+3. **Chez l’hôte**, ouvre **Créer un salon**, laisse **Privé** et choisis un mot de passe si tu le souhaites. Ajuste **PC maximum**, hôte compris, puis valide. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
+4. **Chez l’invité**, ouvre **Rejoindre par code**, saisis le code et le mot de passe, puis valide **Rejoindre**. Minecraft utilise Quick Play pour se connecter automatiquement. La partie reste enregistrée chez l’hôte.
+5. **Pour arrêter le partage**, l’hôte sauvegarde et quitte le monde. Ouvrir un autre monde dans la même session ne crée pas de nouveau salon. Pour le partager, quitte Minecraft et repasse par **ONLINE**.
+
+Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix directionnelle sélectionne une touche, **A / croix** la saisit, **X / carré** efface, **Start / Options** valide la saisie et **B / rond** l’annule.
+
+| Si tu veux… | Marche à suivre |
+| --- | --- |
+| Trouver une partie | **Salons publics** affiche les salons identifiés par ce port pour le profil actif sous Minecraft 26.3 Fabric. Choisis la bonne fiche avant d’ouvrir Online. |
+| Retrouver un salon | Dans **Favoris et historique**, **X / carré** ajoute ou retire un favori. Les codes sont conservés sur ce PC sans les mots de passe. Ils peuvent expirer, même dans les favoris. Demande alors un nouveau code à l’hôte. |
+| Rendre une partie visible sur VoxLink | Passe **Visibilité** sur **Public** et confirme avec **Publier et jouer**. Avant le démarrage, le lanceur sauvegarde les mondes du profil dans `/userdata/saves/minecraft/catalogue/sauvegardes/`. Prévois l’espace nécessaire. Un monde créé ensuite ne figure pas dans cette copie. |
+| Corriger un profil incompatible | Vérifie la fiche et les versions sur chaque PC, actualise le profil si nécessaire avec **X / F5**, puis relance-le une fois en local. VoxLink n’installe aucun mod fourni par l’hôte. Vérifie séparément les mods personnels et les imports. |
+
+**PC maximum compte les machines.** Couchcraft permet l’écran partagé chez l’hôte. Chaque PC invité apporte un seul joueur. Les limites des cartes comptent toutes les personnes, y compris celles qui partagent le même écran. Anaglyph demande deux joueurs au total. Les lettres de minuit et La boussole des brumes exigent exactement quatre participants. La combinaison écran partagé et Internet reste à valider sur Batocera.
+
+**Accès et confidentialité.** Un salon privé reste hors de l’annuaire. Ajoute un mot de passe propre à la partie. Il protège l’accès par VoxLink, tandis que le LAN de l’hôte reste accessible directement sur son réseau. Les pseudos locaux ne vérifient pas l’identité des joueurs. Un inconnu peut modifier un monde public. Le code affiché dans le chat peut apparaître dans les journaux locaux de Minecraft. Masque-le avant de les partager.
+
+Le port télécharge [VoxLink CLI 1.0.4 pour Linux x86-64](https://github.com/AUGUHDAR/VoxLink-app/releases/tag/1.0.4) à la demande et vérifie son empreinte SHA-256. Ce service tiers gère les salons et peut utiliser un relais TURN si la connexion directe échoue. La disponibilité et la latence dépendent des réseaux et du service. Le service et les participants peuvent voir ton adresse IP. Le port désactive l’UPnP automatique, le relais pour d’autres joueurs, l’envoi automatique des journaux VoxLink et la synchronisation des mods. Online ne modifie pas les conditions d’accès à Minecraft, à Realms ou aux serveurs qui vérifient les comptes Microsoft.
 
 ### Passer l’écran de version de CLauncher
 
@@ -178,7 +206,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py gra
 
 ### Guide intégré
 
-Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
+Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, **Online avec VoxLink**, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
 
 Dans **MODE DE JEU**, appuie sur **Gauche** ou **F3** pour ouvrir le guide de la fiche affichée. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Le catalogue propose les contenus prévus pour Minecraft Java 26.3 avec Fabric. **B / rond** ou **Échap** revient à l’écran depuis lequel tu as ouvert le guide. La consultation fonctionne hors ligne.
 
@@ -265,6 +293,14 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
+#### Essai Online à réaliser sur deux Batocera
+
+1. Utilise deux connexions Internet distinctes et deux pseudos. Prépare **Minecraft classique** en local, puis crée un salon privé avec mot de passe sur un monde d’essai.
+2. Sur le PC invité, vérifie que le salon n’apparaît pas dans la liste publique. Essaie un mauvais mot de passe, puis le bon. Vérifie que le jeu rejoint le monde de l’hôte et que les deux joueurs se voient. Essaie ensuite une deuxième manette chez l’hôte.
+3. Quitte le monde hôte et vérifie que l’invité est déconnecté. Ouvre un autre monde dans la même session et vérifie que l’ancien code ne permet pas de le rejoindre.
+4. Recommence avec **Survie à la carte**. Vérifie qu’une autre combinaison est refusée, puis teste la même sélection des deux côtés.
+5. Si tu souhaites tester la liste publique, utilise uniquement le monde d’essai. Annule une première publication, puis confirme la suivante. Vérifie la sauvegarde, la présence du salon sur le second PC et sa disparition après fermeture.
+
 ---
 
 ## Installation ou mise à jour de la version stable
@@ -343,5 +379,6 @@ Couchcraft classique désactive Sodium et Iris. Le mode Omega du catalogue charg
 
 - [CLauncher](https://github.com/chepupel123/CLauncher)
 - [Couchcraft](https://github.com/zortos293/Couchcraft)
+- [VoxLink CLI](https://github.com/AUGUHDAR/VoxLink-app/blob/1.0.4/docs/en/commands.md) pour le menu Online de la branche `test/catalogue`
 - [Fabric](https://fabricmc.net/)
 - [Eclipse Temurin](https://adoptium.net/)

@@ -34,6 +34,8 @@ def basics(base):
              ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A "
               "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A ou Entrée sélectionne le mode "
               "et te ramène sur JOUER. Start / Options lance la fiche directement. B ou Échap garde le mode précédent."),
+             ("ONLINE", "Partage le premier monde que tu ouvriras en Solo ou rejoins un salon par Internet. "
+              "Prépare le même mode sur chaque PC. Pour commencer, consulte Online avec VoxLink."),
              ("PARAMÈTRES", "Choisis la langue du menu et du jeu. Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
               "Dans Skins, choisis une tenue par pseudo. Le vestiaire est commun à toutes tes parties sur ce PC."),
              ("AIDE", "Les icônes de manette indiquent les commandes disponibles comme dans Mode de jeu. "
@@ -116,6 +118,28 @@ def basics(base):
              ("Garder le monde privé", "Jeu fermé, ajoute .disabled au nom du fichier ci-dessous. "
               "Retire ce suffixe pour réactiver l’ouverture automatique. Ce réglage vaut pour tous les profils."),
              ("Extension LAN", f"{FILES}/mods/{base.LAN_MOD}")),
+        page("online", "Online avec VoxLink", "Jouer à plusieurs",
+             ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A ou Entrée. Pour Survie à la carte, "
+              "coche les mêmes activités. Lance une fois JOUER sur chaque PC avec un pseudo différent dans CLauncher. "
+              f"Garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
+             ("2   Retrouve ta fiche", "À la réouverture, sélectionne de nouveau le mode, puis choisis ONLINE à l’accueil. "
+              "Le lancement direct s’applique à cette session sans modifier tes paramètres. Sur le PC hôte, garde l’ouverture "
+              "LAN automatique activée. La rubrique Réseau local explique comment la rétablir."),
+             ("3   Héberge une partie", "Crée un salon privé et ajoute un mot de passe si tu le souhaites. "
+              "Dans Solo, ouvre d’abord le monde à partager. Envoie à tes amis le code de six caractères affiché dans le chat. "
+              "Quitter le monde ferme le salon. Pour en partager un autre, relance ONLINE."),
+             ("4   Rejoins un ami", "Saisis son code et le mot de passe éventuel. Minecraft se connecte automatiquement. "
+              "La liste publique filtre les salons Batocera compatibles. L’historique et les favoris gardent les codes "
+              "sur ce PC, jamais les mots de passe. Si un code a expiré, demande le nouveau à l’hôte."),
+             ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "
+              "Anaglyph demande deux personnes en tout. Les lettres de minuit et La boussole des brumes en demandent exactement quatre. "
+              "VoxLink ne copie aucun mod depuis un autre PC."),
+             ("Avant de rendre un salon public", "Un salon public peut attirer des inconnus. Les pseudos locaux ne prouvent pas l’identité. "
+              "Après confirmation, le lanceur sauvegarde les mondes du profil dans catalogue/sauvegardes/ avant le démarrage. "
+              "Prévois assez de place. Le mot de passe du salon ne protège pas les accès directs depuis ton réseau local."),
+             ("Confidentialité", "VoxLink est un service tiers. Le service et les joueurs connectés peuvent voir ton adresse IP. "
+              "Si la connexion directe échoue, VoxLink peut utiliser un relais. Le code du chat peut figurer dans les journaux locaux de Minecraft. "
+              "Masque-le avant de les partager. JOUER reste indépendant de VoxLink.")),
         page("mods", "Installer des mods", "Contenus",
              ("Choisir ses mods", "Mode de jeu → Survie à la carte réunit jusqu’à quatre activités dans une même partie. "
               "Les autres aventures ont leurs propres mondes. Une carte apporte un monde prêt à ouvrir. "

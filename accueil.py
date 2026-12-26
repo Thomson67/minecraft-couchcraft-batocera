@@ -6,7 +6,8 @@ from zipfile import BadZipFile, ZipFile
 
 ART = Path(__file__).resolve().parent / "interface"
 FILES = ("accueil.py", "interface/lac.jpg", "interface/Jersey10-Regular.ttf", "interface/OFL.txt")
-HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
+HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("online", "ONLINE"),
+        ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
 SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"), ("language", "Langue"))
 LANGUAGE = tuple(LANGUAGES.items())
 
@@ -44,7 +45,7 @@ class Navigation:
             if self.page == "language":
                 self.page, self.index = "settings", 2
                 return "refresh"
-            self.index = 2 if self.page == "settings" else 1
+            self.index = next(i for i, (name, _) in enumerate(HOME) if name == self.page)
             self.page = "home"
             return "refresh"
         if key in ("up", "down"):
@@ -63,7 +64,7 @@ class Navigation:
         if key in ("settings", "modes"):
             self.page, self.index = key, 0
             return "refresh"
-        if key in ("guide", "play", "graphics", "skins"):
+        if key in ("guide", "play", "graphics", "skins", "online"):
             return key
 
 
@@ -149,6 +150,7 @@ def stylesheet(unit, font):
 # Petits pictogrammes monochromes sur une grille de 24 unités.
 ICONS = {
     "language": "M2 3h7V1h3v2h7v3h-3l-3 6 2 2-2 2-3-2-5 5-2-2 5-5-3-4h3l2 2 2-4H2zm12 9h4l5 11h-3l-1-3h-6l-1 3H9zm2 2-2 4h4z",
+    "online": "M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM3 11h4q0-4 2-7-5 2-6 7zm6 0h6q0-5-3-8-3 3-3 8zm8 0h4q-1-5-6-7 2 3 2 7zM3 13q1 5 6 7-2-3-2-7zm6 0q0 5 3 8 3-3 3-8zm8 0q0 4-2 7 5-2 6-7z",
     "play": "M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z",
     "modes": "M12 1L23 7 12 13 1 7ZM2 9l9 5v9l-9-5zm20 0v9l-9 5v-9z",
     "settings": "M2 5h4V2h5v3h11v2H11v3H6V7H2zm0 11h11v-3h5v3h4v2h-4v3h-5v-3H2z",

@@ -1,0 +1,530 @@
+"""Salons VoxLink. Les formulaires et le clavier restent locaux jusqu'à validation."""
+import string
+import threading
+
+from langues import LANGUAGES
+
+# Même ordre que la liste des langues du lanceur.
+LABELS = {
+    "host": ("Créer un salon", "Create a room", "Raum erstellen", "Crear una sala", "Crea stanza"),
+    "join": ("Rejoindre par code", "Join by code", "Mit Code beitreten", "Unirse con código", "Entra con codice"),
+    "lobby": ("Salons publics", "Public rooms", "Öffentliche Räume", "Salas públicas", "Stanze pubbliche"),
+    "history": ("Favoris et historique", "Favourites and history", "Favoriten und Verlauf", "Favoritos e historial", "Preferiti e cronologia"),
+    "name": ("Nom du salon", "Room name", "Raumname", "Nombre de la sala", "Nome stanza"),
+    "password": ("Mot de passe", "Password", "Passwort", "Contraseña", "Password"),
+    "optional": ("Facultatif", "Optional", "Optional", "Opcional", "Facoltativa"),
+    "visibility": ("Visibilité", "Visibility", "Sichtbarkeit", "Visibilidad", "Visibilità"),
+    "public": ("Public", "Public", "Öffentlich", "Pública", "Pubblica"),
+    "private": ("Privé", "Private", "Privat", "Privada", "Privata"),
+    "limit": ("PC maximum", "Maximum PCs", "Max. PCs", "Máximo de PC", "PC massimi"),
+    "players": ("Joueurs", "Players", "Spieler", "Jugadores", "Giocatori"),
+    "code": ("Code du salon", "Room code", "Raumcode", "Código de la sala", "Codice stanza"),
+    "connect": ("Rejoindre", "Join", "Beitreten", "Unirse", "Entra"),
+    "confirm": ("Publier le salon ?", "List the room publicly?", "Raum veröffentlichen?", "¿Publicar la sala?", "Pubblicare la stanza?"),
+    "publish": ("Publier et jouer", "Publish and play", "Veröffentlichen und spielen", "Publicar y jugar", "Pubblica e gioca"),
+    "cancel": ("Annuler", "Cancel", "Abbrechen", "Cancelar", "Annulla"),
+    "refresh": ("Actualiser", "Refresh", "Aktualisieren", "Actualizar", "Aggiorna"),
+    "star": ("Ajouter aux favoris", "Add favourite", "Als Favorit speichern", "Añadir a favoritos", "Aggiungi ai preferiti"),
+    "unstar": ("Retirer des favoris", "Remove favourite", "Aus Favoriten entfernen", "Quitar de favoritos", "Rimuovi dai preferiti"),
+    "erase": ("Effacer", "Erase", "Löschen", "Borrar", "Cancella"),
+    "empty": ("Aucun salon", "No rooms", "Keine Räume", "Sin salas", "Nessuna stanza"),
+    "wait": ("Recherche…", "Searching…", "Suche läuft…", "Buscando…", "Ricerca…"),
+    "invalid": ("Saisis un code de 6 caractères.", "Enter a 6-character code.", "Gib einen 6-stelligen Code ein.",
+                "Introduce un código de 6 caracteres.", "Inserisci un codice di 6 caratteri."),
+    "unnamed": ("Donne un nom au salon.", "Name your room.", "Benenne deinen Raum.",
+                "Ponle nombre a la sala.", "Dai un nome alla stanza."),
+    "failure": ("Salons indisponibles. Réessaie.", "Rooms unavailable. Try again.", "Räume nicht verfügbar. Versuche es erneut.",
+                "Salas no disponibles. Vuelve a intentarlo.", "Stanze non disponibili. Riprova."),
+    "first": ("Choisis ton profil dans Mode de jeu et lance-le une fois en local. Chaque PC doit utiliser le même profil et un pseudo différent.",
+              "Select your game mode and play it locally once. Use the same profile and different player names.",
+              "Wähle deinen Spielmodus und starte ihn einmal lokal. Verwendet dasselbe Profil und verschiedene Spielernamen.",
+              "Elige un modo y juega una vez en local. Usad el mismo perfil y nombres distintos.",
+              "Scegli una modalità e avviala una volta in locale. Usate lo stesso profilo e nomi diversi."),
+    "invite": ("Ouvre le monde voulu en Solo. Le code apparaît dans le chat. Le salon se ferme quand tu quittes ce monde.",
+               "Open your world in Singleplayer. The code appears in chat. Leaving that world closes the room.",
+               "Öffne die Welt im Einzelspieler. Der Code erscheint im Chat. Beim Verlassen der Welt schließt sich der Raum.",
+               "Abre tu mundo en Un jugador. El código aparece en el chat. Al salir del mundo se cierra la sala.",
+               "Apri il mondo in Giocatore singolo. Il codice appare in chat. Uscendo dal mondo chiudi la stanza."),
+    "private_tip": ("Le salon reste hors de la liste publique. Ajoute un mot de passe et partage le code avec tes proches.",
+                    "The room stays off the public list. Add a password and share the code with friends.",
+                    "Der Raum bleibt unsichtbar in der öffentlichen Liste. Lege ein Passwort fest und teile den Code mit Freunden.",
+                    "La sala no aparece en la lista pública. Añade una contraseña y comparte el código con amigos.",
+                    "La stanza non compare in elenco. Scegli una password e condividi il codice con gli amici."),
+    "public_tip": ("Des inconnus pourront trouver ton salon sur VoxLink et modifier ton monde en le rejoignant. Une sauvegarde sera créée avant le lancement.",
+                   "Your room will appear on VoxLink. Strangers can join and change your world. A backup will be made before launch.",
+                   "Dein Raum erscheint auf VoxLink. Fremde können beitreten und deine Welt verändern. Vor dem Start wird eine Sicherung erstellt.",
+                   "Tu sala aparecerá en VoxLink. Desconocidos pueden entrar y cambiar tu mundo. Se hará una copia de seguridad antes de iniciar.",
+                   "La stanza sarà visibile su VoxLink. Gli estranei possono entrare e modificare il mondo. Prima di iniziare verrà eseguito un backup."),
+    "privacy": ("Les participants peuvent voir ton adresse IP. Les pseudos locaux ne sont pas vérifiés.",
+                "Participants may see your IP address. Local names are not verified.",
+                "Teilnehmer können deine IP-Adresse sehen. Lokale Namen werden nicht geprüft.",
+                "Los participantes pueden ver tu dirección IP. Los nombres locales no se verifican.",
+                "I partecipanti possono vedere il tuo indirizzo IP. I nomi locali non sono verificati."),
+    "devices": ("L’hôte compte pour un PC. En écran partagé, compte aussi chaque joueur local pour respecter les limites de la carte.",
+                "The host counts as one PC. Count every split-screen player towards the map’s player limit.",
+                "Der Gastgeber zählt als ein PC. Beim Spielerlimit der Karte zählt jeder lokale Spieler einzeln.",
+                "El anfitrión cuenta como un PC. Cada jugador en pantalla dividida cuenta para el límite del mapa.",
+                "L’host conta come un PC. Ogni giocatore a schermo condiviso conta per il limite della mappa."),
+    "guest": ("Un seul joueur par PC invité. L’écran partagé reste disponible chez l’hôte.",
+              "One player per guest PC. Split screen is available on the host PC.",
+              "Ein Spieler pro Gast-PC. Geteilter Bildschirm ist beim Gastgeber möglich.",
+              "Un jugador por PC invitado. El anfitrión puede usar pantalla dividida.",
+              "Un giocatore per PC ospite. Lo schermo condiviso è disponibile sul PC dell’host."),
+    "browse": ("Seuls les salons compatibles avec ce profil sont affichés. Sélectionne un salon pour voir les options de connexion.",
+               "Only rooms matching this profile are listed. Select a room for join options.",
+               "Nur zum Profil passende Räume werden angezeigt. Wähle einen Raum für die Beitrittsoptionen.",
+               "Solo se muestran salas compatibles con este perfil. Selecciona una sala para ver cómo unirte.",
+               "Vedi solo le stanze compatibili con il profilo. Seleziona una stanza per le opzioni di accesso."),
+    "recent": ("Les codes enregistrés sur ce PC peuvent expirer, même dans les favoris. Demande le nouveau code à l’hôte.",
+               "Codes saved on this PC can expire, even in favourites. Ask the host for a new code.",
+               "Auf diesem PC gespeicherte Codes können auch in Favoriten ablaufen. Frage den Gastgeber nach dem neuen Code.",
+               "Los códigos guardados en este PC pueden caducar, incluso en favoritos. Pide el nuevo código al anfitrión.",
+               "I codici salvati su questo PC possono scadere, anche nei preferiti. Chiedi il nuovo codice all’host."),
+}
+
+MENU = ("host", "join", "lobby", "history")
+FIELDS = {"menu": MENU, "host": ("name", "visibility", "password", "limit", "host"),
+          "join": ("code", "password", "connect"), "confirm": ("cancel", "publish")}
+CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+LENGTH = {"code": 6, "name": 16, "password": 32}
+PAGE = 5
+
+
+def display(field, value):
+    return "•" * len(value) if field == "password" else value
+
+
+class Keyboard:
+    """B annule la saisie sans altérer la valeur du formulaire."""
+    def __init__(self, field, value):
+        self.field, self.value, self.index, self.upper = field, value, 0, field == "code"
+
+    @property
+    def keys(self):
+        if self.field == "code":
+            return CODES
+        letters = string.ascii_uppercase if self.upper else string.ascii_lowercase
+        chars = letters + string.digits + "_- ⇧"
+        return chars + (string.punctuation if self.field == "password" else "")
+
+    def insert(self, char):
+        if len(char) != 1 or len(self.value) >= LENGTH[self.field] or not char.isascii():
+            return
+        if self.field == "code":
+            char = char.upper()
+        if char in self.keys or (self.field != "code" and char.isalpha()):
+            self.value += char
+
+    def command(self, key):
+        if key == "back":
+            return "cancel"
+        if key == "play":
+            return "save"
+        if key == "update":
+            self.value = self.value[:-1]
+        elif key == "uninstall" and self.field != "code":
+            self.upper = not self.upper
+        elif key.startswith("letter:"):
+            self.index = int(key[7:])
+            key = "activate"
+        if key == "activate":
+            char = self.keys[self.index]
+            if char == "⇧":
+                self.upper = not self.upper
+            else:
+                self.insert(char)
+        elif key in ("left", "right", "up", "down"):
+            self.index = (self.index + {"left": -1, "right": 1, "up": -8, "down": 8}[key]) % len(self.keys)
+
+
+class Selection:
+    def __init__(self, item):
+        self.item = item
+        self.maximum = 8 if item["id"] in ("classic", "rulezero") else item["fiche"].maximum
+        self.minimum = 2  # La limite du salon compte les PC. La carte compte tous les joueurs.
+        self.page, self.index = "menu", 0
+        self.rooms, self.draft = [], {}
+        self.source = self.keyboard = None
+        self.notice = ""
+
+    @property
+    def field(self):
+        if self.page in FIELDS:
+            return FIELDS[self.page][self.index]
+        return "room" if self.rooms else "refresh"
+
+    @property
+    def room(self):
+        return self.rooms[self.index] if self.field == "room" else None
+
+    def back(self):
+        if self.page == "menu":
+            return "return"
+        if self.page == "confirm":
+            self.page, self.index = "host", len(FIELDS["host"]) - 1
+        elif self.source:
+            self.page, self.index = self.source
+            self.source = None
+            self.draft.clear()
+        else:
+            self.index, self.page = MENU.index(self.page), "menu"
+            self.rooms = []
+            self.draft.clear()
+
+    def command(self, key):
+        self.notice = ""
+        if key == "exit":
+            return "exit"
+        if self.keyboard:
+            action = self.keyboard.command(key)
+            if action == "save":
+                if self.field == "code" and self.draft["code"] != self.keyboard.value:
+                    self.draft["password"] = ""  # Ne pas réutiliser le secret d’un autre salon.
+                self.draft[self.field] = self.keyboard.value
+            if action:
+                self.keyboard = None
+            return
+        if key == "back":
+            return self.back()
+        if key.startswith("online:"):
+            self.index = int(key[7:])
+            key = "activate"
+        if key in ("up", "down"):
+            count = len(FIELDS[self.page]) if self.page in FIELDS else max(1, len(self.rooms))
+            self.index = (self.index + (1 if key == "down" else -1)) % count
+        elif self.page in ("lobby", "history"):
+            if key == "activate" and self.room:
+                self.source = self.page, self.index
+                self.draft = dict(role="join", code=self.room["code"], password="")
+                self.index = 1 if self.room.get("hasPassword") else 2
+                self.page = "join"
+            elif key in ("update", "activate"):
+                return "favorite" if self.page == "history" and self.room else self.page
+            elif self.rooms and key in ("left", "right", "page_up", "page_down"):
+                pages = (len(self.rooms) + PAGE - 1) // PAGE
+                delta = -1 if key in ("left", "page_up") else 1
+                self.index = (self.index // PAGE + delta) % pages * PAGE
+        elif self.page == "menu" and key == "activate":
+            self.page, self.index = self.field, 0
+            if self.page == "host":
+                self.draft = dict(role="host", name="Couchcraft", public=False, password="", limit=min(4, self.maximum))
+            elif self.page == "join":
+                self.draft = dict(role="join", code="", password="")
+            else:
+                return self.page
+        elif self.page == "confirm":
+            if key == "activate":
+                return self.back() if self.field == "cancel" else "launch"
+        elif self.page in ("host", "join"):
+            if key == "activate" and self.field in LENGTH:
+                value = self.draft[self.field]
+                self.keyboard = Keyboard(self.field, "" if self.field == "name" and value == "Couchcraft" else value)
+            elif key == "play" or (key == "activate" and self.field in ("host", "connect")):
+                if self.page == "join" and len(self.draft["code"]) != LENGTH["code"]:
+                    self.notice, self.index = "invalid", 0
+                elif self.page == "host" and not self.draft["name"].strip():
+                    self.notice, self.index = "unnamed", 0
+                elif self.draft.get("public"):
+                    self.page, self.index = "confirm", 0
+                else:
+                    return "launch"
+            elif key in ("left", "right", "activate"):
+                if self.field == "visibility":
+                    self.draft["public"] = not self.draft["public"]
+                elif self.field == "limit":
+                    delta = -1 if key == "left" else 1
+                    step = self.draft["limit"] - self.minimum + delta
+                    self.draft["limit"] = self.minimum + step % (self.maximum - self.minimum + 1)
+
+
+class Panel:
+    def __init__(self, Gtk, GLib, Pango, unit, pads, t, dispatch, query=None):
+        self.Gtk, self.GLib, self.Pango = Gtk, GLib, Pango
+        self.unit, self.pads, self.t = unit, pads, t
+        self.dispatch, self.query = dispatch, query
+        self.locale = list(LANGUAGES).index(t.code)
+        self.widget = Gtk.Overlay()
+        self.widget.add(self._box(True, "landscape"))
+        shade = self._box(True, "shade")
+        self.widget.add_overlay(shade)
+        self.root = self._box(True)
+        self.root.set_border_width(2 * unit)
+        shade.pack_start(self.root, True, True, 0)
+        self.reset()
+
+    def _box(self, vertical=False, style=""):
+        box = self.Gtk.Box(orientation=self.Gtk.Orientation.VERTICAL if vertical else self.Gtk.Orientation.HORIZONTAL,
+                           spacing=self.unit * 3 // 4)
+        if style:
+            box.get_style_context().add_class(style)
+        return box
+
+    def _label(self, text, style="", lines=0):
+        label = self.Gtk.Label(label=text, xalign=0)
+        if style:
+            label.get_style_context().add_class(style)
+        if lines:
+            label.set_width_chars(1)
+            label.set_max_width_chars(42)
+            label.set_line_wrap(lines > 1)
+            label.set_line_wrap_mode(self.Pango.WrapMode.WORD_CHAR)
+            label.set_lines(lines)
+            label.set_ellipsize(self.Pango.EllipsizeMode.END)
+        return label
+
+    def _button(self, key, selected):
+        button = self.Gtk.Button()
+        button.set_can_focus(False)
+        button.get_style_context().add_class("row")
+        if selected:
+            button.get_style_context().add_class("selected")
+        button.connect("clicked", lambda *_: self.dispatch(key))
+        return button
+
+    def tr(self, key):
+        return LABELS[key][self.locale]
+
+    @property
+    def values(self):
+        return dict(self.form.draft)
+
+    def reset(self):
+        self.form = self.request = self.layout = None
+        self.buttons = []
+        self.entry = self.counter = None
+        self.locked = False
+        for child in self.root.get_children():
+            child.destroy()
+        self.widget.set_sensitive(True)
+
+    def open(self, item):
+        self.reset()
+        self.form = Selection(item)
+        self.render()
+
+    def busy(self, text):
+        self.locked = True
+        self.render(text)
+
+    def error(self, text):
+        self.locked = False
+        self.widget.set_sensitive(True)
+        if self.form:
+            if self.form.page == "confirm":
+                self.form.back()
+            self.render(text)
+
+    def _query(self, action):
+        # Une réponse tardive ne doit pas rouvrir un salon après Retour.
+        token = self.request = object()
+        query = self.query
+        code = (self.form.room or {}).get("code", "")
+        self.render(self.tr("wait"))
+
+        def complete(rooms, error):
+            if self.request is not token:
+                return
+            self.request = None
+            if rooms is not None:
+                self.form.rooms = rooms
+                self.form.index = next((i for i, room in enumerate(rooms) if room["code"] == code), 0)
+            self.render(error)
+
+        def fetch():
+            try:
+                rooms = query(action, code)
+            except ValueError as error:
+                self.GLib.idle_add(complete, None, str(error))
+            except Exception:
+                self.GLib.idle_add(complete, None, self.tr("failure"))
+            else:
+                self.GLib.idle_add(complete, rooms, "")
+
+        threading.Thread(target=fetch, daemon=True).start()
+
+    def command(self, key):
+        if not self.form or self.locked:
+            return
+        if self.request:
+            if key not in ("back", "exit"):
+                return
+            self.request = None
+        result = self.form.command(key)
+        if result in ("lobby", "history", "favorite"):
+            self._query(result)
+        elif result in ("exit", "return"):
+            self.reset()
+            return result
+        elif result == "launch":
+            return result
+        else:
+            self.render()
+
+    def keypress(self, Gdk, event):
+        if self.locked or not self.form or not self.form.keyboard:
+            return False
+        name = Gdk.keyval_name(event.keyval)
+        # Laisser passer les relâchements vers le gestionnaire commun de touches.
+        if event.type != Gdk.EventType.KEY_PRESS:
+            return False
+        if name in ("Return", "KP_Enter"):
+            self.dispatch("play")
+        elif name == "BackSpace":
+            self.dispatch("update")
+        elif Gdk.keyval_to_unicode(event.keyval) >= 32:
+            self.form.keyboard.insert(chr(Gdk.keyval_to_unicode(event.keyval)))
+            self.render()
+        else:
+            return False
+        return True
+
+    def _input(self):
+        board = self.form.keyboard
+        if self.layout != board.keys:
+            self.layout = board.keys
+            for child in self.root.get_children():
+                child.destroy()
+            header = self._box()
+            header.add(self._label(self.tr(board.field), "title"))
+            self.entry = self._label("", "name", 1)
+            header.pack_start(self.entry, True, True, 0)
+            self.counter = self._label("", "muted")
+            header.add(self.counter)
+            self.root.add(header)
+            grid = self.Gtk.Grid(column_homogeneous=True, row_homogeneous=True,
+                                 column_spacing=self.unit // 3, row_spacing=self.unit // 3)
+            self.root.pack_start(grid, True, True, 0)
+            self.buttons = []
+            for index, char in enumerate(board.keys):
+                button = self._button(f"letter:{index}", False)
+                button.set_label("␣" if char == " " else char)
+                self.buttons.append(button)
+                grid.attach(button, index % 8, index // 8, 1, 1)
+            hints = self._box()
+            hints.add(self.pads.hint("A", self.t("Choisir")))
+            hints.add(self.pads.button("X", self.tr("erase"), "update", shortcut="Backspace"))
+            if board.field != "code":
+                hints.add(self.pads.button("Y", "a/A", "uninstall"))
+            hints.pack_end(self.pads.button("B", self.tr("cancel"), "back", "leave", "Esc"), False, False, 0)
+            hints.pack_end(self.pads.button("START", self.t("Valider"), "play", "primary", "Enter"), False, False, 0)
+            self.root.add(hints)
+            self.widget.show_all()
+        for i, button in enumerate(self.buttons):
+            style = button.get_style_context()
+            (style.add_class if i == board.index else style.remove_class)("selected")
+        self.entry.set_text(display(board.field, board.value) or "—")
+        self.counter.set_text(f"{len(board.value)} / {LENGTH[board.field]}")
+
+    def _rows(self):
+        form, tr = self.form, self.tr
+        if form.page in FIELDS:
+            for index, key in enumerate(FIELDS[form.page]):
+                text = ""
+                if key == "visibility":
+                    text = "‹  " + tr("public" if form.draft["public"] else "private") + "  ›"
+                elif key == "limit":
+                    value = str(form.draft[key])
+                    text = value if form.minimum == form.maximum else f"‹  {value}  ›"
+                elif key in LENGTH:
+                    text = display(key, form.draft[key]) or (tr("optional") if key == "password" else "—")
+                yield index, tr(key), text
+        elif not form.rooms:
+            yield 0, tr("refresh"), ""
+        else:
+            offset = form.index // PAGE * PAGE
+            for index in range(offset, min(offset + PAGE, len(form.rooms))):
+                room = form.rooms[index]
+                extra = [room["code"]]
+                if form.page == "lobby":
+                    current, maximum = room.get("currentPlayers"), room.get("maxPlayers")
+                    if type(current) is int and type(maximum) is int:
+                        extra.append(f"{current} / {maximum}")
+                if room.get("hasPassword"):
+                    extra.append(tr("password"))
+                yield index, ("★ " if room.get("favorite") else "") + room["name"], "   ·   ".join(extra)
+
+    def _details(self, panel):
+        form, tr = self.form, self.tr
+        page = form.field if form.page == "menu" else form.page
+        panel.add(self._label(tr(page), "title", 2))
+        if form.page == "menu":
+            notes = ("first", "privacy")
+        elif page == "host":
+            notes = ("invite", "devices", "public_tip" if form.draft["public"] else "private_tip")
+        elif page == "confirm":
+            panel.add(self._label(form.draft["name"], "name", 1))
+            notes = ("public_tip", "privacy")
+        elif page == "join":
+            notes = ("guest", "privacy")
+        else:
+            notes = ("recent" if page == "history" else "browse", "guest")
+            if not form.rooms and not self.request:
+                panel.add(self._label(tr("empty"), "accent"))
+        if page in ("host", "join"):
+            card = form.item["fiche"]
+            total = str(card.minimum) if card.minimum == card.maximum else f"2 – {card.maximum}"
+            if form.item["id"] in ("classic", "rulezero"):
+                total = "2 – 8"
+            panel.add(self._label(tr("players") + "   " + total, "accent"))
+        panel.add(self.Gtk.Separator())
+        for note in notes:
+            panel.add(self._label(tr(note), "warning" if note in ("privacy", "public_tip") else "", 5))
+        if form.item["id"] == "recipes" and page in ("host", "join"):
+            panel.add(self._label(self.t(form.item["fiche"].preuve), "muted", 4))
+
+    def render(self, message=""):
+        form, tr = self.form, self.tr
+        if form.keyboard:
+            self._input()
+            return
+        self.layout = None
+        self.entry = self.counter = None
+        self.buttons = []
+        for child in self.root.get_children():
+            child.destroy()
+        header = self._box()
+        header.add(self._label("Online", "heading"))
+        header.add(self._label("VoxLink", "muted"))
+        header.pack_start(self._label(self.t(form.item["title"]), "name", 1), True, True, 0)
+        if form.page in ("lobby", "history") and len(form.rooms) > PAGE:
+            header.add(self.pads.button("LEFT", "", "left"))
+            header.add(self._label(f"{form.index // PAGE + 1} / {(len(form.rooms) + PAGE - 1) // PAGE}"))
+            header.add(self.pads.button("RIGHT", "", "right"))
+        self.root.add(header)
+        panes = self._box()
+        panes.set_homogeneous(True)
+        self.root.pack_start(panes, True, True, 0)
+        rows, summary = self._box(True), self._box(True, "panel")
+        panes.add(rows)
+        reading = self.Gtk.ScrolledWindow()
+        reading.set_policy(self.Gtk.PolicyType.NEVER, self.Gtk.PolicyType.AUTOMATIC)
+        reading.add(summary)
+        panes.add(reading)
+        self._details(summary)
+        rows.set_sensitive(not self.request and not self.locked)
+        for index, line, details in self._rows():
+            button = self._button(f"online:{index}", index == form.index)
+            caption = self.Gtk.Box(orientation=self.Gtk.Orientation.VERTICAL)
+            caption.set_valign(self.Gtk.Align.CENTER)
+            caption.add(self._label(line, "name", 1))
+            if details:
+                caption.add(self._label(details, "muted", 1))
+            button.add(caption)
+            button.set_size_request(-1, self.unit * 4)
+            rows.pack_start(button, False, False, 0)
+        footer = self._box()
+        if message or form.notice:
+            footer.pack_start(self._label(message or tr(form.notice), "warning", 3), True, True, 0)
+        else:
+            footer.add(self.pads.hint("UD", self.t("Choisir")))
+            footer.add(self.pads.hint("A", self.t("Valider")))
+            if form.page in ("host", "join"):
+                footer.add(self.pads.button("START", tr("host" if form.page == "host" else "connect"), "play"))
+            elif form.page == "lobby":
+                footer.add(self.pads.button("X", tr("refresh"), "update", shortcut="F5"))
+            elif form.page == "history" and form.room:
+                label = tr("unstar" if form.room.get("favorite") else "star")
+                footer.add(self.pads.button("X", label, "update", shortcut="F5"))
+        footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
+        self.root.add(footer)
+        self.widget.show_all()

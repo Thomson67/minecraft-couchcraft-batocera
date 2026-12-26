@@ -1,0 +1,151 @@
+"""Navigation Online à la manette sans GTK ni serveur distant."""
+import unittest
+from unittest.mock import Mock, patch
+
+import fiches
+import langues
+import online_ui as ui
+
+
+def selection(key="classic"):
+    return ui.Selection(dict(id=key, fiche=fiches.FICHES[key]))
+
+
+def enter(form, text):
+    form.command("activate")
+    for char in text:
+        form.keyboard.insert(char)
+    form.command("play")
+
+
+class OnlineUI(unittest.TestCase):
+    def test_guest_form_is_local_until_submit(self):
+        form = selection()
+        form.command("down")
+        self.assertIsNone(form.command("activate"))
+        self.assertEqual(form.page, "join")
+        self.assertIsNone(form.command("play"))
+        self.assertEqual(form.notice, "invalid")
+        enter(form, "I O01abc23456")
+        self.assertEqual(form.draft["code"], "ABC234")
+        form.command("down")
+        enter(form, "My p@ss!")
+        self.assertEqual(form.command("play"), "launch")
+        self.assertEqual(form.draft, dict(role="join", code="ABC234", password="My p@ss!"))
+        self.assertEqual(ui.display("password", form.draft["password"]), "•" * 8)
+        form.command("up")
+        form.command("activate")
+        form.command("update")
+        form.keyboard.insert("5")
+        form.command("play")
+        self.assertEqual(form.draft["password"], "")
+        form.command("back")
+        self.assertEqual(form.draft, {})
+        self.assertEqual(form.command("back"), "return")
+
+    def test_new_host_is_private_and_public_requires_second_action(self):
+        form = selection()
+        form.command("activate")
+        self.assertEqual(form.command("play"), "launch")
+        self.assertEqual(form.draft, dict(role="host", name="Couchcraft", public=False, password="", limit=4))
+        enter(form, "Camille")
+        form.command("down")
+        form.command("right")
+        self.assertIsNone(form.command("play"))
+        self.assertEqual(form.page, "confirm")
+        self.assertEqual(form.field, "cancel")
+        self.assertIsNone(form.command("play"))
+        self.assertIsNone(form.command("activate"))
+        self.assertEqual(form.page, "host")
+        self.assertIsNone(form.command("play"))
+        form.command("down")
+        self.assertEqual(form.command("activate"), "launch")
+        self.assertTrue(form.draft["public"])
+        self.assertEqual(form.draft["name"], "Camille")
+        form.command("back")
+        form.command("back")
+        form.command("activate")
+        self.assertFalse(form.draft["public"])
+
+    def test_pc_limit_is_independent_of_split_players(self):
+        story = next(key for key, card in fiches.FICHES.items() if card.minimum == 4)
+        for key, upper in (("classic", 8), ("rulezero", 8), ("anaglyph", 2), (story, 4), ("city", 4)):
+            form = selection(key)
+            form.command("activate")
+            form.command("up")
+            form.command("up")
+            self.assertEqual(form.field, "limit")
+            limits = set()
+            for _ in range(10):
+                form.command("right")
+                limits.add(form.draft["limit"])
+            self.assertEqual(limits, set(range(2, upper + 1)))
+
+    def test_virtual_keyboard_and_text_restrictions(self):
+        form = selection()
+        form.command("activate")
+        form.command("activate")
+        form.command("play")
+        self.assertIsNone(form.command("play"))
+        self.assertEqual(form.notice, "unnamed")
+        enter(form, "A/+B_-12345678901234567")
+        self.assertEqual(form.draft["name"], "AB_-123456789012")
+        form.command("down")
+        form.command("down")
+        form.command("activate")
+        form.command("uninstall")
+        form.command("activate")
+        form.command("right")
+        form.command("activate")
+        form.command("update")
+        form.command("play")
+        self.assertEqual(form.draft["password"], "A")
+        form.command("activate")
+        form.command("update")
+        form.command("back")
+        self.assertEqual(form.draft["password"], "A")
+        keyboard = ui.Keyboard("password", "")
+        for char in "@!fG%> " * 8:
+            keyboard.insert(char)
+        self.assertEqual(len(keyboard.value), 32)
+
+    def test_lobby_history_return_and_reload(self):
+        for index, page in ((2, "lobby"), (3, "history")):
+            form = selection()
+            self.assertEqual(form.command(f"online:{index}"), page)
+            self.assertEqual(form.command("activate"), page)
+            form.rooms = [dict(code="ABC23" + str(i), hasPassword=i == 7) for i in range(2, 8)]
+            form.command("right")
+            self.assertEqual(form.index, 5)
+            self.assertEqual(form.command("update"), "favorite" if page == "history" else page)
+            form.command("activate")
+            self.assertEqual((form.page, form.field), ("join", "password"))
+            enter(form, "private")
+            self.assertEqual(form.draft["code"], "ABC237")
+            form.command("back")
+            self.assertEqual((form.page, form.index, form.draft), (page, 5, {}))
+            form.command("left")
+            form.command("activate")
+            self.assertEqual(form.field, "connect")
+            self.assertEqual(form.draft["password"], "")
+            self.assertEqual(form.command("activate"), "launch")
+
+    def test_late_reply_after_back_is_ignored(self):
+        panel = ui.Panel.__new__(ui.Panel)
+        panel.form = selection()
+        panel.locked, panel.request, panel.locale = False, None, 0
+        panel.render, panel.GLib = Mock(), Mock()
+        panel.query = Mock(return_value=[dict(name="Old", code="ABC234")])
+        with patch("online_ui.threading.Thread") as thread:
+            panel.command("online:2")
+            panel.command("back")
+            thread.call_args.kwargs["target"]()
+        callback, *args = panel.GLib.idle_add.call_args.args
+        callback(*args)
+        self.assertEqual(panel.form.page, "menu")
+        self.assertEqual(panel.form.rooms, [])
+
+    def test_all_languages(self):
+        for key, strings in ui.LABELS.items():
+            self.assertEqual(len(strings), len(langues.LANGUAGES), key)
+            self.assertTrue(all(text.strip() for text in strings), key)
