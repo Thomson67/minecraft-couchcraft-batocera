@@ -147,7 +147,8 @@ class Panel:
         self.unit = unit
         self.widget = box()
         root.pack_start(self.widget, True, True, 0)
-        controls, preview = box(True, unit // 2), box(True, unit // 2)
+        # L’aide sous l’aperçu peut occuper deux lignes à 720p.
+        controls, preview = box(True, unit // 2), box(True, unit // 4)
         for part in (controls, preview):
             part.get_style_context().add_class("panel")
             self.widget.pack_start(part, part is preview, True, 0)
@@ -172,8 +173,8 @@ class Panel:
             area.set_visible_window(False)
             area.connect("button-press-event", lambda *_: dispatch(f"skin:{i}:select") or True)
             row.pack_start(area, True, True, 0)
-            left = button("‹", f"skin:{i}:left", "arrow")
-            right = button("›", f"skin:{i}:right", "arrow")
+            left = pads.button("LEFT", "", f"skin:{i}:left", "arrow")
+            right = pads.button("RIGHT", "", f"skin:{i}:right", "arrow")
             value = button("", f"skin:{i}:right", "option")
             value.set_size_request(11 * unit, -1)
             for child in (left, value, right):
@@ -188,8 +189,9 @@ class Panel:
         self.pages = box(spacing=unit // 3)
         self.nav.pack_end(self.pages, False, False, 0)
         self.nav.pack_end(pads.button("R1", t("Pack suivant"), "pack", "filter", "F2"), False, False, 0)
-        self.pages.pack_start(button("‹", "skin:page:left", "arrow"), False, False, 0)
-        self.pages.pack_start(button("›", "skin:page:right", "arrow"), False, False, 0)
+        # À la manette, les pseudos défilent avec Haut/Bas. Gauche/Droite change de tenue.
+        self.pages.pack_start(pads.button("UP", "", "skin:page:left", "arrow"), False, False, 0)
+        self.pages.pack_start(pads.button("DOWN", "", "skin:page:right", "arrow"), False, False, 0)
         for i in range(1, Selection.PAGE + 1):
             self.rows.append(setting(i, ""))
         controls.pack_end(label("Dans le monde, utilise Haut sur la croix directionnelle ou F5 pour voir ton personnage.",
@@ -199,10 +201,11 @@ class Panel:
         self.figure = Gtk.Image()
         self.title = label("", "name")
         self.pack = label("", "accent")
-        self.tip = label("", "muted", True)
-        for child in (self.player, self.figure, self.title, self.pack, self.tip):
+        self.tip = label("Le skin suit le pseudo choisi en rejoignant la partie.", "muted", True)
+        self.enable_hint = pads.hint("RIGHT", t("Activer les skins"))
+        for child in (self.player, self.figure, self.title, self.pack, self.tip, self.enable_hint):
             child.set_halign(Gtk.Align.CENTER)
-            if child is not self.figure:
+            if isinstance(child, Gtk.Label):
                 child.set_justify(Gtk.Justification.CENTER)
             preview.pack_start(child, child is self.figure, True, 0)
         preview.pack_end(pads.button("A", t("Appliquer"), "activate", "primary", "Enter"), False, False, 0)
@@ -235,8 +238,8 @@ class Panel:
         self.pages.set_visible(total > Selection.PAGE)
         self.count.set_text(self.t("CHOISIS PAR PSEUDO") if total <= Selection.PAGE else
                             self.t("PSEUDOS") + f"    {first + 1} – {min(first + Selection.PAGE, total)} / {total}")
-        self.tip.set_text(self.t("Le skin suit le pseudo choisi en rejoignant la partie." if enabled else
-                                 "Appuie à droite pour activer les skins, puis sur A pour enregistrer."))
+        self.tip.set_visible(enabled)
+        self.enable_hint.set_visible(not enabled)
         self.figure.clear()
         self.player.set_text("")
         self.title.set_text(self.t("Aperçu indisponible"))

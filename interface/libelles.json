@@ -521,11 +521,11 @@
     "La skin se aplica al nombre elegido al unirse a la partida.",
     "La skin segue il nome scelto quando si entra in partita."
   ],
-  "Appuie à droite pour activer les skins, puis sur A pour enregistrer.": [
-    "Press Right to turn skins on, then A to save.",
-    "Rechts aktiviert die Skins. Speichere mit A.",
-    "Pulsa Derecha para activar las skins y A para guardar.",
-    "Premi Destra per attivare le skin, poi A per salvare."
+  "Activer les skins": [
+    "Enable skins",
+    "Skins aktivieren",
+    "Activar las skins",
+    "Attiva le skin"
   ],
   "Dans le monde, utilise Haut sur la croix directionnelle ou F5 pour voir ton personnage.": [
     "In the world, press Up on the D-pad or F5 to see your character.",
@@ -677,18 +677,6 @@
     "¿Listo para jugar?",
     "Pronto a giocare?"
   ],
-  "Valide avec A pour ouvrir la fiche. Start permet ensuite de jouer.": [
-    "Press A to open this mode, then Start to play.",
-    "Öffne den Modus mit A. Starte dann mit Start.",
-    "Pulsa A para abrir el modo y luego Start para jugar.",
-    "Premi A per aprire la scheda, poi Start per giocare."
-  ],
-  "Coche au moins une activité avec A pour continuer.": [
-    "Select at least one activity with A to continue.",
-    "Wähle mit A mindestens eine Aktivität aus.",
-    "Marca al menos una actividad con A para continuar.",
-    "Seleziona almeno un’attività con A per continuare."
-  ],
   "Chaque sélection a ses propres mondes. Coche les mêmes activités pour retrouver une partie.": [
     "Each combination has separate worlds. Select the same activities to return to a game.",
     "Jede Kombination hat eigene Welten. Wähle dieselben Aktivitäten, um weiterzuspielen.",
@@ -724,18 +712,6 @@
     "Warte auf Datei. Die Installation beginnt automatisch, sobald sie erkannt wird.",
     "Esperando el archivo. La instalación comenzará al detectarlo.",
     "In attesa del file. L’installazione inizierà appena sarà disponibile."
-  ],
-  "Mode installé. A pour le sélectionner ou Start pour jouer.": [
-    "Mode installed. Press A to select it or Start to play.",
-    "Modus installiert. A zum Auswählen oder Start zum Spielen.",
-    "Modo instalado. Pulsa A para elegirlo o Start para jugar.",
-    "Modalità installata. Premi A per selezionarla o Start per giocare."
-  ],
-  "Ta survie est prête. A pour la sélectionner ou Start pour jouer.": [
-    "Your survival game is ready. Press A to select or Start to play.",
-    "Survival ist bereit. A zum Auswählen oder Start zum Spielen.",
-    "Tu partida de supervivencia está lista. Pulsa A para elegirla o Start para jugar.",
-    "La partita è pronta. Premi A per selezionarla o Start per giocare."
   ],
   "Profil vérifié et remis à la version du catalogue. Sauvegarde conservée.": [
     "Mode checked and updated. Your save is safe.",
@@ -1024,5 +1000,53 @@
     "Unbegrenzt",
     "Sin límite",
     "Senza limite"
+  ],
+  "Musique du menu": [
+    "Menu music",
+    "Menümusik",
+    "Música del menú",
+    "Musica del menu"
+  ],
+  "Fond animé": [
+    "Animated background",
+    "Animierter Hintergrund",
+    "Fondo animado",
+    "Sfondo animato"
+  ],
+  "Valide pour ouvrir la fiche et lancer ta partie.": [
+    "Confirm to open the game card and play.",
+    "Bestätige, um den Eintrag zu öffnen und zu spielen.",
+    "Confirma para abrir la ficha y jugar.",
+    "Conferma per aprire la scheda e giocare."
+  ],
+  "Ta survie est prête. Sélectionne-la pour jouer.": [
+    "Your survival mode is ready. Select it to play.",
+    "Dein Überlebensmodus ist bereit. Wähle ihn zum Spielen aus.",
+    "Tu modo de supervivencia está listo. Selecciónalo para jugar.",
+    "La modalità Sopravvivenza è pronta. Selezionala per giocare."
+  ],
+  "Pas de musique locale. Vérifie mpv et l’installation de Minecraft ou ajoute un fichier .ogg dans saves/minecraft/catalogue/musique/.": [
+    "No local music. Check mpv and Minecraft or add an .ogg file to saves/minecraft/catalogue/musique/.",
+    "Keine lokale Musik. Prüfe mpv und Minecraft oder lege eine .ogg-Datei in saves/minecraft/catalogue/musique/ ab.",
+    "No hay música local. Comprueba mpv y Minecraft o añade un archivo .ogg en saves/minecraft/catalogue/musique/.",
+    "Nessuna musica locale. Controlla mpv e Minecraft o aggiungi un file .ogg in saves/minecraft/catalogue/musique/."
+  ],
+  "Accepter et télécharger": [
+    "Accept and download",
+    "Akzeptieren und laden",
+    "Aceptar y descargar",
+    "Accetta e scarica"
+  ],
+  "Usage personnel uniquement. En confirmant, tu acceptes les conditions de rotrBLOCKS.": [
+    "Personal use only. By confirming, you agree to the rotrBLOCKS terms of use.",
+    "Nur zum persönlichen Gebrauch. Mit der Bestätigung akzeptierst du die Nutzungsbedingungen von rotrBLOCKS.",
+    "Solo para uso personal. Al confirmar, aceptas las condiciones de uso de rotrBLOCKS.",
+    "Solo per uso personale. Confermando, accetti le condizioni di utilizzo di rotrBLOCKS."
+  ],
+  "Mode installé. Sélectionne-le pour jouer.": [
+    "Mode installed. Select it to play.",
+    "Modus installiert. Wähle ihn zum Spielen aus.",
+    "Modo instalado. Selecciónalo para jugar.",
+    "Modalità installata. Selezionala per giocare."
   ]
 }

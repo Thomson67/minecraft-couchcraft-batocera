@@ -5,11 +5,12 @@ from zipfile import BadZipFile, ZipFile
 
 
 ART = Path(__file__).resolve().parent / "interface"
-FILES = ("accueil.py", "interface/lac.jpg", "interface/Jersey10-Regular.ttf", "interface/OFL.txt")
+FILES = ("accueil.py", "musique.py", "paysage.py", "interface/lac.jpg", "interface/Jersey10-Regular.ttf", "interface/OFL.txt")
 HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("online", "ONLINE"),
         ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
 SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"), ("language", "Langue"),
-            ("voice", "Chat vocal"), ("network", "Réseau"))
+            ("voice", "Chat vocal"), ("network", "Réseau"),
+            ("music", "Musique du menu"), ("animation", "Fond animé"))
 LANGUAGE = tuple(LANGUAGES.items())
 
 
@@ -57,6 +58,8 @@ class Navigation:
             key = "activate"
         if self.page == "language":
             return "save_language" if key == "activate" else None
+        if self.page == "settings" and key in ("left", "right") and self.rows[self.index][0] in ("music", "animation"):
+            return self.rows[self.index][0]
         if key == "activate":
             key = self.rows[self.index][0]
         if key == "language":
@@ -65,7 +68,7 @@ class Navigation:
         if key in ("settings", "modes"):
             self.page, self.index = key, 0
             return "refresh"
-        if key in ("guide", "play", "graphics", "skins", "online", "voice", "network"):
+        if key in ("guide", "play", "graphics", "skins", "online", "voice", "network", "music", "animation"):
             return key
 
 
@@ -150,6 +153,8 @@ def stylesheet(unit, font):
 
 # Petits pictogrammes monochromes sur une grille de 24 unités.
 ICONS = {
+    "music": "M9 5l12-3v14a4 4 0 1 1-3-4V7l-6 2v10a4 4 0 1 1-3-4z",
+    "animation": "M1 3h22v18H1zm2 2v13l5-8 4 6 3-4 6 6V5zm12 2h3v3h-3z",
     "network": "M7 1h10v7h-4v3h7v4h3v8h-8v-8h3v-2H6v2h3v8H1v-8h3v-4h7V8H7zM9 3v3h6V3zM3 17v4h4v-4zM17 17v4h4v-4z",
     "language": "M2 3h7V1h3v2h7v3h-3l-3 6 2 2-2 2-3-2-5 5-2-2 5-5-3-4h3l2 2 2-4H2zm12 9h4l5 11h-3l-1-3h-6l-1 3H9zm2 2-2 4h4z",
     "online": "M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM3 11h4q0-4 2-7-5 2-6 7zm6 0h6q0-5-3-8-3 3-3 8zm8 0h4q-1-5-6-7 2 3 2 7zM3 13q1 5 6 7-2-3-2-7zm6 0q0 5 3 8 3-3 3-8zm8 0q0 4-2 7 5-2 6-7z",
@@ -169,7 +174,9 @@ class Panel:
         self.widget = Gtk.Overlay()
         background = Gtk.Box()
         background.get_style_context().add_class("landscape")
-        self.widget.add(background)
+        self.background = Gtk.Overlay()
+        self.background.add(background)
+        self.widget.add(self.background)
         width = min(int(screen.width * .42), 26 * unit)
         margin = max(2 * unit, (screen.width - min(screen.width, unit * 76)) // 2 + unit * 6)
 
@@ -205,7 +212,8 @@ class Panel:
                    f'<path fill="white" fill-rule="evenodd" d="{ICONS[key]}"/></svg>')
             return image(svg.encode(), "svg", int(unit * 1.48))
 
-        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.column = column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.unit = unit
         column.set_halign(Gtk.Align.START)
         column.set_valign(Gtk.Align.CENTER)
         column.set_margin_start(margin)
@@ -217,7 +225,7 @@ class Panel:
             logo = label("MINECRAFT", "brand")
             logo.set_xalign(.5)
         column.pack_start(logo, False, False, 0)
-        edition = Gtk.Box(spacing=unit)
+        self.edition = edition = Gtk.Box(spacing=unit)
         edition.set_margin_top(unit)
         edition.set_margin_bottom(unit * 3)
         column.pack_start(edition, False, False, 0)
@@ -228,8 +236,10 @@ class Panel:
             edition.pack_start(part, isinstance(part, Gtk.Box), True, 0)
 
         self.buttons = {}
+        self.toggles = {}
         for page, choices in (("home", HOME), ("settings", SETTINGS), ("language", LANGUAGE)):
-            group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=unit*2//3)
+            settings = page == "settings"
+            group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=unit*2//5 if settings else unit*2//3)
             column.pack_start(group, False, False, 0)
             self.buttons[page] = (group, [])
             if page == "settings":
@@ -237,7 +247,7 @@ class Panel:
             for i, (key, text) in enumerate(choices):
                 button = Gtk.Button()
                 button.set_can_focus(False)
-                button.set_size_request(width, unit * (5 if key == "modes" else 4))
+                button.set_size_request(width, unit*31//10 if settings else unit * (5 if key == "modes" else 4))
                 button.get_style_context().add_class("launch")
                 inner = Gtk.Box(spacing=unit)
                 button.add(inner)
@@ -257,7 +267,10 @@ class Panel:
                     self.mode.set_ellipsize(Pango.EllipsizeMode.END)
                     self.mode.set_max_width_chars(1)
                     caption.pack_start(self.mode, False, False, 0)
-                if key == "language":
+                if key in ("music", "animation"):
+                    self.toggles[key] = label("", "mode-name")
+                    inner.pack_end(self.toggles[key], False, False, 0)
+                elif key == "language":
                     inner.pack_end(label(LANGUAGES[t.code], "mode-name"), False, False, 0)
                 elif page == "language":
                     if key == t.code:
@@ -274,6 +287,7 @@ class Panel:
         bottom.set_margin_start(margin)
         bottom.set_margin_end(3 * unit)
         self.widget.add_overlay(bottom)
+        bottom.pack_start(pads.hint("UD", t("Choisir")), False, False, 0)
         bottom.pack_start(pads.hint("A", t("Valider")), False, False, 0)
         self.back = pads.button("B", "", "back", "leave", "Esc")
         bottom.pack_start(self.back, False, False, 0)
@@ -299,7 +313,13 @@ class Panel:
         self.notice.set_visible(bool(text))
         self.notice.set_tooltip_text(text or "")
 
+    def set_toggles(self, music, animated):
+        self.toggles["music"].set_text(self.t("Activée" if music else "Désactivée"))
+        self.toggles["animation"].set_text(self.t("Oui" if animated else "Non"))
+
     def refresh(self, nav, current, busy, notice):
+        self.edition.set_margin_bottom(self.unit if nav.page == "settings" else self.unit * 3)
+        self.column.set_margin_bottom(self.unit * (4 if nav.page == "settings" else 2))
         for page, (group, buttons) in self.buttons.items():
             group.set_visible(page == nav.page)
             if page == nav.page:

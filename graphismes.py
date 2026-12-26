@@ -7,7 +7,16 @@ from zipfile import ZipFile, BadZipFile
 import rendu_options
 
 
-TEXTURES = {"faithful": "faithful-32x", "staytrue": "stay-true-updated"}
+_PACKS = {
+    "faithful": ("faithful-32x", "Faithful 32x"),
+    "staytrue": ("stay-true-updated", "Stay True Updated"),
+    "faithful64": ("faithful-64x", "Faithful 64x"),
+    "optimum": ("optimum-realism", "Optimum Realism 64x"),
+    "rotrblocks": ("rotrblocks", "rotrBLOCKS 128x · 2D"),
+    "rotrblocks3d": ("rotrblocks-3d", "rotrBLOCKS 128x · 3D"),
+    "modernarch": ("modernarch", "ModernArch 128x"),
+}
+TEXTURES = {key: slug for key, (slug, _) in _PACKS.items()}
 RENDER_MODS = ("couchcraft_omega", "sodium", "iris")
 SHADER = "complementary-unbound"
 FIXED_TEXTURES = {"anaglyph", "silta", "rulezero", "city"}
@@ -17,7 +26,7 @@ def choices(key):
     shaders = [("off", "Désactivés")]
     if key != "rulezero":
         shaders += [("reimagined", "Reimagined"), ("unbound", "Unbound")]
-    textures = [("vanilla", "Vanilla"), ("faithful", "Faithful 32x"), ("staytrue", "Stay True Updated")]
+    textures = [("vanilla", "Vanilla"), *((name, label) for name, (_, label) in _PACKS.items())]
     if key == "classic":
         textures.insert(0, ("default", "Packs du jeu"))
     elif key in FIXED_TEXTURES:
@@ -122,7 +131,19 @@ def _merge(raw, separator, desired, saved, fixed):
     edited = set(desired) | set(saved) | set(fixed)
     previous = {}
     keep = []
-    for line in lines:
+    stream = iter(lines)
+    for line in stream:
+        if separator == "=" and not line.lstrip().startswith(("#", "!")):
+            # Properties Java peut continuer une valeur sur la ligne suivante.
+            while True:
+                text = line.rstrip("\r\n")
+                if (len(text) - len(text.rstrip("\\"))) % 2 == 0:
+                    break
+                continuation = next(stream, None)
+                if continuation is None:
+                    line += "\n\n"
+                    break
+                line += continuation
         if separator == ":":
             key = line.partition(":")[0]
         else:
@@ -224,7 +245,21 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
     path = game / "shaderpacks" / (rendu_options.SHADER_FILE + ".txt")
     shader = values["shader"] != "off"
     raw = _read(path) if shader or "preset" in original else None
-    minecraft, iris, preset = rendu_options.options(values, (raw or b"").decode("latin-1"))
+    # Une transition vers un pack ordinaire peut garder Complementary actif.
+    # Libérer alors ses deux réglages de matériaux sans perdre les autres options.
+    recovery = json.loads(previous or b"{}")
+    source = raw
+    materials = rendu_options.materials(values)
+    if shader and (materials or "materials" in original):
+        saved = original.setdefault("materials", {})
+        source = _merge(raw, "=", materials, saved, {})
+        if saved:
+            recovery.setdefault("materials", {}).update(saved)
+        else:
+            original.pop("materials")
+    elif not shader:
+        original.pop("materials", None)
+    minecraft, iris, preset = rendu_options.options(values, (source or b"").decode("latin-1"))
     fixed = {}
     if not classic:
         fixed["fullscreen"] = "true"
@@ -234,7 +269,6 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
 
     changes = {}
     # Conserver aussi les clés sur le point d'être libérées en cas d'interruption.
-    recovery = json.loads(previous or b"{}")
     for group, target, sep, wanted, forced in (
         ("jeu", game / "options.txt", ":", minecraft, fixed),
         ("iris", game / "config/iris.properties", "=", iris, {}),

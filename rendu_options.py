@@ -32,6 +32,16 @@ _PRESETS = {
 }
 
 
+def materials(values):
+    """Complementary r5.10.1. Le profil labPBR active la parallaxe par défaut."""
+    if values["shader"] == "off" or values.get("texture") not in ("optimum", "rotrblocks", "rotrblocks3d", "modernarch"):
+        return {}
+    settings = {"RP_MODE": "3"}
+    if values["quality"] in ("low", "medium"):
+        settings["POM"] = "false"
+    return settings
+
+
 def _shader_text(existing, settings):
     # Le fichier .zip.txt est un fichier Java Properties. Garder les commentaires
     # et les réglages indépendants, y compris les valeurs sur plusieurs lignes.

@@ -381,6 +381,66 @@
       "size": 2919439,
       "sha512": "9ab2be3fa77d8bbc74285d5f82116316339c066b8e3ee03707c848bbcd5027c7d1b06b473065641c9a85eded4553348ac7ea1e90f0d8024c0d741d8fc219e74c",
       "requires": []
+    },
+    "faithful-64x": {
+      "kind": "resources",
+      "project": "r4GILswZ",
+      "version_id": "6QfM0mZq",
+      "version": "Release-15-Wilderness-Bound-Drop",
+      "license": "LicenseRef-Faithful-Resource-Pack-License",
+      "file": "Faithful 64x - Release 15.zip",
+      "size": 19411638,
+      "sha512": "bc534dfb0e71586cb49a18533b29940d0224e03aba52dd65b29127477447e95adfbceb7ccf25468ecb65db05bff0cd1bed45a4708042579cd2fc4a9ae01f9fd8",
+      "url": "https://cdn.modrinth.com/data/r4GILswZ/versions/6QfM0mZq/Faithful%2064x%20-%20Release%2015.zip",
+      "requires": []
+    },
+    "optimum-realism": {
+      "kind": "resources",
+      "project": "jbhXFk8s",
+      "version_id": "7L50ruc8",
+      "version": "4.2.3",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "file": "Optimum Realism R4.2.3 64x.zip",
+      "size": 78070352,
+      "sha512": "3c92d3d81e5bf902c9a8b5bfdeb687aaed6ca115c9be0047fb0df6c0b06a754e6af2acd515a5984136cf4cba2035db83cd80f9a470f7ae928dc420a5b425274c",
+      "url": "https://cdn.modrinth.com/data/jbhXFk8s/versions/7L50ruc8/Optimum%20Realism%20R4.2.3%2064x.zip",
+      "requires": []
+    },
+    "rotrblocks": {
+      "kind": "resources",
+      "project": "A8aBf1Xa",
+      "version_id": "gYECQJlq",
+      "version": "V89-2D-Foliage",
+      "license": "LicenseRef-Terms-of-use",
+      "file": "rotrBLOCKS V89 [2D Foliage] 128x 26.4-1.13.zip",
+      "size": 197775268,
+      "sha512": "cab172d83ee0d9f0d009e57f1d0290572397cb2a2841aec091ae86e7aebbf73d567d687b036a60ccca81a7c85f9f0f1c6e4d14a8cb47338603af434270833fae",
+      "url": "https://cdn.modrinth.com/data/A8aBf1Xa/versions/gYECQJlq/rotrBLOCKS%20V89%20%5B2D%20Foliage%5D%20128x%2026.4-1.13.zip",
+      "requires": []
+    },
+    "modernarch": {
+      "kind": "resources",
+      "project": "J4cajZTT",
+      "version_id": "HeRGAuwe",
+      "version": "5.0.1",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "file": "ModernArch v5.0.1 [26.3 - 26.4] [128x].zip",
+      "size": 255545853,
+      "sha512": "a6d32b1488265153f48f783d1f7dafe7e61b83cc4d58e15add5de46a9ad0b59f4e3c60eaab8f1ab63129e8fe7cb82b4d23a2e716eca9f40739c2a039860e394d",
+      "url": "https://cdn.modrinth.com/data/J4cajZTT/versions/HeRGAuwe/ModernArch%20v5.0.1%20%5B26.3%20-%2026.4%5D%20%5B128x%5D.zip",
+      "requires": []
+    },
+    "rotrblocks-3d": {
+      "kind": "resources",
+      "project": "A8aBf1Xa",
+      "version_id": "QKS1LuEc",
+      "version": "V89-3D-Foliage",
+      "license": "LicenseRef-Terms-of-use",
+      "file": "rotrBLOCKS V89 [3D Foliage] 128x 26.4-1.13.zip",
+      "size": 198585362,
+      "sha512": "f3df6ce51fb1836ebb86a31f6318325eae5d577b565efb88a5b60a5b1b1a214639abdc5d8792d24338302c7dd7cb95b69291ceedc11a61337f06ffb23e51e6e5",
+      "url": "https://cdn.modrinth.com/data/A8aBf1Xa/versions/QKS1LuEc/rotrBLOCKS%20V89%20%5B3D%20Foliage%5D%20128x%2026.4-1.13.zip",
+      "requires": []
     }
   },
   "graphics": {

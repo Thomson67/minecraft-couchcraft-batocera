@@ -199,12 +199,7 @@ class Panel(online_ui.Panel):
                 button.set_label(key)
                 grid.attach(button, index % 3, index // 3, 1, 1)
                 self.buttons.append(button)
-            footer = self._box()
-            footer.add(self.pads.hint("A", self.t("Choisir")))
-            footer.add(self.pads.button("X", self.tr("erase"), "update", shortcut="Backspace"))
-            footer.pack_end(self.pads.button("B", self.tr("cancel"), "back", "leave", "Esc"), False, False, 0)
-            footer.pack_end(self.pads.button("START", self.t("Valider"), "play", "primary", "Enter"), False, False, 0)
-            self.root.add(footer)
+            self._keyboard_hints()
             self.widget.show_all()
         for index, button in enumerate(self.buttons):
             style = button.get_style_context()
@@ -241,18 +236,10 @@ class Panel(online_ui.Panel):
         port = form.draft["port"]
         enabled = tr("on" if form.draft["enabled"] else "off")
         port_value = f'{tr("fixed")}   {port}' if port else tr("auto")
-        details = dict(enabled=f"‹  {enabled}  ›", port=f"‹  {port_value}  ›", nickname=form.draft["nickname"] or "—")
+        details = dict(enabled=enabled, port=port_value, nickname=form.draft["nickname"] or "—")
         for field in FIELDS:
-            row = self._button("net:" + field, field == form.field)
-            caption = self._box(True)
-            caption.set_spacing(0)
-            caption.set_valign(self.Gtk.Align.CENTER)
-            caption.add(self._label(tr(field), "name", 1))
-            if field in details:
-                caption.add(self._label(details[field], "muted", 1))
-            row.add(caption)
-            row.set_size_request(-1, self.unit * 4)
-            rows.add(row)
+            rows.add(self._row("net:" + field, field == form.field, tr(field), details.get(field),
+                               adjustable=field in ("enabled", "port")))
         summary.add(self._label(tr(form.field), "title", 2))
         summary.add(self._label(tr("help_" + form.field), "", 6))
         if form.field in ("nickname", "guest"):
@@ -266,6 +253,7 @@ class Panel(online_ui.Panel):
         else:
             summary.add(self._label(tr("missing"), "warning", 3))
         footer = self._box()
+        footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
         if message or form.notice:
             footer.pack_start(self._label(message or tr(form.notice), "warning", 2), True, True, 0)
         else:
@@ -273,6 +261,5 @@ class Panel(online_ui.Panel):
             footer.add(self.pads.hint("A", self.t("Valider")))
             footer.add(self.pads.button("X", tr("refresh_ip"), "update", shortcut="F5"))
             footer.pack_end(self.pads.button("START", tr("apply"), "play", "primary", "F8"), False, False, 0)
-        footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
         self.root.add(footer)
         self.widget.show_all()

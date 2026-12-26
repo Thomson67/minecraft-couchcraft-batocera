@@ -8,6 +8,13 @@ INSTALL = ("curl -fsSL https://raw.githubusercontent.com/Thomson67/"
            "minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash")
 SYSTEM = "/userdata/system/minecraft-couchcraft"
 FILES = "/userdata/saves/minecraft"
+TEXTURES_HD = ("Textures plus fines", "Dans Textures, choisis Faithful 64x pour garder le style de Minecraft "
+               "ou Optimum Realism 64x pour des blocs plus réalistes. Pour les constructions modernes, essaie "
+               "ModernArch 128x. Valide ton choix, puis sélectionne JOUER.")
+ROTRBLOCKS = ("Feuillage de rotrBLOCKS", "Dans Textures, choisis rotrBLOCKS 128x · 2D pour un feuillage léger "
+              "ou rotrBLOCKS 128x · 3D pour plus de volume. La 3D est plus exigeante. Pour cette variante, "
+              "privilégie Couchcraft Omega Iris. Confirme les conditions de l’auteur avant l’installation "
+              "pour un usage personnel. Le lanceur télécharge uniquement la variante validée.")
 
 
 def page(key, title, group, *sections):
@@ -26,14 +33,14 @@ def basics(base):
               "Laisse le téléchargement de Minecraft et de Fabric se terminer. Le port fournit Java 25."),
              ("3   Commence une partie",
               "Choisis Solo, puis crée un monde. Pour jouer à deux, attends de voir ton personnage dans le monde "
-              "avant d’appuyer sur Start avec la seconde manette. Pour une aventure guidée à deux, essaie Anaglyph."),
+              "avant d’appuyer sur Start / Options avec la seconde manette. Pour une aventure guidée à deux, essaie Anaglyph."),
              ("Sur une autre Batocera", "La rubrique Installer le port donne la commande à utiliser sur un autre PC.")),
         page("menu", "Menu principal", "Premiers pas",
              ("JOUER", "Lance le mode actif avec A / croix, Entrée ou Start / Options. "
               "À chaque ouverture, le lanceur revient à Minecraft classique. Tes autres mondes restent dans leur mode."),
-             ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A "
-              "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A ou Entrée sélectionne le mode "
-              "et te ramène sur JOUER. Start / Options lance la fiche directement. B ou Échap garde le mode précédent."),
+             ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A / croix "
+              "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A / croix ou Entrée sélectionne le mode "
+              "et te ramène sur JOUER. Start / Options lance la fiche directement. B / rond ou Échap garde le mode précédent."),
              ("ONLINE", "Partage le premier monde que tu ouvriras en Solo ou rejoins un salon par Internet. "
               "Prépare le même mode sur chaque PC. Pour commencer, consulte Online avec VoxLink."),
              ("PARAMÈTRES", "Choisis la langue du menu et du jeu. Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
@@ -41,6 +48,12 @@ def basics(base):
              ("AIDE", "Les icônes de manette indiquent les commandes disponibles comme dans Mode de jeu. "
               "Haut et Bas changent de rubrique. Gauche et Droite font défiler le texte. "
               "Dans Mode de jeu, Gauche ou F3 ouvre le guide de la fiche affichée."),
+             ("Personnaliser l’accueil", "Dans Paramètres, Musique du menu et Fond animé sont activés par défaut. "
+              "Sur chaque ligne, valide ou appuie sur Gauche ou Droite pour changer le réglage. "
+              "Le fond animé fait défiler le jour, la nuit et les saisons, avec des reflets sur l’eau et de la fumée."),
+             ("Musique du menu", f"Le lecteur mpv utilise les pistes du menu déjà installées avec Minecraft {MC}. "
+              f"Tes fichiers .ogg dans {FILES}/catalogue/musique/ ont priorité. "
+              "Le lecteur ne télécharge aucune musique. Sans mpv ou sans piste locale, le menu reste silencieux."),
              ("Retour et sortie", "B / rond ou Échap remonte d’un écran. À l’accueil, cette commande quitte le lanceur.")),
         page("language", "Changer de langue", "Premiers pas",
              ("Choisir la langue", "À l’accueil, ouvre Paramètres → Langue avec A / croix ou Entrée. "
@@ -58,7 +71,7 @@ def basics(base):
              ("Première partie sur une fiche", f"Si CLauncher s’ouvre, garde Minecraft {MC} et Fabric, vérifie ton pseudo "
               "et appuie sur Start / Options ou Play. Le prochain lancement réutilisera ce profil. "
               "Si des fichiers manquent ou si le démarrage échoue, CLauncher te permet de réessayer."),
-             ("Changer ton pseudo local ou la mémoire", "Règle Lancement direct sur Non et valide avec A. Ce choix vaut pour "
+             ("Changer ton pseudo local ou la mémoire", "Règle Lancement direct sur Non et valide avec A / croix. Ce choix vaut pour "
               "tous les modes. Chaque mode garde ses mondes. Dans Lancement et graphismes, X / F5 réinitialise uniquement le rendu."),
              ("Revenir dans Ports", "Sauvegarde et quitte le monde pour revenir au menu de Minecraft. Choisis ensuite "
               "Quitter le jeu. CLauncher se ferme automatiquement après la sortie normale du jeu. "
@@ -67,9 +80,9 @@ def basics(base):
              ("1   Choisis tes activités", "À l’accueil, ouvre Mode de jeu → Survie à la carte. "
               "Commence avec Cuisine et potager et Donjons et tavernes, déjà cochés. Haut et bas déplacent la sélection. "
               "A / croix ou Entrée coche ou décoche chaque activité."),
-             ("2   Prépare ta partie", "Start ou le bouton en bas de la liste installe les mods ensemble et ouvre la fiche. "
-              "Appuie sur A pour choisir cette fiche puis valide JOUER. Si CLauncher s’ouvre, appuie sur Start. "
-              "Dans Solo, crée un monde en survie. Une fois J1 dans le monde, les invités rejoignent avec Start."),
+             ("2   Prépare ta partie", "Start / Options ou le bouton en bas de la liste installe les mods ensemble et ouvre la fiche. "
+              "Appuie sur A / croix pour choisir cette fiche puis valide JOUER. Si CLauncher s’ouvre, appuie sur Start / Options. "
+              "Dans Solo, crée un monde en survie. Une fois J1 dans le monde, les invités rejoignent avec Start / Options."),
              ("3   Reprends ton monde", "Choisis directement la fiche préparée ou coche les mêmes activités dans le menu. "
               "Une seule activité retrouve la fiche d’origine du mod. Les choix différents ont des sauvegardes séparées. "
               "En LAN, coche les mêmes activités sur les deux PC."),
@@ -89,6 +102,8 @@ def basics(base):
              ("Pour la famille", "Les durées précédées de ≈ sont des estimations. La difficulté et les conseils familiaux "
               "sont indicatifs. Lis les avertissements concernant les flashs, les combats et la langue avant de choisir.")),
         page("controls", "Manette et clavier", "Commandes",
+             ("Icônes de manette", "Le lanceur affiche les boutons Sony ou Xbox de la dernière manette utilisée. "
+              "Une manette détectée en XInput affiche les boutons Xbox."),
              ("Dans le lanceur", "Haut et Bas déplacent la sélection. A / croix ou Entrée valide. B / rond ou Échap revient "
               "en arrière. Depuis l’accueil ou Paramètres, L1 / LB ou F1 ouvre les skins, L3 / R3 ou F6 ouvre "
               "Lancement et graphismes. Dans Mode de jeu, Droite fait défiler le texte et Gauche ou F3 ouvre le guide de la fiche."),
@@ -98,7 +113,7 @@ def basics(base):
               "Si Select est aussi ta Hotkey, utilise Hotkey + R1. Les invités ont le clavier de Couchcraft."),
              ("Sur le clavier virtuel", "Déplace-toi avec le stick gauche ou la croix directionnelle. "
               "A / croix saisit, X / carré efface, Y / triangle ajoute un espace. L1 bascule les majuscules, "
-              "R1 affiche les chiffres, Start valide et B / rond ferme le clavier."),
+              "R1 affiche les chiffres, Start / Options valide et B / rond ferme le clavier."),
              ("Si les touches ne répondent pas", "Vérifie les affectations Hotkey, Start, Select et R1 dans EmulationStation. "
               "Le menu accepte aussi le clavier et la souris.")),
         page("split", "Écran partagé", "Jouer à plusieurs",
@@ -115,20 +130,20 @@ def basics(base):
               "À la réouverture, sélectionne à nouveau le mode et ouvre Paramètres → Réseau."),
              ("2   Sur le PC hôte", "Active Ouverture LAN automatique. Repère l’adresse IP locale de l’hôte sur le réseau partagé. "
               "Sur Port LAN, utilise Gauche ou Droite pour choisir Auto ou Fixe. "
-              "En mode Fixe, garde le port proposé (25565) ou appuie sur A pour saisir un numéro de 1024 à 65535. "
-              "Enregistre avec Start ou F8. Choisis JOUER puis ouvre ton monde dans Solo. En mode Auto, lis le port dans le chat."),
+              "En mode Fixe, garde le port proposé (25565) ou appuie sur A / croix pour saisir un numéro de 1024 à 65535. "
+              "Enregistre avec Start / Options ou F8. Choisis JOUER puis ouvre ton monde dans Solo. En mode Auto, lis le port dans le chat."),
              ("3   Sur le PC invité", "Choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
               "Valide Lancer en invité LAN pour enregistrer et ouvrir le mode actif sans VoxLink. Online utilise le même pseudo invité. "
               "Dans Minecraft, choisis Multijoueur puis le monde de l’hôte. JOUER et les parties que tu héberges gardent ton pseudo local."),
              ("Si le monde reste invisible", "Dans Multijoueur, choisis Connexion directe. Saisis l’IP du PC hôte et son port, "
               "par exemple 192.168.1.20:25565. Remplace ces deux valeurs par celles de l’hôte. Le monde reste sur son PC."),
              ("Désactiver le partage automatique", "Au départ, le lanceur reprend l’état du mod LAN installé. "
-              "Dans Paramètres → Réseau, désactive Ouverture LAN automatique et enregistre avec Start ou F8. "
+              "Dans Paramètres → Réseau, désactive Ouverture LAN automatique et enregistre avec Start / Options ou F8. "
               "Ce choix vaut pour tous les modes, sans renommer de fichier. Tu peux toujours rejoindre une partie. "
               "Pour héberger un salon VoxLink, réactive cette option."),
              ("Réglages réseau", f"{FILES}/catalogue/reseau.json")),
         page("online", "Online avec VoxLink", "Jouer à plusieurs",
-             ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A ou Entrée. Pour Survie à la carte, "
+             ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A / croix ou Entrée. Pour Survie à la carte, "
               "coche les mêmes activités. Lance une fois JOUER sur chaque PC. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
              ("2   Retrouve ta fiche", "À la réouverture, sélectionne de nouveau le mode, puis choisis ONLINE à l’accueil. "
@@ -141,11 +156,12 @@ def basics(base):
               "Entre le mot de passe si nécessaire, vérifie le pseudo de l’invité puis valide Rejoindre. "
               "Ce PC mémorise les codes, jamais les mots de passe. Si un code a expiré, demande le nouveau à l’hôte."),
              ("Pseudo de l’invité", "Le lanceur propose ton pseudo local ou un nom comme Invite_A4B2C7 si tu utilises Joueur1. "
-              "A ouvre le clavier, X efface un caractère et Start valide. Utilise 1 à 16 caractères parmi A–Z, a–z, 0–9 et _. "
+              "A / croix ouvre le clavier, X / carré efface un caractère et Start / Options valide. Utilise 1 à 16 caractères parmi A–Z, a–z, 0–9 et _. "
               "Ce PC mémorise ton pseudo invité pour tous les modes. Ton pseudo local et celui de l’hôte restent inchangés."),
              ("« Ce nom est déjà pris »", "Reviens dans Online et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
               "Pour retrouver ton inventaire dans un monde, reprends exactement ton ancien pseudo, majuscules comprises. "
               "Une fois le pseudo mémorisé, choisis sa tenue dans Paramètres → Skins."),
+             ("« Session non valide »", "Le profil local du lanceur ne fournit pas de session Microsoft. VoxLink relie les PC. Si Minecraft exige une session authentifiée, changer ton pseudo ou rendre le salon privé ne suffit pas. Sur le même réseau, vérifie séparément la connexion dans Multijoueur avec le monde LAN de l’hôte."),
              ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "
               "Anaglyph demande deux personnes en tout. Les lettres de minuit et La boussole des brumes en demandent exactement quatre. "
               "VoxLink ne copie aucun mod depuis un autre PC."),
@@ -161,8 +177,8 @@ def basics(base):
               "Chat vocal et active-le. Le lanceur installe la même version de Simple Voice Chat sur chaque PC à la "
               "première activation. Un invité peut jouer sans activer le vocal."),
              ("2   Vérifie ton micro",
-              "Les joueurs en écran partagé utilisent un seul micro par PC. X ou F5 actualise la liste. Choisis "
-              "l’entrée avec Gauche et Droite, puis valide Tester le micro avec A ou Entrée. Parle pendant 5 secondes."
+              "Les joueurs en écran partagé utilisent un seul micro par PC. X / carré ou F5 actualise la liste. Choisis "
+              "l’entrée avec Gauche et Droite, puis valide Tester le micro avec A / croix ou Entrée. Parle pendant 5 secondes."
               " La jauge indique le niveau local, sans enregistrer ni transmettre ta voix."),
              ("3   Maintenir pour parler",
               "Par défaut, maintiens Hotkey + L3 pour parler en jeu. L3 correspond au clic du stick gauche. Relâche "
@@ -174,7 +190,7 @@ def basics(base):
               "déclenche le micro. « Volume des voix » ajuste le niveau sonore des autres joueurs."),
              ("5   Choisis la discussion et enregistre",
               "L’hôte choisit Proximité pour entendre les personnages proches ou Groupe pour réunir les participants "
-              "dans un groupe temporaire, même à distance. Valide les réglages sur chaque PC avec Start ou F8. Ils "
+              "dans un groupe temporaire, même à distance. Valide les réglages sur chaque PC avec Start / Options ou F8. Ils "
               "s’appliquent à tous les modes à la prochaine partie."),
              ("Vocal avec VoxLink",
               "Dans Online, commence par un salon privé. Tu n’as aucun port à ouvrir sur la box. Un relais peut "
@@ -201,8 +217,8 @@ def basics(base):
               "il ne peut pas authentifier ce ZIP."),
              ("City of the Dead", "Choisis Installer pour récupérer la carte sur le Google Drive d’UpsetNoodles. Si tu as déjà le ZIP "
               "original, copie Ultimate Warrior [1.1.5].zip dans imports. Le lanceur vérifie son empreinte et conserve tout monde commencé."),
-             ("BetterEnd", "Sur sa fiche, choisis A pour attendre le JAR, puis copie l’original indiqué dans le guide. "
-              "Le lanceur vérifie le fichier et installe les dépendances. B ou Échap annule l’attente. "
+             ("BetterEnd", "Sur sa fiche, choisis A / croix pour attendre le JAR, puis copie l’original indiqué dans le guide. "
+              "Le lanceur vérifie le fichier et installe les dépendances. B / rond ou Échap annule l’attente. "
               "Si le fichier est déjà reconnu, choisis directement Installer."),
              ("Tales of Silta", "Le lanceur récupère les visuels sur Modrinth sans télécharger les musiques du pack. "
               "Le datapack de Silta est aussi installé. Si le serveur refuse le téléchargement partiel, "
@@ -214,7 +230,7 @@ def basics(base):
              ("1   Ouvre le vestiaire", "Ouvre Paramètres → Skins. Tu peux aussi appuyer sur L1 / LB ou F1 à l’accueil "
               "ou dans Paramètres. Sur la première ligne, appuie sur Droite pour activer les skins."),
              ("2   Choisis une tenue", "Descends sur le pseudo du joueur. Gauche et droite font défiler les tenues "
-              "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A. B ou Échap annule. "
+              "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A / croix. B / rond ou Échap annule. "
               "Chaque pseudo garde sa tenue dans tous les modes. Pour désactiver les skins, reviens à la première ligne."),
              ("3   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
@@ -235,6 +251,8 @@ def basics(base):
              ("Textures du monde", "Ouvre Paramètres → Lancement et graphismes → Textures. "
               "Choisis Vanilla, Faithful 32x pour plus de détails ou Stay True Updated pour changer la végétation et les blocs. "
               "« Packs du jeu » garde tes packs dans Minecraft classique et applique Vanilla aux autres modes."),
+             TEXTURES_HD,
+             ROTRBLOCKS,
              ("Ressources des aventures", "Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours "
               "leurs ressources pour que les éléments de l’aventure restent visibles.")),
         page("graphics", "Améliorations graphiques", "Contenus",
@@ -242,6 +260,11 @@ def basics(base):
               "Depuis l’accueil ou Paramètres, tu peux aussi utiliser L3, R3 ou F6. Si un clic de stick sert de Hotkey, "
               "utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
+             TEXTURES_HD,
+             ROTRBLOCKS,
+             ("Relief et reflets", "Les effets de matière (PBR) dépendent du shader et de ses réglages. "
+              "Certaines fonctions avancées d’Optimum Realism exigent des mods que le lanceur n’installe pas. "
+              "À quatre, teste d’abord Faithful 64x sans shaders et vérifie les FPS avant de passer au 128x."),
              ("Afficher les FPS", "Choisis Toujours pour afficher les images par seconde sans ouvrir le panneau de débogage. Avec F3 "
               "réserve le compteur à ce panneau. Réglage du jeu rétablit le choix précédent du mode. En écran partagé, "
               "les FPS sont communs, même si le chiffre apparaît dans plusieurs vues. Avec Omega, regarde d’abord la "
@@ -249,11 +272,11 @@ def basics(base):
              ("Synchronisation verticale (VSync)", "Si l’image semble coupée en deux quand tu tournes la caméra, essaie Activée. Si les commandes te "
               "paraissent lentes, compare avec Désactivée. Le pilote ou le système peut maintenir la synchronisation. "
               "La limite de FPS de Minecraft reste indépendante."),
-             ("Limite de FPS", "Choisis 30, 60, 90 ou 120 FPS, puis valide avec A ou Entrée. Ce plafond vaut pour tout l’écran. Sur "
+             ("Limite de FPS", "Choisis 30, 60, 90 ou 120 FPS, puis valide avec A / croix ou Entrée. Ce plafond vaut pour tout l’écran. Sur "
               "une TV à 60 Hz, commence à 60 FPS. Si le jeu ralentit à quatre, essaie 30 FPS. Illimité retire le "
               "plafond du jeu. La VSync ou le pilote peut encore limiter les FPS. Réglage du jeu rétablit la valeur "
               "précédente de chaque mode."),
-             ("Comparer deux réglages", "Gauche et droite affichent l’effet du choix dans le volet de droite. Valide avec A ou Entrée puis joue. "
+             ("Comparer deux réglages", "Gauche et droite affichent l’effet du choix dans le volet de droite. Valide avec A / croix ou Entrée puis joue. "
               "Attends que le terrain soit chargé et note les FPS. Quitte le jeu, change un seul réglage et reviens au "
               "même endroit avec le même nombre de joueurs. Compare aussi la fluidité en tournant la caméra."),
              ("Après la mise à jour", "Le lanceur reprend les graphismes de Minecraft classique pour tous les modes. "
@@ -261,7 +284,7 @@ def basics(base):
              ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "
               "Le choix active Couchcraft Omega Iris. Essaie d’abord la qualité moyenne, 12 chunks et OpenGL. "
               "A / croix ou Entrée télécharge et vérifie les fichiers. Choisis ensuite JOUER à l’accueil. "
-              "Si CLauncher s’ouvre, garde Fabric et 26.3 puis appuie sur Start. Une fois J1 dans le monde, les invités appuient chacun sur Start."),
+              "Si CLauncher s’ouvre, garde Fabric et 26.3 puis appuie sur Start / Options. Une fois J1 dans le monde, les invités appuient chacun sur Start / Options."),
              ("Limites", "Les quatre vues partagent les mêmes réglages. La limite de joueurs de la fiche reste valable. "
               "Le lanceur désactive les shaders pour Rule Zero et rétablit ton choix sur les autres modes. "
               "Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs propres textures. "
@@ -271,7 +294,7 @@ def basics(base):
               "Vulkan est une préférence qui active Omega. Le pilote et le jeu déterminent le rendu disponible. "
               "Sur un autre PC du LAN, règle les graphismes séparément."),
              ("Revenir en arrière", "Dans Paramètres → Lancement et graphismes, appuie sur X / carré ou F5, puis valide "
-              "avec A ou Entrée. Les graphismes de tous les modes reviennent aux valeurs par défaut. "
+              "avec A / croix ou Entrée. Les graphismes de tous les modes reviennent aux valeurs par défaut. "
               "Tes mondes, tes skins et le lancement direct restent inchangés. "
               "Sur une fiche installée, X / F5 sert à mettre à jour le profil."),
              ("Fichiers utilisés", "Les versions de Darknior associent Couchcraft Omega lab.3, Iris lab.2 et Sodium lab.2. "
@@ -291,10 +314,10 @@ def basics(base):
         page("maintenance", "Mettre à jour ou retirer", "Maintenance",
              ("Actualiser le catalogue", "Relance la commande de la rubrique Installer le port pour obtenir une nouvelle sélection. "
               "Le port recherche séparément les correctifs compatibles de Couchcraft et de Java, au maximum une fois par jour."),
-             ("Vérifier un profil", "Dans Mode de jeu, ouvre une fiche installée. X / carré ou F5 puis A applique la version du catalogue local et répare les fichiers. "
+             ("Vérifier un profil", "Dans Mode de jeu, ouvre une fiche installée. X / carré ou F5 puis A / croix applique la version du catalogue local et répare les fichiers. "
               "Une copie des mondes et réglages est créée dans catalogue/sauvegardes/. Prévois assez de place. "
               "Les cartes déjà commencées gardent leur progression."),
-             ("Retirer les extensions", "Y / triangle ou Suppr, puis A retire les extensions. B ou Échap annule la confirmation. "
+             ("Retirer les extensions", "Y / triangle ou Suppr, puis A / croix retire les extensions. B / rond ou Échap annule la confirmation. "
               "Les mondes, réglages et skins restent disponibles. Réinstalle le même profil pour reprendre ta partie."),
              ("Revenir au port classique", "Pour enlever le menu en conservant les profils, ferme le jeu et le lanceur. "
               "Exécute cette commande en SSH."),

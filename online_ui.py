@@ -77,16 +77,21 @@ LABELS = {
               "Ein Spieler pro Gast-PC. Geteilter Bildschirm ist beim Gastgeber möglich.",
               "Un jugador por PC invitado. El anfitrión puede usar pantalla dividida.",
               "Un giocatore per PC ospite. Lo schermo condiviso è disponibile sul PC dell’host."),
+    "login": ("« Session non valide » ? Ce profil local ne fournit pas de session Microsoft. Changer de pseudo ne règle pas cette erreur.",
+              "Invalid session? This local profile does not sign in with Microsoft. Changing your name will not fix this error.",
+              "Ungültige Sitzung? Dieses lokale Profil meldet dich nicht bei Microsoft an. Ein anderer Name hilft hier nicht.",
+              "¿Sesión no válida? Este perfil local no inicia sesión en Microsoft. Cambiar de nombre no resuelve este error.",
+              "Sessione non valida? Questo profilo locale non accede a Microsoft. Cambiare nome non risolve questo errore."),
     "nickname_tip": ("Choisis un pseudo différent de celui de l’hôte et des autres joueurs. Garde le même pour retrouver ton inventaire.",
                      "Use a name different from the host and all other players. Keep the same name to recover your inventory.",
                      "Wähle einen anderen Namen als der Gastgeber und die anderen Spieler. Behalte ihn, um dein Inventar wiederzufinden.",
                      "Usa un nombre distinto al del anfitrión y los demás jugadores. Consérvalo para recuperar tu inventario.",
                      "Scegli un nome diverso da quello di chi ospita e degli altri giocatori. Mantienilo per ritrovare il tuo inventario."),
-    "nickname_edit": ("A / croix ouvre le clavier. X / carré efface un caractère. Ce PC mémorise le pseudo d’invité sans changer ton pseudo local.",
-                      "Press A / Cross to type and X / Square to erase a character. This PC remembers your guest name without changing your local name.",
-                      "A / Kreuz öffnet die Tastatur. X / Quadrat löscht ein Zeichen. Dieser PC merkt sich den Gastnamen. Dein lokaler Name bleibt gleich.",
-                      "A / cruz abre el teclado. X / cuadrado borra un carácter. Este PC recuerda tu nombre de invitado sin cambiar el nombre local.",
-                      "A / croce apre la tastiera. X / quadrato cancella un carattere. Questo PC ricorda il nome dell’ospite senza cambiare il nome locale."),
+    "nickname_edit": ("Valide pour ouvrir le clavier. Ce PC mémorise le pseudo d’invité sans changer ton pseudo local.",
+                      "Confirm to open the keyboard. This PC remembers your guest name without changing your local name.",
+                      "Bestätige, um die Tastatur zu öffnen. Dieser PC merkt sich den Gastnamen. Dein lokaler Name bleibt gleich.",
+                      "Confirma para abrir el teclado. Este PC recuerda tu nombre de invitado sin cambiar el nombre local.",
+                      "Conferma per aprire la tastiera. Questo PC ricorda il nome dell’ospite senza cambiare il nome locale."),
     "browse": ("Seuls les salons compatibles avec ce profil sont affichés. Sélectionne un salon pour voir les options de connexion.",
                "Only rooms matching this profile are listed. Select a room for join options.",
                "Nur zum Profil passende Räume werden angezeigt. Wähle einen Raum für die Beitrittsoptionen.",
@@ -307,6 +312,21 @@ class Panel:
         button.connect("clicked", lambda *_: self.dispatch(key))
         return button
 
+    def _row(self, key, selected, title, detail, adjustable=False):
+        button = self._button(key, selected)
+        line = self._box()
+        caption = self.Gtk.Box(orientation=self.Gtk.Orientation.VERTICAL)
+        caption.set_valign(self.Gtk.Align.CENTER)
+        caption.add(self._label(title, "name", 1))
+        if detail:
+            caption.add(self._label(detail, "muted", 1))
+        line.pack_start(caption, True, True, 0)
+        if adjustable:
+            line.add(self.pads.icon("LR"))
+        button.add(line)
+        button.set_size_request(-1, self.unit * 4)
+        return button
+
     def tr(self, key):
         return LABELS[key][self.locale]
 
@@ -404,6 +424,17 @@ class Panel:
             return False
         return True
 
+    def _keyboard_hints(self, change_case=False):
+        hints = self._box()
+        hints.add(self.pads.hint("ALL", self.t("Parcourir")))
+        hints.add(self.pads.hint("A", self.t("Choisir")))
+        hints.add(self.pads.button("X", self.tr("erase"), "update", shortcut="Backspace"))
+        if change_case:
+            hints.add(self.pads.button("Y", "a/A", "uninstall"))
+        hints.pack_end(self.pads.button("B", self.tr("cancel"), "back", "leave", "Esc"), False, False, 0)
+        hints.pack_end(self.pads.button("START", self.t("Valider"), "play", "primary", "Enter"), False, False, 0)
+        self.root.add(hints)
+
     def _input(self):
         board = self.form.keyboard
         if self.layout != board.keys:
@@ -426,14 +457,7 @@ class Panel:
                 button.set_label("␣" if char == " " else char)
                 self.buttons.append(button)
                 grid.attach(button, index % 8, index // 8, 1, 1)
-            hints = self._box()
-            hints.add(self.pads.hint("A", self.t("Choisir")))
-            hints.add(self.pads.button("X", self.tr("erase"), "update", shortcut="Backspace"))
-            if board.field != "code":
-                hints.add(self.pads.button("Y", "a/A", "uninstall"))
-            hints.pack_end(self.pads.button("B", self.tr("cancel"), "back", "leave", "Esc"), False, False, 0)
-            hints.pack_end(self.pads.button("START", self.t("Valider"), "play", "primary", "Enter"), False, False, 0)
-            self.root.add(hints)
+            self._keyboard_hints(change_case=board.field != "code")
             self.widget.show_all()
         for i, button in enumerate(self.buttons):
             style = button.get_style_context()
@@ -447,10 +471,9 @@ class Panel:
             for index, key in enumerate(FIELDS[form.page]):
                 text = ""
                 if key == "visibility":
-                    text = "‹  " + tr("public" if form.draft["public"] else "private") + "  ›"
+                    text = tr("public" if form.draft["public"] else "private")
                 elif key == "limit":
-                    value = str(form.draft[key])
-                    text = value if form.minimum == form.maximum else f"‹  {value}  ›"
+                    text = str(form.draft[key])
                 elif key in LENGTH:
                     text = display(key, form.draft[key]) or (tr("optional") if key == "password" else "—")
                 yield index, tr(key), text
@@ -484,7 +507,8 @@ class Panel:
             panel.add(self._label(form.draft["name"], "name", 1))
             notes = ("public_tip", "privacy")
         elif page == "join":
-            notes = ("nickname_tip", "nickname_edit" if form.field == "nickname" else "guest", "privacy")
+            tip = {"nickname": "nickname_edit", "connect": "login"}.get(form.field, "guest")
+            notes = ("nickname_tip", tip, "privacy")
         else:
             notes = ("recent" if page == "history" else "browse", "guest")
             if not form.rooms and not self.request:
@@ -532,28 +556,24 @@ class Panel:
         self._details(summary)
         rows.set_sensitive(not self.request and not self.locked)
         for index, line, details in self._rows():
-            button = self._button(f"online:{index}", index == form.index)
-            caption = self.Gtk.Box(orientation=self.Gtk.Orientation.VERTICAL)
-            caption.set_valign(self.Gtk.Align.CENTER)
-            caption.add(self._label(line, "name", 1))
-            if details:
-                caption.add(self._label(details, "muted", 1))
-            button.add(caption)
-            button.set_size_request(-1, self.unit * 4)
+            field = FIELDS[form.page][index] if form.page in FIELDS else None
+            adjustable = field == "visibility" or (field == "limit" and form.minimum != form.maximum)
+            button = self._row(f"online:{index}", index == form.index, line, details, adjustable)
             rows.pack_start(button, False, False, 0)
         footer = self._box()
+        footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
         if message or form.notice:
             footer.pack_start(self._label(message or tr(form.notice), "warning", 3), True, True, 0)
         else:
             footer.add(self.pads.hint("UD", self.t("Choisir")))
             footer.add(self.pads.hint("A", self.t("Valider")))
             if form.page in ("host", "join"):
-                footer.add(self.pads.button("START", tr("host" if form.page == "host" else "connect"), "play"))
+                footer.pack_end(self.pads.button("START", tr("host" if form.page == "host" else "connect"),
+                                                "play", "primary"), False, False, 0)
             elif form.page == "lobby":
                 footer.add(self.pads.button("X", tr("refresh"), "update", shortcut="F5"))
             elif form.page == "history" and form.room:
                 label = tr("unstar" if form.room.get("favorite") else "star")
                 footer.add(self.pads.button("X", label, "update", shortcut="F5"))
-        footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
         self.root.add(footer)
         self.widget.show_all()

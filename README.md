@@ -38,6 +38,18 @@ Pour changer de mode, ouvre **MODE DE JEU** et parcours les fiches avec **Haut /
 | --- | --- |
 | ![Fiche de Minecraft classique avec commandes à la manette](interface/modes.jpg) | ![Guide du menu principal](interface/aide.jpg) |
 
+### Ambiance et commandes de l’accueil
+
+![Paramètres et commandes PlayStation](interface/ambiance.jpg)
+
+**Paramètres → Fond animé** fait passer le chalet du jour à la nuit. Le lac reflète les lumières, la cheminée fume et les saisons alternent. L’animation s’arrête quand tu quittes l’accueil pour ouvrir un autre écran. Désactive-la pour conserver le paysage fixe.
+
+**Paramètres → Musique du menu** utilise mpv à 45 % du volume. Il lit les pistes du menu déjà installées avec Minecraft 26.3 ou, en priorité, tes fichiers personnels `.ogg` dans `/userdata/saves/minecraft/catalogue/musique/`. Le lecteur ne télécharge aucune musique. Sans piste ou sans mpv, le lanceur reste silencieux. La lecture s’arrête avant le lancement du jeu.
+
+Les deux options sont activées par défaut. Valide ou utilise **Gauche / Droite** pour changer une option. Le lanceur mémorise le choix sur ce PC.
+
+Les boutons affichés suivent la dernière manette utilisée dans les menus du catalogue, y compris les claviers de saisie. Une DualSense ou une DualShock reconnue affiche les symboles PlayStation. Les manettes présentées en XInput affichent les boutons Xbox, même si la manette physique est différente. Les commandes de CLauncher et du jeu restent indépendantes.
+
 ### Changer de langue
 
 ![Choix de la langue dans Paramètres](interface/langue.jpg)
@@ -77,7 +89,7 @@ Si le port fixe est occupé, le jeu signale l’échec du partage. Reviens à **
 1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Lance une première fois ce profil avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric**. Une fois au menu de Minecraft, quitte le jeu.
 2. **Pour chaque session**, rouvre le port, sélectionne de nouveau la fiche et choisis **ONLINE** à l’accueil. Le mode revient à Minecraft classique au démarrage. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
 3. **Chez l’hôte**, ouvre **Créer un salon**, laisse **Privé** et choisis un mot de passe si tu le souhaites. Ajuste **PC maximum**, hôte compris, puis valide. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
-4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité**, puis valide **Rejoindre**. Minecraft se connecte automatiquement. La partie reste enregistrée chez l’hôte.
+4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité**, puis valide **Rejoindre**. Minecraft tente ensuite la connexion automatiquement. La partie reste enregistrée chez l’hôte.
 5. **Pour arrêter le partage**, l’hôte sauvegarde et quitte le monde. Ouvrir un autre monde dans la même session ne crée pas de nouveau salon. Pour le partager, quitte Minecraft et repasse par **ONLINE**.
 
 ![Choix du pseudo invité pour rejoindre un salon](interface/invite.jpg)
@@ -91,6 +103,7 @@ Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix d
 | Trouver une partie | **Salons publics** affiche les salons identifiés par ce port pour le profil actif sous Minecraft 26.3 Fabric. Choisis la bonne fiche avant d’ouvrir Online. |
 | Retrouver un salon | Dans **Favoris et historique**, **X / carré** ajoute ou retire un favori. Les codes sont conservés sur ce PC sans les mots de passe. Ils peuvent expirer, même dans les favoris. Demande alors un nouveau code à l’hôte. |
 | Résoudre « Ce nom est déjà pris » | Sur le PC invité, change le **Pseudo de l’invité** dans **Online** ou **Paramètres → Réseau**. Choisis un nom différent de ceux de l’hôte et de tous les autres joueurs, y compris en écran partagé. Pour retrouver ton inventaire dans un monde déjà visité, reprends exactement ton ancien pseudo, majuscules comprises. |
+| Comprendre « Session non valide » | Le lanceur utilise un profil local. VoxLink relie les deux PC mais ne fournit pas de session Minecraft authentifiée. Si Minecraft exige une telle session, le profil local ne suffit pas. Modifier le pseudo, le mot de passe ou la visibilité ne crée pas de session Microsoft. |
 | Rendre une partie visible sur VoxLink | Passe **Visibilité** sur **Public** et confirme avec **Publier et jouer**. Avant le démarrage, le lanceur sauvegarde les mondes du profil dans `/userdata/saves/minecraft/catalogue/sauvegardes/`. Prévois l’espace nécessaire. Un monde créé ensuite ne figure pas dans cette copie. |
 | Corriger un profil incompatible | Vérifie la fiche et les versions sur chaque PC, actualise le profil si nécessaire avec **X / F5**, puis relance-le une fois en local. VoxLink n’installe aucun mod fourni par l’hôte. Vérifie séparément les mods personnels et les imports. |
 
@@ -225,7 +238,7 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Moteur | Couchcraft classique utilise le rendu habituel. Omega ajoute Sodium pour le terrain et Iris pour les shaders. Essaie Omega sans shaders pour comparer les performances à quatre. |
 | Shaders | [Reimagined](interface/shaders.jpg) garde les nuages cubiques. Unbound privilégie un aspect plus réaliste pour le ciel et l’eau. Les deux activent Omega. Rule Zero garde les shaders désactivés. |
 | Qualité | Affecte uniquement les shaders. Les ombres portent jusqu’à 96 blocs en Faible, 128 en Moyenne, 192 en Haute et 224 en Ultra. Haute ajoute les ombres des créatures. Ultra ajoute notamment des lumières colorées et des flaques. |
-| Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
+| Textures | Vanilla, Faithful 32x et 64x, Stay True Updated, Optimum Realism 64x, rotrBLOCKS 128x en 2D ou 3D et ModernArch 128x. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
@@ -239,6 +252,26 @@ Le compteur, la VSync et la limite de FPS sont indépendants. Les trois utilisen
 **Pour comparer deux réglages**, active **Afficher les FPS → Toujours**. Attends que le terrain soit chargé. Note les images par seconde et tourne la caméra. Quitte le jeu, change une seule option et reviens au même endroit avec le même nombre de joueurs. En écran partagé, les FPS mesurent la fluidité de la fenêtre entière. Le compteur peut se répéter dans plusieurs vues avec Couchcraft classique. Avec Omega, regarde d’abord la vue de J1.
 
 Sur la ligne **Textures**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le port n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
+
+#### Textures détaillées
+
+![Choix du feuillage 3D de rotrBLOCKS dans Lancement et graphismes](interface/textures.jpg)
+
+Choisis **Paramètres → Lancement et graphismes → Textures**. Fais défiler les choix avec **Gauche / Droite**, puis valide avec **A / croix** ou **Entrée**. Le lanceur récupère uniquement le pack choisi depuis la publication de l’auteur, vérifie sa taille et son empreinte SHA-512, puis le conserve en cache. Le changement s’applique au prochain lancement. Il ne crée ni mode de jeu ni copie du monde.
+
+| Pack gratuit pour Java 26.3 | Téléchargement | Conseils |
+| --- | ---: | --- |
+| [Faithful 64x, Release 15](https://modrinth.com/resourcepack/faithful-64x/version/6QfM0mZq) | 18,5 Mio | Garde le style d’origine avec des détails plus fins. Bon premier essai à quatre. |
+| [Optimum Realism 64x, R4.2.3](https://modrinth.com/resourcepack/optimum-realism/version/7L50ruc8) | 74,5 Mio | Blocs réalistes. Certains [effets avancés](https://optimumrealism.com/installation) nécessitent des mods supplémentaires que le port n’installe pas. |
+| [rotrBLOCKS 128x, V89 2D](https://modrinth.com/resourcepack/rotrblocks/version/gYECQJlq) | 188,6 Mio | Feuillage plat, préférable pour commencer en écran partagé. |
+| [rotrBLOCKS 128x, V89 3D](https://modrinth.com/resourcepack/rotrblocks/version/QKS1LuEc) | 189,4 Mio | Feuillage en volume, plus exigeant dans les forêts. Essaie Omega Iris. |
+| [ModernArch 128x, v5.0.1](https://modrinth.com/resourcepack/modernarch/version/HeRGAuwe) | 243,7 Mio | Matériaux détaillés pour les constructions modernes. Si le jeu n’arrive pas à charger ses textures, reviens au 64x. |
+
+Les textures fonctionnent indépendamment du choix des shaders. Avec **Complementary Reimagined** ou **Unbound**, le lanceur sélectionne le format de matériaux labPBR pour Optimum Realism, rotrBLOCKS et ModernArch. La parallaxe reste coupée en qualité **Faible** et **Moyenne**. Les niveaux supérieurs reprennent ton réglage de parallaxe ou le comportement par défaut du shader. Les effets et la fluidité à quatre restent à vérifier sur ta machine.
+
+Les ZIP restent sur les dépôts des auteurs. [Faithful Resource Pack](https://faithfulpack.net/) publie Faithful 64x sous sa [licence](https://faithfulpack.net/license). Utilise les éditions gratuites à titre personnel. Avant d’installer une variante de rotrBLOCKS, le lanceur demande d’accepter les [conditions d’illystray](https://illystray.com/terms/).
+
+#### Moteur Omega
 
 Le mode Omega reprend les versions de [Darknior](https://github.com/Darknior/Bato-Minecraft/tree/v0.3.5) pour [CouchcraftOmegaIris lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0), [Iris lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0) et [Sodium lab.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.2.0). Le port charge ces trois JAR avec Fabric API dans le dossier de la session. Le JAR original de Couchcraft reste en place. Dans Minecraft classique, les autres JAR personnels sont repris dans cette session et peuvent affecter la compatibilité. Évite de cumuler les moteurs ou les mods de manette.
 

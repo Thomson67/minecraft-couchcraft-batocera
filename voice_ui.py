@@ -187,15 +187,18 @@ class Panel:
             if field == "test":
                 content = pads.hint("A", "5 s")
                 content.set_halign(Gtk.Align.CENTER)
+            elif field == "shortcut":
+                content = self._shortcuts()
             else:
-                row.pack_end(self.button(field, "right", self.label("›", "name")), False, False, 0)
                 content = self.label("", lines=1)
                 content.set_xalign(.5)
-            choice = self.button(field, "activate", content)
+            if field != "test":
+                row.pack_end(pads.button("RIGHT", "", f"voice:{field}:right", "arrow"), False, False, 0)
+            choice = self.button(field, content)
             choice.set_size_request(unit * 14, -1)
             row.pack_end(choice, False, False, 0)
             if field != "test":
-                row.pack_end(self.button(field, "left", self.label("‹", "name")), False, False, 0)
+                row.pack_end(pads.button("LEFT", "", f"voice:{field}:left", "arrow"), False, False, 0)
             self.lines[field] = row, content
 
         info = self.box(True, "panel")
@@ -203,9 +206,11 @@ class Panel:
         body.pack_end(info, False, False, 0)
         self.title = self.label("", "title", 2)
         self.detail = self.label("", "accent", 3)
+        self.shortcut_detail = self._shortcuts()
+        self.shortcut_detail.set_halign(Gtk.Align.START)
         self.help = self.label("", lines=7)
         self.notice = self.label("", "warning", 5)
-        for part in (self.title, self.detail, Gtk.Separator(), self.help, self.notice):
+        for part in (self.title, self.detail, self.shortcut_detail, Gtk.Separator(), self.help, self.notice):
             info.add(part)
         self.meter = Gtk.ProgressBar()
         self.reading = self.label("", "accent", 1)
@@ -218,7 +223,7 @@ class Panel:
         self.footer.add(pads.hint("LR", t("Modifier")))
         self.footer.add(pads.button("X", self.tr("refresh"), "update", shortcut="F5"))
         self.footer.pack_end(pads.button("B", t("Annuler"), "back", "leave", "Esc"), False, False, 0)
-        save = pads.button("START", self.tr("save") + "   F8", "play", "primary", "F8")
+        save = pads.button("START", self.tr("save"), "play", "primary", "F8")
         self.footer.pack_end(save, False, False, 0)
         self.stop = pads.button("B", self.tr("stop"), "back", "leave", "Esc")
         self.root.add(self.stop)
@@ -248,14 +253,27 @@ class Panel:
             label.set_ellipsize(self.Pango.EllipsizeMode.END)
         return label
 
-    def button(self, field, key, content):
+    def _shortcuts(self):
+        choices = self.Gtk.Stack()
+        choices.set_halign(self.Gtk.Align.CENTER)
+        for value in OPTIONS["shortcut"]:
+            group = self.box()
+            group.set_halign(self.Gtk.Align.CENTER)
+            if value == "off":
+                group.add(self.label(self.tr("off")))
+            else:
+                group.add(self.pads.icon("HK"))
+                group.add(self.label("+"))
+                group.add(self.pads.icon(value.upper()))
+            choices.add_named(group, value)
+        return choices
+
+    def button(self, field, content):
         button = self.Gtk.Button()
         button.set_can_focus(False)
-        if key != "activate":
-            content.set_xalign(.5)
         button.add(content)
-        button.get_style_context().add_class("option" if key == "activate" else "arrow")
-        button.connect("clicked", lambda *_: self.dispatch(f"voice:{field}:{key}"))
+        button.get_style_context().add_class("option")
+        button.connect("clicked", lambda *_: self.dispatch(f"voice:{field}:activate"))
         return button
 
     @property
@@ -369,8 +387,6 @@ class Panel:
             return f"{value} %"
         if field == "microphone":
             return value or self.tr("default")
-        if field == "shortcut" and value != "off":
-            return "HK + " + value.upper()
         return self.tr(value)
 
     def render(self, message=""):
@@ -378,14 +394,21 @@ class Panel:
         for key, (row, label) in self.lines.items():
             style = row.get_style_context()
             (style.add_class if key == field else style.remove_class)("selected")
-            if key != "test":
+            if key == "shortcut":
+                label.set_visible_child_name(values[key])
+            elif key != "test":
                 label.set_text(self.value(key))
         mode = values["activation"]
         self.title.set_text(self.tr(field))
-        detail = self.value("microphone" if field == "test" else field)
-        if field == "sensitivity":
-            detail += f"   ·   {-5 - .75 * values[field]:g} dBFS"
-        self.detail.set_text(detail)
+        self.shortcut_detail.set_visible(field == "shortcut")
+        self.detail.set_visible(field != "shortcut")
+        if field == "shortcut":
+            self.shortcut_detail.set_visible_child_name(values[field])
+        else:
+            detail = self.value("microphone" if field == "test" else field)
+            if field == "sensitivity":
+                detail += f"   ·   {-5 - .75 * values[field]:g} dBFS"
+            self.detail.set_text(detail)
         self.help.set_text(self.tr("help_" + (mode if field == "activation" else field)))
         if not message:
             if self.testing:

@@ -119,10 +119,11 @@ def fetch(spec, target):
             "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com",
             "drive.usercontent.google.com", "mediafilez.forgecdn.net", "handmadeskins.com"}:
         raise ValueError("Source de téléchargement inconnue.")
+    timeout = 900 if spec.get("kind") == "resources" and spec.get("size", 0) > 64 * 1024**2 else 180
     result = subprocess.run([
         "curl", "-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
         "--proto-redir", "=https", "--retry", "0" if spec.get("pack") else "2",
-        "--max-time", "12" if spec.get("pack") else "180", "--connect-timeout", "12",
+        "--max-time", "12" if spec.get("pack") else str(timeout), "--connect-timeout", "12",
         "--max-filesize", str(spec.get("size", 67108864)), "--user-agent",
         "Thomson67/minecraft-couchcraft-batocera/catalogue", "-o", str(target), url], capture_output=True)
     if result.returncode:
@@ -353,7 +354,7 @@ class Catalogue:
         rows.sort(key=lambda row: {"classic": 0, "installed": 1}.get(row["status"], 2))
         rows.insert(1, dict(id="survie", title="Survie à la carte", category="Mes mods",
                             description="Choisis ce qui te plaît. Cultive un potager, explore des donjons, découvre des paysages ou relève des défis.",
-                            hint="A pour cocher tes activités. Chaque combinaison retrouve ses propres mondes.",
+                            hint="Coche tes activités. Chaque combinaison retrouve ses propres mondes.",
                             status="compose", reason="", url="", fiche=survie_card(())))
         return rows
 
@@ -479,7 +480,15 @@ class Catalogue:
                 folder = session / "mods"
             target = folder / filename
             if not os.path.lexists(target):
-                self.base.write_atomic(target, source.read_bytes())
+                # Certains packs 128x font près de 250 Mio. Copier sur disque,
+                # vérifier, puis rendre visible le fichier complet en une fois.
+                with TemporaryDirectory(dir=folder) as tmp:
+                    staged = Path(tmp) / filename
+                    shutil.copyfile(source, staged)
+                    staged.chmod(0o600)
+                    validate_file(staged, spec)
+                    staged.replace(target)
+                continue
             validate_file(target, spec)
 
         if values["texture"] == "vanilla":
@@ -532,7 +541,7 @@ class Catalogue:
         if managed_pointer(self.profile(key), ".actif", ".lot-"):
             raise ValueError("Profil déjà installé.")
         self._publish(key, progress, False)
-        return "Mode installé. A pour le sélectionner ou Start pour jouer."
+        return "Mode installé. Sélectionne-le pour jouer."
 
     def update(self, key, progress):
         self.state(key)

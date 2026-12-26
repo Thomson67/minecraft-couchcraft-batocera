@@ -11,8 +11,10 @@ import accueil
 import aide_graphismes
 import langues
 import legendes
+import musique
 import online
 import online_ui
+import paysage
 import reseau
 import reseau_ui
 import voice
@@ -59,6 +61,7 @@ class GraphicsEdit:
     def __init__(self, manager):
         self.saved_direct = self.direct = manager.direct_launch()
         self.reset_requested = False
+        self.terms = False
         self.choices = {name: dict(options) for name, options in manager.graphics_choices("classic").items()}
         self.choices["direct"] = {False: "Non", True: "Oui"}
         self.defaults = manager.default_graphics("classic")
@@ -104,6 +107,16 @@ class GraphicsEdit:
         self.values[field] = value
 
     def command(self, key):
+        if self.terms:
+            if key in ("activate", "exit"):
+                return key
+            self.terms = False
+            return
+        if key == "activate" and self.values["texture"] in ("rotrblocks", "rotrblocks3d") and (
+                not self.saved or self.saved["texture"] != self.values["texture"]):
+            self.index = tuple(SETTINGS).index("texture")
+            self.terms = True
+            return
         if key in ("back", "graphics"):
             return "return"
         if key in ("exit", "activate"):
@@ -239,21 +252,22 @@ def poll_pads(helper_path, window, command, controller=None):
     spec.loader.exec_module(helper)
     devices, seen = {}, set()
     refresh = 0
+    active = None
 
     def tick():
-        nonlocal refresh, seen
+        nonlocal refresh, seen, active
         now = time.monotonic()
         if now >= refresh:
             refresh = now + 2
             known = set(devices)
             try:
                 paths = set(evdev.list_devices())
+                for path in devices.keys() - paths:
+                    devices.pop(path).device.close()
                 helper.discover(devices, evdev, mouse=True, device_paths=paths - seen)
                 seen = paths
                 for path in devices.keys() - known:
                     configure_pad(devices[path], evdev.ecodes)
-                if controller and not known and devices:
-                    controller(next(iter(devices.values())).device)
             except (OSError, ValueError, ET.ParseError) as error:
                 print(f"Catalogue · détection manettes · {error}", file=sys.stderr)
         for path, pad in list(devices.items()):
@@ -264,10 +278,15 @@ def poll_pads(helper_path, window, command, controller=None):
                 seen.discard(path)
                 continue
             if window.is_active() and actions:
+                active = path
                 if controller:
                     controller(pad.device)
                 for action in actions:
                     command(action)
+        if active not in devices and (active is not None or devices):
+            active = min(devices, default=None)
+            if controller:
+                controller(devices[active].device if active is not None else None)
         return True
 
     return tick, devices
@@ -330,13 +349,18 @@ _RELOAD = object()
 
 def run(manager, helper_path, prepare=None):
     nav = accueil.Navigation(langues.preference(manager))
-    while True:
-        result = _window(manager, helper_path, prepare, nav)
-        if result is not _RELOAD:
-            return result
+    player = musique.Player(manager)
+    try:
+        player.start()
+        while True:
+            result = _window(manager, helper_path, prepare, nav, player)
+            if result is not _RELOAD:
+                return result
+    finally:
+        player.stop()
 
 
-def _window(manager, helper_path, prepare, nav):
+def _window(manager, helper_path, prepare, nav, player):
     t = langues.Text(nav.language)
     os.environ.setdefault("NO_AT_BRIDGE", "1")
     try:
@@ -407,6 +431,7 @@ def _window(manager, helper_path, prepare, nav):
     window.add(pages)
     pads = legendes.Legends(Gtk, GdkPixbuf, GLib, unit, lambda key: dispatch(key))
     home = accueil.Panel(Gtk, GdkPixbuf, GLib, Pango, manager.base, unit, screen, lambda key: dispatch(key), pads, t)
+    scene = paysage.Scene(manager, home.background, Gtk, GdkPixbuf, GLib)
     pages.add_named(home.widget, "home")
     rooms = None
     pending = None
@@ -500,8 +525,8 @@ def _window(manager, helper_path, prepare, nav):
         row = box(spacing=unit // 3)
         row.get_style_context().add_class("setting")
         caption = label(name)
-        arrow_left = button("‹", f"option:{index}:left", "arrow")
-        arrow_right = button("›", f"option:{index}:right", "arrow")
+        arrow_left = pads.button("LEFT", "", f"option:{index}:left", "arrow")
+        arrow_right = pads.button("RIGHT", "", f"option:{index}:right", "arrow")
         value = button("", f"option:{index}:right", "option")
         value.set_size_request(int(screen.width * .22), -1)
         row.pack_start(caption, True, True, unit // 2)
@@ -520,8 +545,10 @@ def _window(manager, helper_path, prepare, nav):
                        "Le rendu à quatre reste à tester.", "warning", True)
     for widget in (profile_name, Gtk.Separator(), field_title, field_help, experiment):
         summary.pack_start(widget, False, False, 0)
-    summary.pack_end(pads.button("A", t("Appliquer"), "activate", "primary", "Enter"), False, False, 0)
-    summary.pack_end(pads.button("X", t("Réinitialiser le rendu"), "update", shortcut="F5"), False, False, 0)
+    apply_graphics = pads.button("A", t("Appliquer"), "activate", "primary", "Enter")
+    reset_graphics = pads.button("X", t("Réinitialiser le rendu"), "update", shortcut="F5")
+    summary.pack_end(apply_graphics, False, False, 0)
+    summary.pack_end(reset_graphics, False, False, 0)
     # Ne pas additionner les hauteurs des deux pages au premier affichage.
     editor.show_all()
     editor.hide()
@@ -617,6 +644,9 @@ def _window(manager, helper_path, prepare, nav):
         items.show_all()
 
     def reveal():
+        # Au changement de langue, GTK peut encore exécuter un rappel de l'ancienne fenêtre.
+        if closing or not rows or not listing.get_mapped():
+            return
         rect = rows[(guide or menu).index].get_allocation()
         listing.get_vadjustment().clamp_page(rect.y, rect.y + rect.height)
 
@@ -688,7 +718,7 @@ def _window(manager, helper_path, prepare, nav):
         recipe.set_text(t(survie.title(selected) or "Choisis au moins une activité."))
         name.set_text(t(survie.MODS[composing.field][2] if composing.field else "Prêt à jouer ?"))
         tip.set_text(t(survie.MODS[composing.field][3] if composing.field else
-                       "Valide avec A pour ouvrir la fiche. Start permet ensuite de jouer."))
+                       "Valide pour ouvrir la fiche et lancer ta partie."))
         legends(("UD", "Choisir"), ("A", "Cocher"), ("START", "Préparer"))
 
     def show_graphics(form):
@@ -715,11 +745,20 @@ def _window(manager, helper_path, prepare, nav):
         else:
             title += "  ·  " + t(edit.choices[field][edit.values[field]])
             field_help.set_text(aide_graphismes.explication(field, edit.values, t.code))
+        if edit.terms:
+            field_help.set_text(t("Usage personnel uniquement. En confirmant, tu acceptes les conditions de rotrBLOCKS.")
+                                + "\n\nhttps://illystray.com/terms/")
         field_title.set_text(title)
-        experiment.set_visible(field not in ("direct", "fps", "vsync", "fps_limit") and edit.values["engine"] == "omega")
+        controls.set_sensitive(not edit.terms)
+        reset_graphics.set_visible(not edit.terms)
+        pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
+        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit")
+                               and edit.values["engine"] == "omega")
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
-        if edit.saved is None:
+        if edit.terms:
+            legends(("A", "Confirmer"))
+        elif edit.saved is None:
             feedback("Graphismes illisibles. Vérifie les valeurs proposées puis applique-les.")
         else:
             legends(("UD", "Choisir"), ("LR", "Modifier"), ("A", "Appliquer"), ("X", "Rendu par défaut"))
@@ -732,6 +771,7 @@ def _window(manager, helper_path, prepare, nav):
         survival.hide()
         if not guide and nav.page != "modes":
             pages.set_visible_child_name("home")
+            home.set_toggles(player.enabled, scene.enabled)
             home.refresh(nav, menu.item, menu.busy, t(notice))
             return
         pages.set_visible_child_name("details")
@@ -836,7 +876,7 @@ def _window(manager, helper_path, prepare, nav):
                 text = manager.wardrobe.save("classic", values, progress)
             elif action == "prepare_survival":
                 selected = manager.compose(values, progress)
-                text = "Ta survie est prête. A pour la sélectionner ou Start pour jouer."
+                text = "Ta survie est prête. Sélectionne-la pour jouer."
             elif action == "set_graphics":
                 text = values.apply(manager, progress)
             else:
@@ -999,7 +1039,7 @@ def _window(manager, helper_path, prepare, nav):
             else:
                 refresh_survival()
                 if action == "empty":
-                    feedback("Coche au moins une activité avec A pour continuer.")
+                    feedback("Choisis au moins une activité.")
             return
         if edit:
             if key.startswith("option:"):
@@ -1032,6 +1072,16 @@ def _window(manager, helper_path, prepare, nav):
             return
         if nav.page != "modes":
             action = nav.command(key)
+            if action in ("music", "animation"):
+                option = player if action == "music" else scene
+                try:
+                    option.set_enabled(not option.enabled)
+                    refresh()
+                    if action == "music" and player.enabled and not player.available:
+                        feedback("Pas de musique locale. Vérifie mpv et l’installation de Minecraft ou ajoute un fichier .ogg dans saves/minecraft/catalogue/musique/.")
+                except (OSError, ValueError) as error:
+                    feedback(str(error))
+                return
             if action == "save_language":
                 code = nav.rows[nav.index][0]
                 try:
@@ -1139,6 +1189,7 @@ def _window(manager, helper_path, prepare, nav):
     try:
         Gtk.main()
     finally:
+        scene.stop()
         audio.reset()
         network.reset()
         menu.cancel_wait()

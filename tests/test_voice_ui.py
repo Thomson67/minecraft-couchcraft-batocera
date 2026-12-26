@@ -11,6 +11,15 @@ DEFAULTS = dict(enabled=False, activation="PTT", shortcut="l3", microphone="",
 
 
 class VoiceSettings(unittest.TestCase):
+    def test_shortcut_icons_follow_the_selected_physical_button(self):
+        panel = ui.Panel.__new__(ui.Panel)
+        panel.locale = 0
+        panel.pads, panel.Gtk, panel.box, panel.label = Mock(), Mock(), Mock(), Mock()
+        stack = panel._shortcuts()
+        self.assertEqual([c.args[1] for c in stack.add_named.call_args_list], list(ui.OPTIONS["shortcut"]))
+        self.assertEqual([c.args[0] for c in panel.pads.icon.call_args_list],
+                         ["HK", "L3", "HK", "R3", "HK", "L2", "HK", "R2"])
+
     def test_controller_changes_are_local_and_cancel_does_not_save(self):
         initial = dict(DEFAULTS)
         menu = ui.Selection(initial)

@@ -19,6 +19,21 @@ def enter(form, text):
 
 
 class OnlineUI(unittest.TestCase):
+    def test_keyboard_legends_match_available_actions(self):
+        panel = ui.Panel.__new__(ui.Panel)
+        panel.t = langues.Text("fr")
+        panel.locale = 0
+        panel._box, panel.root = Mock(), Mock()
+        for change_case in (False, True):
+            panel.pads = Mock()
+            panel._keyboard_hints(change_case)
+            self.assertEqual([c.args[0] for c in panel.pads.hint.call_args_list], ["ALL", "A"])
+            actions = {c.args[0]: c.args[2] for c in panel.pads.button.call_args_list}
+            expected = {"X": "update", "B": "back", "START": "play"}
+            if change_case:
+                expected["Y"] = "uninstall"
+            self.assertEqual(actions, expected)
+
     def test_guest_form_is_local_until_submit(self):
         form = selection()
         form.command("down")

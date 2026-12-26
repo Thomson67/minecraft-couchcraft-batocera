@@ -12,6 +12,9 @@ from zipfile import ZipFile
 
 import catalogue as cat
 import catalogue_port as port
+from rendu_options import SHADER_FILE
+
+PRESET = Path("shaderpacks") / (SHADER_FILE + ".txt")
 
 
 def archive(entries):
@@ -116,12 +119,141 @@ class Profiles(unittest.TestCase):
 
     def test_classic_texture_choices_without_separate_profiles(self):
         self.render_fixture()
-        for texture in ("staytrue", "faithful"):
-            self.c.set_graphics("classic", dict(self.c.graphics("classic"), texture=texture), silent)
-            self.launch_env("classic")
-            filename = self.c.files[cat.graphismes.TEXTURES[texture]]["file"]
-            self.assertIn(f'resourcePacks:["vanilla", "file/{filename}"]', (self.classic / "options.txt").read_text())
+        expected = {
+            "staytrue": ("stay-true-updated", "Stay True Updated"),
+            "faithful": ("faithful-32x", "Faithful 32x"),
+            "faithful64": ("faithful-64x", "Faithful 64x"),
+            "optimum": ("optimum-realism", "Optimum Realism 64x"),
+            "rotrblocks": ("rotrblocks", "rotrBLOCKS 128x · 2D"),
+            "rotrblocks3d": ("rotrblocks-3d", "rotrBLOCKS 128x · 3D"),
+            "modernarch": ("modernarch", "ModernArch 128x"),
+        }
+        choices = dict(self.c.graphics_choices("classic")["texture"])
+        options = self.classic / "options.txt"
+        personal = 'resourcePacks:["vanilla","file/mine.zip"]'
+        options.write_text(f"version:5023\n{personal}\n")
+        for texture, (slug, label) in expected.items():
+            with self.subTest(texture=texture):
+                self.assertEqual(choices[texture], label)
+                filename = self.c.files[slug]["file"]
+                values = dict(self.c.graphics(), texture=texture)
+                self.download.reset_mock()
+                self.c.set_graphics("classic", values, silent)
+                self.c.set_graphics("classic", values, silent)
+                self.launch_env("classic")
+                self.download.assert_called_once()
+                self.assertEqual(self.download.call_args.args[0]["file"], filename)
+                cached = self.c.render_root / "cache" / filename
+                installed = self.classic / "resourcepacks" / filename
+                self.assertEqual(installed.read_bytes(), self.mock_data[filename])
+                self.assertFalse(installed.samefile(cached))
+                self.assertIn(f'resourcePacks:["vanilla", "file/{filename}"]', options.read_text())
+                self.assertFalse((self.classic / "config/iris.properties").exists())
+        self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
+        self.launch_env("classic")
+        self.assertIn(personal, options.read_text())
         self.assertFalse(list(self.c.profiles.iterdir()))
+
+    def test_texture_failed_download_preserves_settings_and_existing_pack(self):
+        prior = dict(self.c.graphics(), texture="faithful64")
+        self.c.set_graphics("classic", prior, silent)
+        self.launch_env("classic")
+        options = self.classic / "options.txt"
+        before = options.read_bytes()
+        filename = self.c.files["modernarch"]["file"]
+        cache = self.c.render_root / "cache" / filename
+        installed = self.classic / "resourcepacks" / filename
+        new = dict(prior, texture="modernarch")
+
+        def partial(source, target):
+            target.write_bytes(b"partial")
+            raise OSError("interruption")
+
+        with patch("catalogue.fetch", side_effect=partial), self.assertRaises(OSError):
+            self.c.set_graphics("classic", new, silent)
+        self.assertEqual(self.c.graphics(), prior)
+        self.assertFalse(cache.exists())
+        self.assertFalse(installed.exists())
+        self.assertEqual(options.read_bytes(), before)
+        self.c.set_graphics("classic", new, silent)
+        # Une copie interrompue entre le cache et le jeu ne doit pas laisser un ZIP tronqué.
+        with patch("catalogue.shutil.copyfile", side_effect=partial), self.assertRaises(OSError):
+            self.launch_env("classic")
+        self.assertFalse(installed.exists())
+        self.assertEqual(options.read_bytes(), before)
+        installed.write_bytes(b"x" * cache.stat().st_size)
+        with self.assertRaisesRegex(ValueError, "Empreinte"):
+            self.launch_env("classic")
+        self.assertEqual(installed.read_bytes(), b"x" * cache.stat().st_size)
+        self.assertEqual(cache.read_bytes(), self.mock_data[filename])
+        self.assertEqual(options.read_bytes(), before)
+
+    def test_labpbr_quality_changes_restore_materials_while_shader_stays_active(self):
+        self.render_fixture()
+        preset = self.classic / PRESET
+        preset.parent.mkdir()
+        original = b"RP_MODE=2\r\nPOM=true\r\nPOM_DEPTH=0.65\r\n"
+        preset.write_bytes(original)
+        for texture, quality, shader, rp, pom in (
+                ("optimum", "low", "reimagined", "3", "false"),
+                ("rotrblocks", "medium", "unbound", "3", "false"),
+                ("rotrblocks3d", "medium", "unbound", "3", "false"),
+                ("modernarch", "high", "unbound", "3", "true"),
+                ("optimum", "ultra", "reimagined", "3", "true"),
+                ("modernarch", "medium", "reimagined", "3", "false"),
+                ("faithful64", "medium", "reimagined", "2", "true")):
+            with self.subTest(texture=texture, quality=quality):
+                values = dict(self.c.graphics(), engine="omega", shader=shader, texture=texture, quality=quality)
+                self.c.set_graphics("classic", values, silent)
+                self.launch_env("classic")
+                lines = preset.read_text().splitlines()
+                self.assertEqual([s for s in lines if s.startswith("RP_MODE=")], ["RP_MODE=" + rp])
+                self.assertEqual([s for s in lines if s.startswith("POM=")], ["POM=" + pom])
+                self.assertIn("POM_DEPTH=0.65", lines)
+                self.assertIn("SHADER_STYLE=" + ("1" if shader == "reimagined" else "4"), lines)
+        self.c.set_graphics("classic", dict(values, texture="optimum"), silent)
+        self.launch_env("classic")
+        self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
+        self.launch_env("classic")
+        self.assertEqual(preset.read_bytes(), original)
+        self.assertFalse((self.c.render_root / "classic.origine.json").exists())
+
+    def test_labpbr_absent_keys_are_released_in_shared_profile(self):
+        self.render_fixture()
+        self.c.install("phare", silent)
+        game = self.c.profile("phare")
+        preset = game / PRESET
+        values = dict(self.c.graphics(), engine="omega", shader="unbound")
+        for texture, quality, material in (("rotrblocks", "low", ["RP_MODE=3", "POM=false"]),
+                                           ("rotrblocks", "high", ["RP_MODE=3"]),
+                                           ("vanilla", "high", [])):
+            self.c.set_graphics("classic", dict(values, texture=texture, quality=quality), silent)
+            with patch("catalogue.fetch", side_effect=AssertionError):
+                self.launch_env("phare")
+            lines = preset.read_text().splitlines()
+            self.assertCountEqual([s for s in lines if s.startswith(("RP_MODE=", "POM="))], material)
+
+    def test_labpbr_preserves_continued_java_properties(self):
+        self.render_fixture()
+        preset = self.classic / PRESET
+        preset.parent.mkdir()
+        # La première occurrence de POM appartient à la valeur de OTHER.
+        other = "OTHER=one\\\n  POM=second\n"
+        mode = "RP_MODE=\\\n  2\n"
+        preset.write_text(other + mode)
+        settings = dict(self.c.graphics(), engine="omega", shader="unbound", quality="low")
+        for texture in ("modernarch", "vanilla"):
+            self.c.set_graphics("classic", dict(settings, texture=texture), silent)
+            self.launch_env("classic")
+            text = preset.read_text()
+            self.assertIn(other, text)
+            if texture == "modernarch":
+                self.assertIn("RP_MODE=3\n", text)
+                self.assertIn("POM=false\n", text)
+                self.assertNotIn("  2\n", text)
+            else:
+                self.assertIn(mode, text)
+                self.assertNotIn("POM=false", text)
 
     def test_version_gate_and_disabled_lan(self):
         self.base.VERSION = "26.4"
@@ -353,7 +485,7 @@ class Profiles(unittest.TestCase):
         options.write_text('version:5023\nrenderDistance:23\nresourcePacks:["vanilla","file/mine.zip"]\n')
         iris = self.classic / "config/iris.properties"
         iris.write_text("shaderPack=mine.zip\nenableShaders=false\n")
-        preset = self.classic / "shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt"
+        preset = self.classic / PRESET
         preset.parent.mkdir()
         preset.write_bytes(b"MY_OPTION=2\r\n")
         for mod in ("mine", "sodium", "iris", "fabric-api", "couchcraft_omega"):
@@ -433,7 +565,8 @@ class Profiles(unittest.TestCase):
 
     def test_graphics_respects_campaigns_without_changing_shared_preferences(self):
         self.render_fixture()
-        values = dict(self.c.graphics(), engine="omega", shader="unbound", texture="faithful", distance="8")
+        values = dict(self.c.graphics(), engine="omega", shader="unbound", texture="modernarch", distance="8")
+        filename = self.c.files["modernarch"]["file"]
         self.c.set_graphics("classic", values, silent)
         for key in ("anaglyph", "silta", "rulezero", "city"):
             self.assertEqual(list(dict(self.c.graphics_choices(key)["texture"])), ["default"])
@@ -447,14 +580,24 @@ class Profiles(unittest.TestCase):
         game = self.c.prepare("rulezero", "J1")
         self.assertIn("enableShaders=false", (game / "config/iris.properties").read_text())
         self.assertIn("-ressources.zip", (game / "options.txt").read_text())
+        self.assertNotIn(filename, (game / "options.txt").read_text())
+        self.assertFalse((game / ".session/resourcepacks" / filename).exists())
+        self.assertFalse((game / PRESET).exists())
         self.assertIn("renderDistance:8", (game / "options.txt").read_text())
-        self.c.install("silta", silent)
+        for key in ("anaglyph", "silta", "city"):
+            self.c.install(key, silent)
+            game = self.c.prepare(key, "J1")
+            self.assertNotIn(filename, (game / "options.txt").read_text())
+            self.assertFalse((game / ".session/resourcepacks" / filename).exists())
+            preset = game / PRESET
+            self.assertNotIn("RP_MODE=", preset.read_text())
+            self.assertNotIn("POM=", preset.read_text())
         with self.assertRaises(ValueError):
             self.c.set_graphics("silta", self.c.graphics("silta"), silent)
         self.assertIn(self.c.files["silta-resources"]["file"], (self.c.prepare("silta", "J1") / "options.txt").read_text())
         self.c.install("phare", silent)
         self.assertEqual(self.c.graphics("phare"), values)
-        self.assertIn("Faithful", (self.c.prepare("phare", "J1") / "options.txt").read_text())
+        self.assertIn(filename, (self.c.prepare("phare", "J1") / "options.txt").read_text())
         self.assertEqual(self.c.graphics("silta")["shader"], "unbound")
         self.assertEqual(self.c.graphics(), values)
 
