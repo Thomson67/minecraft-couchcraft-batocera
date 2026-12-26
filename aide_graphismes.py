@@ -1,0 +1,231 @@
+"""Aide affichée au fil des choix, avant leur enregistrement."""
+
+# Les cinq textes de chaque choix suivent l’ordre français, anglais, allemand, espagnol, italien.
+_LANGUES = ("fr", "en", "de", "es", "it")
+_AIDE = {
+    ("vsync", "default"): (
+        "Reprend le réglage de Minecraft pour chaque mode. La VSync synchronise les images avec le rafraîchissement de l’écran. Le pilote graphique peut imposer son propre réglage.",
+        "Use each mode’s Minecraft setting. VSync times frames to match the screen’s refresh cycle. Your graphics driver can override this setting.",
+        "Nutzt die Minecraft-Einstellung des jeweiligen Modus. VSync stimmt die Bildausgabe auf die Bildwiederholrate des Monitors ab. Der Grafiktreiber kann die Einstellung übersteuern.",
+        "Recupera el ajuste de Minecraft de cada modo. VSync sincroniza las imágenes con el refresco de la pantalla. El controlador gráfico puede imponer su propio ajuste.",
+        "Ripristina l’impostazione di Minecraft per ogni modalità. VSync sincronizza le immagini con l’aggiornamento dello schermo. Il driver video può imporre la propria impostazione.",
+    ),
+    ("vsync", "on"): (
+        "Cale les images sur le rythme de l’écran pour éviter les déchirures quand tu tournes la caméra. Le défilement peut être plus fluide, mais la manette peut répondre un peu plus tard.",
+        "Match frames to the screen’s refresh cycle to prevent tearing when you turn the camera. Motion may look smoother, but controls may feel slightly delayed.",
+        "Passt die Bildausgabe an den Bildschirm an, damit das Bild bei Kameraschwenks nicht reißt. Bewegungen können flüssiger wirken, Eingaben aber etwas verzögert ankommen.",
+        "Sincroniza las imágenes con la pantalla para evitar cortes al girar la cámara. El movimiento puede verse más fluido, pero el mando puede responder con algo de retraso.",
+        "Sincronizza le immagini con lo schermo per evitare strappi quando ruoti la visuale. Il movimento può risultare più fluido, ma i comandi possono rispondere con un lieve ritardo.",
+    ),
+    ("vsync", "off"): (
+        "Demande au jeu d’afficher les images sans attendre l’écran. La manette peut gagner en réactivité, mais des déchirures peuvent apparaître. Le pilote peut ignorer ce choix.",
+        "Ask the game to display frames without waiting for the screen to refresh. Controls may feel more responsive, but you may see tearing. The driver can override this choice.",
+        "Das Spiel soll Bilder ohne Warten auf den Monitor ausgeben. Eingaben können schneller wirken, aber das Bild kann reißen. Der Treiber kann diese Einstellung ignorieren.",
+        "Pide al juego que muestre las imágenes sin esperar al refresco de la pantalla. El mando puede responder antes, pero pueden aparecer cortes. El controlador puede ignorar esta opción.",
+        "Chiede al gioco di mostrare le immagini senza attendere lo schermo. I comandi possono rispondere prima, ma l’immagine può presentare strappi. Il driver può ignorare la scelta.",
+    ),
+    ("fps", "default"): (
+        "Laisse Minecraft gérer le compteur de chaque mode. Après un essai, reviens ici pour retrouver ton affichage précédent. Les FPS mesurent le nombre d’images par seconde.",
+        "Let Minecraft control the counter in each mode. Choose this again to restore your previous display after a test. FPS is the number of frames drawn each second.",
+        "Minecraft steuert die Anzeige je Spielmodus. Wähle diese Option nach einem Test, um zur bisherigen Anzeige zurückzukehren. FPS gibt die Anzahl der Bilder pro Sekunde an.",
+        "Minecraft controla el contador en cada modo. Vuelve a esta opción tras una prueba para recuperar tu ajuste anterior. Los FPS indican los fotogramas por segundo.",
+        "Minecraft gestisce il contatore per ogni modalità. Dopo una prova, torna qui per ripristinare la visualizzazione precedente. Gli FPS indicano i fotogrammi al secondo.",
+    ),
+    ("fps", "on"): (
+        "Affiche les images par seconde en jeu sans ouvrir F3. En écran partagé, la mesure est commune à tous les joueurs. Compare les réglages au même endroit.",
+        "Show frames per second in game without opening F3. In split screen all players share the same frame rate. Compare settings in the same spot.",
+        "Zeigt die Bilder pro Sekunde im Spiel ohne F3 an. Bei geteiltem Bildschirm gilt derselbe Wert für alle. Vergleiche die Einstellungen am selben Ort.",
+        "Muestra los fotogramas por segundo sin abrir F3. En pantalla dividida, la medida es común a todos los jugadores. Compara los ajustes en el mismo sitio.",
+        "Mostra i fotogrammi al secondo senza aprire F3. A schermo condiviso il valore è lo stesso per tutti. Confronta le impostazioni nello stesso punto.",
+    ),
+    ("fps", "overlay"): (
+        "Masque le compteur pendant la partie. Pour vérifier les FPS ponctuellement au clavier, ouvre les informations de débogage avec F3. Avec Omega, plusieurs pressions peuvent être nécessaires.",
+        "Hide the counter during play. To check FPS occasionally, open the debug screen with F3 on the keyboard. With Omega you may need to press it several times.",
+        "Blendet den Zähler beim Spielen aus. Drücke F3 auf der Tastatur, um die FPS in der Debug-Anzeige zu prüfen. Bei Omega musst du eventuell mehrmals drücken.",
+        "Oculta el contador durante la partida. Para consultar los FPS, abre la pantalla de depuración con F3 en el teclado. Con Omega quizá debas pulsar varias veces.",
+        "Nasconde il contatore durante la partita. Per controllare gli FPS apri la schermata di debug con F3 sulla tastiera. Con Omega potresti dover premere più volte.",
+    ),
+    ("engine", "classic"): (
+        "Garde le rendu habituel de Couchcraft, sans Iris ni Sodium. Ce choix coupe les shaders et remplace Vulkan par OpenGL. Essaie-le en cas de souci à quatre.",
+        "Keep standard Couchcraft rendering without Iris or Sodium. This turns off shaders and switches Vulkan to OpenGL. Try it if four-player mode gives you trouble.",
+        "Die gewohnte Couchcraft-Grafik ohne Iris und Sodium. Shader werden ausgeschaltet und Vulkan durch OpenGL ersetzt. Probiere das bei Problemen zu viert.",
+        "Usa los gráficos habituales de Couchcraft sin Iris ni Sodium. Desactiva los shaders y cambia Vulkan por OpenGL. Pruébalo si hay problemas con cuatro jugadores.",
+        "Usa la grafica originale di Couchcraft senza Iris e Sodium. Disattiva gli shader e sostituisce Vulkan con OpenGL. Provalo se hai problemi in quattro.",
+    ),
+    ("engine", "omega"): (
+        "Sodium optimise l’affichage du terrain et Iris permet d’ajouter des effets de lumière. Tu peux garder les shaders désactivés pour tester la fluidité à quatre.",
+        "Sodium optimizes terrain rendering and Iris lets you add lighting effects. You can leave shaders off to see how smoothly the game runs with four players.",
+        "Sodium optimiert die Geländedarstellung und Iris ermöglicht Lichteffekte. Lass die Shader zunächst aus, um zu sehen, wie flüssig das Spiel zu viert läuft.",
+        "Sodium optimiza el dibujo del terreno e Iris permite añadir efectos de luz. Puedes dejar los shaders desactivados para probar la fluidez con cuatro jugadores.",
+        "Sodium ottimizza la visualizzazione del terreno e Iris permette di aggiungere effetti di luce. Puoi lasciare gli shader disattivati per provare la fluidità in quattro.",
+    ),
+    ("shader", "off"): (
+        "Retire les effets de lumière, les ombres et les reflets ajoutés par Complementary. Essaie ce choix pour gagner des FPS à quatre tout en gardant tes textures.",
+        "Turn off the lighting, shadows and reflections added by Complementary. Try this for a higher frame rate with four players while keeping your textures.",
+        "Schaltet die Beleuchtung, Schatten und Spiegelungen von Complementary aus. Das kann zu viert mehr FPS bringen. Deine Texturen bleiben erhalten.",
+        "Quita los efectos de luz, las sombras y los reflejos de Complementary. Prueba esta opción para ganar FPS con cuatro jugadores sin cambiar las texturas.",
+        "Rimuove luci, ombre e riflessi aggiunti da Complementary. Prova questa opzione per guadagnare FPS in quattro senza cambiare le texture.",
+    ),
+    ("shader", "reimagined"): (
+        "Garde les nuages cubiques et le style de Minecraft, avec des ombres et des reflets sur l’eau. Active Omega. Rule Zero garde les shaders désactivés.",
+        "Keep Minecraft’s blocky clouds and familiar style, with shadows and reflections on water. This enables Omega. Shaders stay off in Rule Zero.",
+        "Behält die eckigen Wolken und den Minecraft-Stil bei und ergänzt Schatten und Spiegelungen auf dem Wasser. Aktiviert Omega. In Rule Zero bleiben Shader aus.",
+        "Mantiene las nubes cúbicas y el estilo de Minecraft, con sombras y reflejos en el agua. Activa Omega. En Rule Zero los shaders siguen desactivados.",
+        "Mantiene le nuvole squadrate e lo stile di Minecraft, con ombre e riflessi sull’acqua. Attiva Omega. In Rule Zero gli shader restano disattivati.",
+    ),
+    ("shader", "unbound"): (
+        "Donne un aspect plus réaliste aux nuages, aux vagues et aux reflets. Active Omega. Si le jeu ralentit, baisse la qualité des shaders. Rule Zero les désactive.",
+        "Give clouds, waves and reflections a more realistic look. This enables Omega. Lower shader quality if the game slows down. Rule Zero disables shaders.",
+        "Wolken, Wellen und Spiegelungen wirken realistischer. Aktiviert Omega. Senke die Shader-Qualität, wenn das Spiel ruckelt. In Rule Zero bleiben Shader aus.",
+        "Da un aspecto más realista a las nubes, las olas y los reflejos. Activa Omega. Si el juego se ralentiza, baja la calidad de los shaders. Rule Zero los desactiva.",
+        "Rende più realistici nuvole, onde e riflessi. Attiva Omega. Se il gioco rallenta, riduci la qualità degli shader. Rule Zero li disattiva.",
+    ),
+    ("quality", "low"): (
+        "Les ombres sont moins détaillées et portent jusqu’à 96 blocs. Essaie ce niveau à quatre si les FPS chutent.",
+        "Shadows are less detailed and reach up to 96 blocks. Try this with four players if your frame rate drops.",
+        "Schatten sind gröber und reichen bis zu 96 Blöcke weit. Probiere diese Stufe, wenn die FPS zu viert sinken.",
+        "Las sombras tienen menos detalle y llegan hasta 96 bloques. Prueba este nivel si bajan los FPS al jugar entre cuatro.",
+        "Le ombre sono meno dettagliate e arrivano fino a 96 blocchi. Prova questo livello se gli FPS calano in quattro.",
+    ),
+    ("quality", "medium"): (
+        "Les ombres portent jusqu’à 128 blocs et les contours sont plus lisses. Bon point de départ à quatre.",
+        "Shadows reach up to 128 blocks and edges look smoother. A good starting point for four players.",
+        "Schatten reichen bis zu 128 Blöcke weit und Kanten wirken glatter. Ein guter Einstieg zu viert.",
+        "Las sombras llegan hasta 128 bloques y los bordes se suavizan. Un buen punto de partida para cuatro jugadores.",
+        "Le ombre arrivano fino a 128 blocchi e i bordi sono più lisci. Un buon punto di partenza in quattro.",
+    ),
+    ("quality", "high"): (
+        "Les ombres portent jusqu’à 192 blocs. Les créatures projettent une ombre et les reflets sur les blocs gagnent en détail.",
+        "Shadows reach up to 192 blocks. Mobs cast shadows and reflections on blocks look more detailed.",
+        "Schatten reichen bis zu 192 Blöcke weit. Kreaturen werfen Schatten und Spiegelungen auf Blöcken zeigen mehr Details.",
+        "Las sombras llegan hasta 192 bloques. Las criaturas proyectan sombras y los reflejos en los bloques ganan detalle.",
+        "Le ombre arrivano fino a 192 blocchi. Le creature proiettano ombre e i riflessi sui blocchi sono più dettagliati.",
+    ),
+    ("quality", "ultra"): (
+        "Ajoute des lumières colorées, des flaques de pluie et des ombres jusqu’à 224 blocs. C’est le niveau le plus exigeant à quatre.",
+        "Adds colored lighting, rain puddles and shadows up to 224 blocks away. This is the most demanding setting for four players.",
+        "Fügt farbiges Licht, Regenpfützen und Schatten bis zu 224 Blöcke weit hinzu. Diese Stufe belastet die Grafikkarte zu viert am stärksten.",
+        "Añade luces de colores, charcos de lluvia y sombras hasta 224 bloques. Es el nivel más exigente para cuatro jugadores.",
+        "Aggiunge luci colorate, pozzanghere e ombre fino a 224 blocchi. È il livello più impegnativo in quattro.",
+    ),
+    ("texture", "default"): (
+        "Reprend tes packs personnels dans Minecraft classique et les textures d’origine dans les autres modes.",
+        "Use your own resource packs in Classic Minecraft and the original textures in other modes.",
+        "Nutzt in klassischem Minecraft deine eigenen Pakete und in anderen Modi die Originaltexturen.",
+        "Usa tus packs personales en Minecraft clásico y las texturas originales en los demás modos.",
+        "Usa i tuoi pacchetti in Minecraft classico e le texture originali nelle altre modalità.",
+    ),
+    ("texture", "vanilla"): (
+        "Affiche les textures d’origine de Minecraft. Tes packs personnels restent sur le disque.",
+        "Show Minecraft’s original textures. Your own packs stay on disk.",
+        "Zeigt die Originaltexturen von Minecraft. Deine eigenen Pakete bleiben gespeichert.",
+        "Muestra las texturas originales de Minecraft. Tus packs personales siguen en el disco.",
+        "Mostra le texture originali di Minecraft. I tuoi pacchetti restano sul disco.",
+    ),
+    ("texture", "faithful"): (
+        "Passe de 16 à 32 pixels par côté de bloc. Le bois et la pierre gagnent en détail sans changer de style.",
+        "Increases each block face from 16 to 32 pixels per side. Wood and stone look sharper in the same style.",
+        "Erhöht die Auflösung von 16 auf 32 Pixel pro Blockkante. Holz und Stein wirken im vertrauten Stil detailreicher.",
+        "Pasa de 16 a 32 píxeles por lado del bloque. La madera y la piedra ganan detalle sin cambiar de estilo.",
+        "Passa da 16 a 32 pixel per lato del blocco. Legno e pietra hanno più dettagli nello stile originale.",
+    ),
+    ("texture", "staytrue"): (
+        "Varie les motifs du bois, des feuilles et des plantes en gardant la résolution d’origine de 16 × 16 pixels.",
+        "Adds variety to wood, leaves and plants at the original 16 × 16 pixel resolution.",
+        "Bringt mehr Abwechslung in Holz, Laub und Pflanzen bei der ursprünglichen Auflösung von 16 × 16 Pixeln.",
+        "Varía los diseños de la madera, las hojas y las plantas con la resolución original de 16 × 16 píxeles.",
+        "Varia i motivi di legno, foglie e piante mantenendo la risoluzione originale di 16 × 16 pixel.",
+    ),
+    ("distance", "default"): (
+        "Chaque mode reprend sa distance d’affichage dans Minecraft. Un chunk fait 16 blocs de côté. Ce réglage ne change pas la distance de simulation.",
+        "Each mode uses its own Minecraft render distance. A chunk is 16 blocks wide. Simulation distance stays the same.",
+        "Jeder Modus nutzt seine eigene Sichtweite aus Minecraft. Ein Chunk ist 16 Blöcke breit. Die Simulationsdistanz bleibt gleich.",
+        "Cada modo usa su propia distancia de renderizado de Minecraft. Un chunk mide 16 bloques de lado. La distancia de simulación no cambia.",
+        "Ogni modalità usa la propria distanza di visualizzazione di Minecraft. Un chunk è largo 16 blocchi. La distanza di simulazione resta invariata.",
+    ),
+    ("distance", "8"): (
+        "Affiche environ 128 blocs autour de chaque joueur. C’est la vue la plus courte du menu. Essaie-la à quatre si l’image saccade.",
+        "Show about 128 blocks around each player. This is the shortest distance in the menu. Try it if the game stutters with four players.",
+        "Zeigt etwa 128 Blöcke um jeden Spieler. Das ist die kürzeste Sichtweite im Menü. Probiere sie bei Rucklern zu viert.",
+        "Muestra unos 128 bloques alrededor de cada jugador. Es la distancia más corta del menú. Pruébala si hay tirones al jugar entre cuatro.",
+        "Mostra circa 128 blocchi intorno a ciascun giocatore. È la distanza più breve del menu. Provala se il gioco scatta in quattro.",
+    ),
+    ("distance", "12"): (
+        "Affiche environ 192 blocs autour de chaque joueur. Commence ici à quatre pour voir les villages voisins sans trop charger la carte graphique.",
+        "Show about 192 blocks around each player. Start here with four players to spot nearby villages while keeping the graphics load moderate.",
+        "Zeigt etwa 192 Blöcke um jeden Spieler. Starte zu viert mit dieser Sichtweite, um nahe Dörfer bei mäßiger Grafiklast zu erkennen.",
+        "Muestra unos 192 bloques alrededor de cada jugador. Empieza aquí con cuatro jugadores para ver aldeas cercanas con una carga gráfica moderada.",
+        "Mostra circa 192 blocchi intorno a ciascun giocatore. In quattro, inizia da qui per vedere i villaggi vicini con un carico grafico moderato.",
+    ),
+    ("distance", "16"): (
+        "Affiche environ 256 blocs autour de chaque joueur. Tu vois plus loin en exploration. Si les FPS chutent à quatre, repasse à 12 chunks.",
+        "Show about 256 blocks around each player. See farther when exploring. Go back to 12 chunks if FPS drop with four players.",
+        "Zeigt etwa 256 Blöcke um jeden Spieler. So siehst du beim Erkunden weiter. Sinken die FPS zu viert, gehe auf 12 Chunks zurück.",
+        "Muestra unos 256 bloques alrededor de cada jugador. Verás más lejos al explorar. Si bajan los FPS con cuatro jugadores, vuelve a 12 chunks.",
+        "Mostra circa 256 blocchi intorno a ciascun giocatore. Vedi più lontano durante l’esplorazione. Se gli FPS calano in quattro, torna a 12 chunk.",
+    ),
+    ("distance", "24"): (
+        "Affiche environ 384 blocs autour de chaque joueur. Pratique pour repérer les montagnes au loin. Les quatre vues demandent davantage de mémoire.",
+        "Show about 384 blocks around each player. Useful for spotting distant mountains. Four views need more memory at this distance.",
+        "Zeigt etwa 384 Blöcke um jeden Spieler. Gut für den Blick auf ferne Berge. Vier Ansichten brauchen bei dieser Sichtweite mehr Speicher.",
+        "Muestra unos 384 bloques alrededor de cada jugador. Útil para divisar montañas lejanas. Las cuatro vistas necesitan más memoria a esta distancia.",
+        "Mostra circa 384 blocchi intorno a ciascun giocatore. Utile per scorgere montagne lontane. Le quattro visuali richiedono più memoria a questa distanza.",
+    ),
+    ("distance", "32"): (
+        "Affiche environ 512 blocs autour de chaque joueur. C’est le panorama le plus large du menu et le plus lourd à quatre. En réseau, le serveur peut limiter la vue.",
+        "Show about 512 blocks around each player. This is the widest view in the menu and the most demanding with four players. Servers may limit it.",
+        "Zeigt etwa 512 Blöcke um jeden Spieler. Das ist die größte und zu viert aufwendigste Sichtweite im Menü. Server können die Sichtweite begrenzen.",
+        "Muestra unos 512 bloques alrededor de cada jugador. Es la vista más amplia del menú y la más exigente con cuatro jugadores. El servidor puede limitarla.",
+        "Mostra circa 512 blocchi intorno a ciascun giocatore. È la visuale più ampia del menu e la più impegnativa in quattro. Il server può limitarla.",
+    ),
+    ("backend", "default"): (
+        "Laisse Minecraft utiliser sa préférence pour communiquer avec la carte graphique. Si le jeu affiche un écran noir, essaie OpenGL.",
+        "Let Minecraft use its preferred way to communicate with your graphics card. Try OpenGL if the screen goes black.",
+        "Minecraft nutzt seine bevorzugte Schnittstelle zur Grafikkarte. Probiere bei einem schwarzen Bildschirm OpenGL.",
+        "Deja que Minecraft use su método preferido para comunicarse con la tarjeta gráfica. Si la pantalla se queda en negro, prueba OpenGL.",
+        "Lascia che Minecraft usi il proprio metodo per comunicare con la scheda video. Se lo schermo diventa nero, prova OpenGL.",
+    ),
+    ("backend", "opengl"): (
+        "Demande à Minecraft d’utiliser OpenGL pour dessiner l’image. Essaie cette option en premier à quatre ou si Vulkan provoque des défauts d’affichage.",
+        "Ask Minecraft to draw the scene using OpenGL. Try this first with four players or if Vulkan causes visual glitches.",
+        "Fordert OpenGL für die Bildausgabe an. Probiere diese Option zuerst zu viert oder wenn Vulkan Grafikfehler verursacht.",
+        "Pide a Minecraft que dibuje la imagen con OpenGL. Prueba esta opción primero con cuatro jugadores o si Vulkan produce fallos gráficos.",
+        "Chiede a Minecraft di disegnare la scena con OpenGL. Provalo per primo in quattro o se Vulkan causa difetti grafici.",
+    ),
+    ("backend", "vulkan"): (
+        "Active Omega et demande à Minecraft d’utiliser Vulkan. Le résultat dépend du pilote graphique. Compare les FPS avec OpenGL au même endroit et avec le même nombre de joueurs.",
+        "Enable Omega and ask Minecraft to use Vulkan. Results depend on the graphics driver. Compare FPS with OpenGL in the same spot with the same number of players.",
+        "Aktiviert Omega und fordert Vulkan an. Das Ergebnis hängt vom Grafiktreiber ab. Vergleiche die FPS mit OpenGL am selben Ort mit derselben Spielerzahl.",
+        "Activa Omega y pide a Minecraft que use Vulkan. El resultado depende del controlador gráfico. Compara los FPS con OpenGL en el mismo sitio con el mismo número de jugadores.",
+        "Attiva Omega e chiede a Minecraft di usare Vulkan. Il risultato dipende dal driver video. Confronta gli FPS con OpenGL nello stesso punto e con lo stesso numero di giocatori.",
+    ),
+}
+
+_SANS_SHADER = (
+    "Ce choix prendra effet si tu actives les shaders.",
+    "This takes effect when you turn shaders on.",
+    "Wirkt erst, wenn du Shader einschaltest.",
+    "Se aplica al activar los shaders.",
+    "Ha effetto quando attivi gli shader.",
+)
+_CARTES = (
+    "Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent leurs propres textures.",
+    "Anaglyph, Tales of Silta, Rule Zero and City of the Dead keep their own textures.",
+    "Anaglyph, Tales of Silta, Rule Zero und City of the Dead behalten ihre Texturen.",
+    "Anaglyph, Tales of Silta, Rule Zero y City of the Dead conservan sus texturas.",
+    "Anaglyph, Tales of Silta, Rule Zero e City of the Dead mantengono le proprie texture.",
+)
+
+
+def explication(champ, valeurs, code="fr"):
+    """Retourner le conseil du choix affiché ou laisser le menu utiliser son aide habituelle."""
+    textes = _AIDE.get((champ, valeurs.get(champ)))
+    if not textes:
+        return ""
+    index = _LANGUES.index(code) if code in _LANGUES else 0
+    texte = textes[index]
+    if champ == "quality" and valeurs.get("shader", "off") == "off":
+        return texte + " " + _SANS_SHADER[index]
+    if champ == "texture":
+        return texte + " " + _CARTES[index]
+    return texte

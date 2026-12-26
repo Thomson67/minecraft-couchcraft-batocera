@@ -135,7 +135,11 @@ Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disp
 
 Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Le lanceur applique tes choix à tous les modes et à toutes les vues sur ce PC. La limite de joueurs de chaque aventure reste valable.
 
-**Après la mise à jour**, le lanceur reprend les graphismes de **Minecraft classique** comme réglage commun. Si tu avais choisi un autre rendu pour une aventure, tu peux retrouver ce rendu en le sélectionnant dans **PARAMÈTRES**. Il s’appliquera alors à tous les modes compatibles.
+Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **Gauche / Droite**. Tu peux comparer les choix avant de valider. La mise à jour conserve tes réglages communs. Si tu utilisais encore des réglages par aventure, le lanceur reprend ceux de **Minecraft classique**.
+
+| Compteur FPS | Synchronisation verticale |
+| --- | --- |
+| ![Affichage permanent des FPS](interface/fps.jpg) | ![Activation de la VSync](interface/vsync.jpg) |
 
 1. Choisis un réglage avec **Haut / Bas** et change sa valeur avec **Gauche / Droite**. Pour un premier essai à quatre, sélectionne **Reimagined**, **Moyenne**, **12 chunks** et **OpenGL**.
 2. Appuie sur **A / croix** ou **Entrée** pour télécharger et vérifier les composants. **B / rond** ou **Échap** annule les changements en cours. Une erreur de téléchargement conserve la sélection précédente.
@@ -144,12 +148,18 @@ Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L
 
 | Réglage | Choix et limites |
 | --- | --- |
-| Moteur | Couchcraft classique par défaut. Couchcraft Omega Iris expérimental avec ou sans shaders. |
-| Shaders | Désactivés, Reimagined ou Unbound. Choisir un style active Omega. Le lanceur désactive les shaders pour Rule Zero et reprend ton choix pour les autres modes. |
-| Qualité | Faible, Moyenne, Haute, Ultra. S’applique aux shaders uniquement. |
+| Moteur | Couchcraft classique utilise le rendu habituel. Omega ajoute Sodium pour le terrain et Iris pour les shaders. Essaie Omega sans shaders pour comparer les performances à quatre. |
+| Shaders | [Reimagined](interface/shaders.jpg) garde les nuages cubiques. Unbound privilégie un aspect plus réaliste pour le ciel et l’eau. Les deux activent Omega. Rule Zero garde les shaders désactivés. |
+| Qualité | Affecte uniquement les shaders. Les ombres portent jusqu’à 96 blocs en Faible, 128 en Moyenne, 192 en Haute et 224 en Ultra. Haute ajoute les ombres des créatures. Ultra ajoute notamment des lumières colorées et des flaques. |
 | Textures | Vanilla, Faithful 32x, Stay True Updated. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
+| Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
+| VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |
+
+Les FPS et la VSync utilisent **Réglage du jeu** par défaut. Après validation, les choix s’appliquent à chaque mode au prochain lancement. Le port utilise `debug-profile.json` pour les FPS et `enableVsync` dans `options.txt` pour la VSync. Il conserve les autres lignes de débogage et la limite de FPS. Le pilote ou le système peut imposer la synchronisation.
+
+**Pour comparer deux réglages**, active **Afficher les FPS → Toujours**. Attends que le terrain soit chargé. Note les images par seconde et tourne la caméra. Quitte le jeu, change une seule option et reviens au même endroit avec le même nombre de joueurs. En écran partagé, les FPS mesurent la fluidité de la fenêtre entière. Le compteur peut se répéter dans plusieurs vues avec Couchcraft classique. Avec Omega, regarde d’abord la vue de J1.
 
 Sur la ligne **Textures**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le port n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
 

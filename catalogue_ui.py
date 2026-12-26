@@ -8,6 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 
 import accueil
+import aide_graphismes
 import langues
 import legendes
 import survie
@@ -30,26 +31,20 @@ PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "unins
        "pageup": "skins", "pagedown": "pack", "l3": "graphics", "r3": "graphics"}
 
 
-GRAPHICS = {
-    "engine": ("Moteur", "Couchcraft classique conserve le rendu habituel. Omega permet les shaders et Vulkan. "
-               "Revenir au moteur classique désactive les shaders."),
-    "shader": ("Shaders Complementary", "Reimagined garde le style de Minecraft. Unbound privilégie un rendu réaliste. "
-               "Le choix active Omega pour toutes les vues. Rule Zero garde les shaders désactivés."),
-    "quality": ("Qualité des shaders", "Ce réglage s’applique si les shaders sont actifs. "
-                "À quatre, commence en qualité moyenne et baisse-la si le jeu ralentit."),
-    "texture": ("Textures", "Choisis l’apparence des blocs indépendamment des shaders. "
-                "Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs ressources."),
-    "distance": ("Distance de rendu", "Plus la distance augmente, plus le jeu doit afficher de terrain par joueur. "
-                 "Essaie 8 à 12 chunks pour gagner en fluidité."),
-    "backend": ("API graphique", "Vulkan active Omega. En cas d’écran noir, reviens ici et essaie OpenGL. "
-                "Les performances dépendent du pilote et de la session d’affichage."),
-}
 SETTINGS = {
-    "direct": ("Lancement direct", "Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
-               "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
-               "Choisis Non pour retrouver l’écran de version."),
-    **GRAPHICS,
+    "direct": "Lancement direct",
+    "engine": "Moteur",
+    "shader": "Shaders Complementary",
+    "quality": "Qualité des shaders",
+    "texture": "Textures",
+    "distance": "Distance de rendu",
+    "backend": "API graphique",
+    "fps": "Afficher les FPS",
+    "vsync": "VSync (synchro verticale)",
 }
+DIRECT_HELP = ("Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
+               "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
+               "Choisis Non pour retrouver l’écran de version.")
 
 
 class GraphicsEdit:
@@ -62,7 +57,7 @@ class GraphicsEdit:
         self.defaults = manager.default_graphics("classic")
         try:
             self.saved = manager.graphics("classic")
-            if any(self.saved[name] not in self.choices[name] for name in GRAPHICS):
+            if any(self.saved[name] not in self.choices[name] for name in self.defaults):
                 raise ValueError("Choix indisponible")
         except (OSError, ValueError, TypeError, KeyError):
             self.saved = None
@@ -314,6 +309,7 @@ def stylesheet(unit, font):
     button.filter label {{ font-size: {int(unit*.93)}px; }}
     button.filter.selected {{ font-weight: bold; }}
     .setting {{ border-radius: 3px; border: 2px solid transparent; padding: {unit//3}px; }}
+    .graphics .setting {{ padding: {unit//6}px {unit//3}px; }}
     button.option {{ background-color: transparent; border-color: transparent; padding: {unit//3}px; box-shadow: none; }}
     button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
@@ -473,10 +469,11 @@ def _window(manager, helper_path, prepare, nav):
     controls = box(True, unit // 3)
     controls.set_size_request(int(screen.width * .55), -1)
     controls.get_style_context().add_class("panel")
+    controls.get_style_context().add_class("graphics")
     editor.pack_start(controls, False, False, 0)
     controls.pack_start(label("LANCEMENT ET GRAPHISMES", "accent"), False, False, 0)
     fields = {}
-    for index, (field, (name, _)) in enumerate(SETTINGS.items()):
+    for index, (field, name) in enumerate(SETTINGS.items()):
         row = box(spacing=unit // 3)
         row.get_style_context().add_class("setting")
         caption = label(name)
@@ -688,10 +685,15 @@ def _window(manager, helper_path, prepare, nav):
             # Un clic sur la valeur fixe affiche tout de même la raison du verrouillage.
             for control in (previous, following):
                 control.set_sensitive(len(options_list) > 1)
-        name, tip = SETTINGS[edit.field]
-        field_title.set_text(t(name))
-        field_help.set_text(t(tip))
-        experiment.set_visible(edit.field != "direct" and edit.values["engine"] == "omega")
+        field = edit.field
+        title = t(SETTINGS[field])
+        if field == "direct":
+            field_help.set_text(t(DIRECT_HELP))
+        else:
+            title += "  ·  " + t(edit.choices[field][edit.values[field]])
+            field_help.set_text(aide_graphismes.explication(field, edit.values, t.code))
+        field_title.set_text(title)
+        experiment.set_visible(field not in ("direct", "fps", "vsync") and edit.values["engine"] == "omega")
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
         if edit.saved is None:

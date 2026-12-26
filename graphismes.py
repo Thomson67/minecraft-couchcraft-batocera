@@ -29,6 +29,8 @@ def choices(key):
         "texture": textures,
         "distance": [("default", "Réglage du jeu")] + [(str(d), f"{d} chunks") for d in (8, 12, 16, 24, 32)],
         "backend": [("default", "Réglage du jeu"), ("opengl", "OpenGL"), ("vulkan", "Vulkan")],
+        "fps": [("default", "Réglage du jeu"), ("on", "Toujours"), ("overlay", "Avec F3")],
+        "vsync": [("default", "Réglage du jeu"), ("on", "Activée"), ("off", "Désactivée")],
     }
 
 
@@ -40,8 +42,9 @@ def defaults(key):
 
 def for_mode(key, settings):
     """Appliquer les exceptions à la session sans modifier les préférences communes."""
-    validate("classic", settings)
-    values = settings.copy()
+    # Conserver le rendu des anciens fichiers classic.json et global.json.
+    values = {"fps": "default", "vsync": "default", **settings} if isinstance(settings, dict) else settings
+    validate("classic", values)
     if key in FIXED_TEXTURES:
         values["texture"] = "default"
     elif key != "classic" and values["texture"] == "default":
@@ -149,6 +152,63 @@ def _put(path, content, atomic):
         atomic(path, content)
 
 
+# Les deux préréglages F3 de Java 26.3. Dès qu'on choisit un affichage
+# différent pour les FPS, Minecraft attend une liste « custom » complète.
+_FPS = "minecraft:fps"
+_DEBUG_PROFILES = {
+    "default": ("3d_crosshair", "game_version", "tps", "memory", "system_specs",
+                "player_position", "player_section_position", "simple_performance_impactors"),
+    "performance": ("tps", "gpu_utilization", "memory", "simple_performance_impactors"),
+}
+
+
+def _debug_profile(raw):
+    profile = json.loads(raw) if raw is not None else {"DataVersion": 5023, "profile": "default"}
+    if not isinstance(profile, dict):
+        raise ValueError
+    if "profile" in profile:
+        name = profile.pop("profile")
+        if not isinstance(name, str) or name not in _DEBUG_PROFILES or "custom" in profile:
+            raise ValueError
+        custom = {"minecraft:" + key: "inOverlay" for key in _DEBUG_PROFILES[name]}
+        custom[_FPS] = "alwaysOn" if name == "performance" else "inOverlay"
+        profile["custom"] = custom
+    elif not isinstance(profile.get("custom"), dict):
+        raise ValueError
+    custom = profile["custom"]
+    if "fps" in custom:
+        custom.setdefault(_FPS, custom.pop("fps"))
+    return profile
+
+
+def _set_fps(raw, mode, original):
+    """Conserver les autres lignes F3, même celles modifiées entre deux parties."""
+    data = _debug_profile(raw)
+    entries = data["custom"]
+    if mode == "default":
+        saved = original.pop("fps")
+        if saved is not None and not isinstance(saved, str):
+            raise ValueError
+        before = None if saved is None else saved.encode("utf-8")
+        previous = _debug_profile(before)
+        if raw is None:
+            return before
+        if _FPS in previous["custom"]:
+            entries[_FPS] = previous["custom"][_FPS]
+        else:
+            entries.pop(_FPS, None)
+        # Rétablir exactement le préréglage ou le fichier d'origine si possible.
+        if data == previous:
+            return before
+    else:
+        target = {"on": "alwaysOn", "overlay": "inOverlay"}[mode]
+        if entries.get(_FPS) == target:
+            return raw
+        original.setdefault("fps", raw.decode("utf-8") if raw is not None else None)
+        entries[_FPS] = target
+    return (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+
+
 def apply(game, journal, values, packs, atomic, *, classic=False):
     """Rétablir seulement les champs libérés, sans écraser touches, pseudos et autres préférences."""
     previous = _read(journal)
@@ -195,6 +255,24 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
     elif "preset" in original:
         old = original.pop("preset")
         changes[path] = (raw, None if old is None else old.encode("latin-1"))
+
+    mode = values["fps"]
+    if mode != "default" or "fps" in original:
+        target = game / "debug-profile.json"
+        before = _read(target)
+        try:
+            after = _set_fps(before, mode, original)
+        except (ValueError, RecursionError) as error:
+            # En cas de JSON illisible, rendre la main au jeu reste possible.
+            if mode != "default":
+                raise ValueError("Profil de débogage illisible. Pour jouer, remets les FPS "
+                                 f"sur « Réglage du jeu ». · {target}") from error
+            original.pop("fps", None)
+            after = before
+        if "fps" in original:
+            recovery["fps"] = original["fps"]
+        if before != after:
+            changes[target] = (before, after)
 
     def encode(data):
         return json.dumps(data, ensure_ascii=False).encode() if data else None

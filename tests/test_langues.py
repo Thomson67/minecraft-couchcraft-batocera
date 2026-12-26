@@ -106,9 +106,11 @@ class Languages(unittest.TestCase):
                 continue
             for _, text in accueil.HOME + accueil.SETTINGS:
                 self.assertIn(text, t.lookup)
-            for title, tip in catalogue_ui.SETTINGS.values():
+            for title in catalogue_ui.SETTINGS.values():
                 self.assertIn(title, t.lookup)
-                self.assertNotEqual(t(tip), tip)
+            self.assertNotEqual(t(catalogue_ui.DIRECT_HELP), catalogue_ui.DIRECT_HELP)
+            for choice in ("Toujours", "Avec F3"):
+                self.assertIn(choice, t.lookup)
             for parts in survie.COMBINATIONS.values():
                 self.assertIn(survie.title(parts), t.lookup)
             card = fiches.FICHES["classic"]

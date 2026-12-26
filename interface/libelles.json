@@ -437,42 +437,6 @@
     "Omite la selección de versión en todos los modos. CLauncher se abre si falta completar la instalación. Elige No para volver a verlo.",
     "Salta la scelta della versione per tutte le modalità. CLauncher si apre se manca qualche file. Scegli No per rivederlo."
   ],
-  "Couchcraft classique conserve le rendu habituel. Omega permet les shaders et Vulkan. Revenir au moteur classique désactive les shaders.": [
-    "Classic Couchcraft keeps the usual graphics. Omega adds shaders and Vulkan. Selecting Classic disables shaders.",
-    "Couchcraft Classic nutzt die gewohnte Grafik. Omega bietet Shader und Vulkan. Classic deaktiviert die Shader.",
-    "Couchcraft clásico mantiene los gráficos habituales. Omega incluye shaders y Vulkan. Volver al clásico desactiva los shaders.",
-    "Couchcraft classico mantiene la grafica abituale. Omega offre shader e Vulkan. Il motore classico disattiva gli shader."
-  ],
-  "Reimagined garde le style de Minecraft. Unbound privilégie un rendu réaliste. Le choix active Omega pour toutes les vues. Rule Zero garde les shaders désactivés.": [
-    "Reimagined keeps the original look. Unbound adds realistic lighting. Both use Omega for all views. Rule Zero disables shaders.",
-    "Reimagined bewahrt den gewohnten Stil. Unbound bietet realistischeres Licht. Beide nutzen Omega. Rule Zero läuft ohne Shader.",
-    "Reimagined conserva el estilo original. Unbound ofrece iluminación realista. Ambos usan Omega para todas las vistas. Rule Zero desactiva los shaders.",
-    "Reimagined mantiene lo stile originale. Unbound offre luci più realistiche. Entrambi usano Omega. Rule Zero disattiva gli shader."
-  ],
-  "Ce réglage s’applique si les shaders sont actifs. À quatre, commence en qualité moyenne et baisse-la si le jeu ralentit.": [
-    "Only applies with shaders enabled. For four players, start on Medium and lower it if the game slows down.",
-    "Nur bei aktiven Shadern. Starte zu viert mit Mittel und senke die Qualität bei Bedarf.",
-    "Solo afecta a los shaders activos. Para cuatro jugadores empieza por Media y bájala si el juego se ralentiza.",
-    "Vale solo con gli shader attivi. In quattro inizia da Media e riducila se il gioco rallenta."
-  ],
-  "Choisis l’apparence des blocs indépendamment des shaders. Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs ressources.": [
-    "Choose block textures independently of shaders. Anaglyph, Tales of Silta, Rule Zero and City of the Dead keep their required packs.",
-    "Blocktexturen sind unabhängig von Shadern. Anaglyph, Tales of Silta, Rule Zero und City of the Dead behalten ihre Pakete.",
-    "Elige las texturas de los bloques al margen de los shaders. Anaglyph, Tales of Silta, Rule Zero y City of the Dead conservan sus recursos.",
-    "Scegli le texture dei blocchi indipendentemente dagli shader. Anaglyph, Tales of Silta, Rule Zero e City of the Dead mantengono le proprie risorse."
-  ],
-  "Plus la distance augmente, plus le jeu doit afficher de terrain par joueur. Essaie 8 à 12 chunks pour gagner en fluidité.": [
-    "Greater distances draw more terrain per player. Try 8 to 12 chunks for smoother play.",
-    "Eine größere Sichtweite lädt mehr Gelände pro Spieler. Probiere 8 bis 12 Chunks für flüssigeres Spielen.",
-    "A mayor distancia, más terreno se dibuja por jugador. Prueba de 8 a 12 chunks para ganar fluidez.",
-    "Una distanza maggiore mostra più terreno per giocatore. Prova da 8 a 12 chunk per migliorare la fluidità."
-  ],
-  "Vulkan active Omega. En cas d’écran noir, reviens ici et essaie OpenGL. Les performances dépendent du pilote et de la session d’affichage.": [
-    "Vulkan enables Omega. If you see a black screen, try OpenGL. Performance depends on your driver and display session.",
-    "Vulkan aktiviert Omega. Bei schwarzem Bildschirm versuche OpenGL. Die Leistung hängt von Treiber und Anzeige ab.",
-    "Vulkan activa Omega. Si la pantalla se queda en negro, prueba OpenGL. El rendimiento depende del controlador y de la sesión gráfica.",
-    "Vulkan attiva Omega. Se lo schermo diventa nero, prova OpenGL. Le prestazioni dipendono dal driver e dalla sessione grafica."
-  ],
   "Skins pour tous les modes": [
     "Skins for all modes",
     "Skins für alle Modi",
@@ -982,5 +946,41 @@
     "Violett",
     "Violeta",
     "Violetta"
+  ],
+  "Afficher les FPS": [
+    "Show FPS",
+    "FPS anzeigen",
+    "Mostrar FPS",
+    "Mostra FPS"
+  ],
+  "Toujours": [
+    "Always",
+    "Immer",
+    "Siempre",
+    "Sempre"
+  ],
+  "Avec F3": [
+    "With F3",
+    "Mit F3",
+    "Con F3",
+    "Con F3"
+  ],
+  "VSync (synchro verticale)": [
+    "VSync (vertical sync)",
+    "VSync (Bildabgleich)",
+    "VSync (sinc. vertical)",
+    "VSync (sinc. verticale)"
+  ],
+  "Activée": [
+    "On",
+    "Ein",
+    "Activada",
+    "Attivata"
+  ],
+  "Désactivée": [
+    "Off",
+    "Aus",
+    "Desactivada",
+    "Disattivata"
   ]
 }

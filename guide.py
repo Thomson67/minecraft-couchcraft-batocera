@@ -178,6 +178,16 @@ def basics(base):
               "Depuis l’accueil ou Paramètres, tu peux aussi utiliser L3, R3 ou F6. Si un clic de stick sert de Hotkey, "
               "utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
+             ("Afficher les FPS", "Choisis Toujours pour afficher les images par seconde sans ouvrir le panneau de débogage. Avec F3 "
+              "réserve le compteur à ce panneau. Réglage du jeu rétablit le choix précédent du mode. En écran partagé, "
+              "les FPS sont communs, même si le chiffre apparaît dans plusieurs vues. Avec Omega, regarde d’abord la "
+              "vue de J1."),
+             ("Synchronisation verticale (VSync)", "Si l’image semble coupée en deux quand tu tournes la caméra, essaie Activée. Si les commandes te "
+              "paraissent lentes, compare avec Désactivée. Le pilote ou le système peut maintenir la synchronisation. "
+              "La limite de FPS de Minecraft reste indépendante."),
+             ("Comparer deux réglages", "Gauche et droite affichent l’effet du choix dans le volet de droite. Valide avec A ou Entrée puis joue. "
+              "Attends que le terrain soit chargé et note les FPS. Quitte le jeu, change un seul réglage et reviens au "
+              "même endroit avec le même nombre de joueurs. Compare aussi la fluidité en tournant la caméra."),
              ("Après la mise à jour", "Le lanceur reprend les graphismes de Minecraft classique pour tous les modes. "
               "Les anciennes préférences des aventures restent sur le disque. Chaque aventure conserve ses mondes."),
              ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "

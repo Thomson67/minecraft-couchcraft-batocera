@@ -25,7 +25,7 @@ SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
-         "graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
+         "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
 
 

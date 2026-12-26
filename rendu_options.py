@@ -59,14 +59,17 @@ def options(values, existing_shader_text=""):
     quality = values["quality"]
     distance = values["distance"]
     backend = values["backend"]
+    vsync = values.get("vsync", "default")
     if (engine not in ("classic", "omega") or (shader != "off" and shader not in _STYLES)
             or quality not in _QUALITIES or distance not in ("default", "8", "12", "16", "24", "32")
-            or backend not in ("default", "opengl", "vulkan")):
+            or backend not in ("default", "opengl", "vulkan") or vsync not in ("default", "on", "off")):
         raise ValueError("Réglage graphique inconnu.")
     if engine == "classic" and (shader != "off" or backend == "vulkan"):
         raise ValueError("Choisis Omega pour activer Complementary ou Vulkan.")
 
     minecraft = {}
+    if vsync != "default":
+        minecraft["enableVsync"] = "true" if vsync == "on" else "false"
     if distance != "default":
         minecraft["renderDistance"] = distance
     if backend != "default":

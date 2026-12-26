@@ -209,6 +209,11 @@ _MESSAGES = {
     "Version ou identifiant inattendu": (
         "Unexpected version or ID", "Unerwartete Version oder ID",
         "Versión o identificador inesperados", "Versione o ID inattesi"),
+    "Profil de débogage illisible. Pour jouer, remets les FPS sur « Réglage du jeu ».": (
+        "Cannot read the debug profile. Set Show FPS back to Game setting to play.",
+        "Debug-Profil nicht lesbar. Wähle zum Spielen bei FPS anzeigen wieder die Spieleinstellung.",
+        "No se puede leer el perfil de depuración. Para jugar, vuelve al ajuste del juego en Mostrar FPS.",
+        "Profilo di debug illeggibile. Per giocare, ripristina l’impostazione di gioco in Mostra FPS."),
     "Fichier de réglages inattendu": (
         "Unexpected settings file", "Unerwartete Einstellungsdatei",
         "Archivo de ajustes inesperado", "File di impostazioni inatteso"),
