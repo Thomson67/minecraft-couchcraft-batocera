@@ -432,6 +432,11 @@ def _window(manager, helper_path, prepare, nav, player):
     pads = legendes.Legends(Gtk, GdkPixbuf, GLib, unit, lambda key: dispatch(key))
     home = accueil.Panel(Gtk, GdkPixbuf, GLib, Pango, manager.base, unit, screen, lambda key: dispatch(key), pads, t)
     scene = paysage.Scene(manager, home.background, Gtk, GdkPixbuf, GLib)
+
+    def update_toggles():
+        home.set_toggles(player.enabled, None if scene.failed else scene.enabled)
+
+    scene.on_failure = update_toggles
     pages.add_named(home.widget, "home")
     rooms = None
     pending = None
@@ -771,7 +776,7 @@ def _window(manager, helper_path, prepare, nav, player):
         survival.hide()
         if not guide and nav.page != "modes":
             pages.set_visible_child_name("home")
-            home.set_toggles(player.enabled, scene.enabled)
+            update_toggles()
             home.refresh(nav, menu.item, menu.busy, t(notice))
             return
         pages.set_visible_child_name("details")

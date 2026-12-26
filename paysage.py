@@ -1,6 +1,8 @@
 """Décor animé de l'accueil GTK. Les coordonnées suivent le cadrage « cover » de lac.jpg."""
 from math import cos, sin, tau
+from pathlib import Path
 import random
+import sys
 import time
 
 
@@ -23,75 +25,38 @@ def frame(width, height):
     return scale, (width - WIDTH * scale) / 2, (height - HEIGHT * scale) / 2
 
 
-# Des caches distincts laissent les fenêtres et les lanternes éclairées à la nuit tombée.
-_SKY = ("M0 0 H1672 V208 L1584 274 L1524 279 L1524 248 L1491 232 L1449 249 L1449 274 "
-        "L1375 245 L1334 215 L1260 310 L1212 296 L1160 341 L1090 380 "
-        "L1000 359 L948 351 L864 279 L812 309 L774 308 L730 340 L687 334 "
-        "L607 379 L508 364 L358 392 L0 320 Z")
-_CABIN = ("M1155 478 L1271 286 L1449 311 L1449 248 L1491 231 L1527 249 "
-          "L1522 313 L1592 355 L1646 443 V574 L1198 593 V485 Z")
-_SNOW = ("M1183 884l102 -20 9 2 -89 21z M1368 765l134 -20 76 9 -125 22z "
-         "M1480 597l102 -6 90 4v6l-95 4z M1244 656l66 -5 72 4 -82 7z "
-         "M1277 287l168 23v6l-168 -21z M1524 337l66 18 -4 5 -62 -15z "
-         "M1244 430l58 6 26 23 -31 -16 -54 -6 -37 26z M1448 249l42 -18 36 15 -36 -7z "
-         "M1362 640l92 -8 81 4 -80 4z M1112 676l51 -6 25 4 -63 6z")
-_GRASS = ("M1187 885L1370 851V762L1482 748V696L1367 705V670L1243 669V647L1355 639"
-          "L1483 624V592L1672 590V941H1187Z")
+# Quatre calques translucides et une bande de particules. La planche est
+# préparée par tools/prepare_paysage.py, le lanceur n'a besoin que du PNG.
+ATLAS = Path(__file__).resolve().parent / "interface" / "lac-calques.png"
+LAYER_W, LAYER_H, TILE = (WIDTH + 1) // 2, (HEIGHT + 1) // 2, 64
+SPRITES = (
+    ("#def6ff", "block"), ("#c8eaff", "block"), ("#ffcf74", "block"),
+    ("#ffb9cf", "block"), ("#ff9d33", "block"), ("#e5f6ff", "block"),
+    ("#9cdafa", "light"), ("#fffaca", "light"), ("#ff9c28", "light"), ("#ffef70", "light"),
+    ("#adbcdb", "smoke"), ("#ffdbb0", "smoke"),
+)
 _LIGHTS = ((917,596), (1090,593), (1279,595), (1136,520), (1200,516), (1330,517),
            (1295,399), (1470,522), (1572,437), (1576,525), (1363,515))
 
 
 class Lake:
-    """Calques vectoriels mis en cache et particules indépendantes, sans moteur 3D."""
+    """Calques et particules du chalet, chargés une seule fois par taille d’écran."""
     def __init__(self, Pix, width, height):
         self.Pix = Pix
         self.width, self.height = width, height
         self.scale, self.dx, self.dy = frame(width, height)
-        self.sprites = {}
-        self.tint = self.color_grade()
+        sheet = Pix.Pixbuf.new_from_file(str(ATLAS))
+        if (sheet.get_width(), sheet.get_height()) != (LAYER_W, LAYER_H * 4 + TILE) or not sheet.get_has_alpha():
+            raise ValueError("Calques du décor incomplets.")
+        self.tint = tuple(sheet.new_subpixbuf(0, i * LAYER_H, LAYER_W, LAYER_H) for i in range(4))
+        self.sprites = {key: sheet.new_subpixbuf(i * TILE, LAYER_H * 4, TILE, TILE)
+                        for i, key in enumerate(SPRITES)}
         self.stamp = None
         rng = random.Random(2613)
         self.particles = [(rng.uniform(420, 1740), rng.random(), rng.uniform(.45, 1.15))
                           for _ in range(110)]
         self.stars = [(rng.uniform(372, 1530), rng.uniform(0, 211), rng.random())
                       for _ in range(94)]
-
-    def svg(self, w, h, body):
-        loader = self.Pix.PixbufLoader.new_with_type("svg")
-        loader.set_size(w, h)
-        loader.write((f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-                      f'viewBox="0 0 {w} {h}">{body}</svg>').encode())
-        loader.close()
-        return loader.get_pixbuf()
-
-    def color_grade(self):
-        def layer(body):
-            # Les dégradés sont calculés une seule fois à résolution réduite.
-            return self.svg(836, 471, '<g transform="scale(.5)">'
-                            '<linearGradient id="v"><stop stop-color="white" stop-opacity="0"/>'
-                            '<stop offset=".18" stop-color="white" stop-opacity="0"/>'
-                            '<stop offset=".5" stop-color="white"/>'
-                            '<stop offset=".86" stop-color="white"/>'
-                            '<stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>'
-                            '<mask id="sky"><rect width="1672" height="941" fill="url(#v)"/></mask>'
-                            + body + '</g>')
-
-        day = layer(f'<linearGradient id="d" x2="0" y2="1"><stop stop-color="#46adff"/>'
-                    '<stop offset=".8" stop-color="#bff0ff" stop-opacity=".58"/>'
-                    '<stop offset="1" stop-color="#ffdfaa" stop-opacity=".05"/></linearGradient>'
-                    f'<path d="{_SKY}" mask="url(#sky)" fill="url(#d)" opacity=".78"/>'
-                    '<rect width="1672" height="941" fill="#b9e8ff" opacity=".08"/>'
-                    f'<path d="{_GRASS}" fill="#b9ed56" opacity=".09"/>')
-        night = layer(f'<path fill-rule="evenodd" d="M0 0H1672V941H0Z {_CABIN}" fill="#030f33" opacity=".57"/>'
-                      f'<path d="{_SKY}" mask="url(#sky)" fill="#001034" opacity=".51"/>'
-                      f'<path d="{_CABIN}" fill="#0c1631" opacity=".19"/>'
-                      '<path d="M1077 302h39v37h-39z" fill="#def3ff"/>'
-                      '<path d="M1083 309h8v8h-8zM1095 323h12v10h-12z" fill="#bad5f0"/>')
-        snow = layer(f'<path d="{_SNOW}" fill="#eefaff" opacity=".82"/>'
-                     f'<path d="{_GRASS}" fill="#bfebff" opacity=".17"/>')
-        autumn = layer(f'<path d="{_GRASS}" fill="#ed7918" opacity=".21"/>'
-                       '<path d="M973 542l195-120v131z" fill="#f17431" opacity=".09"/>')
-        return day, night, snow, autumn
 
     def particle(self, surface, x, y, w, h, color, alpha, shape="block"):
         """Un sprite est partagé par toutes les particules de même couleur."""
@@ -105,19 +70,7 @@ class Lake:
         if x1 <= x0 or y1 <= y0:
             return
         key = color, shape
-        if key not in self.sprites:
-            if shape == "light":
-                body = (f'<radialGradient id="l"><stop stop-color="{color}"/>'
-                        f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>'
-                        '<circle cx="32" cy="32" r="32" fill="url(#l)"/>')
-            elif shape == "smoke":
-                body = (f'<path fill="{color}" d="M0 16l33-14 31 9v37L29 62 0 52z"/>'
-                        '<path fill="#fff" opacity=".32" d="M0 16l33-14 31 9-35 14z"/>'
-                        '<path fill="#364775" opacity=".35" d="M29 25l35-14v37L29 62z"/>')
-            else:
-                body = f'<rect width="64" height="64" fill="{color}"/>'
-            self.sprites[key] = self.svg(64, 64, body)
-        self.sprites[key].composite(surface, x0, y0, x1-x0, y1-y0, left, top, w/64, h/64,
+        self.sprites[key].composite(surface, x0, y0, x1-x0, y1-y0, left, top, w/TILE, h/TILE,
                                     self.Pix.InterpType.NEAREST, min(255, round(alpha * 255)))
 
     def render(self, seconds):
@@ -187,9 +140,12 @@ class Scene:
     def __init__(self, manager, widget, Gtk, Pix, GLib):
         self.manager, self.widget = manager, widget
         self.Pix, self.GLib = Pix, GLib
+        self.failed = False
+        self.on_failure = None
         self.image = Gtk.Image()
         widget.add_overlay(self.image)
         widget.set_overlay_pass_through(self.image, True)
+        self.image.show()
         self.path = manager.folder / "fond-anime"
         self.timer = self.lake = None
         self.origin = time.monotonic()
@@ -207,16 +163,20 @@ class Scene:
             raise ValueError("Lien de réglages inattendu.")
         self.manager.base.write_atomic(self.path, b"1\n" if state else b"0\n")
         self.enabled = state
+        self.failed = False
         if state:
             self.start()
         else:
             self.stop()
 
     def start(self):
-        if not self.enabled or self.timer or not self.widget.get_mapped():
+        if not self.enabled or self.failed or self.timer or not self.widget.get_mapped():
             return
         width = self.widget.get_allocated_width()
-        self.timer = self.GLib.timeout_add(83 if width <= 1920 else 150, self._tick)
+        # En 4K le calcul peut dépasser une période. Laisser GTK afficher
+        # l’image et traiter les commandes avant de calculer la suivante.
+        self.timer = self.GLib.timeout_add(83 if width <= 1920 else 150, self._tick,
+                                           priority=self.GLib.PRIORITY_DEFAULT_IDLE)
 
     def _tick(self):
         w, h = self.widget.get_allocated_width(), self.widget.get_allocated_height()
@@ -226,10 +186,15 @@ class Scene:
             if self.lake is None or (self.lake.width, self.lake.height) != (w, h):
                 self.lake = Lake(self.Pix, w, h)
             self.image.set_from_pixbuf(self.lake.render(time.monotonic() - self.origin))
-        except (self.GLib.Error, MemoryError, ValueError, OverflowError):
-            # Batocera sans chargeur SVG, ou mémoire indisponible. Garder le JPEG.
+        except (self.GLib.Error, MemoryError, ValueError, OverflowError, OSError, KeyError) as error:
+            # Garder le JPEG et la préférence sur disque. Un nouvel essai est
+            # possible dans les paramètres, sans réinstaller tout le catalogue.
             self.timer = self.lake = None
+            self.failed = True
             self.image.clear()
+            print(f"Catalogue · Fond animé · {type(error).__name__} · {error}", file=sys.stderr)
+            if self.on_failure:
+                self.on_failure()
             return False
         return True
 

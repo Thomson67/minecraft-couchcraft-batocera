@@ -1,4 +1,5 @@
 """Animations, préférences et durée de vie du lecteur sans serveur graphique."""
+import struct
 import unittest
 from unittest.mock import Mock, patch
 
@@ -59,6 +60,60 @@ class Decor(unittest.TestCase):
         again.set_enabled(True)
         self.assertTrue(create().enabled)
         again.stop()
+
+    def test_shipped_layers_cover_every_season_without_svg(self):
+        # Le PNG est aussi nécessaire aux utilisateurs qui mettent leur port à jour.
+        self.assertIn("interface/" + paysage.ATLAS.name, accueil.FILES)
+        png = paysage.ATLAS.read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        width, height, bits, color = struct.unpack(">IIBB", png[16:26])
+        self.assertEqual((bits, color), (8, 6))  # RGBA
+        self.assertGreaterEqual(width, len(paysage.SPRITES) * paysage.TILE)
+        pix = Mock()
+        pix.PixbufLoader.new_with_type.side_effect = AssertionError("Aucun lecteur SVG")
+        sheet = pix.Pixbuf.new_from_file.return_value
+        sheet.get_width.return_value, sheet.get_height.return_value = width, height
+        sheet.get_has_alpha.return_value = True
+        parts = [Mock() for _ in range(4 + len(paysage.SPRITES))]
+        sheet.new_subpixbuf.side_effect = parts
+        lake = paysage.Lake(pix, 1280, 720)
+        for season in range(4):
+            for phase in (.25, .75):
+                lake.render((season + phase) * paysage.DAY)
+        pix.Pixbuf.new_from_file.assert_called_once_with(str(paysage.ATLAS))
+        for part in parts:
+            self.assertTrue(part.composite.called)
+        self.assertEqual(lake.base.copy.call_count, 8)
+
+    def test_render_error_reported_and_toggle_retries(self):
+        widget, gtk, glib = Mock(), Mock(), Mock()
+        widget.get_allocated_width.return_value = 1280
+        widget.get_allocated_height.return_value = 720
+        glib.Error = RuntimeError
+        glib.timeout_add.side_effect = [42, 43]
+        scene = paysage.Scene(self.manager, widget, gtk, Mock(), glib)
+        panel = Mock(t=lambda value: value)
+        panel.toggles = {"music": Mock(), "animation": Mock()}
+        scene.on_failure = lambda: accueil.Panel.set_toggles(panel, False, None if scene.failed else scene.enabled)
+        scene.set_enabled(True)
+        with patch("paysage.Lake", side_effect=RuntimeError("PNG")), patch("sys.stderr") as stderr:
+            self.assertFalse(scene._tick())
+            self.assertIn("Fond animé", str(stderr.write.call_args_list))
+        self.assertTrue(scene.failed)
+        self.assertIsNone(scene.timer)
+        panel.toggles["animation"].set_text.assert_called_once_with("Indisponible")
+        self.assertEqual(scene.path.read_bytes(), b"1\n")
+        scene.start()
+        self.assertIsNone(scene.timer)
+        scene.set_enabled(False)
+        scene.set_enabled(True)
+        self.assertFalse(scene.failed)
+        self.assertEqual(scene.timer, 43)
+        with patch("paysage.Lake") as lake:
+            self.assertTrue(scene._tick())
+            scene.image.set_from_pixbuf.assert_called_once_with(lake.return_value.render.return_value)
+        scene.stop()
+        glib.source_remove.assert_called_once_with(43)
 
     def test_music_scope_language_change_play_and_failure(self):
         for failure in (False, True):

@@ -5,7 +5,8 @@ from zipfile import BadZipFile, ZipFile
 
 
 ART = Path(__file__).resolve().parent / "interface"
-FILES = ("accueil.py", "musique.py", "paysage.py", "interface/lac.jpg", "interface/Jersey10-Regular.ttf", "interface/OFL.txt")
+FILES = ("accueil.py", "musique.py", "paysage.py", "interface/lac.jpg", "interface/lac-calques.png",
+         "interface/Jersey10-Regular.ttf", "interface/OFL.txt")
 HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("online", "ONLINE"),
         ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
 SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"), ("language", "Langue"),
@@ -315,7 +316,8 @@ class Panel:
 
     def set_toggles(self, music, animated):
         self.toggles["music"].set_text(self.t("Activée" if music else "Désactivée"))
-        self.toggles["animation"].set_text(self.t("Oui" if animated else "Non"))
+        state = "Indisponible" if animated is None else ("Oui" if animated else "Non")
+        self.toggles["animation"].set_text(self.t(state))
 
     def refresh(self, nav, current, busy, notice):
         self.edition.set_margin_bottom(self.unit if nav.page == "settings" else self.unit * 3)

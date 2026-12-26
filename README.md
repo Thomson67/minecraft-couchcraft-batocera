@@ -42,7 +42,9 @@ Pour changer de mode, ouvre **MODE DE JEU** et parcours les fiches avec **Haut /
 
 ![Paramètres et commandes PlayStation](interface/ambiance.jpg)
 
-**Paramètres → Fond animé** fait passer le chalet du jour à la nuit. Le lac reflète les lumières, la cheminée fume et les saisons alternent. L’animation s’arrête quand tu quittes l’accueil pour ouvrir un autre écran. Désactive-la pour conserver le paysage fixe.
+**Paramètres → Fond animé** fait passer le chalet du jour à la nuit. Le lac reflète les lumières, la cheminée fume et les saisons alternent. L’animation reste visible dans les paramètres de l’accueil. Elle se met en pause dans les autres menus et s’arrête avant le lancement du jeu. Choisis **Non** pour conserver le paysage fixe.
+
+Le lanceur inclut les calques du décor au format PNG. Si le réglage affiche **Indisponible**, ferme le lanceur et relance l’installation du catalogue pour restaurer ces fichiers. Ton choix est conservé.
 
 **Paramètres → Musique du menu** utilise mpv à 45 % du volume. Il lit les pistes du menu déjà installées avec Minecraft 26.3 ou, en priorité, tes fichiers personnels `.ogg` dans `/userdata/saves/minecraft/catalogue/musique/`. Le lecteur ne télécharge aucune musique. Sans piste ou sans mpv, le lanceur reste silencieux. La lecture s’arrête avant le lancement du jeu.
 
