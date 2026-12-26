@@ -18,6 +18,7 @@ import accueil
 import anciens_mondes
 import lancement
 import online
+import reseau
 import voice
 import langues
 from vestiaire import INCLUDED_SKINS
@@ -29,6 +30,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
+         "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
          "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "voice_channel.py", "couchcraft-voice.jar",
          "online.py", "online_ui.py", "voxlink.py", "couchcraft-online.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
 
@@ -154,6 +156,7 @@ def prepare_launch(base, manager, key):
             env["JAVA_TOOL_OPTIONS"] = options.removesuffix(base.JVM_OPTIONS).rstrip()
         if not env.get("JAVA_TOOL_OPTIONS"):
             env.pop("JAVA_TOOL_OPTIONS", None)
+    reseau.configure(manager, env)
     voice.prepare(manager, key, env)
     return app, env
 

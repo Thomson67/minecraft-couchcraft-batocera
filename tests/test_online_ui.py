@@ -7,8 +7,8 @@ import langues
 import online_ui as ui
 
 
-def selection(key="classic"):
-    return ui.Selection(dict(id=key, fiche=fiches.FICHES[key]))
+def selection(key="classic", guest_name="Invite_42"):
+    return ui.Selection(dict(id=key, fiche=fiches.FICHES[key]), guest_name)
 
 
 def enter(form, text):
@@ -31,7 +31,7 @@ class OnlineUI(unittest.TestCase):
         form.command("down")
         enter(form, "My p@ss!")
         self.assertEqual(form.command("play"), "launch")
-        self.assertEqual(form.draft, dict(role="join", code="ABC234", password="My p@ss!"))
+        self.assertEqual(form.draft, dict(role="join", code="ABC234", password="My p@ss!", nickname="Invite_42"))
         self.assertEqual(ui.display("password", form.draft["password"]), "•" * 8)
         form.command("up")
         form.command("activate")
@@ -39,9 +39,49 @@ class OnlineUI(unittest.TestCase):
         form.keyboard.insert("5")
         form.command("play")
         self.assertEqual(form.draft["password"], "")
+        self.assertEqual(form.draft["nickname"], "Invite_42")
         form.command("back")
         self.assertEqual(form.draft, {})
         self.assertEqual(form.command("back"), "return")
+
+    def test_guest_keyboard_edit_cancel_and_restore(self):
+        form = selection(guest_name="Mia_1")
+        form.command("online:1")
+        enter(form, "abc234")
+        form.command("down")
+        form.command("down")
+        self.assertEqual(form.field, "nickname")
+        form.command("activate")
+        self.assertEqual(form.keyboard.value, "Mia_1")
+        self.assertNotIn(" ", form.keyboard.keys)
+        self.assertNotIn("-", form.keyboard.keys)
+        form.command("update")
+        form.command("back")
+        self.assertEqual(form.draft["nickname"], "Mia_1")
+        form.command("activate")
+        form.command("update")
+        form.command("uninstall")
+        form.command("activate")
+        form.command("play")
+        self.assertEqual(form.draft["nickname"], "Mia_A")
+        self.assertEqual(form.command("play"), "launch")
+        form.command("back")
+        form.command("activate")
+        self.assertEqual(form.draft["nickname"], "Mia_1")
+
+    def test_guest_nickname_required_and_restricted(self):
+        form = selection(guest_name="")
+        form.command("online:1")
+        enter(form, "abc234")
+        self.assertIsNone(form.command("play"))
+        self.assertEqual((form.notice, form.field), ("invalid_nickname", "nickname"))
+        enter(form, "Thöm @/-_2Zabcdefghijklmnopqrstuvwxyz")
+        self.assertEqual(form.draft["nickname"], "Thm_2Zabcdefghij")
+        self.assertEqual(form.command("play"), "launch")
+        for invalid in ("", "T" * 17, "Marie!", "ø"):
+            form.draft["nickname"] = invalid
+            self.assertIsNone(form.command("online:3"))
+            self.assertEqual((form.notice, form.field), ("invalid_nickname", "nickname"))
 
     def test_new_host_is_private_and_public_requires_second_action(self):
         form = selection()
@@ -120,6 +160,7 @@ class OnlineUI(unittest.TestCase):
             self.assertEqual(form.command("update"), "favorite" if page == "history" else page)
             form.command("activate")
             self.assertEqual((form.page, form.field), ("join", "password"))
+            self.assertEqual(form.draft["nickname"], "Invite_42")
             enter(form, "private")
             self.assertEqual(form.draft["code"], "ABC237")
             form.command("back")
@@ -128,6 +169,11 @@ class OnlineUI(unittest.TestCase):
             form.command("activate")
             self.assertEqual(form.field, "connect")
             self.assertEqual(form.draft["password"], "")
+            form.command("up")
+            self.assertEqual(form.field, "nickname")
+            enter(form, "_J2")
+            self.assertEqual(form.draft["nickname"], "Invite_42_J2")
+            form.command("down")
             self.assertEqual(form.command("activate"), "launch")
 
     def test_late_reply_after_back_is_ignored(self):

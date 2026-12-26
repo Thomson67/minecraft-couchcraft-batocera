@@ -11,6 +11,8 @@ from zipfile import ZipFile
 import catalogue
 import catalogue_port
 import langues
+import lancement
+import reseau
 import online
 import survie
 import test_catalogue
@@ -151,6 +153,87 @@ class Online(unittest.TestCase):
         self.assertTrue(self.rooms.query("favorite", "ABC234")[0]["favorite"])
         self.assertFalse(self.rooms.query("favorite", "ABC234")[0]["favorite"])
         self.assertEqual(self.backend("phare").query("history"), [])
+
+    def test_two_default_installations_have_distinct_stable_guest_identity(self):
+        self.s.prepare_files(self.s.data)
+        settings = self.s.data / "launcher_settings.json"
+        profile = self.s.data / "instances" / self.base.INSTANCE / "instance.json"
+        before = [f.read_bytes() for f in (settings, profile, self.f.original)]
+        local = lancement.direct_command(self.base, self.s.data)
+        with patch("reseau.secrets.token_hex", return_value="abc123"):
+            suggestion = self.rooms.guest_name()
+        self.assertEqual(suggestion, "Invite_ABC123")
+        self.assertIsNone(reseau.settings(self.manager)["nickname"])
+        guest = self.rooms.prepare(self.env, dict(JOIN, nickname=suggestion))
+        with patch.object(self.base, "start_input_helper"):
+            guest.play()
+        args, _ = json.loads((self.s.data / "game.log").read_text())
+        self.assertEqual(args[args.index("--username") + 1], suggestion)
+        self.assertEqual(args[args.index("--uuid") + 1], "158fefa9-ce6a-3f43-900d-71910e15d639")
+        self.assertIn(suggestion, self.manager.wardrobe.players())
+        self.assertEqual(self.backend("classic").guest_name(), suggestion)
+        self.assertEqual(self.backend("phare").guest_name(), suggestion)
+        self.assertNotIn(suggestion, self.rooms.history.read_text())
+        self.assertNotIn(suggestion, str(self.client.join.call_args))
+        # Même sur le PC qui vient de rejoindre, héberger ou jouer en local conserve Joueur1.
+        host = self.rooms.prepare(self.env, dict(HOST, nickname=suggestion))
+        self.assertEqual(host.command, local)
+        self.assertEqual(local[local.index("--username") + 1], "Joueur1")
+        self.assertEqual(local[local.index("--uuid") + 1], "995f51dc-7c84-392a-9b03-f040c9208a08")
+        self.assertEqual([f.read_bytes() for f in (settings, profile, self.f.original)], before)
+
+    def test_custom_name_kept_until_guest_chooses_another_in_a_campaign(self):
+        self.manager.install("phare", test_catalogue.silent)
+        env = self.f.launch_env("phare")
+        data = Path(env["HOME"]) / ".clauncher"
+        self.s.prepare_files(data)
+        for path in (data / "launcher_settings.json", data / "instances" / self.base.INSTANCE / "instance.json"):
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), nickname="Camille")))
+        rooms = self.backend("phare")
+        self.assertEqual(rooms.guest_name(), "Camille")
+        room = dict(self.room, name=online.profile_tag(self.manager, "phare") + "Aventure")
+        rooms.client.info.return_value = room
+        rooms.client.join.return_value = Mock(room=room, port=45321)
+        game = rooms.prepare(env, dict(JOIN, nickname="ThomsonP2"))
+        game.close()
+        self.assertEqual(game.command[game.command.index("--username") + 1], "ThomsonP2")
+        self.assertEqual(game.command[game.command.index("--uuid") + 1], "1be30ae9-13cc-3678-aedf-77d6ef2c9aa6")
+        self.assertEqual(self.manager.wardrobe.nickname("phare"), "Camille")
+        self.assertEqual(self.rooms.guest_name(), "ThomsonP2")
+        self.s.prepare_files(self.s.data)
+        again = self.rooms.prepare(self.env, JOIN)
+        again.close()
+        self.assertEqual(again.command[again.command.index("--uuid") + 1], "1be30ae9-13cc-3678-aedf-77d6ef2c9aa6")
+
+    def test_guest_validation_and_failed_join_preserve_saved_name(self):
+        self.s.prepare_files(self.s.data)
+        reseau.save_guest_name(self.manager, "Initial")
+        for name in (None, False, "", "a" * 17, "bad name", "../name", "a\n", "Jérôme", "--host"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.rooms.prepare(self.env, dict(JOIN, nickname=name))
+        self.client.info.assert_not_called()
+        self.client.join.side_effect = voxlink.VoxError("WRONG_PASSWORD")
+        with self.assertRaisesRegex(ValueError, "mot de passe"):
+            self.rooms.prepare(self.env, dict(JOIN, nickname="Nouveau"))
+        self.assertEqual(self.rooms.guest_name(), "Initial")
+        self.assertEqual(self.rooms.saved(), [])
+
+    def test_guest_preference_survives_update_and_never_follows_links(self):
+        self.s.prepare_files(self.s.data)
+        reseau.save_guest_name(self.manager, "JoueurDeux")
+        with patch("builtins.print"):
+            catalogue_port.install(self.base)
+        self.assertEqual(reseau.settings(catalogue.Catalogue(self.base))["nickname"], "JoueurDeux")
+        path = self.manager.folder / "reseau.json"
+        path.write_bytes(b"\xff")
+        self.assertIsNone(reseau.settings(self.manager)["nickname"])
+        path.unlink()
+        path.symlink_to(self.f.original)
+        with self.assertRaisesRegex(ValueError, "mémoriser"):
+            self.rooms.prepare(self.env, dict(JOIN, nickname="ThomsonP2"))
+        self.session.close.assert_called_once()
+        self.assertTrue(path.is_symlink())
+        self.assertEqual(self.f.original.read_bytes(), b"do not touch")
 
     def test_no_sharing_other_process_ports(self):
         self.s.prepare_files(self.s.data)

@@ -2,6 +2,7 @@
 import string
 import threading
 
+import lancement
 from langues import LANGUAGES
 
 # Même ordre que la liste des langues du lanceur.
@@ -11,6 +12,7 @@ LABELS = {
     "lobby": ("Salons publics", "Public rooms", "Öffentliche Räume", "Salas públicas", "Stanze pubbliche"),
     "history": ("Favoris et historique", "Favourites and history", "Favoriten und Verlauf", "Favoritos e historial", "Preferiti e cronologia"),
     "name": ("Nom du salon", "Room name", "Raumname", "Nombre de la sala", "Nome stanza"),
+    "nickname": ("Pseudo de l’invité", "Guest name", "Gastname", "Nombre del invitado", "Nome dell’ospite"),
     "password": ("Mot de passe", "Password", "Passwort", "Contraseña", "Password"),
     "optional": ("Facultatif", "Optional", "Optional", "Opcional", "Facoltativa"),
     "visibility": ("Visibilité", "Visibility", "Sichtbarkeit", "Visibilidad", "Visibilità"),
@@ -31,6 +33,11 @@ LABELS = {
     "wait": ("Recherche…", "Searching…", "Suche läuft…", "Buscando…", "Ricerca…"),
     "invalid": ("Saisis un code de 6 caractères.", "Enter a 6-character code.", "Gib einen 6-stelligen Code ein.",
                 "Introduce un código de 6 caracteres.", "Inserisci un codice di 6 caratteri."),
+    "invalid_nickname": ("Pseudo invalide. Saisis 1 à 16 caractères parmi A–Z, a–z, 0–9 et _.",
+                         "Enter a name of 1–16 characters using A–Z, a–z, 0–9 and _.",
+                         "Wähle einen Namen mit 1–16 Zeichen aus A–Z, a–z, 0–9 und _.",
+                         "Escribe un nombre de 1 a 16 caracteres con A–Z, a–z, 0–9 y _.",
+                         "Scegli un nome da 1 a 16 caratteri usando A–Z, a–z, 0–9 e _."),
     "unnamed": ("Donne un nom au salon.", "Name your room.", "Benenne deinen Raum.",
                 "Ponle nombre a la sala.", "Dai un nome alla stanza."),
     "failure": ("Salons indisponibles. Réessaie.", "Rooms unavailable. Try again.", "Räume nicht verfügbar. Versuche es erneut.",
@@ -70,6 +77,16 @@ LABELS = {
               "Ein Spieler pro Gast-PC. Geteilter Bildschirm ist beim Gastgeber möglich.",
               "Un jugador por PC invitado. El anfitrión puede usar pantalla dividida.",
               "Un giocatore per PC ospite. Lo schermo condiviso è disponibile sul PC dell’host."),
+    "nickname_tip": ("Choisis un pseudo différent de celui de l’hôte et des autres joueurs. Garde le même pour retrouver ton inventaire.",
+                     "Use a name different from the host and all other players. Keep the same name to recover your inventory.",
+                     "Wähle einen anderen Namen als der Gastgeber und die anderen Spieler. Behalte ihn, um dein Inventar wiederzufinden.",
+                     "Usa un nombre distinto al del anfitrión y los demás jugadores. Consérvalo para recuperar tu inventario.",
+                     "Scegli un nome diverso da quello di chi ospita e degli altri giocatori. Mantienilo per ritrovare il tuo inventario."),
+    "nickname_edit": ("A / croix ouvre le clavier. X / carré efface un caractère. Ce PC mémorise le pseudo d’invité sans changer ton pseudo local.",
+                      "Press A / Cross to type and X / Square to erase a character. This PC remembers your guest name without changing your local name.",
+                      "A / Kreuz öffnet die Tastatur. X / Quadrat löscht ein Zeichen. Dieser PC merkt sich den Gastnamen. Dein lokaler Name bleibt gleich.",
+                      "A / cruz abre el teclado. X / cuadrado borra un carácter. Este PC recuerda tu nombre de invitado sin cambiar el nombre local.",
+                      "A / croce apre la tastiera. X / quadrato cancella un carattere. Questo PC ricorda il nome dell’ospite senza cambiare il nome locale."),
     "browse": ("Seuls les salons compatibles avec ce profil sont affichés. Sélectionne un salon pour voir les options de connexion.",
                "Only rooms matching this profile are listed. Select a room for join options.",
                "Nur zum Profil passende Räume werden angezeigt. Wähle einen Raum für die Beitrittsoptionen.",
@@ -84,9 +101,9 @@ LABELS = {
 
 MENU = ("host", "join", "lobby", "history")
 FIELDS = {"menu": MENU, "host": ("name", "visibility", "password", "limit", "host"),
-          "join": ("code", "password", "connect"), "confirm": ("cancel", "publish")}
+          "join": ("code", "password", "nickname", "connect"), "confirm": ("cancel", "publish")}
 CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-LENGTH = {"code": 6, "name": 16, "password": 32}
+LENGTH = {"code": 6, "name": 16, "password": 32, "nickname": 16}
 PAGE = 5
 
 
@@ -104,6 +121,8 @@ class Keyboard:
         if self.field == "code":
             return CODES
         letters = string.ascii_uppercase if self.upper else string.ascii_lowercase
+        if self.field == "nickname":
+            return letters + string.digits + "_⇧"
         chars = letters + string.digits + "_- ⇧"
         return chars + (string.punctuation if self.field == "password" else "")
 
@@ -138,8 +157,9 @@ class Keyboard:
 
 
 class Selection:
-    def __init__(self, item):
+    def __init__(self, item, guest_name=""):
         self.item = item
+        self.guest_name = guest_name
         self.maximum = 8 if item["id"] in ("classic", "rulezero") else item["fiche"].maximum
         self.minimum = 2  # La limite du salon compte les PC. La carte compte tous les joueurs.
         self.page, self.index = "menu", 0
@@ -156,6 +176,12 @@ class Selection:
     @property
     def room(self):
         return self.rooms[self.index] if self.field == "room" else None
+
+    def _join(self, room=None):
+        self.page = "join"
+        self.draft = dict(role="join", code=room["code"] if room else "", password="", nickname=self.guest_name)
+        focus = "code" if not room else "password" if room.get("hasPassword") else "connect"
+        self.index = FIELDS["join"].index(focus)
 
     def back(self):
         if self.page == "menu":
@@ -195,9 +221,7 @@ class Selection:
         elif self.page in ("lobby", "history"):
             if key == "activate" and self.room:
                 self.source = self.page, self.index
-                self.draft = dict(role="join", code=self.room["code"], password="")
-                self.index = 1 if self.room.get("hasPassword") else 2
-                self.page = "join"
+                self._join(self.room)
             elif key in ("update", "activate"):
                 return "favorite" if self.page == "history" and self.room else self.page
             elif self.rooms and key in ("left", "right", "page_up", "page_down"):
@@ -209,7 +233,7 @@ class Selection:
             if self.page == "host":
                 self.draft = dict(role="host", name="Couchcraft", public=False, password="", limit=min(4, self.maximum))
             elif self.page == "join":
-                self.draft = dict(role="join", code="", password="")
+                self._join()
             else:
                 return self.page
         elif self.page == "confirm":
@@ -222,6 +246,8 @@ class Selection:
             elif key == "play" or (key == "activate" and self.field in ("host", "connect")):
                 if self.page == "join" and len(self.draft["code"]) != LENGTH["code"]:
                     self.notice, self.index = "invalid", 0
+                elif self.page == "join" and not lancement.valid_guest_name(self.draft["nickname"]):
+                    self.notice, self.index = "invalid_nickname", FIELDS["join"].index("nickname")
                 elif self.page == "host" and not self.draft["name"].strip():
                     self.notice, self.index = "unnamed", 0
                 elif self.draft.get("public"):
@@ -297,9 +323,9 @@ class Panel:
             child.destroy()
         self.widget.set_sensitive(True)
 
-    def open(self, item):
+    def open(self, item, guest_name=""):
         self.reset()
-        self.form = Selection(item)
+        self.form = Selection(item, guest_name)
         self.render()
 
     def busy(self, text):
@@ -448,7 +474,8 @@ class Panel:
     def _details(self, panel):
         form, tr = self.form, self.tr
         page = form.field if form.page == "menu" else form.page
-        panel.add(self._label(tr(page), "title", 2))
+        title = "connect" if page == "join" and form.source else page
+        panel.add(self._label(tr(title), "title", 2))
         if form.page == "menu":
             notes = ("first", "privacy")
         elif page == "host":
@@ -457,7 +484,7 @@ class Panel:
             panel.add(self._label(form.draft["name"], "name", 1))
             notes = ("public_tip", "privacy")
         elif page == "join":
-            notes = ("guest", "privacy")
+            notes = ("nickname_tip", "nickname_edit" if form.field == "nickname" else "guest", "privacy")
         else:
             notes = ("recent" if page == "history" else "browse", "guest")
             if not form.rooms and not self.request:

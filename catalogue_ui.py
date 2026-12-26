@@ -13,6 +13,8 @@ import langues
 import legendes
 import online
 import online_ui
+import reseau
+import reseau_ui
 import voice
 import voice_ui
 import survie
@@ -413,6 +415,8 @@ def _window(manager, helper_path, prepare, nav):
     pages.add_named(online_panel.widget, "online")
     audio = voice_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key), manager)
     pages.add_named(audio.widget, "voice")
+    network = reseau_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key))
+    pages.add_named(network.widget, "network")
 
     def new_request():
         nonlocal rooms
@@ -880,6 +884,26 @@ def _window(manager, helper_path, prepare, nav):
         audio.reset()
         refresh()
 
+    def save_network(item, values, guest):
+        try:
+            reseau.save(manager, values)
+            game = None
+            if guest:
+                # Aucun salon ou service VoxLink pour cette session locale.
+                request = online.Rooms(manager, item, t)
+                game = prepare(item["id"], request, dict(role="lan", nickname=values["nickname"]))
+        except Exception as error:
+            GLib.idle_add(network.error, t(str(error)))
+        else:
+            GLib.idle_add(leave_network, game)
+
+    def leave_network(game):
+        network.reset()
+        if game is None:
+            refresh()
+        else:
+            close_menu(game)
+
     def connect(request, values):
         try:
             game = prepare(request.key, request, values)
@@ -925,6 +949,18 @@ def _window(manager, helper_path, prepare, nav):
                 pending = threading.Event()
                 online_panel.busy(online.message(t, "prepare"))
                 threading.Thread(target=connect, args=(rooms, online_panel.values)).start()
+            return
+        if network.form is not None:
+            action = network.command(key)
+            if action == "return":
+                refresh()
+            elif action == "exit":
+                close_menu(None)
+            elif action == "refresh":
+                network.refresh_addresses(reseau.local_addresses())
+            elif action in ("apply", "guest"):
+                network.busy(t("Préparation du profil…" if action == "guest" else "Réglages…"))
+                threading.Thread(target=save_network, args=(menu.item, network.values, action == "guest")).start()
             return
         if audio.form is not None:
             action = audio.command(key)
@@ -1033,9 +1069,14 @@ def _window(manager, helper_path, prepare, nav):
         elif action == "voice":
             audio.open(voice.settings(manager))
             pages.set_visible_child_name("voice")
+        elif action == "network":
+            values = reseau.settings(manager)
+            values["nickname"] = reseau.guest_name(manager, menu.item["id"])
+            network.open(menu.item, values, reseau.local_addresses())
+            pages.set_visible_child_name("network")
         elif action == "online":
             new_request()
-            online_panel.open(menu.item)
+            online_panel.open(menu.item, rooms.guest_name())
             pages.set_visible_child_name("online")
         elif action == "compose":
             composing = survie.Selection()
@@ -1064,9 +1105,11 @@ def _window(manager, helper_path, prepare, nav):
     def keyboard(_, event):
         if rooms is not None and online_panel.keypress(Gdk, event):
             return True
+        if network.form is not None and network.keypress(Gdk, event):
+            return True
         name = Gdk.keyval_name(event.keyval)
         key = KEYS.get(name)
-        if name == "F8" and (audio.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
+        if name == "F8" and (audio.form is not None or network.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
             key = "play"
         if not key:
             return False
@@ -1097,6 +1140,7 @@ def _window(manager, helper_path, prepare, nav):
         Gtk.main()
     finally:
         audio.reset()
+        network.reset()
         menu.cancel_wait()
         if timer is not None:
             GLib.source_remove(timer)

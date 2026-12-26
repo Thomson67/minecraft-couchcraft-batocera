@@ -17,6 +17,30 @@
     "Modo de juego",
     "Modalità di gioco"
   ],
+  "Réseau": [
+    "Network",
+    "Netzwerk",
+    "Red",
+    "Rete"
+  ],
+  "Réglages réseau incorrects.": [
+    "Invalid network settings.",
+    "Ungültige Netzwerkeinstellungen.",
+    "Ajustes de red no válidos.",
+    "Impostazioni di rete non valide."
+  ],
+  "Extension LAN absente ou incorrecte.": [
+    "The LAN mod is missing or invalid.",
+    "Die LAN-Mod fehlt oder ist ungültig.",
+    "Falta el mod LAN o no es válido.",
+    "La mod LAN è assente o non valida."
+  ],
+  "Extension LAN à port fixe absente ou incorrecte.": [
+    "The fixed-port LAN mod is missing or invalid.",
+    "Die LAN-Mod für einen festen Port fehlt oder ist ungültig.",
+    "Falta el mod LAN de puerto fijo o no es válido.",
+    "La mod LAN con porta fissa è assente o non valida."
+  ],
   "Chat vocal": [
     "Voice chat",
     "Sprachchat",

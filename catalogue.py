@@ -19,6 +19,7 @@ import aventures
 import graphismes
 import mondes
 import narrations
+import reseau
 from fiches import FICHES, survie_card
 from packs_visuels import fetch_visual
 
@@ -488,16 +489,15 @@ class Catalogue:
         if not omega and session:
             shutil.copyfile(self.storage / "mods" / self.base.MOD, session / "mods" / self.base.MOD)
         if session:
-            lan = self.storage / "mods" / self.base.LAN_MOD
-            if lan.is_file() and not lan.with_suffix(".jar.disabled").exists():
-                if checksum(lan) != self.base.ASSETS["lan"][2]:
-                    raise ValueError("Extension LAN inattendue dans le profil classique.")
-                shutil.copyfile(lan, session / "mods" / lan.name)
+            lan = reseau.extension(self)
+            if lan:
+                shutil.copyfile(lan, session / "mods" / self.base.LAN_MOD)
         graphismes.apply(game, self.render_root / (key + ".origine.json"), values,
                          packs, self.base.write_atomic, classic=classic)
 
     def prepare_classic(self, values):
-        if values["engine"] == "classic" and not self.extras("classic")["skins"]:
+        if (values["engine"] == "classic" and not self.extras("classic")["skins"]
+                and not reseau.needs_session(self)):
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()
             return False

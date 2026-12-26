@@ -37,7 +37,7 @@ def basics(base):
              ("ONLINE", "Partage le premier monde que tu ouvriras en Solo ou rejoins un salon par Internet. "
               "Prépare le même mode sur chaque PC. Pour commencer, consulte Online avec VoxLink."),
              ("PARAMÈTRES", "Choisis la langue du menu et du jeu. Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
-              "Dans Skins, choisis une tenue par pseudo. Le vestiaire est commun à toutes tes parties sur ce PC."),
+              "Dans Skins, choisis une tenue par pseudo pour tous les modes. Ouvre Réseau pour héberger ou rejoindre une partie en LAN."),
              ("AIDE", "Les icônes de manette indiquent les commandes disponibles comme dans Mode de jeu. "
               "Haut et Bas changent de rubrique. Gauche et Droite font défiler le texte. "
               "Dans Mode de jeu, Gauche ou F3 ouvre le guide de la fiche affichée."),
@@ -58,7 +58,7 @@ def basics(base):
              ("Première partie sur une fiche", f"Si CLauncher s’ouvre, garde Minecraft {MC} et Fabric, vérifie ton pseudo "
               "et appuie sur Start / Options ou Play. Le prochain lancement réutilisera ce profil. "
               "Si des fichiers manquent ou si le démarrage échoue, CLauncher te permet de réessayer."),
-             ("Changer ton pseudo ou la mémoire", "Règle Lancement direct sur Non et valide avec A. Ce choix vaut pour "
+             ("Changer ton pseudo local ou la mémoire", "Règle Lancement direct sur Non et valide avec A. Ce choix vaut pour "
               "tous les modes. Chaque mode garde ses mondes. Dans Lancement et graphismes, X / F5 réinitialise uniquement le rendu."),
              ("Revenir dans Ports", "Sauvegarde et quitte le monde pour revenir au menu de Minecraft. Choisis ensuite "
               "Quitter le jeu. CLauncher se ferme automatiquement après la sortie normale du jeu. "
@@ -110,27 +110,42 @@ def basics(base):
              ("Ce qui est partagé", "Les joueurs locaux utilisent le même monde, les mêmes mods et le même pack de textures. "
               "Pas de deuxième lancement à effectuer. Le rendu de certaines interfaces reste à vérifier en écran partagé.")),
         page("lan", "Réseau local", "Jouer à plusieurs",
-             ("Sur chaque PC", "Utilise le même réseau, la même version de Minecraft et le même profil avec les mêmes mods. "
-              "Choisis des pseudos distincts. Chaque machine installe son contenu. Les mondes ne sont pas synchronisés."),
-             ("Hôte et invités", "L’hôte entre dans son monde en Solo. Par défaut, le port ouvre le monde au LAN. "
-              "Les joueurs sur ce PC peuvent rejoindre avec Start. Sur l’autre PC, choisis Multijoueur, puis le monde de l’hôte. "
-              "Si le monde reste invisible, utilise Connexion directe avec l’IP de l’hôte suivie de deux-points et du port indiqué dans le chat."),
-             ("Garder le monde privé", "Jeu fermé, ajoute .disabled au nom du fichier ci-dessous. "
-              "Retire ce suffixe pour réactiver l’ouverture automatique. Ce réglage vaut pour tous les profils."),
-             ("Extension LAN", f"{FILES}/mods/{base.LAN_MOD}")),
+             ("1   Prépare les deux PC", "Sur le même réseau, choisis le même mode de jeu avec les mêmes versions et les mêmes mods. "
+              "Sur chaque PC, lance ce mode une fois avec JOUER, attends le menu de Minecraft puis quitte. "
+              "À la réouverture, sélectionne à nouveau le mode et ouvre Paramètres → Réseau."),
+             ("2   Sur le PC hôte", "Active Ouverture LAN automatique. Repère l’adresse IP locale de l’hôte sur le réseau partagé. "
+              "Sur Port LAN, utilise Gauche ou Droite pour choisir Auto ou Fixe. "
+              "En mode Fixe, garde le port proposé (25565) ou appuie sur A pour saisir un numéro de 1024 à 65535. "
+              "Enregistre avec Start ou F8. Choisis JOUER puis ouvre ton monde dans Solo. En mode Auto, lis le port dans le chat."),
+             ("3   Sur le PC invité", "Choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
+              "Valide Lancer en invité LAN pour enregistrer et ouvrir le mode actif sans VoxLink. Online utilise le même pseudo invité. "
+              "Dans Minecraft, choisis Multijoueur puis le monde de l’hôte. JOUER et les parties que tu héberges gardent ton pseudo local."),
+             ("Si le monde reste invisible", "Dans Multijoueur, choisis Connexion directe. Saisis l’IP du PC hôte et son port, "
+              "par exemple 192.168.1.20:25565. Remplace ces deux valeurs par celles de l’hôte. Le monde reste sur son PC."),
+             ("Désactiver le partage automatique", "Au départ, le lanceur reprend l’état du mod LAN installé. "
+              "Dans Paramètres → Réseau, désactive Ouverture LAN automatique et enregistre avec Start ou F8. "
+              "Ce choix vaut pour tous les modes, sans renommer de fichier. Tu peux toujours rejoindre une partie. "
+              "Pour héberger un salon VoxLink, réactive cette option."),
+             ("Réglages réseau", f"{FILES}/catalogue/reseau.json")),
         page("online", "Online avec VoxLink", "Jouer à plusieurs",
              ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A ou Entrée. Pour Survie à la carte, "
-              "coche les mêmes activités. Lance une fois JOUER sur chaque PC avec un pseudo différent dans CLauncher. "
-              f"Garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
+              "coche les mêmes activités. Lance une fois JOUER sur chaque PC. "
+              f"Dans CLauncher, garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
              ("2   Retrouve ta fiche", "À la réouverture, sélectionne de nouveau le mode, puis choisis ONLINE à l’accueil. "
               "Le lancement direct s’applique à cette session sans modifier tes paramètres. Sur le PC hôte, garde l’ouverture "
               "LAN automatique activée. La rubrique Réseau local explique comment la rétablir."),
              ("3   Héberge une partie", "Crée un salon privé et ajoute un mot de passe si tu le souhaites. "
               "Dans Solo, ouvre d’abord le monde à partager. Envoie à tes amis le code de six caractères affiché dans le chat. "
               "Quitter le monde ferme le salon. Pour en partager un autre, relance ONLINE."),
-             ("4   Rejoins un ami", "Saisis son code et le mot de passe éventuel. Minecraft se connecte automatiquement. "
-              "La liste publique filtre les salons Batocera compatibles. L’historique et les favoris gardent les codes "
-              "sur ce PC, jamais les mots de passe. Si un code a expiré, demande le nouveau à l’hôte."),
+             ("4   Rejoins un ami", "Saisis le code ou choisis un salon dans la liste publique, tes favoris ou l’historique. "
+              "Entre le mot de passe si nécessaire, vérifie le pseudo de l’invité puis valide Rejoindre. "
+              "Ce PC mémorise les codes, jamais les mots de passe. Si un code a expiré, demande le nouveau à l’hôte."),
+             ("Pseudo de l’invité", "Le lanceur propose ton pseudo local ou un nom comme Invite_A4B2C7 si tu utilises Joueur1. "
+              "A ouvre le clavier, X efface un caractère et Start valide. Utilise 1 à 16 caractères parmi A–Z, a–z, 0–9 et _. "
+              "Ce PC mémorise ton pseudo invité pour tous les modes. Ton pseudo local et celui de l’hôte restent inchangés."),
+             ("« Ce nom est déjà pris »", "Reviens dans Online et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
+              "Pour retrouver ton inventaire dans un monde, reprends exactement ton ancien pseudo, majuscules comprises. "
+              "Une fois le pseudo mémorisé, choisis sa tenue dans Paramètres → Skins."),
              ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "
               "Anaglyph demande deux personnes en tout. Les lettres de minuit et La boussole des brumes en demandent exactement quatre. "
               "VoxLink ne copie aucun mod depuis un autre PC."),

@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import test_catalogue as fixtures
+import reseau
 import vestiaire_ui
 
 
@@ -32,6 +33,25 @@ class Dressing(unittest.TestCase):
 
     def open(self, key="classic"):
         return vestiaire_ui.Selection(self.v.open(key, fixtures.silent))
+
+    def test_guest_skin_is_separate_from_local_players(self):
+        form = self.open()
+        form.command("right")
+        self.v.save("classic", form.values, fixtures.silent)
+        previous = form.values["choices"].copy()
+        reseau.save_guest_name(self.c, "Invite_ABC123")
+        form = self.open()
+        self.assertEqual(form.names, [*previous, "Invite_ABC123"])
+        form.command("up")
+        self.assertEqual(form.page, 1)
+        form.command("right")
+        self.v.save("classic", form.values, fixtures.silent)
+        self.f.launch_env("classic")
+        skins = self.c.storage / "CustomSkinLoader/LocalSkin/skins"
+        self.assertTrue((skins / "Invite_ABC123.png").is_file())
+        self.assertEqual({name: form.values["choices"][name] for name in previous}, previous)
+        reseau.save_guest_name(self.c, "Joueur1")
+        self.assertEqual(self.v.players().count("Joueur1"), 1)
 
     def test_video_games_installed_for_four_players_without_import(self):
         with patch("builtins.print"):

@@ -60,7 +60,11 @@ def java_parameters(instance, shared, version, loader, mc):
     return tuning, args[-1]
 
 
-def direct_command(base, data):
+def valid_guest_name(name):
+    return isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_]{1,16}", name) is not None
+
+
+def direct_command(base, data, *, guest_name=None):
     """Réutilise exclusivement l'instance Couchcraft déjà préparée pour ce HOME."""
     instances = data / "instances"
     instance = instances / base.INSTANCE
@@ -95,7 +99,12 @@ def direct_command(base, data):
             or not (assets / "indexes" / (str(index["id"]) + ".json")).is_file()):
         raise ValueError("Index des ressources à vérifier.")
     tuning, cp = java_parameters(instance, shared, version, loader, mc)
-    # Même identifiant de joueur local que CLauncher pour retrouver l'inventaire.
+    # L'invité a son propre identifiant stable. Le changement de pseudo vaut
+    # pour cette commande uniquement, sans réécrire les deux fichiers CLauncher.
+    if guest_name is not None:
+        if not valid_guest_name(guest_name):
+            raise ValueError("Pseudo de l’invité incorrect.")
+        nickname = guest_name
     digest = hashlib.md5(("OfflinePlayer:" + nickname).encode(), usedforsecurity=False)
     player = str(UUID(bytes=digest.digest(), version=3))
     java = base.ROOT / "runtime/java/current/bin/java"

@@ -15,6 +15,7 @@ from zipfile import BadZipFile, ZipFile
 
 import apparence
 import catalogue as cat
+import reseau
 import survie
 
 # L’ordre des collections détermine le parcours avec R1 et les quatre tenues initiales.
@@ -104,6 +105,9 @@ class Vestiaire:
             except (OSError, ValueError, AttributeError):
                 continue
             names.extend(apparence.players(game, nickname, self.manager.storage))
+        guest = reseau.settings(self.manager)["nickname"]
+        if guest:
+            names.append(guest)
         return list(dict.fromkeys(names))
 
     def _selection(self):

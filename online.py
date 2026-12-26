@@ -15,6 +15,7 @@ import catalogue
 import graphismes
 import langues
 import lancement
+import reseau
 import survie
 import voxlink
 import voice
@@ -37,9 +38,11 @@ TEXT = {
                  "Profile mismatch. Select the host’s game mode and mods.",
                  "Profil stimmt nicht überein. Wähle denselben Spielmodus und dieselben Mods wie der Gastgeber.",
                  "Perfil incompatible. Elige el modo y los mods del anfitrión.", "Profilo diverso. Scegli la modalità e le mod dell’host."),
-    "lan": ("Réactive le mod LAN automatique pour héberger un salon.",
-            "Enable the automatic LAN mod to host a room.", "Aktiviere die automatische LAN-Mod zum Hosten.",
-            "Activa el mod de LAN automática para crear una sala.", "Riattiva la mod LAN automatica per ospitare."),
+    "lan": ("Pour héberger, active l’ouverture LAN automatique dans Paramètres → Réseau.",
+            "To host, enable automatic LAN sharing in Settings → Network.",
+            "Aktiviere für eigene Räume die automatische LAN-Freigabe in Einstellungen → Netzwerk.",
+            "Para crear una sala, activa la apertura LAN automática en Ajustes → Red.",
+            "Per ospitare, attiva la condivisione LAN automatica in Impostazioni → Rete."),
     "download": ("VoxLink indisponible ou fichier non reconnu. Vérifie la connexion et relance l’installation.",
                  "VoxLink unavailable or file not recognized. Check your connection and reinstall.",
                  "VoxLink nicht verfügbar oder Datei unbekannt. Prüfe die Verbindung und installiere erneut.",
@@ -52,6 +55,11 @@ TEXT = {
     "full": ("Salon complet.", "Room full.", "Raum voll.", "Sala llena.", "Stanza piena."),
     "invalid": ("Vérifie les champs du salon.", "Check the room details.", "Prüfe die Raumangaben.",
                 "Comprueba los datos de la sala.", "Verifica i dati della stanza."),
+    "nickname_save": ("Impossible de mémoriser le pseudo de l’invité sur ce PC.",
+                      "Could not save the guest name on this PC.",
+                      "Der Gastname konnte auf diesem PC nicht gespeichert werden.",
+                      "No se pudo guardar el nombre del invitado en este PC.",
+                      "Impossibile salvare il nome dell’ospite su questo PC."),
     "network": ("Connexion VoxLink impossible. Réessaie depuis Online.", "VoxLink connection failed. Try again from Online.",
                 "VoxLink-Verbindung fehlgeschlagen. Versuche es unter Online erneut.",
                 "Error de conexión a VoxLink. Vuelve a intentarlo en Online.", "Connessione a VoxLink fallita. Riprova da Online."),
@@ -147,6 +155,9 @@ class Rooms:
         self.history = manager.folder / "salons.json"
         self.client = voxlink.Client(manager.base.ROOT)
 
+    def guest_name(self):
+        return reseau.guest_name(self.manager, self.key)
+
     def saved(self):
         if not self.history.is_file() or self.history.is_symlink() or self.history.stat().st_size > 65536:
             return []
@@ -201,12 +212,19 @@ class Rooms:
     def prepare(self, env, values):
         """Le profil a déjà été préparé par le catalogue. Le menu reste ouvert si un contrôle échoue."""
         base = self.manager.base
+        role, password = values.get("role"), values.get("password", "")
+        guest_name = None
+        if role in ("join", "lan"):
+            guest_name = values["nickname"] if "nickname" in values else self.guest_name()
+            if not lancement.valid_guest_name(guest_name):
+                raise ValueError(message(self.t, "invalid"))
         try:
-            command = lancement.direct_command(base, Path(env["HOME"]) / ".clauncher")
+            command = lancement.direct_command(base, Path(env["HOME"]) / ".clauncher", guest_name=guest_name)
         except (OSError, ValueError, KeyError, RuntimeError, IndexError, TypeError):
             raise ValueError(message(self.t, "profile")) from None
+        if role == "lan":
+            return Game(self, env, command)
         tag = profile_tag(self.manager, self.key)
-        role, password = values.get("role"), values.get("password", "")
         if not isinstance(password, str) or not re.fullmatch(r"[ -~]{0,32}", password):
             raise ValueError(message(self.t, "invalid"))
         try:
@@ -217,10 +235,12 @@ class Rooms:
                 if (not NAME.fullmatch(name) or type(public) is not bool or type(limit) is not int
                         or not 2 <= limit <= maximum):
                     raise ValueError(message(self.t, "invalid"))
-                lan = self.manager.storage / "mods" / base.LAN_MOD
-                if (not lan.is_file() or lan.with_suffix(".jar.disabled").exists()
-                        or catalogue.checksum(lan) != base.ASSETS["lan"][2]):
+                if not reseau.settings(self.manager)["enabled"]:
                     raise ValueError(message(self.t, "lan"))
+                try:
+                    reseau.extension(self.manager)
+                except (OSError, ValueError):
+                    raise ValueError(message(self.t, "lan")) from None
                 if not BRIDGE.is_file() or catalogue.checksum(BRIDGE) != BRIDGE_SHA:
                     raise ValueError(message(self.t, "download"))
                 if env.get("COUCHCRAFT_VOICE_MODS"):
@@ -255,6 +275,10 @@ class Rooms:
                         audio = voice_channel.open_guest()
                     except OSError:
                         raise ValueError(voice.text(self.t, "port")) from None
+                try:
+                    reseau.save_guest_name(self.manager, guest_name)
+                except (OSError, ValueError):
+                    raise ValueError(message(self.t, "nickname_save")) from None
                 try:
                     self.remember(code, session.room["name"][len(tag):],
                                   password or session.room.get("hasPassword"), vocal)
@@ -403,7 +427,7 @@ class Game:
                 if self.host:
                     folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="couchcraft-online-")))
                     self._bridge(folder)
-                else:
+                elif self.session is not None:
                     address = stack.enter_context(voxlink.guest_address(self.session, self.audio))
                     self.command.extend(["--quickPlayMultiplayer", address])
                 voice.start_pad(base, self.env)
