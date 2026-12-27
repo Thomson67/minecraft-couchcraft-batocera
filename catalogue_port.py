@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Point d'entrée du catalogue pour le port Minecraft Couchcraft de Batocera."""
 import argparse
+from contextlib import contextmanager
+import fcntl
 import importlib.util
 import json
 import os
@@ -15,6 +17,9 @@ from zipfile import BadZipFile
 
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
 import accueil
+import captures
+import mise_a_jour
+import realisme
 import anciens_mondes
 import comptes
 import lancement
@@ -30,6 +35,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
+         "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
          "entrees-manette-v5.py", "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
@@ -50,12 +56,15 @@ def port_bytes(base, menu):
     return base.port_content(script, base.PORT_MARKER)
 
 
-def install(base, remove=False):
+def install(base, remove=False, *, channel="stable", revision="", internal=False):
     root, port = base.ROOT, base.PORTS / base.PORT
     if os.path.lexists(port) and (not base.port_is_managed(port) or
                                  port.read_bytes() not in (port_bytes(base, True), port_bytes(base, False))):
         raise ValueError(f"Entrée Minecraft personnalisée · {port}")
     core = root / CORE
+    if internal and (not core.is_file() or not (root / base.APP / base.PLAY_APP).is_file()
+                     or not port.is_file() or port.read_bytes() != port_bytes(base, True)):
+        raise ValueError("Port incomplet ou modifié. Relance la commande d’installation.")
     if remove:
         if not core.is_file():
             raise ValueError("Port classique absent.")
@@ -78,15 +87,28 @@ def install(base, remove=False):
         for name in FILES:
             (dest / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(SOURCE / name, dest / name)
-        (dest / "manifest.json").write_bytes(json_bytes({"files": FILES}))
+        hashes = {name: base.digest(dest / name, "sha256") for name in FILES}
+        (dest / "manifest.json").write_bytes(json_bytes(dict(
+            files=FILES, hashes=hashes, channel=channel, revision=revision)))
+        # Tester la copie réellement installée avant de la rendre visible.
+        subprocess.run([sys.executable, "-E", "-s", "-B", "-c",
+                        "import catalogue_port, catalogue_ui; catalogue_port.load_base()"],
+                       cwd=dest, check=True, timeout=15)
         dest.rename(root / dest.name)
-        switch(root, "bibliotheque", dest.name)
+        try:
+            switch(root, "bibliotheque", dest.name)
+        except OSError:
+            shutil.rmtree(root / dest.name, ignore_errors=True)
+            raise
+    if internal:
+        # Le processus qui tient le verrou redémarre avec la nouvelle version.
+        return
     base.write_atomic(port, port_bytes(base, True), 0o755)
     if old and old != SOURCE:
         shutil.rmtree(old)
     anciens_mondes.recover(manager)
     count = sum(x["status"] in ("available", "installed") for x in manager.entries())
-    print(f"Catalogue installé · {count} profils disponibles. Ouvre Ports → Minecraft.")
+    print(f"Catalogue installé · {channel} {revision[:10]} · {count} profils disponibles. Ouvre Ports → Minecraft.")
 
 
 def profile_home(base, manager, key, values=None):
@@ -142,7 +164,11 @@ def prepare_launch(base, manager, key):
     base.check_java25(runtime / "current/bin/java")
     base.check_updates(root, runtime)
     values = manager.graphics(key)
-    omega = values["engine"] == "omega"
+    omega = values["engine"] == "omega" or realisme.active(values)
+    if realisme.active(values):
+        env["COUCHCRAFT_RENDER_PRESET"] = values["preset"]
+    else:
+        env.pop("COUCHCRAFT_RENDER_PRESET", None)
     if key == "classic":
         if manager.prepare_classic(values):
             isolate_mods(env, manager.render_root)
@@ -177,12 +203,31 @@ def start(base, app, env, lock, direct=False):
     os.execve(app, [app], env)
 
 
+@contextmanager
+def locked(base):
+    """Conserver le même verrou pendant la mise à jour et la reprise de l'interface."""
+    inherited = os.environ.pop("COUCHCRAFT_PARENT_LOCK", None)
+    if inherited is None:
+        with base.session_lock(base.ROOT) as lock:
+            yield lock
+        return
+    fd = int(inherited)
+    if fd < 3 or not os.path.samestat(os.fstat(fd), (base.ROOT / "minecraft.lock").stat()):
+        raise ValueError("Verrou de session incorrect.")
+    with os.fdopen(fd, "a") as lock:
+        os.set_inheritable(fd, False)
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield lock
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="jouer",
                         choices=("installer", "retirer", "lister", "ajouter", "actualiser", "supprimer",
-                                 "graphismes", "jouer"))
+                                 "graphismes", "jouer", "mettre-a-jour", "actualiser-port-interne"))
     parser.add_argument("profil", nargs="?")
+    parser.add_argument("--canal", choices=("stable", mise_a_jour.TEST), default="stable")
+    parser.add_argument("--revision", default="")
     parser.add_argument("--defaut", action="store_true", help="Rétablir les graphismes de tous les modes.")
     args = parser.parse_args()
     if args.defaut and args.action != "graphismes":
@@ -192,11 +237,32 @@ def main():
     base = load_base()
     if platform.machine() != "x86_64" or not shutil.which("batocera-version"):
         parser.exit(1, "Ce port nécessite Batocera x86-64.\n")
-    with base.session_lock(base.ROOT) as lock:
+    inherited = "COUCHCRAFT_PARENT_LOCK" in os.environ
+    with locked(base) as lock:
+        if args.action == "actualiser-port-interne":
+            if not inherited or not mise_a_jour.SHA.fullmatch(args.profil or ""):
+                raise ValueError("Mise à jour interne sans révision vérifiée.")
+            install(base, channel=args.canal, revision=args.profil, internal=True)
+            return
         if args.action in ("installer", "retirer"):
-            install(base, args.action == "retirer")
+            install(base, args.action == "retirer", channel=args.canal, revision=args.revision)
+            return
+        manual = args.action == "mettre-a-jour"
+        if not inherited and (manual or args.action == "jouer") and mise_a_jour.check(
+                base, SOURCE, force=manual, lock=lock):
+            current = (base.ROOT / "bibliotheque").resolve()
+            print("Lanceur mis à jour.", flush=True)
+            if current != SOURCE and SOURCE.parent == base.ROOT and SOURCE.name.startswith(".catalogue-"):
+                shutil.rmtree(SOURCE, ignore_errors=True)
+            if not manual:
+                os.set_inheritable(lock.fileno(), True)
+                env = dict(os.environ, COUCHCRAFT_PARENT_LOCK=str(lock.fileno()))
+                os.execve(sys.executable, [sys.executable, str(current / SCRIPT), *sys.argv[1:]], env)
+        if manual:
             return
         manager = Catalogue(base)
+        if args.action == "jouer":
+            captures.collect(manager)
         if args.action == "lister":
             for entry in manager.entries():
                 print(f"{entry['id']:16} {entry['status']:10} {entry['title']}  {entry['reason']}")
@@ -223,6 +289,7 @@ def main():
 
         def prepare(selected, rooms=None, values=None):
             app, env = prepare_launch(base, manager, selected)
+            captures.begin(manager, selected, env.get("COUCHCRAFT_RENDER_PRESET", "custom"))
             if rooms is not None:
                 return rooms.prepare(env, values)
             if accounts.active_name():

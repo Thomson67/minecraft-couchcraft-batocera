@@ -5,6 +5,7 @@ import re
 from zipfile import ZipFile, BadZipFile
 
 import rendu_options
+import realisme
 
 
 _PACKS = {
@@ -32,6 +33,7 @@ def choices(key):
     elif key in FIXED_TEXTURES:
         textures = [("default", "Ressources du profil")]
     return {
+        "preset": realisme.CHOICES if key not in FIXED_TEXTURES else realisme.CHOICES[:1],
         "engine": [("classic", "Couchcraft classique"), ("omega", "Couchcraft Omega Iris")],
         "shader": shaders,
         "quality": [("low", "Faible"), ("medium", "Moyenne"), ("high", "Haute"), ("ultra", "Ultra")],
@@ -56,9 +58,12 @@ def for_mode(key, settings):
     # Conserver le rendu des anciens fichiers classic.json et global.json.
     values = settings
     if isinstance(settings, dict):
-        values = {"fps": "default", "vsync": "default", "fps_limit": "default", **settings}
+        values = {"preset": "custom", "fps": "default", "vsync": "default", "fps_limit": "default", **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:
+        if realisme.active(values):
+            # Ne jamais reprendre le shader ou les textures d'un ancien profil manuel sur ces cartes.
+            values.update(preset="custom", shader="off")
         values["texture"] = "default"
     elif key != "classic" and values["texture"] == "default":
         # Seul le jeu classique dispose des packs personnels du joueur.
@@ -84,22 +89,29 @@ def check_asset(name, path, spec):
         if name == SHADER:
             if spec["file"] != rendu_options.SHADER_FILE or "shaders/shaders.properties" not in archive.namelist():
                 raise ValueError("Archive Complementary incorrecte.")
-        elif name in TEXTURES.values():
+        elif name == "derivative":
+            if spec["file"] != realisme.NORMAL or not any(p.startswith("shaders/") for p in archive.namelist()):
+                raise ValueError("Archive Derivative incorrecte.")
+        elif name == "patrix" or name in TEXTURES.values():
             if "pack.mcmeta" not in archive.namelist():
                 raise ValueError("Pack de textures incorrect.")
         else:
             meta = json.loads(archive.read("fabric.mod.json"), strict=False)
-            if meta.get("id") != name or meta.get("version") != spec["version"]:
+            # Pour les nouveaux mods, la version de publication diffère parfois de la
+            # version Fabric (+mc, -fabric…). Le SHA-256 fixe déjà le binaire exact.
+            if meta.get("id") != name or (name not in realisme.MANAGED and meta.get("version") != spec["version"]):
                 raise ValueError(f"Version ou identifiant inattendu · {name}")
 
 
-def personal_mods(folder, *, omega=True, skins=False):
+def personal_mods(folder, *, omega=True, skins=False, realistic=False):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
     managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS}
     if omega:
         managed.add("fabric-api")
     if skins:
         managed.update(("customskinloader", "customskinloader-bootstrap"))
+    if realistic:
+        managed.update(realisme.MANAGED)
     for path in folder.iterdir():
         if path.name.startswith(".") or path.suffix.lower() != ".jar" or not path.is_file():
             continue
@@ -234,7 +246,7 @@ def _set_fps(raw, mode, original):
     return (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
-def apply(game, journal, values, packs, atomic, *, classic=False):
+def apply(game, journal, values, packs, atomic, *, classic=False, pro=False):
     """Rétablir seulement les champs libérés, sans écraser touches, pseudos et autres préférences."""
     previous = _read(journal)
     if previous is None and classic and values == defaults("classic"):
@@ -243,7 +255,8 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
     if not isinstance(original, dict):
         raise ValueError(f"Sauvegarde des réglages illisible · {journal}")
     path = game / "shaderpacks" / (rendu_options.SHADER_FILE + ".txt")
-    shader = values["shader"] != "off"
+    realistic = realisme.active(values)
+    shader = not realistic and values["shader"] != "off"
     raw = _read(path) if shader or "preset" in original else None
     # Une transition vers un pack ordinaire peut garder Complementary actif.
     # Libérer alors ses deux réglages de matériaux sans perdre les autres options.
@@ -259,20 +272,31 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
             original.pop("materials")
     elif not shader:
         original.pop("materials", None)
-    minecraft, iris, preset = rendu_options.options(values, (source or b"").decode("latin-1"))
+    manual = dict(values, shader="off", engine="omega") if realistic else values
+    minecraft, iris, preset = rendu_options.options(manual, (source or b"").decode("latin-1"))
+    if realistic:
+        minecraft.update(realisme.options(values))
+        iris.update(enableShaders="true", shaderPack=realisme.OCEAN if pro else realisme.NORMAL)
     fixed = {}
     if not classic:
         fixed["fullscreen"] = "true"
     if packs is not None:
-        selection = json.dumps(["vanilla", *["file/" + p for p in packs]])
+        selected = ["vanilla", *["file/" + p for p in packs]]
+        if realistic:
+            selected.append("continuity:glass_pane_culling_fix")
+        selection = json.dumps(selected)
         (minecraft if classic else fixed)["resourcePacks"] = selection
 
     changes = {}
     # Conserver aussi les clés sur le point d'être libérées en cas d'interruption.
-    for group, target, sep, wanted, forced in (
+    files = [
         ("jeu", game / "options.txt", ":", minecraft, fixed),
         ("iris", game / "config/iris.properties", "=", iris, {}),
-    ):
+    ]
+    for name in (realisme.NORMAL, realisme.OCEAN):
+        desired = realisme.DERIVATIVE if iris.get("shaderPack") == name else {}
+        files.append((name, game / "shaderpacks" / (name + ".txt"), "=", desired, {}))
+    for group, target, sep, wanted, forced in files:
         if not wanted and not forced and group not in original:
             continue
         before = _read(target)
@@ -282,7 +306,7 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
             recovery.setdefault(group, {}).update(saved)
         else:
             original.pop(group)
-        if group == "iris" and not after and not wanted:
+        if sep == "=" and not after and not wanted:
             after = None
         if before != after:
             changes[target] = (before, after)
@@ -293,6 +317,19 @@ def apply(game, journal, values, packs, atomic, *, classic=False):
     elif "preset" in original:
         old = original.pop("preset")
         changes[path] = (raw, None if old is None else old.encode("latin-1"))
+
+    if pro or "physics" in original:
+        target = game / "config/physicsmod/physics_client_config.json"
+        if (game / "config").is_symlink():
+            raise ValueError("Dossier config inattendu.")
+        before = _read(target)
+        saved = original.setdefault("physics", {})
+        after = realisme.physics_config(before, pro, saved)
+        if saved:
+            recovery["physics"] = saved
+        else:
+            original.pop("physics")
+        changes[target] = (before, after)
 
     mode = values["fps"]
     if mode != "default" or "fps" in original:

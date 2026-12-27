@@ -36,7 +36,7 @@ class Release(unittest.TestCase):
             (app / "catalogue_port.py").write_text("""
 import sys
 from pathlib import Path
-assert sys.argv[1:] == ["installer"]
+assert sys.argv[1:] == ["installer", "--canal", "test/catalogue", "--revision", "f"*40]
 assert Path(__file__).with_name("comptes.py").is_file()
 print("CATALOGUE OK")
 """)
@@ -47,20 +47,24 @@ print("CATALOGUE OK")
 set -eu
 while [ "$#" -gt 0 ]; do
     case "$1" in
-      https://codeload.github.com/Thomson67/minecraft-couchcraft-batocera/tar.gz/*) stable=yes ;;
+      https://api.github.com/repos/Thomson67/minecraft-couchcraft-batocera/git/ref/heads/test/catalogue) action=ref ;;
+      https://codeload.github.com/Thomson67/minecraft-couchcraft-batocera/tar.gz/ffffffffffffffffffffffffffffffffffffffff) action=archive ;;
       -o) shift; dest=$1 ;;
     esac
     shift
 done
-test "$stable" = yes
-cp "$FIXTURE" "$dest"
+if [ "$action" = ref ]; then
+    echo '{"object":{"type":"commit","sha":"ffffffffffffffffffffffffffffffffffffffff"}}' > "$dest"
+else
+    cp "$FIXTURE" "$dest"
+fi
 """)
             curl.chmod(0o755)
             env = dict(os.environ, PATH=str(tmp) + os.pathsep + os.environ["PATH"], FIXTURE=str(fixture))
             for script in ("install.sh", "install-catalogue.sh"):
                 content = (root / script).read_bytes()
                 self.assertNotIn(b"refs/heads/", content)
-                self.assertNotIn(b"test/catalogue", content)
+                self.assertIn(b"test/catalogue", content)
                 result = subprocess.run(["bash"], input=content, env=env, cwd=tmp,
                                         capture_output=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stderr)

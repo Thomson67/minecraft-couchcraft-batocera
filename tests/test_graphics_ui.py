@@ -3,11 +3,13 @@ import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from catalogue_ui import GraphicsEdit, KEYS, PAD, Selection, configure_pad, pad_actions
 import accueil
+import apercus
 import graphismes
+import langues
 
 
 class GraphicsMenuTests(unittest.TestCase):
@@ -33,6 +35,7 @@ class GraphicsMenuTests(unittest.TestCase):
         saved = dict(graphismes.defaults("classic"), engine="omega", shader="unbound")
         self.manager.graphics.side_effect = lambda _: saved
         form = GraphicsEdit(self.manager)
+        form.command("down")
         form.command("down")
         form.command("right")
         self.assertEqual(form.values["engine"], "classic")
@@ -76,6 +79,7 @@ class GraphicsMenuTests(unittest.TestCase):
         form = GraphicsEdit(self.manager)
         form.command("right")
         form.command("down")
+        form.command("down")
         form.command("right")
         graphics = dict(graphismes.defaults("classic"), engine="omega")
         form.apply(self.manager, None)
@@ -112,6 +116,8 @@ class GraphicsMenuTests(unittest.TestCase):
     def test_keyboard_navigation_and_engine_dependencies(self):
         form = GraphicsEdit(self.manager)
         form.command(KEYS["Down"])
+        self.assertEqual(form.field, "preset")
+        form.command(KEYS["Down"])
         self.assertEqual(form.field, "engine")
         form.command(KEYS["Down"])
         self.assertEqual(form.field, "shader")
@@ -122,6 +128,8 @@ class GraphicsMenuTests(unittest.TestCase):
         form.command(KEYS["Up"])
         form.command(KEYS["Right"])
         self.assertEqual(form.values["engine"], "classic")
+        form.command(KEYS["Up"])
+        self.assertEqual(form.field, "preset")
         form.command(KEYS["Up"])
         self.assertEqual(form.field, "direct")
         form.command(KEYS["Up"])
@@ -159,6 +167,8 @@ class GraphicsMenuTests(unittest.TestCase):
     def test_special_modes_do_not_change_the_global_form(self):
         form = GraphicsEdit(self.manager)
         for field in form.choices:
+            if field == "preset":
+                continue
             form.change(field, 1)
             graphismes.validate("classic", form.values)
         self.assertEqual(form.values["quality"], "high")
@@ -169,6 +179,84 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(graphismes.for_mode("phare", form.values), form.values)
         self.assertEqual(form.values["texture"], "faithful")
         self.assertEqual(form.values["shader"], "reimagined")
+
+    def test_presets_keep_custom_options_and_skip_inactive_rows(self):
+        form = GraphicsEdit(self.manager)
+        form.values.update(engine="omega", shader="unbound", texture="rotrblocks3d", backend="vulkan")
+        custom = form.values.copy()
+        form.command("down")
+        for preset in ("realistic", "ultra_realistic"):
+            form.command("right")
+            self.assertEqual(form.values, dict(custom, preset=preset))
+            self.assertEqual(form.command("activate"), "activate")
+            self.assertFalse(form.terms)
+            form.command("down")
+            self.assertEqual(form.field, "fps")
+            form.command("up")
+            self.assertEqual(form.field, "preset")
+            form.change("texture", 1)
+            self.assertEqual(form.values["texture"], "rotrblocks3d")
+        form.command("right")
+        self.assertEqual(form.values, custom)
+        self.assertIsNone(form.command("activate"))
+        self.assertTrue(form.terms)
+
+    def test_preview_controls_never_change_or_apply_the_form(self):
+        form = GraphicsEdit(self.manager)
+        form.command("down")
+        form.command("right")
+        edited = form.values.copy()
+        for open_key, close_key in ((PAD["x"], PAD["a"]), (KEYS["F2"], KEYS["Escape"]),
+                                    (PAD["x"], KEYS["Return"])):
+            form.command(open_key)
+            self.assertEqual(form.preview, "realistic")
+            form.command("right")
+            self.assertEqual(form.preview, "ultra_realistic")
+            form.command("right")
+            self.assertEqual(form.preview, "custom")
+            form.command("left")
+            form.command("update")
+            self.assertEqual(form.preview, "ultra_realistic")
+            self.assertIsNone(form.command(close_key))
+            self.assertIsNone(form.preview)
+            self.assertEqual(form.values, edited)
+            self.assertEqual(form.field, "preset")
+        self.manager.set_graphics.assert_not_called()
+
+    def test_preview_fetch_stale_result_and_retry(self):
+        view = apercus.Gallery.__new__(apercus.Gallery)
+        view.source = view.preset = None
+        view.busy = view.closed = False
+        view.manager, view._display, view.title = self.manager, Mock(), Mock()
+        view.glib = SimpleNamespace(idle_add=lambda callback, *args: callback(*args))
+        view.pix = Mock()
+        view.screen = SimpleNamespace(width=1280, height=720)
+        with patch("apercus.threading.Thread") as thread, patch("captures.fetch") as download, \
+                patch("captures.preview", return_value=(None, "")) as local:
+            view.select("custom", "Personnalisé")
+            view.select("realistic", "Réaliste")
+            view.select("ultra_realistic", "Ultra réaliste")
+            self.assertEqual(thread.call_count, 1)
+            download.side_effect = OSError("offline")
+            view._load("custom")
+            self.assertEqual(thread.call_count, 2)
+            self.assertEqual(thread.call_args.kwargs["args"], ("ultra_realistic",))
+            view._load("ultra_realistic")
+            view._display.assert_called_with(None, "Aperçu indisponible")
+            view.select("ultra_realistic", "Ultra réaliste", retry=True)
+            self.assertEqual(thread.call_count, 3)
+            local.return_value = (Path("capture.png"), "local")
+            view._load("ultra_realistic")
+            view._display.assert_called_with(view.pix.Pixbuf.new_from_file_at_scale.return_value,
+                                             apercus.CAPTIONS["local"])
+            self.assertEqual(download.call_count, 2)
+
+    def test_preset_and_preview_translation_coverage(self):
+        for lang in ("en", "de", "es", "it"):
+            t = langues.Text(lang)
+            for label in (*apercus.CAPTIONS.values(), "Aperçu", "Chargement de l’aperçu…",
+                          "Aperçu indisponible", *dict(graphismes.choices("classic")["preset"]).values()):
+                self.assertIn(label, t.lookup)
 
     def test_unreadable_or_stale_settings_can_be_reset(self):
         for state in (ValueError("illisible"), OSError("disque"), None, {"engine": "inconnu"}):

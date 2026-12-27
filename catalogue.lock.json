@@ -445,11 +445,11 @@
   },
   "graphics": {
     "couchcraft_omega": {
-      "version": "0.2.0+lab.3",
-      "file": "couchcraft-omega-0.2.0_lab.3.jar",
-      "url": "https://github.com/Darknior/CouchcraftOmegaIris/releases/download/lab-v0.3.0/couchcraft-omega-0.2.0_lab.3.jar",
-      "size": 214295,
-      "sha256": "d7a2e1de6dfc7feccb13883ec0ab24cee06101ac99eb23e1446c50a1b52ffbcc"
+      "version": "0.2.0+lab.8",
+      "file": "couchcraft-omega-0.2.0_lab.8.jar",
+      "url": "https://github.com/Darknior/CouchcraftOmegaIris/releases/download/lab-v0.4.4/couchcraft-omega-0.2.0_lab.8.jar",
+      "size": 246733,
+      "sha256": "dd3ac0b44b4dea08236be3a1c1c5834b6314a4b14dfabce3e6568a85c0770418"
     },
     "iris": {
       "version": "1.12.3+mc26.3.lab.2",
@@ -471,6 +471,63 @@
       "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip",
       "size": 567670,
       "sha512": "a4dd92aad49c96db70c12e5958febb45aea39db9d05705b9e7cab564c3e24c7b41ed39ce900a955747f2505728198b996320117429a26854781ec47264dbad02"
+    },
+    "patrix": {
+      "version": "26.3",
+      "file": "Patrix_26.3_32x_basic.zip",
+      "url": "https://edge.forgecdn.net/files/9400/829/Patrix_26.3_32x_basic.zip",
+      "size": 76017425,
+      "sha256": "da9e9e17ec3a2808dd1440d45d37f85a65191a3d921a47bcb15050fd501df9bc",
+      "kind": "resources"
+    },
+    "derivative": {
+      "version": "26.5",
+      "file": "Derivative.zip",
+      "url": "https://edge.forgecdn.net/files/10283/166/4lDerivative_26.5.zip",
+      "size": 18401718,
+      "sha256": "9e6f7f632a804fc2464dec7c9afe29275d720fc6d9791415dc3dca96c9a9cd8e"
+    },
+    "continuity": {
+      "version": "3.0.1",
+      "file": "continuity-3.0.1+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/1IjD5062/versions/Jt2sCWTQ/continuity-3.0.1%2B26.3.jar",
+      "size": 1002033,
+      "sha256": "429fb0946118e86cce8ace8b57d07e1971088fb3f8115439bb0f2f12df14f511"
+    },
+    "lithium": {
+      "version": "0.26.6",
+      "file": "lithium-fabric-0.26.6+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/W9og9eYF/lithium-fabric-0.26.6%2Bmc26.3.jar",
+      "size": 924614,
+      "sha256": "1105ac94bed633f32e5d79de00139dd2425dca322ba6da74550aceaa889695af"
+    },
+    "physicsmod": {
+      "version": "3.2.8",
+      "file": "physics-mod-3.2.8-mc-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/Xy8aRQKS/versions/jTBmURC6/physics-mod-3.2.8-mc-26.3-fabric.jar",
+      "size": 96041215,
+      "sha256": "f4bdcdb66dc49bc31b8ffa69ea9732fcfa909bfdbe961e67dc20e87bc949bbf6"
+    },
+    "entity_texture_features": {
+      "version": "7.2.11",
+      "file": "entity_texture_features-7.2.11-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/Zr5HBjAL/entity_texture_features-7.2.11-26.3-fabric.jar",
+      "size": 830537,
+      "sha256": "ed840e36d6135f2d62dfbe19c3c68bd02287aef6805d19ed370bfd7636e54233"
+    },
+    "entity_model_features": {
+      "version": "3.3.17",
+      "file": "entity_model_features-3.3.17-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/UUP6jAsn/entity_model_features-3.3.17-26.3-fabric.jar",
+      "size": 689581,
+      "sha256": "d4e78270aedaf20fe8756f43533f6c768f08de4b41b9be8d5855a75a3c191bbd"
+    },
+    "physicsmod-pro": {
+      "version": "v190b",
+      "file": "physics-mod-pro-v190b-fabric-mc-26.3.jar",
+      "local": true,
+      "size": 96086933,
+      "sha256": "0f2b922bf5d1d281cb6179367241b26f1f4f541b51a5ac6fe8831665c1c51992"
     }
   },
   "wardrobe": {

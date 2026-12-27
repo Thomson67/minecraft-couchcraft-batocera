@@ -9,9 +9,11 @@ import xml.etree.ElementTree as ET
 
 import accueil
 import aide_graphismes
+import apercus
 import langues
 import legendes
 import musique
+import mise_a_jour
 import comptes
 import comptes_ui
 import online
@@ -43,6 +45,7 @@ PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "unins
 
 SETTINGS = {
     "direct": "Lancement direct",
+    "preset": "Profil graphique",
     "engine": "Moteur",
     "shader": "Shaders Complementary",
     "quality": "Qualité des shaders",
@@ -53,6 +56,7 @@ SETTINGS = {
     "vsync": "VSync (synchro verticale)",
     "fps_limit": "Limite de FPS",
 }
+CUSTOM_FIELDS = ("engine", "shader", "quality", "texture", "distance", "backend")
 DIRECT_HELP = ("Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
                "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
                "Choisis Non pour retrouver l’écran de version.")
@@ -75,10 +79,14 @@ class GraphicsEdit:
             self.saved = None
         self.values = (self.saved or self.defaults).copy()
         self.index = 0
+        self.preview = None
 
     @property
     def field(self):
         return tuple(SETTINGS)[self.index]
+
+    def visible(self, field):
+        return self.values["preset"] == "custom" or field not in CUSTOM_FIELDS
 
     def apply(self, manager, progress):
         # Le choix global ne doit pas télécharger les packs ni réparer le rendu à lui seul.
@@ -92,6 +100,8 @@ class GraphicsEdit:
         return message + (" · Graphismes enregistrés." if graphics_changed else "")
 
     def change(self, field, delta):
+        if not self.visible(field):
+            return
         if field == "direct":
             self.direct = not self.direct
             return
@@ -109,13 +119,29 @@ class GraphicsEdit:
         self.values[field] = value
 
     def command(self, key):
+        if self.preview is not None:
+            if key == "exit":
+                return key
+            if key in ("back", "activate", "pack", "uninstall", "graphics"):
+                self.preview = None
+            elif key in ("left", "right"):
+                choices = tuple(self.choices["preset"])
+                i = choices.index(self.preview) + (1 if key == "right" else -1)
+                self.preview = choices[i % len(choices)]
+            return
         if self.terms:
             if key in ("activate", "exit"):
                 return key
             self.terms = False
             return
-        if key == "activate" and self.values["texture"] in ("rotrblocks", "rotrblocks3d") and (
-                not self.saved or self.saved["texture"] != self.values["texture"]):
+        if key in ("pack", "uninstall"):
+            # F2 ou Y / triangle, sans toucher aux options en cours d’édition.
+            self.preview = self.values["preset"]
+            return
+        if (key == "activate" and self.visible("texture")
+                and self.values["texture"] in ("rotrblocks", "rotrblocks3d")
+                and (not self.saved or self.saved["preset"] != "custom"
+                     or self.saved["texture"] != self.values["texture"])):
             self.index = tuple(SETTINGS).index("texture")
             self.terms = True
             return
@@ -127,7 +153,10 @@ class GraphicsEdit:
             self.reset_requested = True
             self.values = self.defaults.copy()
         elif key in ("up", "down"):
-            self.index = (self.index + (1 if key == "down" else -1)) % len(SETTINGS)
+            step = 1 if key == "down" else -1
+            self.index = (self.index + step) % len(SETTINGS)
+            while not self.visible(self.field):
+                self.index = (self.index + step) % len(SETTINGS)
         elif key in ("left", "right"):
             self.change(self.field, 1 if key == "right" else -1)
 
@@ -337,11 +366,11 @@ def stylesheet(unit, font):
     button.filter label {{ font-size: {int(unit*.93)}px; }}
     button.filter.selected {{ font-weight: bold; }}
     .setting {{ border-radius: 3px; border: 2px solid transparent; padding: {unit//3}px; }}
-    .graphics .setting {{ padding: {unit//6}px {unit//3}px; }}
+    .graphics .setting {{ padding: 0 {unit//3}px; }}
     button.option {{ background-color: transparent; border-color: transparent; padding: {unit//3}px; box-shadow: none; }}
     button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
-    .graphics button.option, .graphics button.arrow {{ padding: {unit//5}px {unit//3}px; }}
+    .graphics button.option, .graphics button.arrow {{ padding: {unit//8}px {unit//3}px; }}
     button:disabled {{ opacity: 0.6; }}
     """.encode()
 
@@ -437,6 +466,7 @@ def _window(manager, helper_path, prepare, nav, player):
 
     def update_toggles():
         home.set_toggles(player.enabled, None if scene.failed else scene.enabled)
+        home.toggles["updates"].set_text(t("Oui" if mise_a_jour.enabled(manager.base) else "Non"))
 
     scene.on_failure = update_toggles
     pages.add_named(home.widget, "home")
@@ -522,9 +552,16 @@ def _window(manager, helper_path, prepare, nav, player):
         buttons.pack_start(action, False, False, 0)
 
     # Page dédiée pour que tous les réglages restent visibles sur un écran 720p.
+    gallery = apercus.Gallery(Gtk, GdkPixbuf, GLib, screen, manager, unit, pads, t, box,
+                             label, lambda key: dispatch(key))
+    pages.add_named(gallery.page, "preview")
+    enlarge = pads.button("Y", t("Aperçu") + "  ·  F2", "pack", shortcut="F2")
+    enlarge.set_no_show_all(True)
+    enlarge.get_child().show_all()
+    header.pack_end(enlarge, False, False, 0)
     editor = box()
     root.pack_start(editor, True, True, 0)
-    controls = box(True, unit // 3)
+    controls = box(True, unit // 5)
     controls.set_size_request(int(screen.width * .55), -1)
     controls.get_style_context().add_class("panel")
     controls.get_style_context().add_class("graphics")
@@ -544,17 +581,25 @@ def _window(manager, helper_path, prepare, nav, player):
             row.pack_start(control, False, False, 0)
         fields[field] = (row, value, arrow_left, arrow_right)
         controls.pack_start(row, True, True, 0)
+    recipe_details = box(True, unit // 3)
+    controls.pack_start(recipe_details, False, False, unit // 2)
+    recipe_title = label(style="accent", wrap=True)
+    recipe_mods = label(style="muted", wrap=True)
+    recipe_distance = label(wrap=True)
+    for widget in (Gtk.Separator(), recipe_title, recipe_distance, recipe_mods,
+                   label("Les cartes avec leurs propres textures conservent leur rendu.", "muted", True)):
+        recipe_details.pack_start(widget, False, False, 0)
     summary = box(True, unit // 3)
     summary.set_size_request(int(screen.width * .36), -1)
     summary.get_style_context().add_class("panel")
     editor.pack_start(summary, True, True, 0)
-    profile_name = label(style="name", wrap=True)
     field_title = label(style="accent", wrap=True)
     field_help = label(wrap=True)
     experiment = label("Omega est expérimental. Les réglages sont communs aux quatre vues. "
                        "Le rendu à quatre reste à tester.", "warning", True)
-    for widget in (profile_name, Gtk.Separator(), field_title, field_help, experiment):
+    for widget in (field_title, field_help, experiment):
         summary.pack_start(widget, False, False, 0)
+    summary.pack_start(gallery.thumbnail, True, True, 0)
     apply_graphics = pads.button("A", t("Appliquer"), "activate", "primary", "Enter")
     reset_graphics = pads.button("X", t("Réinitialiser le rendu"), "update", shortcut="F5")
     summary.pack_end(apply_graphics, False, False, 0)
@@ -736,11 +781,28 @@ def _window(manager, helper_path, prepare, nav, player):
         edit = form
         begin_form("Réglages")
         editor.show()
-        refresh_graphics()
+        refresh_graphics(retry=True)
 
-    def refresh_graphics():
-        profile_name.set_text(t("Tous les modes"))
+    def refresh_graphics(retry=False):
+        preset = edit.values["preset"]
+        current = edit.preview or preset
+        gallery.select(current, t(edit.choices["preset"][current]), retry=retry)
+        if edit.preview is not None:
+            pages.set_visible_child_name("preview")
+            return
+        pages.set_visible_child_name("details")
+        enlarge.set_visible(not edit.terms)
+        gallery.thumbnail.set_visible(not edit.terms)
+        recipe_details.set_visible(preset != "custom")
+        if preset != "custom":
+            ultra = preset == "ultra_realistic"
+            recipe_title.set_text("Patrix 32×  ·  Derivative 26.5  ·  OpenGL")
+            recipe_distance.set_text(t("{solo} chunks en solo, {split} en écran partagé").format(
+                solo=32 if ultra else 16, split=16 if ultra else 12))
+            recipe_mods.set_text("Couchcraft Omega Iris  ·  EMF  ·  ETF  ·  Continuity  ·  Lithium"
+                                 + ("  ·  Physics Mod" if ultra else ""))
         for name, (row, value, previous, following) in fields.items():
+            row.set_visible(edit.visible(name))
             options_list = edit.choices[name]
             style = row.get_style_context()
             (style.add_class if name == edit.field else style.remove_class)("selected")
@@ -763,7 +825,7 @@ def _window(manager, helper_path, prepare, nav, player):
         reset_graphics.set_visible(not edit.terms)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
         experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit")
-                               and edit.values["engine"] == "omega")
+                               and (edit.values["engine"] == "omega" or preset != "custom"))
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
         if edit.terms:
@@ -777,6 +839,7 @@ def _window(manager, helper_path, prepare, nav, player):
         current = guide or menu
         item = current.item
         editor.hide()
+        enlarge.hide()
         wardrobe.hide()
         survival.hide()
         if not guide and nav.page != "modes":
@@ -1073,7 +1136,7 @@ def _window(manager, helper_path, prepare, nav, player):
                 form, edit = edit, None
                 start_worker("set_graphics", form)
             else:
-                refresh_graphics()
+                refresh_graphics(retry=key in ("pack", "uninstall"))
             return
         if guide:
             action = guide.command(key)
@@ -1090,6 +1153,13 @@ def _window(manager, helper_path, prepare, nav, player):
             return
         if nav.page != "modes":
             action = nav.command(key)
+            if action == "updates":
+                try:
+                    mise_a_jour.set_enabled(manager.base, not mise_a_jour.enabled(manager.base))
+                    refresh()
+                except (OSError, ValueError) as error:
+                    feedback(str(error))
+                return
             if action in ("music", "animation"):
                 option = player if action == "music" else scene
                 try:

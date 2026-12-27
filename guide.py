@@ -297,6 +297,12 @@ def basics(base):
               "Depuis l’accueil ou Paramètres, tu peux aussi utiliser L3, R3 ou F6. Si un clic de stick sert de Hotkey, "
               "utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
+             ("Profils réalistes", "Dans Profil graphique, choisis Réaliste pour commencer à quatre. Les deux profils utilisent Patrix 32×, Derivative et OpenGL. "
+              "Réaliste passe de 16 à 12 chunks en écran partagé. Ultra réaliste passe de 32 à 16 et ajoute Physics Mod. "
+              "Personnalisé retrouve tes réglages manuels. Les cartes avec des textures obligatoires gardent leurs ressources."),
+             ("Aperçus et captures", "Dans les graphismes, Y / triangle ou F2 agrandit l’image. Compare avec gauche et droite sans changer ta sélection. "
+              "Les deux profils réalistes partagent l’exemple de Darknior avec Physics Pro. Dans Minecraft, appuie sur F2. Au prochain lancement, ta dernière capture illustrera ce profil sur ce PC."),
+             ("Vagues en Ultra réaliste", "L’édition publique de Physics Mod est automatique. Pour Ocean V3, place ta copie de physics-mod-pro-v190b-fabric-mc-26.3.jar dans saves/minecraft/catalogue/imports/ puis applique Ultra réaliste. Pour revenir à l’édition publique, retire le fichier et applique à nouveau le profil."),
              TEXTURES_HD,
              ROTRBLOCKS,
              ("Relief et reflets", "Les effets de matière (PBR) dépendent du shader et de ses réglages. "
@@ -334,7 +340,7 @@ def basics(base):
               "avec A / croix ou Entrée. Les graphismes de tous les modes reviennent aux valeurs par défaut. "
               "Tes mondes, tes skins et le lancement direct restent inchangés. "
               "Sur une fiche installée, X / F5 sert à mettre à jour le profil."),
-             ("Fichiers utilisés", "Les versions de Darknior associent Couchcraft Omega lab.3, Iris lab.2 et Sodium lab.2. "
+             ("Fichiers utilisés", "Les versions de Darknior associent Couchcraft Omega lab.8, Iris lab.2 et Sodium lab.2. "
               "Iris affiche ComplementaryUnbound r5.10.1 pour les deux styles. Le lanceur change le réglage de style "
               "dans le fichier voisin du ZIP. Il réapplique tes choix au lancement du profil.")),
         page("storage", "Mondes et fichiers", "Maintenance",
@@ -349,8 +355,9 @@ def basics(base):
              ("Si un monde semble absent", "Vérifie le profil sélectionné. Ne déplace pas les dossiers .session et .actif. "
               "Le lanceur les prépare à chaque installation ou lancement. Garde tes ajouts manuels dans le profil classique.")),
         page("maintenance", "Mettre à jour ou retirer", "Maintenance",
-             ("Actualiser le catalogue", "Relance la commande de la rubrique Installer le port pour obtenir une nouvelle sélection. "
-              "Le port recherche séparément les correctifs compatibles de Couchcraft et de Java, au maximum une fois par jour."),
+             ("Actualiser le catalogue", "Au lancement, le port vérifie chaque jour les mises à jour de son canal. Une installation de test suit test/catalogue. "
+              "Sans Internet, la version installée reste disponible. Tu peux couper cette recherche dans Paramètres → Mises à jour automatiques. Java et Couchcraft classique sont gérés séparément."),
+             ("Vérifier maintenant en SSH", f"python3 {SYSTEM}/bibliotheque/catalogue_port.py mettre-a-jour"),
              ("Vérifier un profil", "Dans Mode de jeu, ouvre une fiche installée. X / carré ou F5 puis A / croix applique la version du catalogue local et répare les fichiers. "
               "Une copie des mondes et réglages est créée dans catalogue/sauvegardes/. Prévois assez de place. "
               "Les cartes déjà commencées gardent leur progression."),

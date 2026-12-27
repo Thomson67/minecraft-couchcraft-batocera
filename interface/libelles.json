@@ -1054,5 +1054,83 @@
     "Modus installiert. Wähle ihn zum Spielen aus.",
     "Modo instalado. Selecciónalo para jugar.",
     "Modalità installata. Selezionala per giocare."
+  ],
+  "Mises à jour automatiques": [
+    "Automatic updates",
+    "Automatische Updates",
+    "Actualizaciones automáticas",
+    "Aggiornamenti automatici"
+  ],
+  "Profil graphique": [
+    "Graphics preset",
+    "Grafikprofil",
+    "Perfil gráfico",
+    "Profilo grafico"
+  ],
+  "Personnalisé": [
+    "Custom",
+    "Benutzerdefiniert",
+    "Personalizado",
+    "Personalizzato"
+  ],
+  "Réaliste": [
+    "Realistic",
+    "Realistisch",
+    "Realista",
+    "Realistico"
+  ],
+  "Ultra réaliste": [
+    "Ultra realistic",
+    "Ultrarealistisch",
+    "Ultrarrealista",
+    "Ultrarealistico"
+  ],
+  "Aperçu": [
+    "Preview",
+    "Vorschau",
+    "Vista previa",
+    "Anteprima"
+  ],
+  "En jeu, appuie sur F2 pour remplacer cet aperçu au prochain lancement.": [
+    "Press F2 in game to replace this preview the next time you open the launcher.",
+    "Drücke im Spiel F2, um diese Vorschau beim nächsten Start zu ersetzen.",
+    "Pulsa F2 durante el juego para cambiar esta vista previa la próxima vez que abras el lanzador.",
+    "Premi F2 in gioco per sostituire questa anteprima al prossimo avvio."
+  ],
+  "Chargement de l’aperçu…": [
+    "Loading preview…",
+    "Vorschau wird geladen…",
+    "Cargando vista previa…",
+    "Caricamento anteprima…"
+  ],
+  "Ta capture de jeu": [
+    "Your screenshot",
+    "Dein Screenshot",
+    "Tu captura del juego",
+    "La tua schermata di gioco"
+  ],
+  "Exemple de Darknior sans shaders": [
+    "Darknior’s example without shaders",
+    "Beispiel von Darknior ohne Shader",
+    "Ejemplo de Darknior sin shaders",
+    "Esempio di Darknior senza shader"
+  ],
+  "Exemple de Darknior en Ultra avec Physics Pro. L’eau peut différer.": [
+    "Darknior’s Ultra example with Physics Pro. Water may look different.",
+    "Ultra-Beispiel von Darknior mit Physics Pro. Wasser kann anders aussehen.",
+    "Ejemplo Ultra de Darknior con Physics Pro. El agua puede verse distinta.",
+    "Esempio Ultra di Darknior con Physics Pro. L’acqua può apparire diversa."
+  ],
+  "Les cartes avec leurs propres textures conservent leur rendu.": [
+    "Maps with their own textures keep their original look.",
+    "Karten mit eigenen Texturen behalten ihre Darstellung.",
+    "Los mapas con texturas propias conservan su aspecto.",
+    "Le mappe con texture proprie mantengono il loro aspetto."
+  ],
+  "{solo} chunks en solo, {split} en écran partagé": [
+    "{solo} chunks solo, {split} in split screen",
+    "{solo} Chunks allein, {split} bei geteiltem Bildschirm",
+    "{solo} chunks en solitario, {split} en pantalla dividida",
+    "{solo} chunk in singolo, {split} a schermo condiviso"
   ]
 }

@@ -17,6 +17,7 @@ from zipfile import ZipFile, ZipInfo
 import survie
 import aventures
 import graphismes
+import realisme
 import mondes
 import narrations
 import reseau
@@ -117,7 +118,7 @@ def fetch(spec, target):
     url = spec["url"]
     if urlsplit(url).scheme != "https" or urlsplit(url).netloc not in {
             "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com",
-            "drive.usercontent.google.com", "mediafilez.forgecdn.net", "handmadeskins.com"}:
+            "drive.usercontent.google.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "handmadeskins.com"}:
         raise ValueError("Source de téléchargement inconnue.")
     timeout = 900 if spec.get("kind") == "resources" and spec.get("size", 0) > 64 * 1024**2 else 180
     result = subprocess.run([
@@ -407,12 +408,18 @@ class Catalogue:
     def _render_assets(self, key, values, progress=None):
         """Un cache commun, jamais chargé directement par le jeu."""
         names = []
-        if values["engine"] == "omega":
+        if values["engine"] == "omega" or realisme.active(values):
             names.extend(["fabric-api", *graphismes.RENDER_MODS])
-        if values["shader"] != "off":
-            names.append(graphismes.SHADER)
-        if values["texture"] in graphismes.TEXTURES:
-            names.append(graphismes.TEXTURES[values["texture"]])
+        if realisme.active(values):
+            names.extend(["patrix", "derivative", *realisme.EXTRAS])
+            if values["preset"] == "ultra_realistic":
+                pro = self.render_files["physicsmod-pro"]
+                names.append("physicsmod-pro" if os.path.lexists(self.imports / pro["file"]) else "physicsmod")
+        else:
+            if values["shader"] != "off":
+                names.append(graphismes.SHADER)
+            if values["texture"] in graphismes.TEXTURES:
+                names.append(graphismes.TEXTURES[values["texture"]])
         if not names:
             return {}
         cache = directory(self.render_root / "cache")
@@ -425,6 +432,11 @@ class Catalogue:
                 raise ValueError("Nom de composant graphique incorrect.")
             if progress:
                 progress(f"{i}/{len(names)}  ·  {filename}")
+            if name == "physicsmod-pro":
+                target = self.imports / filename
+                validate_file(target, spec)
+                assets[name] = (target, spec)
+                continue
             target = cache / filename
             if bundle and name == "fabric-api" and (bundle / "mods" / filename).is_file():
                 target = bundle / "mods" / filename
@@ -433,7 +445,11 @@ class Catalogue:
             except ValueError as error:
                 if target.parent != cache or target.is_symlink():
                     raise
-                if progress is None:
+                # Un utilisateur de lab.3 ne doit pas repasser par les réglages
+                # pour recevoir lab.8 après la mise à jour du lanceur.
+                migration = (name == "couchcraft_omega" and not target.exists()
+                             and (cache / "couchcraft-omega-0.2.0_lab.3.jar").is_file())
+                if progress is None and not migration:
                     raise ValueError(f"{filename} à réparer. Ouvre Paramètres → Lancement et graphismes puis valide.") from error
                 with TemporaryDirectory(dir=cache) as tmp:
                     staged = Path(tmp) / filename
@@ -453,28 +469,33 @@ class Catalogue:
         graphismes.validate(key, values)
         # Ne publier les préférences qu'après vérification du dernier téléchargement.
         self._render_assets(key, values, progress)
-        self.base.write_atomic(path, json_bytes(values))
+        # Le format manuel reste aussi lisible par le catalogue stable 0.3.0.
+        saved = values.copy()
+        if not realisme.active(values):
+            saved.pop("preset", None)
+        self.base.write_atomic(path, json_bytes(saved))
         return "Graphismes enregistrés pour tous les modes."
 
     def _render_session(self, key, game, session, values, packs):
         """Une seule pile de rendu par session, y compris pour le jeu classique."""
         classic = key == "classic"
-        omega = values["engine"] == "omega"
+        realistic = realisme.active(values)
+        omega = values["engine"] == "omega" or realistic
         assets = self._render_assets(key, values)
         wardrobe = self.wardrobe.current(key)
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
-            for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed):
+            for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
                 shutil.copyfile(source, target)
         for name, (source, spec) in assets.items():
             filename = spec["file"]
-            if name in graphismes.TEXTURES.values():
+            if name == "patrix" or name in graphismes.TEXTURES.values():
                 folder = directory((game if classic else session) / "resourcepacks")
                 packs = [filename]
-            elif name == graphismes.SHADER:
+            elif name in (graphismes.SHADER, "derivative"):
                 folder = directory(game / "shaderpacks")
             else:
                 folder = session / "mods"
@@ -491,7 +512,22 @@ class Catalogue:
                 continue
             validate_file(target, spec)
 
-        if values["texture"] == "vanilla":
+        pro = "physicsmod-pro" in assets
+        if realistic:
+            helper = session / "mods" / realisme.DISTANCE_MOD
+            if helper.exists():
+                raise ValueError(f"Nom de mod réservé · {helper.name}")
+            bridge = Path(__file__).with_name(helper.name)
+            validate_file(bridge, {"file": helper.name, "sha256": realisme.DISTANCE_HASH})
+            shutil.copyfile(bridge, helper)
+            if pro:
+                shader = game / "shaderpacks" / realisme.OCEAN
+                ocean = realisme.ocean_zip(assets["derivative"][0])
+                if not os.path.lexists(shader):
+                    self.base.write_atomic(shader, ocean)
+                elif shader.is_symlink() or not shader.is_file() or shader.read_bytes() != ocean:
+                    raise ValueError(f"Shader personnel conservé. Déplace {shader} puis réessaie.")
+        elif values["texture"] == "vanilla":
             packs = []
         if dressed:
             self.wardrobe.equip(key, game, session / "mods")
@@ -502,10 +538,10 @@ class Catalogue:
             if lan:
                 shutil.copyfile(lan, session / "mods" / self.base.LAN_MOD)
         graphismes.apply(game, self.render_root / (key + ".origine.json"), values,
-                         packs, self.base.write_atomic, classic=classic)
+                         packs, self.base.write_atomic, classic=classic, pro=pro)
 
     def prepare_classic(self, values):
-        if (values["engine"] == "classic" and not self.extras("classic")["skins"]
+        if (values["engine"] == "classic" and not realisme.active(values) and not self.extras("classic")["skins"]
                 and not reseau.needs_session(self)):
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()

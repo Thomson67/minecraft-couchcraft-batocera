@@ -131,7 +131,7 @@ class Decor(unittest.TestCase):
         nav = accueil.Navigation()
         nav.choose({"id":"phare", "status":"installed"})
         nav.command("settings")
-        for key in ("animation", "music"):
+        for key in ("animation", "music", "updates"):
             nav.command("up")
             for button in ("left", "right", "activate"):
                 self.assertEqual(nav.command(button), key)

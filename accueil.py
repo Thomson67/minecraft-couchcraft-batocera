@@ -11,7 +11,7 @@ HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("online", "ONLINE"),
         ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
 SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"), ("language", "Langue"),
             ("voice", "Chat vocal"), ("network", "Réseau"), ("accounts", "Comptes"),
-            ("music", "Musique du menu"), ("animation", "Fond animé"))
+            ("updates", "Mises à jour automatiques"), ("music", "Musique du menu"), ("animation", "Fond animé"))
 LANGUAGE = tuple(LANGUAGES.items())
 
 
@@ -59,7 +59,7 @@ class Navigation:
             key = "activate"
         if self.page == "language":
             return "save_language" if key == "activate" else None
-        if self.page == "settings" and key in ("left", "right") and self.rows[self.index][0] in ("music", "animation"):
+        if self.page == "settings" and key in ("left", "right") and self.rows[self.index][0] in ("music", "animation", "updates"):
             return self.rows[self.index][0]
         if key == "activate":
             key = self.rows[self.index][0]
@@ -69,7 +69,7 @@ class Navigation:
         if key in ("settings", "modes"):
             self.page, self.index = key, 0
             return "refresh"
-        if key in ("guide", "play", "graphics", "skins", "online", "voice", "network", "accounts", "music", "animation"):
+        if key in ("guide", "play", "graphics", "skins", "online", "voice", "network", "accounts", "music", "animation", "updates"):
             return key
 
 
@@ -154,6 +154,7 @@ def stylesheet(unit, font):
 
 # Petits pictogrammes monochromes sur une grille de 24 unités.
 ICONS = {
+    "updates": "M10 1h4v10h4l-6 6-6-6h4zM2 14h3v6h14v-6h3v9H2z",
     "accounts": "M8 2h8v2h2v6h-2v2H8v-2H6V4h2zM5 14h14v2h3v6H2v-6h3z",
     "music": "M9 5l12-3v14a4 4 0 1 1-3-4V7l-6 2v10a4 4 0 1 1-3-4z",
     "animation": "M1 3h22v18H1zm2 2v13l5-8 4 6 3-4 6 6V5zm12 2h3v3h-3z",
@@ -249,7 +250,7 @@ class Panel:
             for i, (key, text) in enumerate(choices):
                 button = Gtk.Button()
                 button.set_can_focus(False)
-                button.set_size_request(width, unit*14//5 if settings else unit * (5 if key == "modes" else 4))
+                button.set_size_request(width, unit*5//2 if settings else unit * (5 if key == "modes" else 4))
                 button.get_style_context().add_class("launch")
                 inner = Gtk.Box(spacing=unit)
                 button.add(inner)
@@ -275,7 +276,7 @@ class Panel:
                     self.account.set_ellipsize(Pango.EllipsizeMode.END)
                     self.account.set_max_width_chars(1)
                     inner.pack_end(self.account, True, True, 0)
-                elif key in ("music", "animation"):
+                elif key in ("music", "animation", "updates"):
                     self.toggles[key] = label("", "mode-name")
                     inner.pack_end(self.toggles[key], False, False, 0)
                 elif key == "language":

@@ -2,6 +2,24 @@
 
 Port autonome pour Batocera **x86-64**, avec Minecraft Java, Fabric et Couchcraft. Joue à la manette en écran partagé, en réseau local ou dans un salon VoxLink. Le [catalogue v0.3.0](releases/v0.3.0.md) inclut les campagnes, les réglages et le guide.
 
+## Installer la branche de test
+
+Ferme Minecraft et CLauncher. En SSH sur Batocera x86-64, lance la commande suivante.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash
+```
+
+Ouvre **Ports → Minecraft**. À la première installation, actualise la liste des jeux dans EmulationStation. Pour recevoir les prochaines versions de test, laisse **Paramètres → Mises à jour automatiques** activé. Chaque PC suit son propre canal. Cette installation ne publie aucune partie et ne modifie aucun compte.
+
+**Mise à jour du lanceur.** Avant d’ouvrir le menu, le port vérifie le dernier commit de `test/catalogue` une fois par jour. Il vérifie les fichiers reçus avec le manifeste Git, teste les imports du nouveau lanceur, puis bascule sur ce dernier. Si GitHub est inaccessible, le port garde le menu installé et attend au moins 15 minutes avant un nouvel essai. Si tu as modifié des fichiers du lanceur, la mise à jour automatique s’arrête. Les mondes, comptes, skins et réglages restent hors du dossier remplacé. Les mods du catalogue conservent leurs versions vérifiées.
+
+Pour vérifier immédiatement, ferme le jeu et le lanceur puis exécute en SSH, même si les mises à jour automatiques sont désactivées.
+
+```bash
+python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py mettre-a-jour
+```
+
 ## Installation ou mise à jour de la version stable
 
 Ferme Minecraft et CLauncher. Dans le terminal SSH de chaque Batocera, lance la commande suivante.
@@ -14,7 +32,7 @@ Le script installe la version stable du catalogue. Internet est nécessaire pour
 
 Actualise la liste des jeux dans EmulationStation, ouvre **Ports → Minecraft** puis choisis **JOUER**. Au premier lancement d’un mode, conserve **26.3** et **Fabric** dans CLauncher puis appuie sur **Start / Options** ou clique sur **Play**.
 
-Pour installer depuis le partage Batocera, télécharge [install.sh](install.sh), copie-le dans `/userdata` et exécute `bash /userdata/install.sh` en SSH. Le fichier `install-minecraft-couchcraft.py` à la racine des sources contient seulement le moteur de base.
+Pour installer la stable depuis le partage Batocera, télécharge [install.sh](https://github.com/Thomson67/minecraft-couchcraft-batocera/blob/main/install.sh), copie-le dans `/userdata` et exécute `bash /userdata/install.sh` en SSH. Le fichier `install-minecraft-couchcraft.py` à la racine des sources contient seulement le moteur de base.
 
 ## Catalogue et écran partagé
 
@@ -254,6 +272,24 @@ Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disp
 
 Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Le lanceur applique tes choix à tous les modes et à toutes les vues sur ce PC. La limite de joueurs de chaque aventure reste valable.
 
+**Sur la branche de test**, la deuxième ligne **Profil graphique** propose trois choix. Valide avec **A / croix** ou **Entrée**. Tu peux conserver ton réglage de FPS et de VSync pour tous les profils.
+
+| Profil | Rendu | Distance solo | Distance à 2–4 | Simulation |
+| --- | --- | --- | --- | --- |
+| Personnalisé | Retrouve tes choix de moteur, textures et shaders | Selon ton réglage | Selon ton réglage | Selon le jeu |
+| Réaliste | Patrix 32×, Derivative 26.5, OpenGL et animaux détaillés | 16 chunks | 12 chunks | 8 chunks |
+| Ultra réaliste | Même base, vue plus lointaine et effets de destruction avec Physics Mod | 32 chunks | 16 chunks | 12 chunks |
+
+Commence par **Réaliste** à quatre. Les deux profils téléchargent [Patrix 32× Basic](https://www.curseforge.com/minecraft/texture-packs/patrix-32x/files/9400829), [Derivative](https://www.curseforge.com/minecraft/shaders/derivative-remastered/files/10283166), Lithium, Continuity (correction des vitres), Entity Model Features et Entity Texture Features. Les réglages s’inspirent du [profil de Darknior](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/docs/ultra-realism.md). Le [module de distance](bridge/distance/RenderDistance.java) réagit au passage entre une et plusieurs vues locales. Les joueurs réseau seuls ne déclenchent pas ce changement. Le serveur peut limiter la distance. Les performances à quatre restent à mesurer sur Batocera.
+
+**Comparer les captures.** Utilise **Y / triangle** ou **F2** dans les graphismes pour agrandir l’image. **Gauche / Droite** parcourt les trois aperçus sans appliquer de réglage. **B / rond** ou **Échap** revient au formulaire. Au premier affichage, les images de référence sont téléchargées et vérifiées. Personnalisé montre le [jeu sans shaders](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/ui/previews/1.jpg). Les deux profils réalistes partagent la [capture de Darknior avec Physics Pro](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/ui/previews/6.jpg). Ces images illustrent le style.
+
+Dans Minecraft, appuie sur **F2** dans le paysage de ton choix. À la prochaine ouverture du lanceur, la dernière capture PNG de cette partie devient l’aperçu du profil sur ce PC. Reprends le même emplacement dans les autres profils pour comparer. Aucun envoi en ligne. L’original reste dans `screenshots/`, la copie dans `catalogue/graphismes/` sous le nom `custom.png`, `realistic.png` ou `ultra_realistic.png`. Supprime la copie pour retrouver l’exemple.
+
+**Vagues et physique.** Ultra réaliste utilise [Physics Mod 3.2.8 public](https://modrinth.com/mod/physicsmod/version/jTBmURC6). Les vagues Ocean V3 de l’exemple nécessitent ta propre copie de `physics-mod-pro-v190b-fabric-mc-26.3.jar` dans `/userdata/saves/minecraft/catalogue/imports/`. Applique à nouveau Ultra réaliste. Le lanceur vérifie le fichier, prépare `Derivative-Pro.zip` localement et conserve l’archive originale. Pour retrouver l’édition publique, retire le JAR Pro des imports et valide à nouveau le profil. Le lanceur ne distribue pas l’édition Pro.
+
+**Exceptions.** Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs propres ressources et n’activent pas les deux profils réalistes. Pour les autres modes, choisis **Personnalisé** pour revenir aux réglages manuels ci-dessous. Les JAR ajoutés par ces deux profils restent dans les sessions temporaires.
+
 Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **Gauche / Droite**. Tu peux comparer les choix avant de valider. La mise à jour conserve tes réglages communs. Si tu utilisais encore des réglages par aventure, le lanceur reprend ceux de **Minecraft classique**.
 
 | Compteur FPS | Synchronisation verticale |
@@ -283,7 +319,7 @@ Le compteur, la VSync et la limite de FPS sont indépendants. Les trois utilisen
 
 **Pour comparer deux réglages**, active **Afficher les FPS → Toujours**. Attends que le terrain soit chargé. Note les images par seconde et tourne la caméra. Quitte le jeu, change une seule option et reviens au même endroit avec le même nombre de joueurs. En écran partagé, les FPS mesurent la fluidité de la fenêtre entière. Le compteur peut se répéter dans plusieurs vues avec Couchcraft classique. Avec Omega, regarde d’abord la vue de J1.
 
-Sur la ligne **Textures**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le port n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
+Sur la ligne **Textures**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le profil Personnalisé n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
 
 #### Textures détaillées
 
@@ -305,7 +341,7 @@ Les ZIP restent sur les dépôts des auteurs. [Faithful Resource Pack](https://f
 
 #### Moteur Omega
 
-Le mode Omega reprend les versions de [Darknior](https://github.com/Darknior/Bato-Minecraft/tree/v0.3.5) pour [CouchcraftOmegaIris lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0), [Iris lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0) et [Sodium lab.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.2.0). Le port charge ces trois JAR avec Fabric API dans le dossier de la session. Le JAR original de Couchcraft reste en place. Dans Minecraft classique, les autres JAR personnels sont repris dans cette session et peuvent affecter la compatibilité. Évite de cumuler les moteurs ou les mods de manette.
+Le mode Omega reprend les versions de [Darknior](https://github.com/Darknior/Bato-Minecraft/tree/v0.5.1) pour [CouchcraftOmegaIris lab.8](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.4), [Iris lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0) et [Sodium lab.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.2.0). Le port charge ces trois JAR avec Fabric API dans le dossier de la session. Le JAR original de Couchcraft reste en place. Dans Minecraft classique, les autres JAR personnels sont repris dans cette session et peuvent affecter la compatibilité. Évite de cumuler les moteurs ou les mods de manette.
 
 Les deux styles utilisent le même [ZIP officiel Complementary Unbound r5.10.1](https://modrinth.com/shader/complementary-unbound/version/6R8q1g3h). Le menu Iris affichera donc ce nom même en mode Reimagined. Le port définit `SHADER_STYLE` et les options de qualité dans le fichier `.zip.txt` adjacent. Les choix explicites du lanceur sont réappliqués au lancement.
 
@@ -386,7 +422,7 @@ Les originaux restent sous `/userdata/saves/minecraft/catalogue/profils/`, dans 
 - Chaque profil utilise `/userdata/saves/minecraft/catalogue/profils/<id>/`. Les mondes sont dans `saves/`, les paramètres dans `config/` et le journal dans `logs/latest.log`. Les profils invités du jeu classique sont copiés à la première préparation. Les modifications ultérieures sont indépendantes.
 - Les cartes existantes ne sont jamais réécrites lors d’une mise à jour ou d’une réinstallation. Une mise à jour sauvegarde les mondes, les paramètres et le manifeste dans `catalogue/sauvegardes/`. Prévois l’espace nécessaire. Le retrait des extensions laisse les mondes et réglages en place.
 - Les fichiers téléchargés proviennent des projets d’origine. Les versions, les licences déclarées et les empreintes sont dans [catalogue.lock.json](catalogue.lock.json). Les ZIP de données sont adaptés localement en modules de ressources. Les JAR et les cartes des auteurs ne sont pas redistribués dans ce dépôt.
-- Relance la commande d’installation stable pour recevoir une nouvelle sélection. Utilise ensuite **X / F5** pour appliquer la version proposée ou réparer un profil. Le catalogue ne choisit pas automatiquement le dernier mod paru.
+- Sur la version stable 0.3.0, relance la commande d’installation stable pour recevoir une nouvelle sélection. Utilise ensuite **X / F5** pour appliquer la version proposée ou réparer un profil. Le catalogue ne choisit pas automatiquement le dernier mod paru.
 - Les paramètres JVM des profils isolent les JAR de `.session/mods` des optimisations de CLauncher. Les dossiers `.session`, `.actif` et leurs cibles sont gérés par le port. Garde tes ajouts personnels dans le profil classique.
 - Les [réglages du réseau local](#réseau-local) se trouvent dans `/userdata/saves/minecraft/catalogue/reseau.json`. Les mondes restent sur le PC hôte et chaque PC installe ses propres mods.
 
@@ -454,7 +490,7 @@ Le lanceur et Java sont installés dans `/userdata/system/minecraft-couchcraft`.
 
 ## Mises à jour et dépannage
 
-Pour mettre à jour le menu et son catalogue, relance [la commande SSH](#installation-ou-mise-à-jour-de-la-version-stable). Le port vérifie au lancement, au maximum une fois par jour, les correctifs compatibles de **Couchcraft 0.2.x** et de **Temurin 25**. La version de Minecraft et celle de CLauncher sont fixées par la release. Pour installer une nouvelle release du port, relance la commande SSH ci-dessus.
+Pour mettre à jour le menu et son catalogue sur le canal de test, consulte [les réglages de mise à jour](#installer-la-branche-de-test). Le port vérifie au lancement, au maximum une fois par jour, les correctifs compatibles de **Couchcraft 0.2.x** et de **Temurin 25**. La version de Minecraft et celle de CLauncher sont fixées par la release. Pour revenir à la version stable, utilise la [commande de la version stable](#installation-ou-mise-à-jour-de-la-version-stable). La v0.3.0 ne connaît pas les nouveaux profils. Réinitialise les graphismes avant le retour, puis réapplique tes choix sur la stable.
 
 Pour vérifier l’installation ou déclencher manuellement la recherche de correctifs, utilise les commandes suivantes, avec Minecraft et CLauncher fermés.
 

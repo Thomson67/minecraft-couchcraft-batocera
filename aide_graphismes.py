@@ -3,6 +3,27 @@
 # Les cinq textes de chaque choix suivent l’ordre français, anglais, allemand, espagnol, italien.
 _LANGUES = ("fr", "en", "de", "es", "it")
 _AIDE = {
+    ("preset", "custom"): (
+        "Choisis le moteur, les textures et les shaders séparément. Passe à un profil réaliste pour les régler ensemble. Tes choix personnels restent en mémoire.",
+        "Choose the engine, textures and shaders separately. Switch to a realistic preset to set them together. Your custom choices are kept.",
+        "Wähle Engine, Texturen und Shader einzeln. Ein realistisches Profil stellt alles zusammen ein. Deine eigenen Einstellungen bleiben gespeichert.",
+        "Elige por separado el motor, las texturas y los shaders. Un perfil realista los ajusta a la vez. Se conservan tus ajustes personales.",
+        "Scegli separatamente motore, texture e shader. Un profilo realistico li imposta insieme. Le tue scelte personali vengono conservate.",
+    ),
+    ("preset", "realistic"): (
+        "Textures en relief, brume et animaux détaillés. Commence ici à quatre. La distance réduite et l’absence de Physics Mod allègent le rendu.",
+        "Surface detail, fog and more lifelike animals. Start here with four players. A shorter view distance and no Physics Mod reduce the load.",
+        "Mehr Oberflächendetails, Nebel und lebendigere Tiere. Starte zu viert hier. Die kürzere Sichtweite und der Verzicht auf Physics Mod sparen Leistung.",
+        "Texturas con relieve, niebla y animales detallados. Empieza aquí para jugar entre cuatro. Una distancia menor y la ausencia de Physics Mod reducen la carga.",
+        "Texture in rilievo, nebbia e animali dettagliati. Inizia qui se giocate in quattro. La distanza ridotta e l’assenza di Physics Mod alleggeriscono il carico.",
+    ),
+    ("preset", "ultra_realistic"): (
+        "Vue plus lointaine et effets de destruction avec Physics Mod. Les vagues de l’aperçu nécessitent la version Pro fournie séparément. En cas de saccades, choisis Réaliste.",
+        "Longer views and destruction effects with Physics Mod. Waves in the example require the separately supplied Pro version. Switch to Realistic if the game stutters.",
+        "Weitere Sicht und Zerstörungseffekte mit Physics Mod. Die Wellen im Beispiel erfordern die separate Pro-Version. Bei Rucklern wähle Realistisch.",
+        "Mayor distancia y efectos de destrucción con Physics Mod. Las olas del ejemplo requieren la versión Pro por separado. Si hay tirones, elige Realista.",
+        "Vista più lontana ed effetti di distruzione con Physics Mod. Le onde dell’esempio richiedono la versione Pro separata. In caso di scatti, scegli Realistico.",
+    ),
     ("fps_limit", "default"): (
         "Chaque mode reprend sa propre limite de FPS. Les joueurs en écran partagé ont le même plafond. La VSync et le compteur restent réglables séparément.",
         "Each mode uses its own frame rate limit. All split-screen players share that limit. VSync and the FPS counter are separate settings.",
