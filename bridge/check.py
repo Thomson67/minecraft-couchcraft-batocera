@@ -18,6 +18,15 @@ def fixtures():
         assert old in stubs[key]
         stubs[key] = stubs[key].replace(old, new, 1)
 
+    change("CallbackInfo", "void cancel() {}", "boolean cancelled; public void cancel() {cancelled=true;}")
+    stubs["icu.wuhui.voxlink.network.P2PBridge"] = """class P2PBridge {
+        public static volatile boolean running;
+        public static volatile int port = -1;
+        public static final java.util.concurrent.CountDownLatch checked = new java.util.concurrent.CountDownLatch(1);
+        public static final java.util.concurrent.CountDownLatch portRead = new java.util.concurrent.CountDownLatch(1);
+        public static boolean isRunning() {boolean value = running; checked.countDown(); return value;}
+        public static int getHostPort() {int value = port; portRead.countDown(); return value;}
+    }"""
     change("ClientTickEvents", "END_CLIENT_TICK;", """END_CLIENT_TICK =
         new net.fabricmc.fabric.api.event.Event<>() {
             public void register(EndTick action) {registered=action;}
@@ -72,7 +81,8 @@ def test():
         compile_sources(root, fixtures(), [])
         cp = os.pathsep.join(map(str, (jar, root)))
         subprocess.run(["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-proc:none", "-cp", cp,
-                        "-sourcepath", "", "-d", root, HERE / "OnlineProbe.java"], check=True)
+                        "-sourcepath", "", "-d", root, HERE / "OnlineProbe.java", HERE / "HostBridgeProbe.java"], check=True)
+        subprocess.run(["java", "-ea", "-cp", cp, "HostBridgeProbe"], check=True, timeout=12)
         for mode in ("private", "public", "late", "replaced", "error", "invalid", "guest", "guest-cancel", "guest-mismatch"):
             (root / "joined").unlink(missing_ok=True)
             row = ["host", "FABCDEFG Demo", "4", "0", "One time"]
@@ -94,9 +104,12 @@ def test():
 
 
 def signatures(voxlink, fabric):
-    """Lire les signatures publiques sans charger les classes des mods."""
+    """Lire les signatures des API et la cible du mixin sans charger les classes des mods."""
     methods = {
         "icu.wuhui.voxlink.VoxLinkMod": ["static icu.wuhui.voxlink.room.RoomManager getRoomManager()"],
+        "icu.wuhui.voxlink.network.P2PBridge": [
+            "public static boolean isRunning()", "public static int getHostPort()",
+            "private static void acceptHostConnections(java.net.ServerSocket, int)"],
         "icu.wuhui.voxlink.room.RoomManager": [
             "icu.wuhui.voxlink.room.RoomInfo getCurrentRoom()",
             "java.util.concurrent.CompletableFuture<icu.wuhui.voxlink.room.RoomInfo> "
@@ -118,7 +131,7 @@ def signatures(voxlink, fabric):
             dest = Path(work) / (module + ".jar")
             dest.write_bytes(api.read(name))
             paths.append(str(dest))
-        text = subprocess.check_output(["java", "-m", "jdk.jdeps/com.sun.tools.javap.Main", "-public",
+        text = subprocess.check_output(["java", "-m", "jdk.jdeps/com.sun.tools.javap.Main", "-p",
                                         "-cp", os.pathsep.join(paths), *methods], text=True)
         for cls, required in methods.items():
             group = re.search(r"^public .*?\b(?:class|interface) " + re.escape(cls) + r"(?=[ <])[^\n]*\n([^}]+)", text, re.M)

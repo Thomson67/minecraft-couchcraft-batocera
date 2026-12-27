@@ -21,7 +21,7 @@ import voice
 import voxlink_fabric
 
 BRIDGE = Path(__file__).with_name("couchcraft-online.jar")
-BRIDGE_SHA = "21e5ac4784078f766491df9fb5e3b7ddc41e0bda0a030cabf702b3663e3af36c"
+BRIDGE_SHA = "c30d5f6e0d5edc2bedf18c93d1468beabe287b00bf619f7a53f2a9545c2f4129"
 CODE = re.compile(r"[A-HJ-NP-Z2-9]{6}")
 NAME = re.compile(r"[A-Za-z0-9 _-]{1,11}")
 OLD_NAME = re.compile(r"[A-Za-z0-9 _-]{1,16}")

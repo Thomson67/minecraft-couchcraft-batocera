@@ -1,6 +1,6 @@
 # Pont Online de Couchcraft
 
-Le port charge `couchcraft-online.jar` pour les sessions Online avec VoxLink Fabric **1.2.4-26.3**. Le pont écoute la fin du tick du client avec Fabric API. Le JAR contient uniquement le point d’entrée de Couchcraft et son manifeste.
+Le port charge `couchcraft-online.jar` pour les sessions Online avec VoxLink Fabric **1.2.4-26.3**. Le JAR contient le point d’entrée de Couchcraft, un mixin pour le démarrage du pont TCP hôte et leurs deux fichiers de configuration. Le JAR officiel de VoxLink reste intact.
 
 ## Démarrage
 
@@ -9,6 +9,18 @@ Le port charge `couchcraft-online.jar` pour les sessions Online avec VoxLink Fab
 - Côté invité, le pont ouvre `AttemptingJoinScreen` sur l’écran titre. Le mod pilote la connexion. Le pont vérifie le repère du profil quand les informations du salon sont disponibles. Si le profil diffère pendant la tentative, il ferme cet écran. Après l’entrée dans le monde, le pont dépose le code, le nom et un indicateur de protection dans le répertoire temporaire privé `COUCHCRAFT_ONLINE_DIR`. Le lanceur valide ces données, actualise l’historique à la sortie du jeu et supprime le répertoire.
 - Le nom annoncé comporte un repère de profil, un espace et le nom choisi par l’hôte. La première lettre indique la présence du vocal. Les sept caractères suivants identifient la version, le mode et les mods de jeu. Ce filtre facilite la recherche et ne garantit ni la compatibilité des imports personnels ni l’identité des participants.
 - La [passerelle vocale](voice/README.md) utilise le transport natif de VoxLink quand le vocal est activé.
+
+## Démarrage du pont TCP hôte
+
+VoxLink 1.2.4 peut lancer la tâche qui accepte les connexions avant d’avoir signalé que le pont est actif. La tâche quitte alors sa boucle et le système garde les connexions en attente. Le salon reste visible et Minecraft finit par afficher un délai de connexion expiré.
+
+À l’entrée de `P2PBridge.acceptHostConnections`, le mixin attend que VoxLink indique un pont actif et le port correspondant au socket. Cette attente se déroule sur la tâche d’écoute et dure au maximum deux secondes. Elle cesse si le socket se ferme ou si la tâche est interrompue. VoxLink conserve sa propre boucle d’acceptation, ses ports et ses délais réseau.
+
+Sur l’hôte, cherche ces messages dans le `game.log` de la session en cours.
+
+- `Host TCP listener ready` indique que la boucle peut démarrer. `P2P client connected` confirme ensuite que le pont a accepté une connexion.
+- `Host TCP startup timed out` indique que le pont n’a pas annoncé son état à temps. Ferme le monde et recrée le salon depuis Online.
+- `P2P->MC first data` puis `MC->P2P first data` indiquent des échanges dans les deux sens. Seule l’entrée du joueur dans le monde valide la jonction.
 
 ## Vérification hors jeu
 
@@ -19,9 +31,9 @@ python3 bridge/build.py
 python3 bridge/check.py
 ```
 
-Le contrôle reconstruit le JAR et exécute ses scénarios sur des doubles locaux. Les classes de simulation restent dans un dossier temporaire. Après une modification, mets à jour l’empreinte SHA-256 du JAR dans `online.py`.
+Le contrôle reconstruit le JAR et exécute ses scénarios sur des doubles locaux. Il vérifie les deux ordres de démarrage, la fermeture, l’interruption et l’expiration de l’attente sans ouvrir de port réseau. Les classes de simulation restent dans un dossier temporaire. Après une modification, mets à jour l’empreinte SHA-256 du JAR dans `online.py`.
 
-Pour contrôler aussi les signatures publiques utilisées par le pont, ajoute les chemins des deux JAR officiels. Le contrôle utilise `javap` en lecture seule.
+Pour contrôler aussi les signatures des API et celle de la méthode ciblée par le mixin, ajoute les chemins des deux JAR officiels. Le contrôle utilise `javap` en lecture seule.
 
 ```sh
 python3 bridge/check.py /chemin/voxlink.jar /chemin/fabric-api.jar

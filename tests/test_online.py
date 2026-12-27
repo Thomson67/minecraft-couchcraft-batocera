@@ -66,8 +66,15 @@ class Online(unittest.TestCase):
         self.assertEqual(catalogue.checksum(root / online.BRIDGE.name), online.BRIDGE_SHA)
         with ZipFile(online.BRIDGE) as jar:
             self.assertEqual([x for x in jar.namelist() if x.endswith(".class")],
-                             ["fr/couchcraft/online/OnlineWorld.class"])
+                             ["fr/couchcraft/online/OnlineWorld.class",
+                              "fr/couchcraft/online/mixin/HostBridgeStart.class"])
             meta = json.loads(jar.read("fabric.mod.json"))
+            self.assertEqual(meta["mixins"], ["couchcraft-online.mixins.json"])
+            config = json.loads(jar.read(meta["mixins"][0]))
+            self.assertEqual(config["package"], "fr.couchcraft.online.mixin")
+            self.assertEqual(config["client"], ["HostBridgeStart"])
+            self.assertEqual(config["injectors"]["defaultRequire"], 1)
+            self.assertTrue(config["required"])
             self.assertEqual(meta["depends"]["minecraft"], "26.3")
             self.assertEqual(meta["depends"]["voxlink"], "=" + voxlink_fabric.SPEC["version"])
             self.assertEqual(meta["entrypoints"]["client"], ["fr.couchcraft.online.OnlineWorld"])

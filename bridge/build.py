@@ -7,10 +7,20 @@ from zipfile import ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 MOD = "couchcraft-online"
-CLASS = "fr/couchcraft/online/OnlineWorld.class"
+CLASSES = ("fr/couchcraft/online/OnlineWorld.class", "fr/couchcraft/online/mixin/HostBridgeStart.class")
 # Seules les signatures publiques utilisées par le pont sont nécessaires.
 # Les classes de substitution ne sont jamais incluses dans le JAR installé.
 STUBS = {
+    "org.spongepowered.asm.mixin.Mixin": "@interface Mixin { Class<?>[] value(); boolean remap(); }",
+    "org.spongepowered.asm.mixin.injection.At": "@interface At { String value(); }",
+    "org.spongepowered.asm.mixin.injection.Inject": """@interface Inject {
+        String[] method(); At[] at(); boolean cancellable() default false;
+    }""",
+    "org.spongepowered.asm.mixin.injection.callback.CallbackInfo": "class CallbackInfo { public void cancel() {} }",
+    "icu.wuhui.voxlink.network.P2PBridge": """class P2PBridge {
+        public static boolean isRunning() {return false;}
+        public static int getHostPort() {return -1;}
+    }""",
     "net.fabricmc.api.ClientModInitializer": "interface ClientModInitializer { void onInitializeClient(); }",
     "net.fabricmc.fabric.api.event.Event": "abstract class Event<T> { public abstract void register(T handler); }",
     "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents": """class ClientTickEvents {
@@ -70,7 +80,9 @@ def compile_sources(root, stubs, sources, compiler=("java", "-m", "jdk.compiler/
     for name, signature in stubs.items():
         package, _, cls = name.rpartition(".")
         path = root / (cls + ".java")
-        path.write_text(f"package {package}; public {signature}\n")
+        retention = ("@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) "
+                     if "@interface" in signature and cls != "Mixin" else "")
+        path.write_text(f"package {package}; {retention}public {signature}\n")
         files.append(path)
     subprocess.run([*compiler, "-proc:none", "-source", "21", "-target", "21", "-g:none", "-d", root, *files], check=True)
 
@@ -78,14 +90,19 @@ def compile_sources(root, stubs, sources, compiler=("java", "-m", "jdk.compiler/
 def build(dest, compiler=("java", "-m", "jdk.compiler/com.sun.tools.javac.Main")):
     with TemporaryDirectory() as work:
         root = Path(work)
-        compile_sources(root, STUBS, [HERE / "OnlineWorld.java"], compiler)
-        meta = {"schemaVersion": 1, "id": "couchcraft_online", "version": "2.0.0", "environment": "client",
+        compile_sources(root, STUBS, [HERE / "OnlineWorld.java", HERE / "HostBridgeStart.java"], compiler)
+        meta = {"schemaVersion": 1, "id": "couchcraft_online", "version": "2.0.1", "environment": "client",
+                "mixins": [MOD + ".mixins.json"],
                 "name": "Couchcraft Online", "entrypoints": {"client": ["fr.couchcraft.online.OnlineWorld"]},
                 "depends": {"fabricloader": ">=0.19.5", "minecraft": "26.3", "java": ">=25",
                             "fabric-api": "*", "voxlink": "=1.2.4-26.3"}}
+        mixin = {"required": True, "package": "fr.couchcraft.online.mixin", "compatibilityLevel": "JAVA_25",
+                 "client": ["HostBridgeStart"], "injectors": {"defaultRequire": 1}}
         with ZipFile(dest, "w") as archive:
             archive.writestr(ZipInfo("fabric.mod.json"), json.dumps(meta))
-            archive.writestr(ZipInfo(CLASS), (root / CLASS).read_bytes())
+            archive.writestr(ZipInfo(MOD + ".mixins.json"), json.dumps(mixin))
+            for name in CLASSES:
+                archive.writestr(ZipInfo(name), (root / name).read_bytes())
 
 
 if __name__ == "__main__":
