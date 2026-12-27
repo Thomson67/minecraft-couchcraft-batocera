@@ -6,10 +6,20 @@ La personne qui publie le lanceur inscrit l’application une seule fois. Les jo
 
 ## Inscription à faire une fois pour le projet
 
-1. Dans le [centre d’administration Microsoft Entra](https://entra.microsoft.com/), ouvre **Inscriptions d’applications → Nouvelle inscription** avec un compte qui peut enregistrer une application. Choisis un nom qui permet aux joueurs d’identifier ce projet indépendant et active les comptes Microsoft personnels.
-2. Dans **Authentification**, active **Autoriser les flux de clients publics**. L’application utilise le [flux par code d’appareil](https://learn.microsoft.com/fr-fr/entra/identity-platform/v2-oauth2-device-code) avec un navigateur sur le téléphone. Elle ne demande ni serveur de redirection ni secret client. Voir aussi les [réglages des applications de bureau](https://learn.microsoft.com/fr-fr/entra/identity-platform/scenario-desktop-app-registration).
+1. Dans le [centre d’administration Microsoft Entra](https://entra.microsoft.com/), ouvre **Entra ID → Inscriptions d’applications → Nouvelle inscription** avec un compte qui peut enregistrer une application. Utilise par exemple **Couchcraft Batocera par Thomson**. Choisis **Comptes personnels uniquement** pour les profils Xbox, laisse le champ **URI de redirection** vide et valide avec **S’inscrire**. Si tu n’as pas accès aux inscriptions, vérifie que tu es dans un annuaire Entra où tu as au moins le rôle de développeur d’applications ou une permission équivalente. Un achat de Minecraft ne donne pas cette permission.
+2. Dans **Authentification → Paramètres avancés**, règle **Autoriser les flux de clients publics** sur **Oui** puis enregistre. L’application utilise le [flux par code d’appareil](https://learn.microsoft.com/fr-fr/entra/identity-platform/v2-oauth2-device-code) avec un navigateur sur le téléphone. Elle ne demande ni serveur de redirection ni secret client. Voir aussi les [réglages des applications de bureau](https://learn.microsoft.com/fr-fr/entra/identity-platform/scenario-desktop-app-registration).
 3. Dans **Vue d’ensemble**, copie l’**ID d’application (client)**. C’est un identifiant public au format UUID. Vérifie que tu as bien l’ID de cette application et non celui du répertoire ou de l’objet.
 4. [Demande la validation pour les services Minecraft Java](https://aka.ms/mce-reviewappid). Indique l’identifiant public, le lien du dépôt et le fonctionnement réel du lanceur, y compris les profils locaux, Fabric, Couchcraft et VoxLink. L’inscription Microsoft et l’autorisation des services Minecraft sont deux étapes distinctes. Attends l’accord avant d’activer l’intégration.
+
+### Exemple de présentation pour le formulaire
+
+Adapte le texte au nom déclaré et aux questions du formulaire. Utilise [le dépôt public](https://github.com/Thomson67/minecraft-couchcraft-batocera) pour le lien du projet. Renseigne toi-même tes coordonnées dans le formulaire.
+
+> Couchcraft Batocera is an independent launcher with publicly available source code for Minecraft Java Edition on Batocera Linux. It uses CLauncher to prepare the game files, Fabric and Couchcraft for local split-screen play, and optional VoxLink rooms for multiplayer. The launcher supports local profiles and lets hosts explicitly allow unverified profiles for individual sessions. We are requesting Minecraft Java API access to add verified sign-in for players who have access to Java Edition.
+>
+> Our public desktop client uses the Microsoft device code flow. The QR code opens the Microsoft verification page. Players enter the displayed code there. The launcher does not collect Microsoft passwords. It requests Xbox sign-in and renewal, exchanges Xbox credentials for a Minecraft session, checks Java entitlements and reads the player's Java profile. By default the session stays in memory. Players can opt to keep a refresh token in a private runtime file until sign-out or reboot.
+
+Si le formulaire demande les détails techniques, le code utilise le point de terminaison Microsoft `consumers`, les étendues `XboxLive.SignIn XboxLive.offline_access`, Xbox Live, XSTS, puis les services Minecraft pour la connexion, la vérification des droits et le profil. Le client est dans [microsoft_auth.py](microsoft_auth.py). Ne joins aucun code de connexion ni jeton.
 
 ## Activer le compte sur une machine de test
 

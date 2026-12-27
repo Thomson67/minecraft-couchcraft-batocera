@@ -1,20 +1,24 @@
 # Minecraft Couchcraft pour Batocera
 
-Port autonome pour Batocera **x86-64**, avec Minecraft Java, Fabric et Couchcraft. Le lanceur CLauncher prépare un profil avec un pseudo local. Couchcraft permet de jouer à la manette et en écran partagé dans la même fenêtre. La [release v0.2.0](https://github.com/Thomson67/minecraft-couchcraft-batocera/releases/tag/v0.2.0) utilise Minecraft Java 26.3 et Java 25.
+Port autonome pour Batocera **x86-64**, avec Minecraft Java, Fabric et Couchcraft. Joue à la manette en écran partagé, en réseau local ou dans un salon VoxLink. Le [catalogue v0.3.0](releases/v0.3.0.md) inclut les campagnes, les réglages et le guide.
 
-## Catalogue sur la branche test/catalogue
+## Installation ou mise à jour de la version stable
 
-Cette branche ajoute un menu en cinq langues dans **Ports → Minecraft**. Minecraft classique reste sélectionné par défaut. Tous les modes partagent les mêmes réglages graphiques et le même vestiaire. Chaque mode garde ses propres mondes. Le port utilise Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Il reste indépendant de PartyDeck.
+Ferme Minecraft et CLauncher. Dans le terminal SSH de chaque Batocera, lance la commande suivante.
 
-### Installer la branche
-
-Ferme le jeu et CLauncher. Dans le terminal SSH de Batocera x86-64, lance la commande suivante.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash
+```bash
+curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/main/install.sh | bash
 ```
 
-Le script réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre version du script de base ou une entrée Ports personnalisée reste intacte. Sur une première installation, actualise la liste des jeux dans EmulationStation.
+Le script installe la version stable du catalogue. Internet est nécessaire pour l’installation et le premier lancement de chaque mode. Le catalogue réutilise le moteur du port v0.2.0 ou l’installe s’il est absent. La mise à jour depuis la v0.2.0 ou le catalogue de test conserve les profils, les mondes et les réglages. Le programme s’arrête si le script de base ou l’entrée Ports a été personnalisé.
+
+Actualise la liste des jeux dans EmulationStation, ouvre **Ports → Minecraft** puis choisis **JOUER**. Au premier lancement d’un mode, conserve **26.3** et **Fabric** dans CLauncher puis appuie sur **Start / Options** ou clique sur **Play**.
+
+Pour installer depuis le partage Batocera, télécharge [install.sh](install.sh), copie-le dans `/userdata` et exécute `bash /userdata/install.sh` en SSH. Le fichier `install-minecraft-couchcraft.py` à la racine des sources contient seulement le moteur de base.
+
+## Catalogue et écran partagé
+
+Le menu propose cinq langues. Minecraft classique reste sélectionné par défaut. Tous les modes partagent les mêmes réglages graphiques et le même vestiaire. Chaque mode garde ses propres mondes. Le port utilise Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Il reste indépendant de PartyDeck.
 
 ### Menu principal
 
@@ -70,7 +74,7 @@ Le menu et l’aide changent de langue immédiatement. À chaque démarrage, le 
 
 Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il reprend ton pseudo CLauncher pour **JOUER** et les parties que tu héberges. Pour rejoindre une partie, tu peux choisir un pseudo invité commun au LAN et à Online.
 
-**La connexion Microsoft nécessite une application enregistrée et autorisée.** Cette branche est livrée sans identifiant d’application. Dans ce cas, le menu indique que l’inscription du lanceur est en attente et le profil local reste disponible. La personne qui configure le lanceur peut suivre [COMPTES.md](COMPTES.md). Une fois cette configuration faite, utilise un compte qui donne accès à **Minecraft Java Edition** et possède un profil Java.
+**La connexion Microsoft nécessite une application enregistrée et autorisée.** Cette version est livrée sans identifiant d’application. Dans ce cas, le menu indique que l’inscription du lanceur est en attente et le profil local reste disponible. La personne qui configure le lanceur peut suivre [COMPTES.md](COMPTES.md). Une fois cette configuration faite, utilise un compte qui donne accès à **Minecraft Java Edition** et possède un profil Java.
 
 1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et sélectionne à nouveau ta fiche. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
 2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur un PC partagé, laisse **Mémoriser jusqu’au redémarrage** sur **Non**. Valide **Connexion par QR code**.
@@ -382,7 +386,7 @@ Les originaux restent sous `/userdata/saves/minecraft/catalogue/profils/`, dans 
 - Chaque profil utilise `/userdata/saves/minecraft/catalogue/profils/<id>/`. Les mondes sont dans `saves/`, les paramètres dans `config/` et le journal dans `logs/latest.log`. Les profils invités du jeu classique sont copiés à la première préparation. Les modifications ultérieures sont indépendantes.
 - Les cartes existantes ne sont jamais réécrites lors d’une mise à jour ou d’une réinstallation. Une mise à jour sauvegarde les mondes, les paramètres et le manifeste dans `catalogue/sauvegardes/`. Prévois l’espace nécessaire. Le retrait des extensions laisse les mondes et réglages en place.
 - Les fichiers téléchargés proviennent des projets d’origine. Les versions, les licences déclarées et les empreintes sont dans [catalogue.lock.json](catalogue.lock.json). Les ZIP de données sont adaptés localement en modules de ressources. Les JAR et les cartes des auteurs ne sont pas redistribués dans ce dépôt.
-- Relance la commande de cette branche pour recevoir une nouvelle sélection. Utilise ensuite **X / F5** pour appliquer la version proposée ou réparer un profil. Le catalogue ne choisit pas automatiquement le dernier mod paru.
+- Relance la commande d’installation stable pour recevoir une nouvelle sélection. Utilise ensuite **X / F5** pour appliquer la version proposée ou réparer un profil. Le catalogue ne choisit pas automatiquement le dernier mod paru.
 - Les paramètres JVM des profils isolent les JAR de `.session/mods` des optimisations de CLauncher. Les dossiers `.session`, `.actif` et leurs cibles sont gérés par le port. Garde tes ajouts personnels dans le profil classique.
 - Les [réglages du réseau local](#réseau-local) se trouvent dans `/userdata/saves/minecraft/catalogue/reseau.json`. Les mondes restent sur le PC hôte et chaque PC installe ses propres mods.
 
@@ -414,26 +418,6 @@ La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtr
 4. Recommence avec **Survie à la carte**. Vérifie que **Profils locaux VoxLink** est revenu sur **Non** avant de choisir de nouveau **Oui**. Vérifie que le pseudo invité est conservé et que **JOUER** a gardé le pseudo local. Vérifie qu’un salon public d’une autre combinaison reste masqué, puis teste la même sélection des deux côtés.
 5. Si tu souhaites tester la liste publique, utilise uniquement le monde d’essai. Annule une première publication, puis confirme la suivante. Vérifie la sauvegarde, la présence du salon sur le second PC et sa disparition après fermeture.
 
----
-
-## Installation ou mise à jour de la version stable
-
-Ferme Minecraft et CLauncher si une session est ouverte. Depuis une connexion SSH à Batocera, exécute cette commande.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/main/install.sh | bash
-```
-
-La commande installe la [dernière release stable](https://github.com/Thomson67/minecraft-couchcraft-batocera/releases/latest). Une connexion Internet est nécessaire pour l’installation et le premier lancement.
-
-1. Actualise les listes dans EmulationStation, puis ouvre **Ports → Minecraft**.
-2. Dans CLauncher, appuie sur **Start / Options** ou clique sur **Play**. CLauncher télécharge Minecraft et Fabric au premier lancement.
-3. Minecraft démarre en plein écran après l’installation. Garde le profil Fabric configuré pour Couchcraft.
-
-Pour une installation depuis le partage Batocera, télécharge `install-minecraft-couchcraft.py` depuis la page de la release, copie-le dans `/userdata` et lance `python3 /userdata/install-minecraft-couchcraft.py` en SSH.
-
-La mise à jour reprend les mondes, les contenus et les réglages existants. Elle remplace l’ancienne entrée **Minecraft 26.3 (Couchcraft)** créée par le port et reprend ses métadonnées et visuels EmulationStation.
-
 ## Commandes à la manette
 
 | Action | Commande |
@@ -451,7 +435,7 @@ Pour utiliser le clavier virtuel, sélectionne d’abord le champ de texte avec 
 
 - **Sur la même machine**. Avec J1, crée ou ouvre un monde en **Solo**. Une fois dans le monde, appuie sur **Start / Options** sur la manette de J2 et sélectionne son profil. Si tu dois attribuer une manette libre à J1, appuie sur **View / Create** sur cette manette.
 - **Depuis une autre machine**. Les mondes solo s’ouvrent automatiquement au LAN. Rejoins le monde dans **Multijoueur** sur une machine du même réseau avec une version Minecraft compatible. Si le monde ne s’affiche pas dans la liste, utilise **Connexion directe** avec l’adresse IP de l’hôte et le port indiqué dans le chat.
-- **Désactiver l’ouverture automatique au LAN**. Ferme Minecraft et ajoute le suffixe `.disabled` à `couchcraft-lan-auto-1.0.0-mc26.3.jar` dans `/userdata/saves/minecraft/mods`. Retire le suffixe pour le réactiver.
+- **Désactiver l’ouverture automatique au LAN**. Dans **Paramètres → Réseau**, sélectionne **Ouverture LAN automatique → Non** et enregistre. Réactive-la pour héberger un salon VoxLink.
 
 ## Mondes, mods et packs
 
@@ -470,7 +454,7 @@ Le lanceur et Java sont installés dans `/userdata/system/minecraft-couchcraft`.
 
 ## Mises à jour et dépannage
 
-Le port vérifie au lancement, au maximum une fois par jour, les correctifs compatibles de **Couchcraft 0.2.x** et de **Temurin 25**. La version de Minecraft et celle de CLauncher sont fixées par la release. Pour installer une nouvelle release du port, relance la commande SSH ci-dessus.
+Pour mettre à jour le menu et son catalogue, relance [la commande SSH](#installation-ou-mise-à-jour-de-la-version-stable). Le port vérifie au lancement, au maximum une fois par jour, les correctifs compatibles de **Couchcraft 0.2.x** et de **Temurin 25**. La version de Minecraft et celle de CLauncher sont fixées par la release. Pour installer une nouvelle release du port, relance la commande SSH ci-dessus.
 
 Pour vérifier l’installation ou déclencher manuellement la recherche de correctifs, utilise les commandes suivantes, avec Minecraft et CLauncher fermés.
 
@@ -492,6 +476,6 @@ Couchcraft classique désactive Sodium et Iris. Le mode Omega du catalogue charg
 
 - [CLauncher](https://github.com/chepupel123/CLauncher)
 - [Couchcraft](https://github.com/zortos293/Couchcraft)
-- [VoxLink Fabric](https://modrinth.com/mod/voxlink/version/1yxkyz6M) pour le menu Online de la branche `test/catalogue`
+- [VoxLink Fabric](https://modrinth.com/mod/voxlink/version/1yxkyz6M) pour le menu Online
 - [Fabric](https://fabricmc.net/)
 - [Eclipse Temurin](https://adoptium.net/)

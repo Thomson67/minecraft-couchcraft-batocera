@@ -5,7 +5,7 @@ from guide_contenus import DETAILS
 
 
 INSTALL = ("curl -fsSL https://raw.githubusercontent.com/Thomson67/"
-           "minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash")
+           "minecraft-couchcraft-batocera/main/install.sh | bash")
 SYSTEM = "/userdata/system/minecraft-couchcraft"
 FILES = "/userdata/saves/minecraft"
 TEXTURES_HD = ("Textures plus fines", "Dans Textures, choisis Faithful 64x pour garder le style de Minecraft "
@@ -372,10 +372,10 @@ def basics(base):
              ("Avant de commencer", "Le port autonome cible Batocera x86-64. Il installe CLauncher, Java 25 et Couchcraft. "
               "Prévois Internet pour l’installation et le premier Play. PartyDeck est facultatif. "
               "Garde cette commande sur un autre appareil, puis ferme Minecraft et le launcher avant de l’exécuter via SSH."),
-             ("Commande SSH de la branche test/catalogue", INSTALL),
-             ("Après l’installation", "Actualise la liste des jeux dans EmulationStation, puis ouvre Ports → Minecraft. "
-              "La commande réutilise le port v0.2.0 ou l’installe s’il est absent. Une autre installation personnalisée "
-              "peut nécessiter de vérifier le message du terminal. La branche stable seule n’ajoute pas ce menu.")),
+             ("Commande SSH de la version stable", INSTALL),
+             ("Après l’installation", "Actualise la liste des jeux dans EmulationStation. Ouvre Ports → Minecraft "
+              "et choisis JOUER. Au premier lancement de chaque mode, garde 26.3 et Fabric dans CLauncher "
+              "puis sélectionne Play.")),
     ]
 
 
