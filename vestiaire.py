@@ -24,36 +24,88 @@ PACKS = {
         "mario": "Mario", "bowser": "Bowser", "link": "Link", "yoshi": "Yoshi", "zelda": "Zelda",
         "toad": "Toad", "wario": "Wario", "waluigi": "Waluigi", "shy-guy": "Shy Guy",
         "donkey-kong": "Donkey Kong", "samus-aran": "Samus Aran", "mega-man": "Mega Man",
+        "sonic": "Sonic", "reimu-hakurei": "Reimu Hakurei", "ayano-aishi": "Ayano Aishi",
+        "yuri-ddlc": "Yuri (DDLC)",
+        "link-bouclier": "Link au bouclier",
     },
     "Comics": {
         "spider-man": "Spider-Man", "batman": "Batman", "iron-man": "Iron Man",
         "captain-america": "Captain America", "deadpool": "Deadpool", "groot": "Groot",
-        "joker": "Joker",
+        "joker": "Joker", "miles-morales": "Miles Morales", "loki": "Loki", "venom": "Venom",
+        "cyclope": "Cyclope", "wolverine": "Wolverine",
     },
     "Mangas et jeux": {
         "goku": "Goku Super Saiyan", "luffy": "Luffy", "sacha": "Sacha",
         "yoshi-retro": "Yoshi rétro", "chevaucheur": "Chevaucheur", "mage-azur": "Mage azur",
         "hu-tao": "Hu Tao",
+        "son-goku": "Son Goku", "naruto": "Naruto Uzumaki", "itachi": "Itachi Uchiha",
+        "zoro": "Roronoa Zoro", "zenitsu": "Zenitsu Agatsuma", "ayanokoji": "Ayanokoji",
+        "ecoliere-rubis": "Écolière rubis", "tenue-ecarlate": "Tenue écarlate",
     },
     "Dessins animés": {
         "homer": "Homer Simpson", "taz": "Taz", "winnie": "Winnie", "minion": "Minion",
+        "rick-sanchez": "Rick Sanchez",
+        "peter-griffin": "Peter Griffin",
     },
     "Aventure": {
         "stormtrooper": "Stormtrooper", "pirate-squelette": "Pirate squelette",
         "aviateur": "Aviateur", "zombie": "Zombie", "herobrine-chic": "Herobrine chic",
         "armure-cuir": "Armure de cuir", "grenouille-pirate": "Grenouille pirate",
+        "ghostface": "Ghostface", "capitaine-pirate": "Capitaine pirate",
+        "roi-du-nether": "Roi du Nether",
+        "soldat-masque": "Soldat masqué", "forgeron": "Forgeron", "bucheron": "Bûcheron",
+        "ombre-doree": "Ombre dorée", "explorateur": "Explorateur",
+        "heros-cape": "Héros à la cape", "renard-mage": "Renard mage", "vieux-sage": "Vieux sage",
+        "sage-toge": "Sage en toge",
     },
     "Animaux et fêtes": {
         "pere-noel": "Père Noël", "lutine": "Lutine de Noël", "manchot": "Manchot de Noël",
         "ronald": "Ronald", "panda-geant": "Panda géant", "doge": "Doge",
+        "neko": "Neko", "neko-rose": "Neko rose",
+        "bonhomme-neige": "Bonhomme de neige", "gorille": "Gorille", "chat-noir": "Chat noir",
+        "manchot-echarpe": "Manchot à écharpe", "canard-noel": "Canard de Noël",
+        "grinch": "Grinch", "steve-noel": "Steve de Noël", "echarpe-grise": "Écharpe grise",
+        "bonnet-noel": "Bonnet de Noël",
     },
     "Styles": {
         "veste-rouge": "Veste rouge", "pastel": "Rose pastel", "gentleman": "Gentleman",
         "cravate-rouge": "Cravate rouge", "chaine-or": "Chaîne en or",
+        "awesome-boy": "Awesome Boy", "galaxy-girl": "Galaxy Girl", "gamerfleet": "GamerFleet",
+        "jazzghost": "Jazzghost", "jenny-belle": "Jenny Belle", "verity": "Verity",
+        "noeud-papillon": "Nœud papillon", "robe-rose": "Robe rose",
+        "cardigan-sable": "Cardigan sable", "cheveux-roses": "Cheveux roses",
+    },
+    "Insolites": {
+        "chat-costume": "Chat en costume", "zombie-poulet": "Zombie poulet",
+        "renard-chic": "Renard chic", "pyjama-renard": "Pyjama renard",
+        "zombie-rose": "Zombie rose", "steve-toge": "Steve en toge", "citrouille": "Citrouille",
+        "canard-pilote": "Canard pilote", "steve-poulet": "Steve poulet",
+        "poulet-agent": "Poulet agent",
+    },
+    "Mode urbaine": {
+        "costume-noir": "Costume noir", "sweat-bleu": "Sweat bleu",
+        "lunettes-noires": "Lunettes noires", "t-shirt-blanc": "T-shirt blanc",
+        "sweat-araignee": "Sweat araignée", "style-gothique": "Style gothique",
+        "creeper-neon": "Creeper néon", "street-orange": "Tenue orange",
     },
 }
 INCLUDED_SKINS = {f"skins-jeux/{slug}.png": (pack, label)
                   for pack, models in PACKS.items() for slug, label in models.items()}
+
+# Variantes des anciens ZIP déjà représentées dans le vestiaire. On compare le
+# contenu, jamais le nom. Un PNG personnel ajouté hors ZIP reste disponible.
+ZIP_VARIANTS = {
+    "zip:2e098c81b720f131a002f324d65bd360d0fffa05eca6150245ddf0f0e455cb6e": "zombie",
+    "zip:8b8ad8ff1179f0ceddfef87b42464e7d0300caf17faf4cbf19bff533f3f37983": "pere-noel",
+    "zip:a35818acda5f21f6eb0c678587f310c762cb0ab4751c696a8504744db570efa9": "chevaucheur",
+    "zip:f9ed8a6f407341c9673a3ce4fa3599128f6f427d0472b09bd78171b8bc90619f": "deadpool",
+    "zip:2e6169d77e861419812bc360ce5f7363b843248e37a43b5665efae5a86ffbeb7": "peter-griffin",
+    "zip:82b703b88aea3355a16a520ae821438cec7536d83b88a30d5786c64e31010b21": "minion",
+    "zip:28f5ce49e43fdf1527da75b9c324897a6ca22684b5c5036ae289f843579603c6": "luffy",
+    "zip:81e234426909e6a4dd7ce8b56115e4635be059e2a5006c4948c8ea88aaf8fd04": "homer",
+    "zip:8cd71481fbe9415a14f074ad57f650818dbfee68acadeab0e26b965ea459d185": "sonic",
+    "zip:8c14edaefb7085c7420954b0c3927d249ebd8bc771b5de6fdcf2909e50893728": "zombie",
+}
 
 
 def is_skin(path):
@@ -237,7 +289,14 @@ class Vestiaire:
 
         with ThreadPoolExecutor(max_workers=5) as pool:
             skins.extend(m for m in pool.map(model, self.models) if m)
-        skins.extend({skin["id"]: skin for skin in self._imports() if skin["id"] not in included}.values())
+        bundled = {skin["path"].stem for skin in included.values()}
+        imports = {}
+        for skin in self._imports():
+            ident = skin["id"]
+            if ident in included or ZIP_VARIANTS.get(ident) in bundled:
+                continue
+            imports[ident] = skin
+        skins.extend(imports.values())
         if not skins and not enabled and len(custom) < len(names):
             raise ValueError("Aucun modèle disponible. Vérifie Internet ou ajoute un PNG dans skins/mes-skins.")
         # Une tenue importée reste sélectionnable même après le retrait du ZIP.

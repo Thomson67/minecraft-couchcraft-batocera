@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import test_catalogue as fixtures
 import reseau
+import vestiaire
 import vestiaire_ui
 
 
@@ -57,12 +58,12 @@ class Dressing(unittest.TestCase):
         with patch("builtins.print"):
             fixtures.port.install(self.f.base)
         installed = self.f.base.ROOT / "bibliotheque/skins-jeux"
-        self.assertEqual(len(list(installed.glob("*.png"))), 48)
+        self.assertEqual(len(list(installed.glob("*.png"))), 119)
         self.v._loader(True)
         with patch("catalogue.fetch", side_effect=ValueError("hors ligne")):
             form = self.open()
             self.assertFalse(form.values["enabled"])
-            self.assertEqual(len(form.models["Joueur1"]), 48)
+            self.assertEqual(len(form.models["Joueur1"]), 119)
             form.command("right")
             self.v.save("classic", form.values, fixtures.silent)
             self.f.launch_env("classic")
@@ -71,10 +72,34 @@ class Dressing(unittest.TestCase):
                 self.assertEqual((dest / (name + ".png")).read_bytes(),
                                  (installed / (avatar + ".png")).read_bytes())
 
+    def test_new_skins_shared_offline_between_classic_and_campaign(self):
+        self.c.install("phare", fixtures.silent)
+        self.v._loader(True)
+        avatars = {"Sonic": "sonic", "Miles Morales": "miles-morales",
+                   "Zombie poulet": "zombie-poulet", "Creeper néon": "creeper-neon"}
+        with patch("catalogue.fetch", side_effect=ValueError("hors ligne")):
+            form = self.open()
+            by_label = {m["label"]: m["id"] for m in form.models["Joueur1"].values()}
+            self.assertEqual(len(by_label), 119)
+            self.assertEqual(len(form.names), len(avatars))
+            form.values["enabled"] = True
+            for name, label in zip(form.names, avatars):
+                form.values["choices"][name] = by_label[label]
+            self.v.save("classic", form.values, fixtures.silent)
+            self.f.launch_env("classic")
+            game = self.c.prepare("phare", "Joueur1")
+            self.assertEqual(self.open("phare").values, form.values)
+            for root in (self.f.classic, game):
+                skins = root / "CustomSkinLoader/LocalSkin/skins"
+                for name, slug in zip(form.names, avatars.values()):
+                    source = fixtures.port.SOURCE / "skins-jeux" / (slug + ".png")
+                    self.assertEqual((skins / (name + ".png")).read_bytes(), source.read_bytes())
+
     def test_pack_navigation_and_reopening(self):
         form = self.open()
         packs = ["Jeux vidéo", "Comics", "Mangas et jeux", "Dessins animés", "Aventure",
-                 "Animaux et fêtes", "Styles", "Classiques", "Fantastique", "Agents", "SkinStash · Animaux", "SkinStash · Ville"]
+                 "Animaux et fêtes", "Styles", "Insolites", "Mode urbaine", "Classiques",
+                 "Fantastique", "Agents", "SkinStash · Animaux", "SkinStash · Ville"]
         first = form.values["choices"]["Joueur1"]
         for expected in packs:
             model = form.models["Joueur1"][form.values["choices"]["Joueur1"]]
@@ -102,11 +127,40 @@ class Dressing(unittest.TestCase):
         (self.c.storage / "skins.zip").write_bytes(fixtures.archive({
             "Mario-142.png": mario.read_bytes(), "ancien.png": luffy.read_bytes(), "ami.png": skin("ami")}))
         models = self.open().models["Joueur1"]
-        self.assertEqual(len(models), 67)
-        self.assertEqual(sum(m["pack"] == "Jeux vidéo" for m in models.values()), 12)
+        self.assertEqual(len(models), 138)
+        self.assertEqual(sum(m["pack"] == "Jeux vidéo" for m in models.values()), 17)
         key = "zip:" + hashlib.sha256(luffy.read_bytes()).hexdigest()
         self.assertEqual(models[key]["pack"], "Mangas et jeux")
         self.assertEqual([m["label"] for m in models.values() if m["pack"] == "Mon pack"], ["Ami"])
+
+    def test_known_zip_variant_preserves_previous_choice_and_personal_png(self):
+        data = skin("ancienne version")
+        ident = "zip:" + hashlib.sha256(data).hexdigest()
+        archive = self.c.storage / "skins.zip"
+        archive.write_bytes(fixtures.archive({"nom-modifie.png": data, "zombie.png": skin("autre")}))
+        form = self.open()
+        form.values["enabled"] = True
+        form.values["choices"]["Joueur1"] = ident
+        self.v.save("classic", form.values, fixtures.silent)
+        with patch.dict(vestiaire.ZIP_VARIANTS, {ident: "zombie"}):
+            form = self.open()
+            self.assertEqual(form.values["choices"]["Joueur1"], ident)
+            self.assertEqual(form.models["Joueur1"][ident]["path"].read_bytes(), data)
+            models = form.models["Player2"]
+            self.assertNotIn(ident, models)
+            self.assertEqual([m["label"] for m in models.values() if m["pack"] == "Mon pack"], ["Zombie"])
+            (self.c.storage / "skins/mes-skins/variante.png").write_bytes(data)
+            self.assertIn("local:variante.png", self.open().models["Player2"])
+            archive.unlink()
+            self.v.save("classic", form.values, fixtures.silent)
+            self.assertEqual(self.open().models["Joueur1"][ident]["path"].read_bytes(), data)
+
+    def test_missing_bundled_skin_keeps_zip_alternative(self):
+        data = skin("version de secours")
+        ident = "zip:" + hashlib.sha256(data).hexdigest()
+        (self.c.storage / "skins.zip").write_bytes(fixtures.archive({"variante.png": data}))
+        with patch.dict(vestiaire.ZIP_VARIANTS, {ident: "zombie"}), patch.object(self.v, "_included", return_value=[]):
+            self.assertIn(ident, self.open().models["Joueur1"])
 
     def test_classic_on_off_and_omega(self):
         self.assertFalse(self.c.extras("classic")["skins"])
@@ -115,7 +169,7 @@ class Dressing(unittest.TestCase):
         contents = {p.name: p.read_bytes() for p in self.f.mod.parent.iterdir()}
         form = self.open()
         self.assertEqual(form.names, ["Joueur1", "Player2", "Player3", "Player4"])
-        self.assertEqual(len(form.models["Joueur1"]), 66)
+        self.assertEqual(len(form.models["Joueur1"]), 137)
         form.command("pack")
         self.assertEqual(form.models["Joueur1"][form.values["choices"]["Joueur1"]]["label"], "Spider-Man")
         form.values["choices"].update(Joueur1="ingenieur", Player2="mage", Player3="renard", Player4="panda")

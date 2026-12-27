@@ -280,10 +280,10 @@ def basics(base):
               "tu peux voir sa tenue sur ce PC. Le lanceur n’envoie aucun skin à ton compte Microsoft."),
              ("Après la mise à jour", "Le vestiaire de Minecraft classique est prioritaire. Vérifie les tenues de chaque pseudo "
               "dans Paramètres → Skins et valide une seule fois pour tous les modes."),
-             ("48 skins inclus", "Sur ton pseudo, appuie sur R1 ou F2 pour changer de collection. Après Jeux vidéo "
-              "viennent Comics, Mangas et jeux, Dessins animés, Aventure, Animaux et fêtes, puis Styles. "
-              "Depuis Mario, un appui te donne Spider-Man et deux appuis te donnent Goku. "
-              "La première activation télécharge CustomSkinLoader."),
+             ("119 skins inclus",
+              "Sur ton pseudo, appuie sur R1 ou F2 pour changer de collection et sur Gauche ou Droite pour changer "
+              "de tenue. Depuis Mario, un appui sur R1 te donne Spider-Man et deux appuis te donnent Goku. Après "
+              "Styles, tu trouveras Insolites et Mode urbaine. La première activation télécharge CustomSkinLoader."),
              ("Packs de skins", "À la première ouverture, le vestiaire télécharge aussi les collections Classiques, Fantastique, Agents, Animaux et Ville. "
               f"Pour ajouter ton pack, copie le ZIP intact dans {FILES}/skins.zip puis rouvre le vestiaire. "
               "Il apparaîtra sous Mon pack."),

@@ -1162,5 +1162,293 @@
     "In dieser Sitzung überprüfte Sicherung",
     "Copia verificada durante esta sesión",
     "Copia verificata durante questa sessione"
+  ],
+  "Capitaine pirate": [
+    "Pirate captain",
+    "Piratenkapitän",
+    "Capitán pirata",
+    "Capitano pirata"
+  ],
+  "Roi du Nether": [
+    "Nether King",
+    "Netherkönig",
+    "Rey del Nether",
+    "Re del Nether"
+  ],
+  "Neko rose": [
+    "Pink Neko",
+    "Rosa Neko",
+    "Neko rosa",
+    "Neko rosa"
+  ],
+  "Insolites": [
+    "Oddities",
+    "Kurioses",
+    "Curiosidades",
+    "Stravaganze"
+  ],
+  "Mode urbaine": [
+    "Streetwear",
+    "Streetwear",
+    "Moda urbana",
+    "Moda urbana"
+  ],
+  "Link au bouclier": [
+    "Link with shield",
+    "Link mit Schild",
+    "Link con escudo",
+    "Link con scudo"
+  ],
+  "Cyclope": [
+    "Cyclops",
+    "Cyclops",
+    "Cíclope",
+    "Ciclope"
+  ],
+  "Écolière rubis": [
+    "Ruby schoolgirl",
+    "Schülerin in Rot",
+    "Escolar de rojo",
+    "Scolara in rosso"
+  ],
+  "Tenue écarlate": [
+    "Scarlet outfit",
+    "Scharlachrot",
+    "Traje escarlata",
+    "Abito scarlatto"
+  ],
+  "Soldat masqué": [
+    "Masked soldier",
+    "Maskensoldat",
+    "Soldado con máscara",
+    "Soldato mascherato"
+  ],
+  "Forgeron": [
+    "Blacksmith",
+    "Schmied",
+    "Herrero",
+    "Fabbro"
+  ],
+  "Bûcheron": [
+    "Lumberjack",
+    "Holzfäller",
+    "Leñador",
+    "Boscaiolo"
+  ],
+  "Ombre dorée": [
+    "Golden shadow",
+    "Goldschatten",
+    "Sombra dorada",
+    "Ombra dorata"
+  ],
+  "Explorateur": [
+    "Explorer",
+    "Entdecker",
+    "Explorador",
+    "Esploratore"
+  ],
+  "Héros à la cape": [
+    "Caped hero",
+    "Held mit Umhang",
+    "Héroe con capa",
+    "Eroe col mantello"
+  ],
+  "Renard mage": [
+    "Fox mage",
+    "Fuchsmagier",
+    "Zorro mago",
+    "Volpe maga"
+  ],
+  "Vieux sage": [
+    "Old sage",
+    "Alter Weiser",
+    "Viejo sabio",
+    "Vecchio saggio"
+  ],
+  "Sage en toge": [
+    "Toga sage",
+    "Weiser in Toga",
+    "Sabio con toga",
+    "Saggio in toga"
+  ],
+  "Bonhomme de neige": [
+    "Snowman",
+    "Schneemann",
+    "Muñeco de nieve",
+    "Pupazzo di neve"
+  ],
+  "Gorille": [
+    "Gorilla",
+    "Gorilla",
+    "Gorila",
+    "Gorilla"
+  ],
+  "Chat noir": [
+    "Black cat",
+    "Schwarze Katze",
+    "Gato negro",
+    "Gatto nero"
+  ],
+  "Manchot à écharpe": [
+    "Scarfed penguin",
+    "Pinguin mit Schal",
+    "Pingüino con bufanda",
+    "Pinguino con sciarpa"
+  ],
+  "Canard de Noël": [
+    "Christmas duck",
+    "Weihnachtsente",
+    "Pato navideño",
+    "Papero natalizio"
+  ],
+  "Steve de Noël": [
+    "Christmas Steve",
+    "Weihnachtssteve",
+    "Steve navideño",
+    "Steve natalizio"
+  ],
+  "Écharpe grise": [
+    "Grey scarf",
+    "Grauer Schal",
+    "Bufanda gris",
+    "Sciarpa grigia"
+  ],
+  "Bonnet de Noël": [
+    "Santa hat",
+    "Weihnachtsmütze",
+    "Gorro navideño",
+    "Berretto di Natale"
+  ],
+  "Nœud papillon": [
+    "Bow tie",
+    "Fliege",
+    "Pajarita",
+    "Papillon"
+  ],
+  "Robe rose": [
+    "Pink dress",
+    "Rosa Kleid",
+    "Vestido rosa",
+    "Vestito rosa"
+  ],
+  "Cardigan sable": [
+    "Sand cardigan",
+    "Beige Strickjacke",
+    "Cárdigan beige",
+    "Cardigan beige"
+  ],
+  "Cheveux roses": [
+    "Pink hair",
+    "Rosa Haare",
+    "Pelo rosa",
+    "Capelli rosa"
+  ],
+  "Chat en costume": [
+    "Cat in a suit",
+    "Katze im Anzug",
+    "Gato con traje",
+    "Gatto in abito"
+  ],
+  "Zombie poulet": [
+    "Chicken zombie",
+    "Hühnerzombie",
+    "Zombi pollo",
+    "Zombie pollo"
+  ],
+  "Renard chic": [
+    "Dapper fox",
+    "Eleganter Fuchs",
+    "Zorro elegante",
+    "Volpe elegante"
+  ],
+  "Pyjama renard": [
+    "Fox pajamas",
+    "Fuchspyjama",
+    "Pijama de zorro",
+    "Pigiama da volpe"
+  ],
+  "Zombie rose": [
+    "Pink zombie",
+    "Rosa Zombie",
+    "Zombi rosa",
+    "Zombie rosa"
+  ],
+  "Steve en toge": [
+    "Steve in a toga",
+    "Steve in Toga",
+    "Steve con toga",
+    "Steve in toga"
+  ],
+  "Citrouille": [
+    "Pumpkin",
+    "Kürbis",
+    "Calabaza",
+    "Zucca"
+  ],
+  "Canard pilote": [
+    "Duck pilot",
+    "Pilotenente",
+    "Pato piloto",
+    "Papero pilota"
+  ],
+  "Steve poulet": [
+    "Chicken Steve",
+    "Hühnersteve",
+    "Steve pollo",
+    "Steve pollo"
+  ],
+  "Poulet agent": [
+    "Agent Chicken",
+    "Agent Huhn",
+    "Agente Pollo",
+    "Agente Pollo"
+  ],
+  "Costume noir": [
+    "Black suit",
+    "Schwarzer Anzug",
+    "Traje negro",
+    "Abito nero"
+  ],
+  "Sweat bleu": [
+    "Blue hoodie",
+    "Blauer Hoodie",
+    "Sudadera azul",
+    "Felpa blu"
+  ],
+  "Lunettes noires": [
+    "Sunglasses",
+    "Sonnenbrille",
+    "Gafas oscuras",
+    "Occhiali da sole"
+  ],
+  "T-shirt blanc": [
+    "White T-shirt",
+    "Weißes T-Shirt",
+    "Camiseta blanca",
+    "Maglietta bianca"
+  ],
+  "Sweat araignée": [
+    "Spider hoodie",
+    "Spinnenhoodie",
+    "Sudadera araña",
+    "Felpa con ragno"
+  ],
+  "Style gothique": [
+    "Gothic style",
+    "Gothic-Stil",
+    "Estilo gótico",
+    "Stile gotico"
+  ],
+  "Creeper néon": [
+    "Neon Creeper",
+    "Neon-Creeper",
+    "Creeper neón",
+    "Creeper al neon"
+  ],
+  "Tenue orange": [
+    "Orange outfit",
+    "Oranges Outfit",
+    "Traje naranja",
+    "Abito arancione"
   ]
 }
