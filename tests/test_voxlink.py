@@ -32,8 +32,15 @@ class Directory(unittest.TestCase):
             req = call.args[0]
             self.assertEqual(req.full_url, f"https://link.voxdev.top/?route=/room/list&page={index}&size=100&clientType=mod&loader=fabric")
             self.assertEqual(req.get_method(), "GET")
+            self.assertEqual(req.get_header("Cache-control"), "no-cache")
             self.assertIsNone(req.data)
             self.assertLessEqual(call.kwargs["timeout"], 10)
+
+    def test_server_caps_pages_without_reporting_effective_size(self):
+        first = {"success": True, "data": {"total": 2, "rooms": [{"code": "ABC234", "visible": False}]}}
+        self.request.side_effect = [Response(json.dumps(first).encode()), page([{"code": "ABC235"}], 2)]
+        self.assertEqual(self.client.lobby(), [{"code": "ABC235"}])
+        self.assertEqual(self.request.call_count, 2)
 
     def test_bounded_and_untrusted_results(self):
         self.request.side_effect = lambda *a, **kw: page([None, {}, {"code": []}, {"code": "ABC234"}], 999999)

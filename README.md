@@ -104,7 +104,8 @@ Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix d
 
 | Si tu veux… | Marche à suivre |
 | --- | --- |
-| Trouver une partie | **Salons publics** affiche les salons identifiés par ce port pour le profil actif sous Minecraft 26.3 Fabric. Choisis la bonne fiche avant d’ouvrir Online. |
+| Trouver une partie | Choisis le même mode de jeu que l’hôte avant d’ouvrir **Online → Salons publics**. La liste affiche les salons compatibles avec ce profil sous Minecraft 26.3 Fabric. Si elle est vide, le lanceur réessaie jusqu’à six fois à dix secondes d’intervalle. **X / F5** relance la recherche. |
+| Salon absent de la liste | Chez l’hôte, vérifie que **Public** a été choisi sans mot de passe puis confirmé avec **Publier et jouer**. Ouvre le monde dans **Solo**. Dès que le code apparaît dans le chat, l’invité peut utiliser **Online → Rejoindre par code**, même si la liste est vide. |
 | Retrouver un salon | Dans **Favoris et historique**, **X / carré** ajoute ou retire un favori. Les codes sont conservés sur ce PC sans les mots de passe. Ils peuvent expirer, même dans les favoris. Demande alors un nouveau code à l’hôte. |
 | Résoudre « Ce nom est déjà pris » | Sur le PC invité, change le **Pseudo de l’invité** dans **Online** ou **Paramètres → Réseau**. Choisis un nom différent de ceux de l’hôte et de tous les autres joueurs, y compris en écran partagé. Pour retrouver ton inventaire dans un monde déjà visité, reprends exactement ton ancien pseudo, majuscules comprises. |
 | Comprendre « Session non valide » | Vérifie que les deux PC sont à jour et que l’hôte a recréé son salon avec **ONLINE**. Un échec de récupération du profil avant la tentative de connexion ne suffit pas à en identifier la cause. Si le serveur exige une session Minecraft authentifiée, il faut une session valide. |

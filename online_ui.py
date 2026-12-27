@@ -31,6 +31,16 @@ LABELS = {
     "unstar": ("Retirer des favoris", "Remove favourite", "Aus Favoriten entfernen", "Quitar de favoritos", "Rimuovi dai preferiti"),
     "erase": ("Effacer", "Erase", "Löschen", "Borrar", "Cancella"),
     "empty": ("Aucun salon", "No rooms", "Keine Räume", "Sin salas", "Nessuna stanza"),
+    "retry_lobby": ("Aucun salon compatible. Nouvelle recherche dans 10 s.",
+                    "No matching rooms. Checking again in 10 s.",
+                    "Keine passenden Räume. Neue Suche in 10 s.",
+                    "No hay salas compatibles. Nueva búsqueda en 10 s.",
+                    "Nessuna stanza compatibile. Nuova ricerca tra 10 s."),
+    "empty_lobby": ("Vérifie que l’hôte a choisi Public et que vous avez le même mode de jeu. Dès que l’hôte voit le code, tu peux aussi choisir Online → Rejoindre par code.",
+                    "Check that the host chose Public and that you both selected the same game mode. Once the host sees the code, you can also use Online → Join by code.",
+                    "Prüfe, ob der Raum öffentlich ist und ihr denselben Spielmodus nutzt. Sobald der Gastgeber den Code sieht, kannst du auch Online → Mit Code beitreten wählen.",
+                    "Comprueba que la sala sea pública y que ambos uséis el mismo modo de juego. Cuando el anfitrión vea el código, también puedes usar Online → Unirse con código.",
+                    "Verifica che la stanza sia pubblica e che abbiate scelto la stessa modalità. Appena l’host vede il codice, puoi anche usare Online → Entra con codice."),
     "wait": ("Recherche…", "Searching…", "Suche läuft…", "Buscando…", "Ricerca…"),
     "invalid": ("Saisis un code de 6 caractères.", "Enter a 6-character code.", "Gib einen 6-stelligen Code ein.",
                 "Introduce un código de 6 caracteres.", "Inserisci un codice di 6 caratteri."),
@@ -117,6 +127,8 @@ CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 # Le catalogue réserve 9 des 20 caractères du nom VoxLink à l’identifiant du profil.
 LENGTH = {"code": 6, "name": 11, "password": 32, "nickname": 16}
 PAGE = 5
+LOBBY_RETRIES = 6
+LOBBY_INTERVAL_MS = 10000
 
 
 def display(field, value):
@@ -285,6 +297,8 @@ class Selection:
 
 
 class Panel:
+    refresh_timer = None
+
     def __init__(self, Gtk, GLib, Pango, unit, pads, t, dispatch, query=None):
         self.Gtk, self.GLib, self.Pango = Gtk, GLib, Pango
         self.unit, self.pads, self.t = unit, pads, t
@@ -351,6 +365,7 @@ class Panel:
         return dict(self.form.draft)
 
     def reset(self):
+        self._stop_refresh()
         self.form = self.request = self.layout = None
         self.buttons = []
         self.entry = self.counter = None
@@ -376,12 +391,25 @@ class Panel:
                 self.form.back()
             self.render(text)
 
-    def _query(self, action):
+    def _stop_refresh(self):
+        if self.refresh_timer is not None:
+            self.GLib.source_remove(self.refresh_timer)
+            self.refresh_timer = None
+
+    def _query(self, action, retries=LOBBY_RETRIES):
+        self._stop_refresh()
         # Une réponse tardive ne doit pas rouvrir un salon après Retour.
         token = self.request = object()
         query = self.query
         code = (self.form.room or {}).get("code", "")
         self.render(self.tr("wait"))
+
+        def retry_empty():
+            self.refresh_timer = None
+            if (self.form and self.form.page == "lobby" and not self.form.rooms
+                    and not self.locked and self.request is None):
+                self._query("lobby", retries - 1)
+            return False
 
         def complete(rooms, error):
             if self.request is not token:
@@ -390,6 +418,10 @@ class Panel:
             if rooms is not None:
                 self.form.rooms = rooms
                 self.form.index = next((i for i, room in enumerate(rooms) if room["code"] == code), 0)
+                # L'invité ouvre souvent la liste pendant le chargement du monde hôte.
+                # Arrêter dès qu'une sélection est possible pour ne pas déplacer le focus.
+                if action == "lobby" and not rooms and retries > 0:
+                    self.refresh_timer = self.GLib.timeout_add(LOBBY_INTERVAL_MS, retry_empty)
             self.render(error)
 
         def fetch():
@@ -412,6 +444,8 @@ class Panel:
                 return
             self.request = None
         result = self.form.command(key)
+        if self.form.page != "lobby":
+            self._stop_refresh()
         if result in ("lobby", "history", "favorite"):
             self._query(result)
         elif result in ("exit", "return"):
@@ -510,7 +544,7 @@ class Panel:
                     extra.append(tr("password"))
                 yield index, ("★ " if room.get("favorite") else "") + room["name"], "   ·   ".join(extra)
 
-    def _details(self, panel):
+    def _details(self, panel, message=""):
         form, tr = self.form, self.tr
         page = form.field if form.page == "menu" else form.page
         title = "connect" if page == "join" and form.source else page
@@ -528,7 +562,13 @@ class Panel:
             notes = ("login", "nickname_tip", tip, "privacy")
         else:
             notes = ("recent" if page == "history" else "browse", "guest")
-            if not form.rooms and not self.request:
+            if page == "lobby" and not form.rooms and message:
+                # La recherche peut être en cours ou en échec. Aucun résultat n'est encore établi.
+                notes = ("browse",)
+            elif page == "lobby" and not form.rooms and not self.request:
+                notes = ("empty_lobby",)
+                panel.add(self._label(tr("retry_lobby" if self.refresh_timer is not None else "empty"), "accent", 3))
+            elif not form.rooms and not self.request:
                 panel.add(self._label(tr("empty"), "accent"))
         if page in ("host", "join"):
             card = form.item["fiche"]
@@ -571,7 +611,7 @@ class Panel:
         reading.set_policy(self.Gtk.PolicyType.NEVER, self.Gtk.PolicyType.AUTOMATIC)
         reading.add(summary)
         panes.add(reading)
-        self._details(summary)
+        self._details(summary, message)
         rows.set_sensitive(not self.request and not self.locked)
         for index, line, details in self._rows():
             field = FIELDS[form.page][index] if form.page in FIELDS else None

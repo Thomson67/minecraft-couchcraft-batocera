@@ -248,11 +248,17 @@ class OnlineUI(unittest.TestCase):
             form.command("down")
             self.assertEqual(form.command("activate"), "launch")
 
-    def test_late_reply_after_back_is_ignored(self):
+    def lobby_panel(self):
         panel = ui.Panel.__new__(ui.Panel)
         panel.form = selection()
         panel.locked, panel.request, panel.locale = False, None, 0
+        panel.refresh_timer = None
         panel.render, panel.GLib = Mock(), Mock()
+        panel.query = Mock(return_value=[])
+        return panel
+
+    def test_late_reply_after_back_is_ignored(self):
+        panel = self.lobby_panel()
         panel.query = Mock(return_value=[dict(name="Old", code="ABC234")])
         with patch("online_ui.threading.Thread") as thread:
             panel.command("online:2")
@@ -262,6 +268,56 @@ class OnlineUI(unittest.TestCase):
         callback(*args)
         self.assertEqual(panel.form.page, "menu")
         self.assertEqual(panel.form.rooms, [])
+        panel.GLib.timeout_add.assert_not_called()
+
+    def immediate_panel(self):
+        panel = self.lobby_panel()
+        panel.GLib.idle_add.side_effect = lambda callback, *args: callback(*args)
+        worker = patch("online_ui.threading.Thread", side_effect=lambda target, daemon: Mock(start=target))
+        worker.start()
+        self.addCleanup(worker.stop)
+        return panel
+
+    def test_lobby_finds_late_room_and_stops_before_selection(self):
+        panel = self.immediate_panel()
+        panel.query.side_effect = [[], [dict(name="Test", code="ABC234")]]
+        panel.command("online:2")
+        delay, tick = panel.GLib.timeout_add.call_args.args
+        self.assertEqual(delay, 10000)
+        self.assertFalse(tick())
+        self.assertEqual(panel.form.room["code"], "ABC234")
+        self.assertIsNone(panel.refresh_timer)
+        panel.GLib.timeout_add.assert_called_once()
+        panel.command("activate")
+        self.assertEqual(panel.form.draft["code"], "ABC234")
+
+    def test_manual_refresh_replaces_timer_and_back_cancels(self):
+        panel = self.immediate_panel()
+        panel.GLib.timeout_add.side_effect = [31, 32]
+        panel.command("online:2")
+        panel.command("update")
+        panel.GLib.source_remove.assert_called_once_with(31)
+        self.assertEqual(panel.refresh_timer, 32)
+        panel.command("back")
+        panel.GLib.source_remove.assert_called_with(32)
+        self.assertIsNone(panel.refresh_timer)
+        panel.command("online:3")
+        self.assertEqual(panel.form.page, "history")
+        self.assertIsNone(panel.refresh_timer)
+        self.assertEqual(panel.GLib.timeout_add.call_count, 2)
+
+    def test_lobby_limits_retries_and_stops_on_network_error(self):
+        panel = self.immediate_panel()
+        panel.command("online:2")
+        for _ in range(6):
+            self.assertFalse(panel.GLib.timeout_add.call_args.args[1]())
+        self.assertEqual(panel.query.call_count, 7)
+        self.assertIsNone(panel.refresh_timer)
+        panel.query.side_effect = ValueError("Offline")
+        panel.command("update")
+        self.assertEqual(panel.query.call_count, 8)
+        panel.render.assert_called_with("Offline")
+        self.assertIsNone(panel.refresh_timer)
 
     def test_all_languages(self):
         for key, strings in ui.LABELS.items():

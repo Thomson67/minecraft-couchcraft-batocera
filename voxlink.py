@@ -31,6 +31,7 @@ class Client:
         try:
             request = Request(url, headers={
                 "Accept": "application/json", "User-Agent": "Thomson67/minecraft-couchcraft-batocera",
+                "Cache-Control": "no-cache",
                 "X-VoxLink-Version": "1.2.4-26.3",
             })
             with build_opener(_RefuseRedirect).open(request, timeout=10) as response:
@@ -52,6 +53,7 @@ class Client:
     def lobby(self):
         rooms = {}
         # Borne le travail même si le service renvoie toujours une première page pleine.
+        received = 0
         for index in range(1, 6):
             if self.cancelled.is_set():
                 raise DirectoryError
@@ -64,8 +66,10 @@ class Client:
                         and row.get("visible", True) is True
                         and row.get("hasPassword", False) is False):
                     rooms[row["code"]] = row
-            total, size = page.get("total"), page.get("size", 100)
-            if (not rows or type(total) is not int or type(size) is not int or size < 1
-                    or index * size >= total or len(rows) < size):
+            # L'annuaire peut plafonner la taille des pages. Compter aussi les
+            # entrées filtrées, car elles sont incluses dans le total du serveur.
+            received += len(rows)
+            total = page.get("total")
+            if not rows or type(total) is not int or received >= total:
                 break
         return list(rooms.values())
