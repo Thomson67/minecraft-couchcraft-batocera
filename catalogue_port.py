@@ -25,6 +25,7 @@ import comptes
 import lancement
 import online
 import reseau
+import sortie
 import voice
 import langues
 from vestiaire import INCLUDED_SKINS
@@ -37,6 +38,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
+         "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
          "entrees-manette-v5.py", "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
          "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "couchcraft-voice.jar",
@@ -194,11 +196,16 @@ def start(base, app, env, lock, direct=False):
     root = base.ROOT
     os.set_inheritable(lock.fileno(), True)
     os.chdir(root)
+    confirmation = sortie.start(base, env, direct)
     voice.start_pad(base, env)
     base.start_input_helper(root, env, "souris", "manette-clauncher.log")
     base.start_input_helper(root, env, "clavier", "clavier-virtuel.log")
-    if direct and lancement.play_direct(base, env):
-        return
+    try:
+        if direct and lancement.play_direct(base, env, confirmation):
+            return
+    finally:
+        if confirmation is not None:
+            os.close(confirmation)
     lancement.watch_launcher(app, env, root)
     os.execve(app, [app], env)
 

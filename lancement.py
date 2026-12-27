@@ -134,15 +134,18 @@ def direct_command(base, data, *, guest_name=None, account=None):
                    "--fullScreen"]
 
 
-def play_direct(base, env):
+def play_direct(base, env, confirmation=None):
+    import sortie
     data = Path(env["HOME"]) / ".clauncher"
     try:
         command = direct_command(base, data)
         # La JVM reste fille du port pour le clavier virtuel et Hotkey + Start.
         with (data / "game.log").open("wb") as output:
-            result = subprocess.run(command, cwd=base.ROOT, env=env, stdout=output,
-                                    stderr=subprocess.STDOUT)
-        if result.returncode in (0, -signal.SIGTERM, 128 + signal.SIGTERM):
+            with subprocess.Popen(command, cwd=base.ROOT, env=env, stdout=output,
+                                  stderr=subprocess.STDOUT) as result:
+                result.wait()
+        if (result.returncode in (0, -signal.SIGTERM, 128 + signal.SIGTERM)
+                or sortie.recovered(confirmation, result.pid, result.returncode)):
             return True
         print(f"Minecraft · sortie {result.returncode} · voir {data / 'game.log'}", file=sys.stderr)
     except (OSError, ValueError, KeyError, RuntimeError) as error:

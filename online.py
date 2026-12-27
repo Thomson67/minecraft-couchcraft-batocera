@@ -17,6 +17,7 @@ import microsoft_auth
 import graphismes
 import langues
 import lancement
+import sortie
 import reseau
 import voxlink
 import voxlink_config
@@ -330,6 +331,10 @@ class Game:
         old = {}
         try:
             with ExitStack() as stack:
+                # Aussi utilisé en solo avec un compte Microsoft. Un invité
+                # distant n'ouvre aucun monde sur ce PC.
+                if not self.request or self.request[0] != "join":
+                    sortie.start(base, self.env)
                 voice.start_pad(base, self.env)
                 for mode, log in (("souris", "manette-clauncher.log"), ("clavier", "clavier-virtuel.log")):
                     base.start_input_helper(base.ROOT, self.env, mode, log)

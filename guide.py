@@ -1,4 +1,5 @@
 """Guide hors ligne. Les versions et contraintes de chaque fiche suivent le catalogue."""
+import re
 import survie
 from catalogue import CARDS, MC
 from guide_contenus import DETAILS
@@ -97,7 +98,11 @@ def basics(base):
               "tous les modes. Chaque mode garde ses mondes. Dans Lancement et graphismes, X / F5 réinitialise uniquement le rendu."),
              ("Revenir dans Ports", "Sauvegarde et quitte le monde pour revenir au menu de Minecraft. Choisis ensuite "
               "Quitter le jeu. CLauncher se ferme automatiquement après la sortie normale du jeu. "
-              "Hotkey + Start / Options reste disponible pour fermer la session.")),
+              "Hotkey + Start / Options reste disponible pour fermer la session."),
+             ("Si « Sauvegarde du monde » reste affiché", "Patiente sans répéter Hotkey + Start. En solo ou si tu héberges la partie, "
+              "le diagnostic est automatique. Si le jeu reste bloqué après la fermeture du monde, le lanceur crée et vérifie "
+              "une copie de secours avant de forcer la sortie en dernier recours. Au moindre doute, il laisse le jeu ouvert. "
+              "La rubrique Résoudre un problème indique où trouver le rapport.")),
         page("survie", "Survie à la carte", "Premiers pas",
              ("1   Choisis tes activités", "À l’accueil, ouvre Mode de jeu → Survie à la carte. "
               "Commence avec Cuisine et potager et Donjons et tavernes, déjà cochés. Haut et bas déplacent la sélection. "
@@ -374,6 +379,7 @@ def basics(base):
               "Sur une fiche installée, utilise X / F5 pour réparer. Note le nom du profil et le message d’erreur."),
              ("Journaux", f"Jeu classique · {FILES}/logs/latest.log\n"
               f"Profil · {FILES}/catalogue/profils/<id>/logs/latest.log\n"
+              f"Sortie du jeu · {SYSTEM}/diagnostic-sortie.log\n"
               f"Manette · {SYSTEM}/manette-clauncher.log\nClavier · {SYSTEM}/clavier-virtuel.log")),
         page("port", "Installer le port", "Installation sur un autre PC",
              ("Avant de commencer", "Le port autonome cible Batocera x86-64. Il installe CLauncher, Java 25 et Couchcraft. "
@@ -427,10 +433,41 @@ def profile_page(manager, row):
     return page(key, title, "Contenus  ·  " + row["category"], *sections)
 
 
+def last_exit(base):
+    """Ne reprendre du rapport que la date et le nom généré de la copie."""
+    path = base.ROOT / "diagnostic-sortie.log"
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        with path.open("rb") as stream:
+            stream.seek(max(0, path.stat().st_size - 65536))
+            log = stream.read(65536).decode(errors="replace")
+    except OSError:
+        return None
+    incidents = list(re.finditer(r"(?m)^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) · sortie prolongée · PID \d+$", log))
+    if not incidents:
+        return None
+    last = log[incidents[-1].end():]
+    copy = re.search(r"(?m)^Copie vérifiée · (catalogue/sauvegardes/secours-\d{8}-\d{6}-[a-z0-9_]{8})$", last)
+    if "\nArrêt de secours envoyé à la seule JVM du jeu." in last:
+        result = "Fermeture forcée après vérification de la copie. Vérifie ta progression."
+    elif "\nJava a répondu à la demande de fermeture." in last:
+        result = "Java a répondu à la demande de fermeture."
+    else:
+        result = "Le lanceur n’a pas forcé la fermeture du jeu."
+    lines = [incidents[-1][1], result]
+    if copy:
+        lines.extend(["Copie vérifiée lors de cette session", f"{FILES}/{copy[1]}/saves/"])
+    return "Dernier diagnostic de sortie", "\n".join(lines)
+
+
 class Guide:
     """Navigation en lecture seule. La sélection du catalogue reste inchangée."""
     def __init__(self, manager, rows, selected):
         self.entries = basics(manager.base)
+        if incident := last_exit(manager.base):
+            help_page = next(item for item in self.entries if item["id"] == "help")
+            help_page["sections"] = (incident, *help_page["sections"])
         self.entries.extend(profile_page(manager, row) for row in rows if row["id"] not in ("classic", "survie"))
         self.index = next((i for i, item in enumerate(self.entries) if item["id"] == selected), 0)
 

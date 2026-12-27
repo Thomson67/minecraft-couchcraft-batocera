@@ -1132,5 +1132,35 @@
     "{solo} Chunks allein, {split} bei geteiltem Bildschirm",
     "{solo} chunks en solitario, {split} en pantalla dividida",
     "{solo} chunk in singolo, {split} a schermo condiviso"
+  ],
+  "Dernier diagnostic de sortie": [
+    "Last exit diagnostic",
+    "Letzte Diagnose beim Beenden",
+    "Último diagnóstico de salida",
+    "Ultima diagnosi di uscita"
+  ],
+  "Fermeture forcée après vérification de la copie. Vérifie ta progression.": [
+    "The game was forced to close after the backup was verified. Check your progress.",
+    "Das Spiel wurde nach Prüfung der Sicherung zwangsweise beendet. Prüfe deinen Spielstand.",
+    "El juego se cerró a la fuerza tras verificar la copia. Comprueba tu progreso.",
+    "Il gioco è stato chiuso forzatamente dopo la verifica della copia. Controlla i progressi."
+  ],
+  "Java a répondu à la demande de fermeture.": [
+    "Java responded to the shutdown request.",
+    "Java hat auf die Anfrage zum Beenden reagiert.",
+    "Java respondió a la solicitud de cierre.",
+    "Java ha risposto alla richiesta di chiusura."
+  ],
+  "Le lanceur n’a pas forcé la fermeture du jeu.": [
+    "The launcher did not force the game to close.",
+    "Der Launcher hat das Beenden des Spiels nicht erzwungen.",
+    "El lanzador no forzó el cierre del juego.",
+    "Il launcher non ha forzato la chiusura del gioco."
+  ],
+  "Copie vérifiée lors de cette session": [
+    "Backup verified during this session",
+    "In dieser Sitzung überprüfte Sicherung",
+    "Copia verificada durante esta sesión",
+    "Copia verificata durante questa sessione"
   ]
 }

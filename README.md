@@ -88,6 +88,29 @@ Le menu et l’aide changent de langue immédiatement. À chaque démarrage, le 
 2. Dans **Solo**, ouvre le monde fourni avec l’aventure ou crée un monde de survie. Une fois J1 dans le monde, J2, J3 et J4 appuient chacun à leur tour sur **Start** et choisissent leur profil. À quatre, Couchcraft divise l’écran en quatre vues.
 3. Pour revenir à EmulationStation, sauvegarde et quitte le monde, puis sélectionne **Quitter le jeu** dans le menu principal de Minecraft. CLauncher se ferme automatiquement après une sortie normale. **Hotkey + Start** reste disponible.
 
+### Si « Sauvegarde du monde » reste affiché
+
+Laisse le jeu ouvert et évite de répéter **Hotkey + Start**. La surveillance est automatique pour les mondes ouverts sur ce PC, en solo, en écran partagé ou comme hôte LAN ou VoxLink. Elle fonctionne en lancement direct et via CLauncher. Elle ne s’applique pas au monde d’un autre PC que tu rejoins.
+
+1. Le lanceur repère le monde à partir du fichier `session.lock` ouvert par le serveur intégré de la session. Il ne choisit jamais une sauvegarde à partir de sa date. Une simple pause ou le retour au menu ne suffisent pas à déclencher une fermeture.
+2. Après 60 secondes de sortie suspecte, il enregistre un diagnostic local. Tant que le serveur ou les fichiers du monde restent ouverts, il se limite au diagnostic. Sans demande d’arrêt en cours, il attend deux traces Java concordantes montrant le rendu bloqué dans la déconnexion.
+3. Il contrôle l’absence d’activité pendant 15 secondes, prend un verrou sur le monde libéré et en copie les fichiers hors `session.lock`. Il vérifie la copie octet par octet, la décompression de `level.dat` et plusieurs marqueurs de structure. Il conserve au moins 1 Gio libre. Une erreur de sauvegarde reconnue, une écriture, un fichier manquant ou un doute sur la JVM annule l’intervention.
+4. Le lanceur demande d’abord à Java de se fermer et lui laisse 30 secondes. Si une demande reste déjà bloquée, il évite de la répéter. Il ne force la fermeture de cette JVM qu’après avoir constaté son arrêt bloqué et revérifié l’inactivité, le monde et la copie. Le délai total peut dépasser deux minutes. La copie protège ce qui a été écrit sur disque. Une progression encore en mémoire peut être perdue.
+
+Les copies se trouvent dans `/userdata/saves/minecraft/catalogue/sauvegardes/secours-…/saves/<monde>/`. Elles restent séparées des parties et ne sont jamais restaurées ni supprimées automatiquement. Au prochain lancement, vérifie le monde d’origine avant toute restauration.
+
+Au prochain lancement, ouvre **AIDE → Résoudre un problème**. Si un incident a été enregistré, tu verras sa date, l’intervention du lanceur et le chemin de la copie éventuelle. Pour lire le rapport filtré en SSH, utilise la commande suivante. Il est conservé d’une session à l’autre et peut rester vide si aucun incident n’a été détecté.
+
+```bash
+tail -40 /userdata/system/minecraft-couchcraft/diagnostic-sortie.log
+```
+
+Si l’écran reste bloqué sans intervention, tu peux aussi demander une trace pendant le blocage, avant **Hotkey + Start**. Cette commande ne ferme pas le jeu. Partage uniquement sa sortie filtrée et garde le journal brut `game.log` sur ton PC.
+
+```bash
+python3 /userdata/system/minecraft-couchcraft/bibliotheque/diagnostic_sortie.py --trace
+```
+
 ### Profil local ou compte Microsoft
 
 Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il reprend ton pseudo CLauncher pour **JOUER** et les parties que tu héberges. Pour rejoindre une partie, tu peux choisir un pseudo invité commun au LAN et à Online.
