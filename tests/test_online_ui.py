@@ -102,7 +102,8 @@ class OnlineUI(unittest.TestCase):
         form = selection()
         form.command("activate")
         self.assertEqual(form.command("play"), "launch")
-        self.assertEqual(form.draft, dict(role="host", name="Couchcraft", public=False, password="", limit=4))
+        self.assertEqual(form.draft, dict(role="host", name="Couchcraft", public=False, password="",
+                                         local_profiles=False, limit=4))
         enter(form, "Camille")
         form.command("down")
         form.command("right")
@@ -121,6 +122,82 @@ class OnlineUI(unittest.TestCase):
         form.command("back")
         form.command("activate")
         self.assertFalse(form.draft["public"])
+
+    def test_local_profiles_require_confirmation_for_each_room(self):
+        for public in (False, True):
+            with self.subTest(public=public):
+                panel = self.lobby_panel()
+                panel.widget = Mock()
+                form = panel.form
+                panel.command("activate")
+                self.assertFalse(panel.values["local_profiles"])
+                self.assertNotIn("local_confirmed", panel.values)
+                if public:
+                    panel.command("online:1")
+                else:
+                    panel.command("online:2")
+                    form.keyboard.insert("A")
+                    panel.command("play")
+                panel.command("online:3")
+                self.assertTrue(panel.values["local_profiles"])
+                self.assertIsNone(panel.command("play"))
+                self.assertEqual((form.page, form.field), ("confirm", "cancel"))
+                self.assertIsNone(panel.command("play"))
+                self.assertNotIn("local_confirmed", panel.values)
+                self.assertIsNone(panel.command("activate"))
+                self.assertEqual(form.page, "host")
+                self.assertIsNone(panel.command("activate"))
+                panel.command("down")
+                self.assertIsNone(panel.command("play"))
+                self.assertNotIn("local_confirmed", panel.values)
+                self.assertEqual(panel.command("activate"), "launch")
+                panel.busy("Préparation")
+                self.assertTrue(panel.values["local_confirmed"])
+                self.assertEqual(panel.values["public"], public)
+                self.assertNotIn("local_confirmed", form.draft)
+                panel.error("Erreur")
+                self.assertNotIn("local_confirmed", panel.values)
+                self.assertIsNone(panel.command("play"))
+                self.assertEqual((form.page, form.field), ("confirm", "cancel"))
+                panel.command("back")
+                panel.command("back")
+                panel.command("activate")
+                self.assertFalse(panel.values["local_profiles"])
+                self.assertNotIn("local_confirmed", panel.values)
+
+    def test_local_profiles_manette_toggle_off_preserves_normal_launch(self):
+        panel = self.lobby_panel()
+        for key in ("activate", "down", "down", "down", "right"):
+            panel.command(key)
+        self.assertTrue(panel.values["local_profiles"])
+        panel.command("left")
+        self.assertFalse(panel.values["local_profiles"])
+        self.assertEqual(panel.command("play"), "launch")
+        panel.command("online:1")
+        self.assertIsNone(panel.command("play"))
+        self.assertEqual(panel.form.page, "confirm")
+        self.assertEqual(panel.command("online:1"), "launch")
+        self.assertNotIn("local_confirmed", panel.values)
+
+    def test_local_profiles_warning_and_button_in_all_languages(self):
+        for code in langues.LANGUAGES:
+            for public in (False, True):
+                with self.subTest(code=code, public=public):
+                    panel = self.lobby_panel()
+                    panel.t = langues.Text(code)
+                    panel.Gtk, panel._label = Mock(), Mock()
+                    panel.locale = list(langues.LANGUAGES).index(code)
+                    panel.command("online:0")
+                    if public:
+                        panel.command("online:1")
+                    panel.command("online:3")
+                    self.assertEqual(list(panel._rows())[3][2], panel.t("Oui"))
+                    self.assertIsNone(panel.command("play"))
+                    panel._details(Mock())
+                    warnings = [call.args[0] for call in panel._label.call_args_list if call.args[1] == "warning"]
+                    self.assertIn(panel.tr("local_risk"), warnings)
+                    self.assertIn(panel.tr("public_tip" if public else "local_lan"), warnings)
+                    self.assertEqual(list(panel._rows())[1][1], panel.tr("publish" if public else "allow"))
 
     def test_password_makes_room_private_and_cannot_be_lost_by_toggling_visibility(self):
         form = selection()

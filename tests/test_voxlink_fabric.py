@@ -8,6 +8,7 @@ from unittest.mock import patch
 import catalogue_port
 import test_catalogue as fixtures
 import voice
+import voxlink_config
 import voxlink_fabric as fabric
 
 
@@ -76,6 +77,21 @@ class VoxLinkFabric(unittest.TestCase):
                 self.assertTrue((game / "config/voxlink.json").is_file())
                 self.assertTrue(inactive.exists())
                 inactive.unlink()
+
+    def test_local_host_option_respects_voxlink_preferences_and_does_not_persist(self):
+        for preference in (None, True, False):
+            with self.subTest(preference=preference):
+                data = {} if preference is None else {"offlineMode": preference}
+                self.config.write_text(json.dumps(data))
+                if preference is False:
+                    before = self.config.read_bytes()
+                    with self.assertRaises(voxlink_config.LocalProfilesDisabled):
+                        fabric.mods(self.c, "classic", {}, local_profiles=True)
+                    self.assertEqual(self.config.read_bytes(), before)
+                else:
+                    fabric.mods(self.c, "classic", {}, local_profiles=True)
+                fabric.mods(self.c, "classic", {})
+                self.assertIs(json.loads(self.config.read_text()).get("offlineMode"), preference)
 
     def test_isolated_skin_loader_and_api_components_are_not_the_full_api(self):
         self.c.render_root = self.c.render_root / "avec espace"

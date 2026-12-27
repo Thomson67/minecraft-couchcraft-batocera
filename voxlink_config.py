@@ -14,6 +14,10 @@ _INTEGERS = ("configVersion", "heartbeatInterval", "signalPollInterval",
              "connectionTimeout", "maxReconnectAttempts")
 
 
+class LocalProfilesDisabled(Exception):
+    """Le profil VoxLink de l'hôte exclut explicitement les pseudos locaux."""
+
+
 def _unique(pairs):
     data = dict(pairs)
     if len(data) != len(pairs):
@@ -40,7 +44,7 @@ def _load(path):
     return data
 
 
-def prepare(game_dir):
+def prepare(game_dir, *, local_profiles=False):
     """Appliquer les protections, conserver les autres choix et renvoyer le chemin du fichier."""
     game = Path(game_dir)
     folder = game / "config"
@@ -55,6 +59,8 @@ def prepare(game_dir):
             raise ValueError(f"Fichier VoxLink inattendu · {candidate}")
     try:
         previous = _load(path)
+        if local_profiles and previous.get("offlineMode") is False:
+            raise LocalProfilesDisabled
         settings = {**previous, "configVersion": 1, **dict.fromkeys(_DISABLED, False)}
         content = json.dumps(settings, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         encoded = content.encode("utf-8")

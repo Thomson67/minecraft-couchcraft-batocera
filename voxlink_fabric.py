@@ -82,7 +82,7 @@ def _cached(folder, spec):
     return target
 
 
-def mods(manager, key, env):
+def mods(manager, key, env, *, local_profiles=False):
     """Préparer les JAR à joindre au vocal, sans écrire dans les dossiers mods du joueur."""
     if key == "classic":
         game = manager.storage
@@ -98,7 +98,7 @@ def mods(manager, key, env):
     if not has_api:
         paths.append(_cached(manager.render_root / "cache", manager.files["fabric-api"]))
     try:
-        voxlink_config.prepare(game)
+        voxlink_config.prepare(game, local_profiles=local_profiles)
     except (OSError, ValueError) as error:
         raise ConfigError from error
     return paths

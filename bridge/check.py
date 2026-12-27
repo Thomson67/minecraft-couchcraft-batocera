@@ -38,6 +38,8 @@ def fixtures():
     change("Minecraft", "return null;", "return player==null?null:new net.minecraft.client.multiplayer.ClientPacketListener();")
     change("IntegratedServer", "return false;", "return published;")
     change("IntegratedServer", "return 0;}", "return port;} public int port; public boolean published;")
+    change("IntegratedServer", "return true;}", "return verified;} public boolean verified=true; public int changes;")
+    change("IntegratedServer", "boolean value) {}", "boolean value) {verified=value;changes++;}")
     change("Gui", "return null;", "return current;")
     change("Gui", "value) {}", "value) {current=value;} private net.minecraft.client.gui.screens.Screen current;")
     change("DisconnectedScreen", "{}", """{public DisconnectedScreen(Screen parent,
@@ -49,9 +51,15 @@ def fixtures():
         MutableComponent(String t){text=t;} public String toString(){return text;}}""")
     change("VoxLinkMod", "return null;}", """return rooms;}
         static final icu.wuhui.voxlink.room.RoomManager rooms=new icu.wuhui.voxlink.room.RoomManager();""")
+    change("VoxLinkMod", "return null;}", """return config;}
+        static final icu.wuhui.voxlink.config.VoxLinkConfig config=new icu.wuhui.voxlink.config.VoxLinkConfig();""")
+    change("VoxLinkConfig", "return true;}", "return local;} public boolean local=true;")
     change("RoomInfo", "return null;", 'return "ABCD23";')
     change("RoomInfo", "return null;}", 'return name;} public String name="FABCDEFG Demo";')
-    change("RoomInfo", "hasPassword() {return false;}", "hasPassword() {return true;}")
+    change("RoomInfo", "hasPassword() {return false;}", "hasPassword() {return password;} public boolean password=true;")
+    change("RoomInfo", "isHost() {return false;}", "isHost() {return host;} public boolean host;")
+    change("RoomInfo", "isVisible() {return false;}", "isVisible() {return visible;} public boolean visible;")
+    change("RoomInfo", "getHostPort() {return -1;}", "getHostPort() {return port;} public int port=25565;")
     change("RoomManager", "return null;}", """return room;}
         public RoomInfo room;
         public int limit, port, calls, leaves;
@@ -83,16 +91,26 @@ def test():
         subprocess.run(["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-proc:none", "-cp", cp,
                         "-sourcepath", "", "-d", root, HERE / "OnlineProbe.java", HERE / "HostBridgeProbe.java"], check=True)
         subprocess.run(["java", "-ea", "-cp", cp, "HostBridgeProbe"], check=True, timeout=12)
-        for mode in ("private", "public", "late", "replaced", "error", "invalid", "guest", "guest-cancel", "guest-mismatch"):
+        for mode in ("private", "public", "late", "replaced", "error", "invalid", "guest", "guest-cancel", "guest-mismatch",
+                     "local-private", "local-public", "local-no-password", "local-denied", "local-late",
+                     "local-error", "local-wrong-port", "local-hidden", "local-closed", "local-replaced",
+                     "local-preexisting", "local-visibility", "local-password", "local-revoked", "local-world",
+                     "local-reset", "local-wrong-owner", "invalid-guest", "invalid-scope"):
             (root / "joined").unlink(missing_ok=True)
             row = ["host", "FABCDEFG Demo", "4", "0", "One time"]
-            if mode.startswith("guest"):
+            if mode.startswith("guest") or mode == "invalid-guest":
                 row = ["join", "ABCD23", "0", "0", "One time"]
-            elif mode in ("public", "invalid"):
+            elif mode in ("public", "local-public", "invalid"):
                 row[3] = "1"
-                if mode == "public":
+                if mode != "invalid":
                     row[4] = ""
-            data = "\n".join(row + ["FABCDEFG ", "Code", "closed", "failure", "mismatch"]) + "\n"
+            elif mode == "local-no-password":
+                row[4] = ""
+            row += ["FABCDEFG ", "Code", "closed", "failure", "mismatch"]
+            if mode.startswith(("local-", "invalid-")):
+                scope = "local-public" if mode in ("local-public", "invalid-scope") else "local-private"
+                row += [scope, "blocked", "local"]
+            data = "\n".join(row) + "\n"
             read, write = os.pipe()
             with os.fdopen(read) as reader:
                 with os.fdopen(write, "w") as writer:
@@ -106,7 +124,9 @@ def test():
 def signatures(voxlink, fabric):
     """Lire les signatures des API et la cible du mixin sans charger les classes des mods."""
     methods = {
-        "icu.wuhui.voxlink.VoxLinkMod": ["static icu.wuhui.voxlink.room.RoomManager getRoomManager()"],
+        "icu.wuhui.voxlink.VoxLinkMod": ["static icu.wuhui.voxlink.room.RoomManager getRoomManager()",
+                                         "static icu.wuhui.voxlink.config.VoxLinkConfig getConfig()"],
+        "icu.wuhui.voxlink.config.VoxLinkConfig": ["public boolean isOfflineMode()"],
         "icu.wuhui.voxlink.network.P2PBridge": [
             "public static boolean isRunning()", "public static int getHostPort()",
             "private static void acceptHostConnections(java.net.ServerSocket, int)"],
@@ -116,7 +136,8 @@ def signatures(voxlink, fabric):
             "createRoom(java.lang.String, java.lang.String, int, int, boolean, java.lang.String, java.lang.String)",
             "void leaveRoom(java.lang.String)"],
         "icu.wuhui.voxlink.room.RoomInfo": ["java.lang.String getName()", "java.lang.String getCode()",
-                                             "boolean isHost()", "boolean hasPassword()"],
+                                             "boolean isHost()", "boolean hasPassword()", "boolean isVisible()",
+                                             "int getHostPort()"],
         "icu.wuhui.voxlink.ui.AttemptingJoinScreen": [
             "AttemptingJoinScreen(net.minecraft.client.gui.screens.Screen, java.lang.String, java.lang.String)", "void onClose()"],
         "net.fabricmc.fabric.api.event.Event": ["void register(T)"],

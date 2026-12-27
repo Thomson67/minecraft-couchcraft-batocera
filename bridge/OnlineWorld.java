@@ -21,6 +21,8 @@ import net.minecraft.network.chat.Component;
 /** Une demande par démarrage. VoxLink gère le réseau et les écrans de connexion. */
 public final class OnlineWorld implements ClientModInitializer {
     private boolean host, visible, done, abandoned;
+    private boolean localProfiles, protectedRoom, restoreAuthentication;
+    private String localBlocked, localActive;
     private String target, password, tag, codeLabel, closed, failure, mismatch;
     private int limit, port;
     private Screen parent;
@@ -34,7 +36,7 @@ public final class OnlineWorld implements ClientModInitializer {
         try {
             // Le lanceur a fermé l'extrémité écriture avant de démarrer la JVM.
             List<String> fields = Files.readAllLines(Path.of("/proc/self/fd", fd));
-            if (fields.size() != 10) throw new IOException();
+            if (fields.size() != 10 && fields.size() != 13) throw new IOException();
             host = "host".equals(fields.get(0));
             target = fields.get(1);
             limit = Integer.parseInt(fields.get(2));
@@ -45,6 +47,14 @@ public final class OnlineWorld implements ClientModInitializer {
             closed = fields.get(7);
             failure = fields.get(8);
             mismatch = fields.get(9);
+            protectedRoom = password != null;
+            if (fields.size() == 13) {
+                if (!host || !fields.get(10).equals(visible ? "local-public" : "local-private"))
+                    throw new IOException();
+                localProfiles = true;
+                localBlocked = fields.get(11);
+                localActive = fields.get(12);
+            }
             if (!tag.matches("F[A-Z2-7]{7} ") || (password != null && !password.matches("[ -~]{1,32}"))
                     || !(visible || "0".equals(fields.get(3)))) throw new IOException();
             if (host) {
@@ -68,7 +78,10 @@ public final class OnlineWorld implements ClientModInitializer {
         if (done) return;
         try {
             RoomManager rooms = VoxLinkMod.getRoomManager();
-            if (rooms == null) return;
+            if (rooms == null) {
+                if (host && creation != null) done = true;
+                return;
+            }
             if (host) hostTick(mc, rooms);
             else guestTick(mc, rooms);
         } catch (RuntimeException error) {
@@ -76,6 +89,13 @@ public final class OnlineWorld implements ClientModInitializer {
             password = null;
             System.err.println("Couchcraft Online · " + error.getClass().getSimpleName());
             if (mc.player != null) tell(mc, failure);
+        } finally {
+            if (done && restoreAuthentication) {
+                // Ne restaurer que le monde auquel cette demande a appliqué le réglage.
+                world.setUsesAuthentication(true);
+                restoreAuthentication = false;
+                System.out.println("Couchcraft Online · World account setting restored");
+            }
         }
     }
 
@@ -102,22 +122,25 @@ public final class OnlineWorld implements ClientModInitializer {
             int published = world.getPort();
             if (published < 1024 || published > 65535) return;
             port = published;
-            // Annonce l'état réel du serveur intégré sans modifier ses règles d'accès.
-            String policy = world.usesAuthentication() ? "ONLINE" : "OFFLINE";
+            if (localProfiles && !VoxLinkMod.getConfig().isOfflineMode()) {
+                done = true;
+                password = null;
+                tell(mc, localBlocked);
+                return;
+            }
+            String policy = localProfiles || !world.usesAuthentication() ? "OFFLINE" : "ONLINE";
             creation = rooms.createRoom(target, password, limit, port, visible, policy, "other");
             password = null;
         }
         if (!creation.isDone()) return;
-        if (mine == null) {
+        boolean opening = mine == null;
+        if (opening) {
             if (!creation.isCompletedExceptionally()) mine = creation.getNow(null);
             if (mine == null) {
                 done = true;
                 if (!abandoned) tell(mc, failure);
                 return;
             }
-            if (!abandoned && rooms.getCurrentRoom() == mine && mine.getCode() != null
-                    && mine.getCode().matches("[A-HJ-NP-Z2-9]{6}"))
-                tell(mc, codeLabel + " · " + mine.getCode());
         }
         if (rooms.getCurrentRoom() != mine) {
             done = true;
@@ -125,7 +148,35 @@ public final class OnlineWorld implements ClientModInitializer {
         } else if (abandoned) {
             done = true;
             rooms.leaveRoom("Couchcraft: shared world closed");
+        } else {
+            if (localProfiles && !localSessionAllowed(opening)) {
+                done = true;
+                if (mine.isHost()) rooms.leaveRoom("Couchcraft: room settings changed");
+                tell(mc, localBlocked);
+                return;
+            }
+            if (opening && mine.getCode() != null && mine.getCode().matches("[A-HJ-NP-Z2-9]{6}")) {
+                if (localProfiles) tell(mc, localActive);
+                tell(mc, codeLabel + " · " + mine.getCode());
+            }
         }
+    }
+
+    private boolean localSessionAllowed(boolean opening) {
+        if (!mine.isHost() || mine.isVisible() != visible || mine.hasPassword() != protectedRoom
+                || mine.getHostPort() != port || !VoxLinkMod.getConfig().isOfflineMode()) return false;
+        if (opening) {
+            if (mine.getCode() == null || !mine.getCode().matches("[A-HJ-NP-Z2-9]{6}")) return false;
+            // Notre extension LAN a déjà publié ce monde. Appliquer le choix natif
+            // de VoxLink seulement après confirmation ET création effective du salon.
+            if (world.usesAuthentication()) {
+                restoreAuthentication = true;
+                world.setUsesAuthentication(false);
+            }
+            System.out.println("Couchcraft Online · Local profiles requested for this room");
+        }
+        // Si une autre extension rétablit la vérification, respecter son choix.
+        return !world.usesAuthentication();
     }
 
     private void guestTick(Minecraft mc, RoomManager rooms) {

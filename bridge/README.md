@@ -10,6 +10,14 @@ Le port charge `couchcraft-online.jar` pour les sessions Online avec VoxLink Fab
 - Le nom annoncé comporte un repère de profil, un espace et le nom choisi par l’hôte. La première lettre indique la présence du vocal. Les sept caractères suivants identifient la version, le mode et les mods de jeu. Ce filtre facilite la recherche et ne garantit ni la compatibilité des imports personnels ni l’identité des participants.
 - La [passerelle vocale](voice/README.md) utilise le transport natif de VoxLink quand le vocal est activé.
 
+## Choix des profils locaux par l’hôte
+
+Par défaut, le pont conserve la politique du monde. Si l’hôte choisit **Profils locaux VoxLink → Oui** puis confirme, le lanceur ajoute à la demande sa portée privée ou publique et deux messages traduits. Le pont refuse cette extension pour un invité ou si la visibilité diffère. L’option ne modifie aucun fichier de comptes ou de configuration. Un refus explicite dans la configuration de VoxLink reste prioritaire.
+
+L’ouverture LAN automatique précède la création du salon. Le pont attend donc le succès de la création avant d’appliquer au serveur intégré le réglage de profils locaux prévu par VoxLink. Il vérifie le monde, le port, la propriété du salon, sa visibilité et la présence éventuelle d’un mot de passe. Le message en jeu précède l’affichage du code.
+
+Ce réglage s’applique aussi aux connexions LAN directes. Un pseudo ne garantit aucune identité et un mot de passe VoxLink ne couvre pas le LAN. Le pont rétablit le réglage initial s’il l’a changé, à la fermeture ou au remplacement du salon, au changement de monde ou à la perte des conditions confirmées. La restauration concerne les nouvelles connexions. Quitte le monde pour déconnecter tous les joueurs.
+
 ## Démarrage du pont TCP hôte
 
 VoxLink 1.2.4 peut lancer la tâche qui accepte les connexions avant d’avoir signalé que le pont est actif. La tâche quitte alors sa boucle et le système garde les connexions en attente. Le salon reste visible et Minecraft finit par afficher un délai de connexion expiré.

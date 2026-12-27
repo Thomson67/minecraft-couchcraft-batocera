@@ -44,6 +44,7 @@ STUBS = {
     "net.minecraft.client.server.IntegratedServer": """class IntegratedServer {
         public boolean isPublished() {return false;}
         public boolean usesAuthentication() {return true;}
+        public void setUsesAuthentication(boolean value) {}
         public int getPort() {return 0;}
     }""",
     "net.minecraft.client.player.LocalPlayer": """class LocalPlayer {
@@ -55,11 +56,17 @@ STUBS = {
     "net.minecraft.network.chat.MutableComponent": "class MutableComponent implements Component {}",
     "icu.wuhui.voxlink.VoxLinkMod": """class VoxLinkMod {
         public static icu.wuhui.voxlink.room.RoomManager getRoomManager() {return null;}
+        public static icu.wuhui.voxlink.config.VoxLinkConfig getConfig() {return null;}
+    }""",
+    "icu.wuhui.voxlink.config.VoxLinkConfig": """class VoxLinkConfig {
+        public boolean isOfflineMode() {return true;}
     }""",
     "icu.wuhui.voxlink.room.RoomInfo": """class RoomInfo {
         public String getCode() {return null;}
         public String getName() {return null;}
         public boolean isHost() {return false;}
+        public int getHostPort() {return -1;}
+        public boolean isVisible() {return false;}
         public boolean hasPassword() {return false;}
     }""",
     "icu.wuhui.voxlink.room.RoomManager": """class RoomManager {
@@ -91,7 +98,7 @@ def build(dest, compiler=("java", "-m", "jdk.compiler/com.sun.tools.javac.Main")
     with TemporaryDirectory() as work:
         root = Path(work)
         compile_sources(root, STUBS, [HERE / "OnlineWorld.java", HERE / "HostBridgeStart.java"], compiler)
-        meta = {"schemaVersion": 1, "id": "couchcraft_online", "version": "2.0.1", "environment": "client",
+        meta = {"schemaVersion": 1, "id": "couchcraft_online", "version": "2.1.0", "environment": "client",
                 "mixins": [MOD + ".mixins.json"],
                 "name": "Couchcraft Online", "entrypoints": {"client": ["fr.couchcraft.online.OnlineWorld"]},
                 "depends": {"fabricloader": ">=0.19.5", "minecraft": "26.3", "java": ">=25",

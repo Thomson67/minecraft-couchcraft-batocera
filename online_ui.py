@@ -19,11 +19,18 @@ LABELS = {
     "visibility": ("Visibilité", "Visibility", "Sichtbarkeit", "Visibilidad", "Visibilità"),
     "public": ("Public", "Public", "Öffentlich", "Pública", "Pubblica"),
     "private": ("Privé", "Private", "Privat", "Privada", "Privata"),
+    "local_profiles": ("Profils locaux VoxLink", "Local VoxLink profiles", "Lokale VoxLink-Profile",
+                       "Perfiles locales de VoxLink", "Profili locali VoxLink"),
     "limit": ("PC maximum", "Maximum PCs", "Max. PCs", "Máximo de PC", "PC massimi"),
     "players": ("Joueurs", "Players", "Spieler", "Jugadores", "Giocatori"),
     "code": ("Code du salon", "Room code", "Raumcode", "Código de la sala", "Codice stanza"),
     "connect": ("Rejoindre", "Join", "Beitreten", "Unirse", "Entra"),
     "confirm": ("Publier le salon ?", "List the room publicly?", "Raum veröffentlichen?", "¿Publicar la sala?", "Pubblicare la stanza?"),
+    "confirm_local": ("Autoriser les profils locaux ?", "Allow local profiles?", "Lokale Profile erlauben?",
+                      "¿Permitir perfiles locales?", "Consentire i profili locali?"),
+    "confirm_local_public": ("Publier avec les profils locaux ?", "Publish with local profiles?", "Mit lokalen Profilen veröffentlichen?",
+                             "¿Publicar con perfiles locales?", "Pubblicare con i profili locali?"),
+    "allow": ("Autoriser et jouer", "Allow and play", "Erlauben und spielen", "Permitir y jugar", "Consenti e gioca"),
     "publish": ("Publier et jouer", "Publish and play", "Veröffentlichen und spielen", "Publicar y jugar", "Pubblica e gioca"),
     "cancel": ("Annuler", "Cancel", "Abbrechen", "Cancelar", "Annulla"),
     "refresh": ("Actualiser", "Refresh", "Aktualisieren", "Actualizar", "Aggiorna"),
@@ -83,6 +90,24 @@ LABELS = {
                 "Teilnehmer können deine IP-Adresse sehen. Lokale Namen werden nicht geprüft.",
                 "Los participantes pueden ver tu dirección IP. Los nombres locales no se verifican.",
                 "I partecipanti possono vedere il tuo indirizzo IP. I nomi locali non sono verificati."),
+    "local_tip": ("Choisis Oui pour accueillir les joueurs qui utilisent un pseudo local. Ce choix vaut pour ce salon uniquement.",
+                  "Choose Yes to let players join with a local name. This choice applies only to this room.",
+                  "Wähle Ja, um Spieler mit lokalen Namen zuzulassen. Dies gilt nur für diesen Raum.",
+                  "Elige Sí para aceptar jugadores con nombres locales. Esta elección solo se aplica a esta sala.",
+                  "Scegli Sì per accettare giocatori con nomi locali. La scelta vale solo per questa stanza."),
+    "local_risk": ("Tant que le salon est ouvert, Minecraft ne vérifie pas les pseudos dans ce monde, même en LAN. Un joueur peut prendre le pseudo d’un autre.",
+                   "While the room is open, Minecraft does not verify names in this world, even over LAN. A player can use someone else’s name.",
+                   "Solange der Raum offen ist, prüft Minecraft in dieser Welt auch im LAN keine Namen. Ein Spieler kann den Namen eines anderen verwenden.",
+                   "Mientras la sala esté abierta, Minecraft no verificará los nombres en este mundo, ni siquiera en LAN. Un jugador podría usar el nombre de otro.",
+                   "Finché la stanza è aperta, Minecraft non verifica i nomi in questo mondo, nemmeno in LAN. Un giocatore può usare il nome di un altro."),
+    "local_lan": ("Le mot de passe du salon ne protège pas l’accès direct par le réseau local.",
+                  "A room password does not protect direct LAN access.",
+                  "Ein Raumpasswort schützt den direkten LAN-Zugriff nicht.",
+                  "La contraseña de la sala no protege el acceso directo por LAN.",
+                  "La password della stanza non protegge l’accesso diretto via LAN."),
+    "ip": ("Les participants peuvent voir ton adresse IP.", "Participants may see your IP address.",
+           "Teilnehmer können deine IP-Adresse sehen.", "Los participantes pueden ver tu dirección IP.",
+           "I partecipanti possono vedere il tuo indirizzo IP."),
     "devices": ("L’hôte compte pour un PC. En écran partagé, compte aussi chaque joueur local pour respecter les limites de la carte.",
                 "The host counts as one PC. Count every split-screen player towards the map’s player limit.",
                 "Der Gastgeber zählt als ein PC. Beim Spielerlimit der Karte zählt jeder lokale Spieler einzeln.",
@@ -121,7 +146,7 @@ LABELS = {
 }
 
 MENU = ("host", "join", "lobby", "history")
-FIELDS = {"menu": MENU, "host": ("name", "visibility", "password", "limit", "host"),
+FIELDS = {"menu": MENU, "host": ("name", "visibility", "password", "local_profiles", "limit", "host"),
           "join": ("code", "password", "nickname", "connect"), "confirm": ("cancel", "publish")}
 CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 # Le catalogue réserve 9 des 20 caractères du nom VoxLink à l’identifiant du profil.
@@ -188,6 +213,7 @@ class Selection:
         self.minimum = 2  # La limite du salon compte les PC. La carte compte tous les joueurs.
         self.page, self.index = "menu", 0
         self.rooms, self.draft = [], {}
+        self.local_confirmed = False
         self.source = self.keyboard = None
         self.notice = ""
 
@@ -208,6 +234,7 @@ class Selection:
         self.index = FIELDS["join"].index(focus)
 
     def back(self):
+        self.local_confirmed = False
         if self.page == "menu":
             return "return"
         if self.page == "confirm":
@@ -222,6 +249,7 @@ class Selection:
             self.draft.clear()
 
     def command(self, key):
+        self.local_confirmed = False
         self.notice = ""
         if key == "exit":
             return "exit"
@@ -261,14 +289,18 @@ class Selection:
         elif self.page == "menu" and key == "activate":
             self.page, self.index = self.field, 0
             if self.page == "host":
-                self.draft = dict(role="host", name="Couchcraft", public=False, password="", limit=min(4, self.maximum))
+                self.draft = dict(role="host", name="Couchcraft", public=False, password="",
+                                  local_profiles=False, limit=min(4, self.maximum))
             elif self.page == "join":
                 self._join()
             else:
                 return self.page
         elif self.page == "confirm":
             if key == "activate":
-                return self.back() if self.field == "cancel" else "launch"
+                if self.field == "cancel":
+                    return self.back()
+                self.local_confirmed = self.draft["local_profiles"]
+                return "launch"
         elif self.page in ("host", "join"):
             if key == "activate" and self.field in LENGTH:
                 value = self.draft[self.field]
@@ -280,7 +312,7 @@ class Selection:
                     self.notice, self.index = "invalid_nickname", FIELDS["join"].index("nickname")
                 elif self.page == "host" and not self.draft["name"].strip():
                     self.notice, self.index = "unnamed", 0
-                elif self.draft.get("public"):
+                elif self.draft.get("public") or self.draft.get("local_profiles"):
                     self.page, self.index = "confirm", 0
                 else:
                     return "launch"
@@ -290,6 +322,8 @@ class Selection:
                         self.notice = "password_private"
                     else:
                         self.draft["public"] = not self.draft["public"]
+                elif self.field == "local_profiles":
+                    self.draft["local_profiles"] = not self.draft["local_profiles"]
                 elif self.field == "limit":
                     delta = -1 if key == "left" else 1
                     step = self.draft["limit"] - self.minimum + delta
@@ -362,7 +396,10 @@ class Panel:
 
     @property
     def values(self):
-        return dict(self.form.draft)
+        values = dict(self.form.draft)
+        if values.get("local_profiles") and self.form.local_confirmed:
+            values["local_confirmed"] = True
+        return values
 
     def reset(self):
         self._stop_refresh()
@@ -522,6 +559,10 @@ class Panel:
                 text = ""
                 if key == "visibility":
                     text = tr("public" if form.draft["public"] else "private")
+                elif key == "local_profiles":
+                    text = self.t("Oui" if form.draft["local_profiles"] else "Non")
+                elif key == "publish" and not form.draft["public"]:
+                    key = "allow"
                 elif key == "limit":
                     text = str(form.draft[key])
                 elif key in LENGTH:
@@ -548,15 +589,21 @@ class Panel:
         form, tr = self.form, self.tr
         page = form.field if form.page == "menu" else form.page
         title = "connect" if page == "join" and form.source else page
+        if page == "confirm" and form.draft["local_profiles"]:
+            title = "confirm_local_public" if form.draft["public"] else "confirm_local"
         panel.add(self._label(tr(title), "title", 2))
         if form.page == "menu":
             notes = ("first", "privacy")
         elif page == "host":
             tip = "public_tip" if form.draft["public"] else "private_tip"
             notes = ("invite", "devices", "password_private" if form.draft["password"] else tip)
+            if form.field == "local_profiles":
+                notes = ("local_tip", "local_risk", tip)
         elif page == "confirm":
             panel.add(self._label(form.draft["name"], "name", 1))
             notes = ("public_tip", "privacy")
+            if form.draft["local_profiles"]:
+                notes = ("local_risk", "public_tip" if form.draft["public"] else "local_lan", "ip")
         elif page == "join":
             tip = "nickname_edit" if form.field == "nickname" else "guest"
             notes = ("login", "nickname_tip", tip, "privacy")
@@ -578,8 +625,8 @@ class Panel:
             panel.add(self._label(tr("players") + "   " + total, "accent"))
         panel.add(self.Gtk.Separator())
         for note in notes:
-            warning = note in ("privacy", "public_tip") or note == form.notice
-            panel.add(self._label(tr(note), "warning" if warning else "", 5))
+            warning = note in ("privacy", "public_tip", "local_risk", "local_lan", "ip") or note == form.notice
+            panel.add(self._label(tr(note), "warning" if warning else "", 7 if note == "local_risk" else 5))
         if form.item["id"] == "recipes" and page in ("host", "join"):
             panel.add(self._label(self.t(form.item["fiche"].preuve), "muted", 4))
 
@@ -616,6 +663,7 @@ class Panel:
         for index, line, details in self._rows():
             field = FIELDS[form.page][index] if form.page in FIELDS else None
             adjustable = ((field == "visibility" and not form.draft["password"])
+                          or field == "local_profiles"
                           or (field == "limit" and form.minimum != form.maximum))
             button = self._row(f"online:{index}", index == form.index, line, details, adjustable)
             rows.pack_start(button, False, False, 0)

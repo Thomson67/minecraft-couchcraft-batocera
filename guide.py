@@ -152,11 +152,19 @@ def basics(base):
               "et ne vérifie pas les mods requis chez l’invité."),
              ("3   Héberge une partie", "Sur le PC hôte, active Ouverture LAN automatique dans Paramètres → Réseau. "
               "Enregistre avec Start / Options ou F8, puis choisis Online → Créer un salon. "
-              "Avec un mot de passe, le salon est toujours privé. Pour un salon public, choisis Public et laisse le mot de passe vide. "
-              "Ouvre ton monde dans Solo et partage le code affiché en jeu."),
+              "Privilégie un salon privé avec mot de passe sur un réseau local de confiance. Pour un salon public, choisis Public et laisse le mot de passe vide."),
+             ("Profils locaux VoxLink", "Les invités du lanceur utilisent un pseudo local. Pour les accueillir, choisis Oui à chaque création. "
+              "Lis l’avertissement et confirme avec Autoriser et jouer en privé ou Publier et jouer en public. "
+              "Dans Solo, ouvre le monde à partager et donne le code affiché dans le chat à tes invités."),
+             ("À qui faire confiance ?", "L’option s’applique uniquement à ce monde pendant le salon, y compris aux connexions LAN directes. "
+              "Le mot de passe protège seulement l’entrée par VoxLink. Les pseudos locaux ne sont pas vérifiés. "
+              "Un autre joueur peut reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus."),
              ("4   Rejoins un ami", "Dans Online, choisis Rejoindre par code. Saisis le code de l’hôte et le mot de passe éventuel. "
               "Vérifie le pseudo de l’invité puis valide Rejoindre. La connexion démarre automatiquement. "
               f"Dans le lanceur, Salons publics affiche uniquement les parties du même mode sous Minecraft {MC} avec Fabric."),
+             ("« Session non valide »", "Vérifie avec l’hôte si son monde accepte les profils locaux. Si l’hôte a oublié de choisir Oui, "
+              "il peut recréer le salon avec cette option et partager le nouveau code. Si sa configuration VoxLink interdit les profils locaux, "
+              "une session Minecraft authentifiée est nécessaire."),
              ("Favoris et historique", "Les salons enregistrés restent accessibles dans Favoris et historique. "
               "Pour remplacer un ancien code, l’hôte doit recréer le salon et partager le nouveau code avec les invités."),
              ("Pseudo de l’invité", "Le lanceur propose ton pseudo local ou un nom comme Invite_A4B2C7 si tu utilises Joueur1. "
@@ -168,9 +176,9 @@ def basics(base):
              ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "
               "Anaglyph demande deux personnes en tout. Les lettres de minuit et La boussole des brumes en demandent exactement quatre. "
               "VoxLink ne copie aucun mod depuis un autre PC."),
-             ("Avant de rendre un salon public", "Un salon public peut attirer des inconnus. Les pseudos locaux ne prouvent pas l’identité. "
+             ("Avant de rendre un salon public", "Des inconnus peuvent modifier ton monde. Préfère un monde d’essai. "
               "Après confirmation, le lanceur sauvegarde les mondes du profil dans catalogue/sauvegardes/ avant le démarrage. "
-              "Prévois assez de place. Même en privé, le mot de passe du salon ne protège pas les accès directs depuis ton réseau local."),
+              "Prévois assez de place."),
              ("Confidentialité", "VoxLink et les joueurs connectés peuvent voir ton adresse IP. Masque les codes des salons avant de partager tes journaux. "
               "Le lanceur désactive l’envoi des journaux, la recherche de mises à jour de VoxLink, l’ouverture automatique de ports par UPnP "
               "et le relais par d’autres joueurs. Un serveur relais TURN reste possible.")),

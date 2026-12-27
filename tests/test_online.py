@@ -15,6 +15,7 @@ import online
 import test_catalogue
 import test_lancement
 import voxlink
+import voxlink_config
 import voxlink_fabric
 
 HOST = dict(role="host", name="Mon salon", password="test-42", public=False, limit=4)
@@ -97,6 +98,33 @@ class Online(unittest.TestCase):
         with patch.object(self.manager, "_snapshot", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 self.rooms.prepare(self.env, dict(HOST, public=True, password=""))
+
+    def test_local_profiles_require_explicit_host_consent_each_time(self):
+        self.s.prepare_files(self.s.data)
+        options = dict(local_profiles=True, local_confirmed=True)
+        for invalid in (dict(HOST, local_profiles=True), dict(HOST, local_confirmed=True),
+                        dict(HOST, local_profiles=1, local_confirmed=True),
+                        dict(HOST, local_profiles=True, local_confirmed="1"),
+                        dict(JOIN, **options), dict(role="lan", **options)):
+            with self.assertRaises(ValueError):
+                self.rooms.prepare(self.env, invalid)
+        self.install.assert_not_called()
+        for public in (False, True):
+            values = dict(HOST, public=public, password="" if public else "test-42")
+            with patch.object(self.manager, "_snapshot") as backup:
+                game = self.rooms.prepare(self.env, dict(values, **options))
+                self.assertEqual(backup.call_count, int(public))
+                self.assertEqual(game.request[10], "local-public" if public else "local-private")
+                self.assertEqual(game.request[3], "1" if public else "0")
+                self.assertTrue(self.install.call_args.kwargs["local_profiles"])
+                self.assertNotIn(game.request[10], repr(game.env) + repr(game.command))
+                game.close()
+                self.assertIsNone(game.request)
+                self.assertEqual(len(self.rooms.prepare(self.env, values).request), 10)
+                self.assertFalse(self.install.call_args.kwargs["local_profiles"])
+        self.install.side_effect = voxlink_config.LocalProfilesDisabled
+        with self.assertRaisesRegex(ValueError, "profils locaux"):
+            self.rooms.prepare(self.env, dict(HOST, **options))
 
     def test_survival_profiles_and_each_card_have_distinct_tags(self):
         tags = {self.tag}

@@ -17,11 +17,12 @@ import langues
 import lancement
 import reseau
 import voxlink
+import voxlink_config
 import voice
 import voxlink_fabric
 
 BRIDGE = Path(__file__).with_name("couchcraft-online.jar")
-BRIDGE_SHA = "c30d5f6e0d5edc2bedf18c93d1468beabe287b00bf619f7a53f2a9545c2f4129"
+BRIDGE_SHA = "9b22aaee0028c47270fb903bf033d5867873f560c8bf11b29dfb4e3b76664bbc"
 CODE = re.compile(r"[A-HJ-NP-Z2-9]{6}")
 NAME = re.compile(r"[A-Za-z0-9 _-]{1,11}")
 OLD_NAME = re.compile(r"[A-Za-z0-9 _-]{1,16}")
@@ -73,6 +74,16 @@ TEXT = {
     "closed": ("Salon fermé. Le monde reste en local.", "Room closed. Your world stays local.",
                "Raum geschlossen. Deine Welt bleibt lokal.", "Sala cerrada. El mundo sigue en local.",
                "Stanza chiusa. Il mondo rimane in locale."),
+    "local_blocked": ("Les profils locaux ne sont pas autorisés par la configuration de ce salon.",
+                      "This room’s settings do not allow local profiles.",
+                      "Die Einstellungen dieses Raums erlauben keine lokalen Profile.",
+                      "La configuración de esta sala no admite perfiles locales.",
+                      "Le impostazioni di questa stanza non consentono profili locali."),
+    "local_active": ("Profils locaux actifs dans ce salon et en LAN. Pseudos non vérifiés.",
+                     "Local profiles active in this room and on LAN. Names are unverified.",
+                     "Lokale Profile im Raum und im LAN aktiv. Namen werden nicht geprüft.",
+                     "Perfiles locales activos en esta sala y en LAN. Nombres sin verificar.",
+                     "Profili locali attivi nella stanza e in LAN. Nomi non verificati."),
 }
 
 
@@ -186,6 +197,10 @@ class Rooms:
         """Le profil a déjà été préparé par le catalogue. Le menu reste ouvert si un contrôle échoue."""
         base = self.manager.base
         role, password = values.get("role"), values.get("password", "")
+        local = values.get("local_profiles", False)
+        if (type(local) is not bool or values.get("local_confirmed", False) is not local
+                or (local and role != "host")):
+            raise ValueError(message(self.t, "invalid"))
         guest_name = None
         if role in ("join", "lan"):
             guest_name = values["nickname"] if "nickname" in values else self.guest_name()
@@ -223,7 +238,9 @@ class Rooms:
         try:
             if BRIDGE.is_symlink() or not BRIDGE.is_file() or catalogue.checksum(BRIDGE) != BRIDGE_SHA:
                 raise ValueError
-            mods = voxlink_fabric.mods(self.manager, self.key, env)
+            mods = voxlink_fabric.mods(self.manager, self.key, env, local_profiles=local)
+        except voxlink_config.LocalProfilesDisabled:
+            raise ValueError(message(self.t, "local_blocked")) from None
         except voxlink_fabric.ConfigError:
             raise ValueError(message(self.t, "config")) from None
         except voxlink_fabric.Conflict:
@@ -245,6 +262,10 @@ class Rooms:
             game.env["COUCHCRAFT_VOICE_VOXLINK"] = "1"
         game.request = (role, target, str(limit), "1" if public else "0", password, tag,
                         *[message(self.t, key) for key in ("code", "closed", "network", "mismatch")])
+        if local:
+            # La confirmation appartient à cette seule demande et à sa visibilité.
+            game.request += ("local-public" if public else "local-private",
+                             message(self.t, "local_blocked"), message(self.t, "local_active"))
         return game
 
 
