@@ -267,12 +267,15 @@ def basics(base):
               "puis installe ou actualise le profil. Le lanceur vérifie la taille et l’empreinte SHA-512 de l’original. "
               "Un autre fichier portant le même nom peut bloquer cette opération.")),
         page("look", "Skins et textures", "Contenus",
-             ("1   Ouvre le vestiaire", "Ouvre Paramètres → Skins. Tu peux aussi appuyer sur L1 / LB ou F1 à l’accueil "
-              "ou dans Paramètres. Sur la première ligne, appuie sur Droite pour activer les skins."),
-             ("2   Choisis une tenue", "Descends sur le pseudo du joueur. Gauche et droite font défiler les tenues "
-              "et activent les skins. R1 ou F2 passe au pack suivant. Change les autres tenues puis valide avec A / croix. B / rond ou Échap annule. "
-              "Chaque pseudo garde sa tenue dans tous les modes. Pour désactiver les skins, reviens à la première ligne."),
-             ("3   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
+             ("1   Ouvre le vestiaire", "Ouvre Paramètres → Skins ou appuie sur L1 / LB ou F1 à l’accueil ou dans Paramètres. "
+              "Le premier pseudo est sélectionné. Choisis le joueur avec Haut / Bas, puis ouvre la grille avec A / croix ou Entrée."),
+             ("2   Parcours la grille", "Chaque page affiche jusqu’à 24 skins (8 × 3). Déplace-toi avec la croix directionnelle "
+              "ou les flèches. Change de page avec L1 / R1, LB / RB ou F1 / F2. X / carré ou F5 passe au pack suivant."),
+             ("3   Choisis une tenue", "A / croix ou Entrée choisit la tenue, active les skins et te ramène à la liste. "
+              "B / rond ou Échap ferme la grille sans changer la tenue."),
+             ("4   Enregistre les choix", "Répète l’opération pour les autres joueurs. Dans la liste des pseudos, "
+              "appuie sur Start / Options ou F8 pour enregistrer toutes les tenues. B / rond ou Échap annule toutes les modifications."),
+             ("5   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
@@ -280,10 +283,10 @@ def basics(base):
               "tu peux voir sa tenue sur ce PC. Le lanceur n’envoie aucun skin à ton compte Microsoft."),
              ("Après la mise à jour", "Le vestiaire de Minecraft classique est prioritaire. Vérifie les tenues de chaque pseudo "
               "dans Paramètres → Skins et valide une seule fois pour tous les modes."),
-             ("119 skins inclus",
-              "Sur ton pseudo, appuie sur R1 ou F2 pour changer de collection et sur Gauche ou Droite pour changer "
-              "de tenue. Depuis Mario, un appui sur R1 te donne Spider-Man et deux appuis te donnent Goku. Après "
-              "Styles, tu trouveras Insolites et Mode urbaine. La première activation télécharge CustomSkinLoader."),
+             ("Choix rapide sans la grille", "Sur un pseudo, Gauche / Droite change la tenue. R1 ou F2 passe au pack suivant. "
+              "Sur la ligne au-dessus du premier pseudo, Gauche / Droite active ou désactive les skins pour tous les joueurs."),
+             ("119 skins inclus", "Avec les 18 skins téléchargés à la première ouverture, tu peux choisir parmi 137 modèles "
+              "en 14 collections. La première activation télécharge CustomSkinLoader."),
              ("Packs de skins", "À la première ouverture, le vestiaire télécharge aussi les collections Classiques, Fantastique, Agents, Animaux et Ville. "
               f"Pour ajouter ton pack, copie le ZIP intact dans {FILES}/skins.zip puis rouvre le vestiaire. "
               "Il apparaîtra sous Mon pack."),

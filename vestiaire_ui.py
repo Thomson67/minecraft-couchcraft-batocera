@@ -4,6 +4,53 @@ from pathlib import Path
 import struct
 
 
+class SkinGrid:
+    """Le curseur ne modifie pas la tenue du joueur avant validation."""
+    COLUMNS = 8
+    PAGE = COLUMNS * 3
+
+    def __init__(self, models, current):
+        self.keys = tuple(models)
+        self.cursor = self.keys.index(current)
+        self.starts = []
+        previous = None
+        for i, model in enumerate(models.values()):
+            pack = model.get("pack")
+            if not i or pack != previous:
+                self.starts.append(i)
+                previous = pack
+
+    @property
+    def page(self):
+        return self.cursor // self.PAGE
+
+    @property
+    def pages(self):
+        return (len(self.keys) + self.PAGE - 1) // self.PAGE
+
+    @property
+    def visible(self):
+        start = self.page * self.PAGE
+        return self.keys[start:start + self.PAGE]
+
+    def move(self, key):
+        n = len(self.keys)
+        i = self.cursor
+        if key in ("left", "right"):
+            self.cursor = (i + (1 if key == "right" else -1)) % n
+        elif key in ("up", "down"):
+            row, column = divmod(i, self.COLUMNS)
+            rows = (n + self.COLUMNS - 1) // self.COLUMNS
+            row = (row + (1 if key == "down" else -1)) % rows
+            self.cursor = min(n - 1, row * self.COLUMNS + column)
+        elif key in ("skins", "pack", "page_up", "page_down"):
+            page = (self.page + (1 if key in ("pack", "page_down") else -1)) % self.pages
+            self.cursor = min(n - 1, page * self.PAGE + i % self.PAGE)
+        elif key == "update":
+            if len(self.starts) > 1:
+                self.cursor = next((start for start in self.starts if start > i), 0)
+
+
 class Selection:
     """Ligne 0 pour l'activation, puis une ligne par pseudo Couchcraft."""
     PAGE = 4
@@ -11,6 +58,7 @@ class Selection:
     def __init__(self, data):
         self.names = list(data["names"])
         self.index = 0
+        self.grid = None
         self.models = {}
         choices = {}
         for i, name in enumerate(self.names):
@@ -34,12 +82,31 @@ class Selection:
         return max(0, self.index - 1) // self.PAGE
 
     def command(self, key):
-        if key in ("back", "skins"):
-            return "return"
-        if key in ("activate", "play"):
-            return "apply"
         if key == "exit":
             return "exit"
+        if self.grid is not None:
+            grid = self.grid
+            if key == "back":
+                self.grid = None
+                return
+            if key.startswith("tile:"):
+                slot = int(key.split(":")[1])
+                if not 0 <= slot < len(grid.visible):
+                    return
+                grid.cursor = grid.page * grid.PAGE + slot
+                key = "activate"
+            if key == "activate":
+                name = self.names[self.index - 1]
+                self.values["choices"][name] = grid.keys[grid.cursor]
+                self.values["enabled"] = True
+                self.grid = None
+            else:
+                grid.move(key)
+            return
+        if key in ("back", "skins"):
+            return "return"
+        if key == "play":
+            return "apply"
         if key.startswith("skin:"):
             _, row, key = key.split(":")
             if row == "page":
@@ -47,7 +114,17 @@ class Selection:
                 if pages:
                     self.index = ((self.page + (1 if key == "right" else -1)) % pages) * self.PAGE + 1
                 return
-            self.index = self.page * self.PAGE + int(row) if row != "0" else 0
+            index = self.page * self.PAGE + int(row) if row != "0" else 0
+            if not 0 <= index <= len(self.names):
+                return
+            self.index = index
+        if key == "activate":
+            if not self.index:
+                return "apply"
+            name = self.names[self.index - 1]
+            if self.models[name]:
+                self.grid = SkinGrid(self.models[name], self.values["choices"][name])
+            return
         if key == "pack" and self.names:
             # R1 / F2 change de collection uniquement dans le vestiaire.
             self.index = self.index or 1
@@ -55,10 +132,10 @@ class Selection:
             models = self.models[name]
             first = {}
             for model in models.values():
-                first.setdefault(model["pack"], model["id"])
+                first.setdefault(model.get("pack"), model["id"])
             if len(first) > 1:
                 choices = self.values["choices"]
-                position = list(first).index(models[choices[name]]["pack"])
+                position = list(first).index(models[choices[name]].get("pack"))
                 choices[name] = list(first.values())[(position + 1) % len(first)]
                 self.values["enabled"] = True
             return
@@ -144,15 +221,19 @@ class Panel:
         from gi.repository import GdkPixbuf, Pango
 
         self.nearest = GdkPixbuf.InterpType.NEAREST
+        self.icon_size = Gtk.IconSize
+        self.pads = pads
         self.unit = unit
         self.widget = box()
         root.pack_start(self.widget, True, True, 0)
-        # L’aide sous l’aperçu peut occuper deux lignes à 720p.
+        self.stack = Gtk.Stack()
+        self.stack.set_homogeneous(False)
         controls, preview = box(True, unit // 2), box(True, unit // 4)
-        for part in (controls, preview):
+        self.stack.add_named(controls, "players")
+        for part in (self.stack, preview):
             part.get_style_context().add_class("panel")
             self.widget.pack_start(part, part is preview, True, 0)
-        controls.set_size_request(unit * 43, -1)
+        self.stack.set_size_request(unit * 47, -1)
 
         def setting(i, caption, status=False):
             row = box(spacing=unit // 3)
@@ -167,15 +248,15 @@ class Panel:
             title = label(caption, "name")
             title.set_ellipsize(Pango.EllipsizeMode.END)
             nameplate.pack_start(title, True, True, unit // 3)
-            # Un clic sur la tête sélectionne le pseudo sans changer de tenue.
             area = Gtk.EventBox()
             area.add(nameplate)
             area.set_visible_window(False)
-            area.connect("button-press-event", lambda *_: dispatch(f"skin:{i}:select") or True)
+            action = f"skin:{i}:activate" if i else "skin:0:right"
+            area.connect("button-press-event", lambda *_: dispatch(action) or True)
             row.pack_start(area, True, True, 0)
             left = pads.button("LEFT", "", f"skin:{i}:left", "arrow")
             right = pads.button("RIGHT", "", f"skin:{i}:right", "arrow")
-            value = button("", f"skin:{i}:right", "option")
+            value = button("", action, "option")
             value.set_size_request(11 * unit, -1)
             for child in (left, value, right):
                 row.pack_start(child, False, False, 0)
@@ -197,32 +278,68 @@ class Panel:
         controls.pack_end(label("Dans le monde, utilise Haut sur la croix directionnelle ou F5 pour voir ton personnage.",
                                 "muted", True), False, False, 0)
 
+        browser = box(True, unit // 2)
+        self.stack.add_named(browser, "grid")
+        toolbar = box(spacing=unit // 2)
+        browser.pack_start(toolbar, False, False, 0)
+        self.previous = pads.button("L1", t("Page précédente"), "page_up", "filter", "F1")
+        self.next = pads.button("R1", t("Page suivante"), "page_down", "filter", "F2")
+        self.position = label("", "accent")
+        self.position.set_xalign(.5)
+        toolbar.pack_start(self.previous, False, False, 0)
+        toolbar.pack_start(self.position, True, True, 0)
+        toolbar.pack_end(self.next, False, False, 0)
+        tiles = Gtk.Grid(column_homogeneous=True, row_homogeneous=True,
+                         column_spacing=unit // 3, row_spacing=unit // 3)
+        browser.pack_start(tiles, True, True, 0)
+        self.cells = []
+        for i in range(SkinGrid.PAGE):
+            tile = Gtk.Button()
+            tile.set_can_focus(False)
+            tile.get_style_context().add_class("skin-cell")
+            tile.connect("clicked", lambda _, slot=i: dispatch(f"tile:{slot}"))
+            picture = Gtk.Image()
+            tile.add(picture)
+            tiles.attach(tile, i % SkinGrid.COLUMNS, i // SkinGrid.COLUMNS, 1, 1)
+            self.cells.append((tile, picture))
+
         self.player = label("", "name")
         self.figure = Gtk.Image()
         self.title = label("", "name")
         self.pack = label("", "accent")
         self.tip = label("Le skin suit le pseudo choisi en rejoignant la partie.", "muted", True)
         self.enable_hint = pads.hint("RIGHT", t("Activer les skins"))
-        for child in (self.player, self.figure, self.title, self.pack, self.tip, self.enable_hint):
+        self.worn = label("", "accent")
+        for child in (self.player, self.figure, self.title, self.pack, self.tip, self.enable_hint, self.worn):
             child.set_halign(Gtk.Align.CENTER)
             if isinstance(child, Gtk.Label):
                 child.set_justify(Gtk.Justification.CENTER)
+                if child is not self.tip:
+                    child.set_ellipsize(Pango.EllipsizeMode.END)
+                    child.set_max_width_chars(28)
             preview.pack_start(child, child is self.figure, True, 0)
-        preview.pack_end(pads.button("A", t("Appliquer"), "activate", "primary", "Enter"), False, False, 0)
+        self.apply = pads.button("START", t("Appliquer"), "play", shortcut="F8")
+        self.choose = pads.button("A", t("Grille des skins"), "activate", "primary", "Enter")
+        preview.pack_end(self.apply, False, False, 0)
+        preview.pack_end(self.choose, False, False, 0)
         self.widget.show_all()
         self.widget.hide()
         self.widget.set_no_show_all(True)
 
     def show(self, data):
         self.form = Selection(data)
+        # Le premier joueur peut ouvrir la grille dès son arrivée dans le vestiaire.
+        self.form.index = 1 if self.form.names else 0
         self.values = self.form.values
         self.cache = {}
+        self.drawn = None
         self.widget.show()
         self._refresh()
 
     def hide(self):
         self.widget.hide()
         self.cache = {}
+        self.drawn = None
 
     def command(self, key):
         action = self.form.command(key)
@@ -230,19 +347,93 @@ class Panel:
             self._refresh()
         return action
 
+    def _image(self, skin):
+        path = skin["path"]
+        if path not in self.cache:
+            self.cache[path] = _front(path)
+        return self.cache[path]
+
+    def _preview(self, name, skin, image, index, total):
+        self.player.set_text(name)
+        self.title.set_text(self.t(skin["label"]))
+        self.title.set_tooltip_text(self.t(skin["label"]))
+        self.pack.set_text(f'{self.t(skin["pack"])}    ·    {index + 1} / {total}')
+        self.figure.clear()
+        if image:
+            scale = max(1, self.unit // 2)
+            self.figure.set_from_pixbuf(image.scale_simple(16 * scale, 32 * scale, self.nearest))
+        else:
+            self.figure.set_from_icon_name("image-missing", self.icon_size.DIALOG)
+            self.pack.set_text(self.t("Aperçu indisponible"))
+
+    def _refresh_grid(self):
+        form = self.form
+        grid = form.grid
+        name = form.names[form.index - 1]
+        models = form.models[name]
+        active = form.values["choices"][name]
+        selected = grid.keys[grid.cursor]
+        self.worn.set_text(self.t("Tenue actuelle") if active == selected else "")
+        self._preview(name, models[selected], self._image(models[selected]), grid.cursor, len(grid.keys))
+        # Les 24 boutons sont réutilisés. Ne recalculer les miniatures qu'au changement de page.
+        if self.drawn != (name, grid.page, active):
+            self.position.set_text(f"{grid.page + 1} / {grid.pages}")
+            self.previous.set_sensitive(grid.pages > 1)
+            self.next.set_sensitive(grid.pages > 1)
+            keys = grid.visible
+            scale = max(1, self.unit // 5)
+            for slot, (tile, picture) in enumerate(self.cells):
+                style = tile.get_style_context()
+                style.remove_class("equipped")
+                tile.set_sensitive(slot < len(keys))
+                tile.set_opacity(1 if slot < len(keys) else 0)
+                if slot >= len(keys):
+                    picture.clear()
+                    tile.set_tooltip_text(None)
+                    tile.get_accessible().set_name("")
+                    continue
+                key = keys[slot]
+                skin = models[key]
+                caption = self.t(skin["label"])
+                if active == key:
+                    style.add_class("equipped")
+                    caption += " · " + self.t("Tenue actuelle")
+                tile.set_tooltip_text(caption)
+                tile.get_accessible().set_name(caption)
+                image = self._image(skin)
+                if image:
+                    picture.set_from_pixbuf(image.scale_simple(16 * scale, 32 * scale, self.nearest))
+                else:
+                    picture.set_from_icon_name("image-missing", self.icon_size.LARGE_TOOLBAR)
+            self.drawn = (name, grid.page, active)
+        for slot, (tile, _) in enumerate(self.cells):
+            style = tile.get_style_context()
+            (style.add_class if slot == grid.cursor % grid.PAGE else style.remove_class)("selected")
+
     def _refresh(self):
         unit, form = self.unit, self.form
         enabled = form.values["enabled"]
+        browsing = form.grid is not None
+        self.stack.set_visible_child_name("grid" if browsing else "players")
+        self.apply.set_visible(not browsing)
+        self.choose.set_visible(bool(form.index))
+        self.choose.set_sensitive(bool(form.index and form.models[form.names[form.index - 1]]))
+        self.pads.change(self.choose, self.t("Choisir" if browsing else "Grille des skins"))
+        self.worn.set_visible(browsing)
+        self.tip.set_visible(not browsing and (enabled or bool(form.index)))
+        self.enable_hint.set_visible(not browsing and not enabled and not form.index)
+        if browsing:
+            self._refresh_grid()
+            return
         first = form.page * Selection.PAGE
         total = len(form.names)
         self.pages.set_visible(total > Selection.PAGE)
         self.count.set_text(self.t("CHOISIS PAR PSEUDO") if total <= Selection.PAGE else
                             self.t("PSEUDOS") + f"    {first + 1} – {min(first + Selection.PAGE, total)} / {total}")
-        self.tip.set_visible(enabled)
-        self.enable_hint.set_visible(not enabled)
         self.figure.clear()
         self.player.set_text("")
         self.title.set_text(self.t("Aperçu indisponible"))
+        self.title.set_tooltip_text(None)
         self.pack.set_text("")
         for line, (row, face, title, value) in enumerate(self.rows):
             index = first + line if line else 0
@@ -265,17 +456,9 @@ class Panel:
             skin = models[key]
             value.set_label(self.t(skin["label"])[:17])
             value.set_tooltip_text(self.t(skin["label"]))
-            path = skin["path"]
-            if path not in self.cache:
-                self.cache[path] = _front(path)
-            image = self.cache[path]
+            image = self._image(skin)
             if image:
                 head = image.new_subpixbuf(4, 0, 8, 8)
                 face.set_from_pixbuf(head.scale_simple(unit * 3, unit * 3, self.nearest))
             if index == max(form.index, 1):
-                self.player.set_text(name)
-                self.pack.set_text(f'{self.t(skin["pack"])}    ·    {list(models).index(key) + 1} / {len(models)}')
-                if image:
-                    scale = max(1, unit // 2)
-                    self.figure.set_from_pixbuf(image.scale_simple(16 * scale, 32 * scale, self.nearest))
-                    self.title.set_text(self.t(skin["label"])[:30])
+                self._preview(name, skin, image, list(models).index(key), len(models))

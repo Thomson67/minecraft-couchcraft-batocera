@@ -231,7 +231,11 @@ Sur une fiche qui n’a pas encore servi, CLauncher s’ouvre pour préparer le 
 | Changer de rubrique dans le guide | Haut ou bas | ↑ ou ↓ |
 | Lire la suite ou remonter dans le guide | Droite ou gauche | → ou ← |
 | Choisir les skins depuis l’accueil ou Paramètres | LB / L1 | F1 |
-| Aller au pack suivant dans le vestiaire | RB / R1 | F2 |
+| Ouvrir la grille sur un pseudo ou choisir le skin affiché | A / croix | Entrée |
+| Changer de page dans la grille des skins | LB et RB / L1 et R1 | F1 et F2 |
+| Aller au pack suivant dans la grille | X / carré | F5 |
+| Aller au pack suivant dans la liste des pseudos | RB / R1 | F2 |
+| Enregistrer toutes les tenues depuis la liste des pseudos | Start / Options | F8 |
 | Ouvrir Lancement et graphismes depuis l’accueil ou Paramètres | Clic sur L3 ou R3 | F6 |
 | Enregistrer les réglages de Réseau ou de Chat vocal | Start / Options | F8 |
 | Réinitialiser uniquement le rendu dans Lancement et graphismes | X / carré puis A / croix | F5 puis Entrée |
@@ -268,10 +272,13 @@ Le vestiaire utilise les pseudos locaux de CLauncher. Si l’un d’eux correspo
 
 Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde. **Un pseudo garde sa tenue dans tous les modes** sur ce PC. Après la mise à jour, le lanceur reprend le vestiaire de Minecraft classique. Si tu n’en avais pas, il utilise le plus récent parmi les modes installés. Les anciens fichiers restent en place.
 
-1. Ouvre **PARAMÈTRES → Skins**. Tu peux aussi appuyer sur **L1 / LB** ou **F1** à l’accueil ou dans **PARAMÈTRES**. Sur la première ligne, appuie sur **Droite** pour activer les skins. La première activation télécharge CustomSkinLoader.
-2. Descends sur le pseudo du joueur. **Gauche / Droite** change la tenue et active les skins. **R1 / F2** passe au pack suivant. Procède de même pour les autres joueurs. Chaque invité doit choisir le bon pseudo en rejoignant la partie.
-3. **A / croix** ou **Entrée** enregistre les tenues pour tous les modes. **B / rond** ou **Échap** annule. Tu peux aussi désactiver les skins sur la première ligne.
-4. Choisis **JOUER** à l’accueil, puis appuie sur **Start** si CLauncher s’ouvre. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
+1. Ouvre **PARAMÈTRES → Skins** ou appuie sur **LB / L1** ou **F1** à l’accueil ou dans **PARAMÈTRES**. Le premier pseudo est déjà sélectionné. Choisis le joueur avec **Haut / Bas**, puis ouvre la grille avec **A / croix** ou **Entrée**.
+2. Parcours les **24 aperçus par page** (8 colonnes × 3 lignes) avec la croix directionnelle ou les flèches du clavier. Change de page avec **LB / RB** sur Xbox, **L1 / R1** sur PlayStation ou **F1 / F2** au clavier. **X / carré** ou **F5** passe au pack suivant.
+3. Appuie sur **A / croix** ou **Entrée** pour choisir la tenue, activer les skins et revenir à la liste. **B / rond** ou **Échap** ferme la grille sans changer la tenue. Répète l’opération pour les autres joueurs.
+4. Dans la liste des pseudos, appuie sur **Start / Options** ou **F8** pour enregistrer les choix de tous les joueurs. À cette étape, **B / rond** ou **Échap** annule toutes les modifications. La première activation télécharge CustomSkinLoader.
+5. Choisis **JOUER** à l’accueil, puis appuie sur **Start** si CLauncher s’ouvre. Chaque invité doit choisir le bon pseudo en rejoignant la partie. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
+
+**Choix rapide sans ouvrir la grille** — Sur un pseudo, **Gauche / Droite** change la tenue et **RB / R1** ou **F2** passe au pack suivant. Sur la ligne au-dessus du premier pseudo, **Gauche / Droite** active ou désactive les skins pour tous les joueurs.
 
 Le catalogue propose **137 modèles en 14 collections**. Le lanceur installe directement 119 skins. Le vestiaire conserve tes choix précédents et tes PNG personnels. Pour passer de Mario à Spider-Man, sélectionne le pseudo qui porte Mario et appuie une fois sur **R1 / F2**.
 

@@ -371,6 +371,16 @@ def stylesheet(unit, font):
     button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
     .graphics button.option, .graphics button.arrow {{ padding: {unit//8}px {unit//3}px; }}
+    button.skin-cell {{
+      padding: {unit//4}px; border: {border*2}px solid #2e465d; transition-duration: 0s;
+      background-color: #203850; box-shadow: inset 0 -{lift}px #132739;
+    }}
+    button.skin-cell:hover {{ background-color: #365a75; border-color: #e0efff; }}
+    button.skin-cell.equipped {{ border-color: #87cfff; background-color: #305776; }}
+    button.skin-cell.selected {{
+      background-color: #38742f; border-color: #dbffab;
+      box-shadow: inset 0 {border*2}px #75b853, inset 0 -{lift}px #214c20;
+    }}
     button:disabled {{ opacity: 0.6; }}
     """.encode()
 
@@ -748,13 +758,30 @@ def _window(manager, helper_path, prepare, nav, player):
         back.set_sensitive(True)
         pads.change(back, t("Annuler"))
 
+    def wardrobe_hints():
+        form = wardrobe.form
+        if form.grid is not None:
+            legends(("ALL", "Parcourir"), ("X", "Pack suivant"), ("A", "Choisir"))
+            pads.change(back, t("Retour"))
+        else:
+            if form.index:
+                legends(("UD", "Pseudo"), ("LR", "Tenue"), ("A", "Grille des skins"), ("START", "Appliquer"))
+            else:
+                legends(("UD", "Pseudo"), ("LR", "Modifier"), ("A", "Appliquer"))
+            pads.change(back, t("Annuler"))
+
+    def wardrobe_count():
+        form = wardrobe.form
+        models = form.models[form.names[max(0, form.index - 1)]] if form.names else ()
+        counter.set_text(f"{len(models)} " + t("modèles"))
+
     def show_wardrobe(data):
         nonlocal dressing
         dressing = True
         begin_form("Choisir mes skins")
-        counter.set_text(str(len(data["skins"])) + " " + t("modèles"))
         wardrobe.show(data)
-        legends(("UD", "Pseudo"), ("LR", "Tenue"), ("R1", "Pack suivant"), ("A", "Valider"))
+        wardrobe_count()
+        wardrobe_hints()
 
     def refresh_survival():
         selected = composing.selected
@@ -1094,6 +1121,7 @@ def _window(manager, helper_path, prepare, nav, player):
                 threading.Thread(target=save_voice, args=(audio.values,)).start()
             return
         if dressing:
+            before, index = wardrobe.form.grid is not None, wardrobe.form.index
             action = wardrobe.command(key)
             if action == "exit":
                 close_menu(None)
@@ -1103,6 +1131,11 @@ def _window(manager, helper_path, prepare, nav, player):
                     start_worker("save_skins", wardrobe.values)
                 else:
                     refresh()
+            else:
+                if index != wardrobe.form.index:
+                    wardrobe_count()
+                if before != (wardrobe.form.grid is not None) or bool(index) != bool(wardrobe.form.index):
+                    wardrobe_hints()
             return
         if composing:
             if key.startswith("mod:"):
@@ -1252,7 +1285,7 @@ def _window(manager, helper_path, prepare, nav, player):
             return True
         name = Gdk.keyval_name(event.keyval)
         key = KEYS.get(name)
-        if name == "F8" and (account_panel.form is not None or audio.form is not None
+        if name == "F8" and (dressing or account_panel.form is not None or audio.form is not None
                              or network.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
             key = "play"
         if not key:
