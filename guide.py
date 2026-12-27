@@ -43,7 +43,8 @@ def basics(base):
               "et te ramène sur JOUER. Start / Options lance la fiche directement. B / rond ou Échap garde le mode précédent."),
              ("ONLINE", "Partage un monde en LAN via Internet ou rejoins un salon par code. "
               "Prépare le même mode sur chaque PC. Pour commencer, consulte Online avec VoxLink."),
-             ("PARAMÈTRES", "Choisis la langue du menu et du jeu. Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
+             ("PARAMÈTRES", "Dans Comptes, choisis Profil local ou Compte Microsoft. Choisis la langue du menu et du jeu. "
+              "Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
               "Dans Skins, choisis une tenue par pseudo pour tous les modes. Ouvre Réseau pour héberger ou rejoindre une partie en LAN."),
              ("AIDE", "Les icônes de manette indiquent les commandes disponibles comme dans Mode de jeu. "
               "Haut et Bas changent de rubrique. Gauche et Droite font défiler le texte. "
@@ -55,6 +56,27 @@ def basics(base):
               f"Tes fichiers .ogg dans {FILES}/catalogue/musique/ ont priorité. "
               "Le lecteur ne télécharge aucune musique. Sans mpv ou sans piste locale, le menu reste silencieux."),
              ("Retour et sortie", "B / rond ou Échap remonte d’un écran. À l’accueil, cette commande quitte le lanceur.")),
+        page("accounts", "Comptes", "Premiers pas",
+             ("Quel profil choisir ?", "Dans Paramètres → Comptes, Profil local utilise par défaut ton pseudo CLauncher. "
+              "Pour rejoindre un salon qui vérifie les sessions, choisis Compte Microsoft. Il te faut un compte avec accès "
+              "à Minecraft Java Edition et un profil Java."),
+             ("Si la connexion est indisponible", "Cette version est fournie sans identifiant d’application Microsoft. "
+              "Tant que le responsable de l’installation ne l’a pas configuré, le profil local reste disponible. "
+              "Les instructions sont dans COMPTES.md sur le dépôt du lanceur."),
+             ("1   Prépare chaque mode une fois", "Avec Profil local, sélectionne le mode voulu puis JOUER. "
+              f"Dans CLauncher, garde Minecraft {MC} et Fabric. Une fois au menu de Minecraft, quitte le jeu. "
+              "Rouvre le lanceur et sélectionne à nouveau ce mode."),
+             ("2   Connecte ton compte", "Dans Paramètres → Comptes → Compte Microsoft, choisis si tu veux mémoriser la connexion "
+              "puis valide Connexion par QR code. Scanne le QR code ou ouvre l’adresse affichée. Sur la page Microsoft, "
+              "saisis le code affiché à côté et confirme. Utilise seulement un code demandé par toi sur ce PC. Garde-le secret."),
+             ("3   Vérifie ton nom", "Quand ton nom Minecraft Java apparaît, choisis JOUER ou ONLINE. "
+              "Ce nom remplace aussi le pseudo invité en LAN et dans Online. Changer de profil peut changer ton inventaire "
+              "dans le même monde, même si les noms se ressemblent. Reprends le profil initial pour le retrouver."),
+             ("Sur un PC partagé", "Laisse Mémoriser jusqu’au redémarrage sur Non pour cette ouverture du lanceur et la partie lancée. "
+              "Avec Oui, les autres utilisateurs pourront jouer avec ton compte jusqu’au redémarrage de Batocera. "
+              "Revenir au profil local garde la connexion. Dans Comptes, valide Déconnecter et oublier puis confirme pour la supprimer."),
+             ("Qui peut rejoindre mon salon ?", "Ton choix de compte ne change pas les règles du salon. L’hôte choisit à chaque création "
+              "si les invités doivent avoir une session vérifiée. Consulte Online avec VoxLink.")),
         page("language", "Changer de langue", "Premiers pas",
              ("Choisir la langue", "À l’accueil, ouvre Paramètres → Langue avec A / croix ou Entrée. "
               "Avec Haut et Bas, choisis le français (par défaut), l’anglais, l’allemand, l’espagnol ou l’italien. "
@@ -132,9 +154,9 @@ def basics(base):
               "Sur Port LAN, utilise Gauche ou Droite pour choisir Auto ou Fixe. "
               "En mode Fixe, garde le port proposé (25565) ou appuie sur A / croix pour saisir un numéro de 1024 à 65535. "
               "Enregistre avec Start / Options ou F8. Choisis JOUER puis ouvre ton monde dans Solo. En mode Auto, lis le port dans le chat."),
-             ("3   Sur le PC invité", "Choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
-              "Valide Lancer en invité LAN pour enregistrer et ouvrir le mode actif sans VoxLink. Online utilise le même pseudo invité. "
-              "Dans Minecraft, choisis Multijoueur puis le monde de l’hôte. JOUER et les parties que tu héberges gardent ton pseudo local."),
+             ("3   Sur le PC invité", "Avec Profil local, choisis un pseudo différent de celui des autres joueurs. Online reprend le même pseudo invité. "
+              "Avec Compte Microsoft, le jeu utilise ton nom Minecraft Java. Valide Lancer en invité LAN pour ouvrir le mode actif sans VoxLink. "
+              "Dans Minecraft, choisis Multijoueur puis le monde de l’hôte."),
              ("Si le monde reste invisible", "Dans Multijoueur, choisis Connexion directe. Saisis l’IP du PC hôte et son port, "
               "par exemple 192.168.1.20:25565. Remplace ces deux valeurs par celles de l’hôte. Le monde reste sur son PC."),
              ("Désactiver le partage automatique", "Au départ, le lanceur reprend l’état du mod LAN installé. "
@@ -153,24 +175,25 @@ def basics(base):
              ("3   Héberge une partie", "Sur le PC hôte, active Ouverture LAN automatique dans Paramètres → Réseau. "
               "Enregistre avec Start / Options ou F8, puis choisis Online → Créer un salon. "
               "Privilégie un salon privé avec mot de passe sur un réseau local de confiance. Pour un salon public, choisis Public et laisse le mot de passe vide."),
-             ("Profils locaux VoxLink", "Les invités du lanceur utilisent un pseudo local. Pour les accueillir, choisis Oui à chaque création. "
+             ("Profils locaux VoxLink", "Laisse Non pour demander une session vérifiée aux invités. Pour accepter aussi les profils locaux, choisis Oui à chaque création. "
               "Lis l’avertissement et confirme avec Autoriser et jouer en privé ou Publier et jouer en public. "
               "Dans Solo, ouvre le monde à partager et donne le code affiché dans le chat à tes invités."),
              ("À qui faire confiance ?", "L’option s’applique uniquement à ce monde pendant le salon, y compris aux connexions LAN directes. "
               "Le mot de passe protège seulement l’entrée par VoxLink. Les pseudos locaux ne sont pas vérifiés. "
               "Un autre joueur peut reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus."),
              ("4   Rejoins un ami", "Dans Online, choisis Rejoindre par code. Saisis le code de l’hôte et le mot de passe éventuel. "
-              "Vérifie le pseudo de l’invité puis valide Rejoindre. La connexion démarre automatiquement. "
+              "Vérifie ton nom de joueur puis valide Rejoindre. La connexion démarre automatiquement. "
               f"Dans le lanceur, Salons publics affiche uniquement les parties du même mode sous Minecraft {MC} avec Fabric."),
-             ("« Session non valide »", "Vérifie avec l’hôte si son monde accepte les profils locaux. Si l’hôte a oublié de choisir Oui, "
-              "il peut recréer le salon avec cette option et partager le nouveau code. Si sa configuration VoxLink interdit les profils locaux, "
-              "une session Minecraft authentifiée est nécessaire."),
+             ("« Session non valide »", "Si l’hôte exige une session vérifiée, utilise Compte Microsoft dans Paramètres → Comptes. "
+              "Si tu utilises déjà ce compte, déconnecte-le puis reconnecte-le. Pour accueillir des amis de confiance en profil local, "
+              "l’hôte peut recréer le salon avec Profils locaux VoxLink sur Oui et partager le nouveau code."),
              ("Favoris et historique", "Les salons enregistrés restent accessibles dans Favoris et historique. "
               "Pour remplacer un ancien code, l’hôte doit recréer le salon et partager le nouveau code avec les invités."),
-             ("Pseudo de l’invité", "Le lanceur propose ton pseudo local ou un nom comme Invite_A4B2C7 si tu utilises Joueur1. "
+             ("Pseudo de l’invité", "Avec Profil local, le lanceur propose ton pseudo local ou un nom comme Invite_A4B2C7 si tu utilises Joueur1. "
               "A / croix ouvre le clavier, X / carré efface un caractère et Start / Options valide. Utilise 1 à 16 caractères parmi A–Z, a–z, 0–9 et _. "
               "Ce PC mémorise ton pseudo invité pour tous les modes. Ton pseudo local et celui de l’hôte restent inchangés."),
-             ("« Ce nom est déjà pris »", "Reviens dans Online et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
+             ("« Ce nom est déjà pris »", "Avec Microsoft, chaque PC doit utiliser un profil Java distinct. Avec Profil local, "
+              "reviens dans Online et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
               "Pour retrouver ton inventaire dans un monde, reprends exactement ton ancien pseudo, majuscules comprises. "
               "Une fois le pseudo mémorisé, choisis sa tenue dans Paramètres → Skins."),
              ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "
@@ -248,6 +271,8 @@ def basics(base):
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
+             ("Skins et compte Microsoft", "Le vestiaire reste lié aux pseudos locaux de CLauncher. Si un pseudo correspond à ton nom Java, "
+              "tu peux voir sa tenue sur ce PC. Le lanceur n’envoie aucun skin à ton compte Microsoft."),
              ("Après la mise à jour", "Le vestiaire de Minecraft classique est prioritaire. Vérifie les tenues de chaque pseudo "
               "dans Paramètres → Skins et valide une seule fois pour tous les modes."),
              ("48 skins inclus", "Sur ton pseudo, appuie sur R1 ou F2 pour changer de collection. Après Jeux vidéo "

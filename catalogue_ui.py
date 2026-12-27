@@ -12,6 +12,8 @@ import aide_graphismes
 import langues
 import legendes
 import musique
+import comptes
+import comptes_ui
 import online
 import online_ui
 import paysage
@@ -447,6 +449,9 @@ def _window(manager, helper_path, prepare, nav, player):
     pages.add_named(audio.widget, "voice")
     network = reseau_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key))
     pages.add_named(network.widget, "network")
+    accounts = comptes.backend(manager)
+    account_panel = comptes_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key), accounts)
+    pages.add_named(account_panel.widget, "accounts")
 
     def new_request():
         nonlocal rooms
@@ -777,6 +782,7 @@ def _window(manager, helper_path, prepare, nav, player):
         if not guide and nav.page != "modes":
             pages.set_visible_child_name("home")
             update_toggles()
+            home.account.set_text(accounts.active_name())
             home.refresh(nav, menu.item, menu.busy, t(notice))
             return
         pages.set_visible_child_name("details")
@@ -995,6 +1001,13 @@ def _window(manager, helper_path, prepare, nav, player):
                 online_panel.busy(online.message(t, "prepare"))
                 threading.Thread(target=connect, args=(rooms, online_panel.values)).start()
             return
+        if account_panel.form is not None:
+            action = account_panel.command(key)
+            if action == "return":
+                refresh()
+            elif action == "exit":
+                close_menu(None)
+            return
         if network.form is not None:
             action = network.command(key)
             if action == "return":
@@ -1124,13 +1137,18 @@ def _window(manager, helper_path, prepare, nav, player):
         elif action == "voice":
             audio.open(voice.settings(manager))
             pages.set_visible_child_name("voice")
+        elif action == "accounts":
+            account_panel.open()
+            pages.set_visible_child_name("accounts")
         elif action == "network":
+            network.microsoft_name = accounts.active_name()
             values = reseau.settings(manager)
             values["nickname"] = reseau.guest_name(manager, menu.item["id"])
             network.open(menu.item, values, reseau.local_addresses())
             pages.set_visible_child_name("network")
         elif action == "online":
             new_request()
+            online_panel.microsoft_name = accounts.active_name()
             online_panel.open(menu.item, rooms.guest_name())
             pages.set_visible_child_name("online")
         elif action == "compose":
@@ -1164,7 +1182,8 @@ def _window(manager, helper_path, prepare, nav, player):
             return True
         name = Gdk.keyval_name(event.keyval)
         key = KEYS.get(name)
-        if name == "F8" and (audio.form is not None or network.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
+        if name == "F8" and (account_panel.form is not None or audio.form is not None
+                             or network.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
             key = "play"
         if not key:
             return False
@@ -1197,6 +1216,7 @@ def _window(manager, helper_path, prepare, nav, player):
         scene.stop()
         audio.reset()
         network.reset()
+        account_panel.reset()
         menu.cancel_wait()
         if timer is not None:
             GLib.source_remove(timer)

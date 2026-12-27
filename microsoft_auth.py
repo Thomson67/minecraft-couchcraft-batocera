@@ -1,0 +1,241 @@
+"""Client public Microsoft pour Minecraft Java. Aucun stockage, aucune redirection.
+
+Le code affiché se saisit sur le site Microsoft, jamais dans le lanceur. La réponse
+du fournisseur et les jetons ne doivent pas apparaître dans les messages d'erreur.
+"""
+import base64
+from dataclasses import dataclass, field
+from http.client import HTTPException, HTTPSConnection
+import json
+import re
+from time import monotonic
+from urllib.parse import urlencode
+from uuid import UUID, uuid4
+
+
+VERIFICATION_URIS = frozenset({
+    "https://www.microsoft.com/link",
+    "https://microsoft.com/devicelogin",
+    "https://www.microsoft.com/devicelogin",
+})
+_MS = "login.microsoftonline.com"
+_XBL = "user.auth.xboxlive.com"
+_XSTS = "xsts.auth.xboxlive.com"
+_MC = "api.minecraftservices.com"
+_OAUTH = "/consumers/oauth2/v2.0/"
+_SCOPE = "XboxLive.SignIn XboxLive.offline_access"
+_MAX_RESPONSE = 256 * 1024
+_TIMEOUT = 12
+
+
+@dataclass(frozen=True)
+class Session:
+    name: str
+    uuid: str
+    xuid: str = field(repr=False)
+    token: str = field(repr=False)
+    refresh_token: str = field(repr=False)
+    client_id: str
+
+
+class AuthError(Exception):
+    """Code local traduisible uniquement, sans texte fourni par un serveur."""
+
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
+
+
+def _check(cancel):
+    if cancel.is_set():
+        raise AuthError("cancelled")
+
+
+def _identifier(value, code):
+    if not isinstance(value, str) or not re.fullmatch(
+            r"(?:[\da-fA-F]{32}|[\da-fA-F]{8}(?:-[\da-fA-F]{4}){3}-[\da-fA-F]{12})", value, re.ASCII):
+        raise AuthError(code)
+    parsed = UUID(value)
+    if not parsed.int:
+        raise AuthError(code)
+    return str(parsed)
+
+
+def _secret(value, code="service"):
+    if not isinstance(value, str) or not re.fullmatch(r"[!-~]{1,32768}", value):
+        raise AuthError(code)
+    return value
+
+
+def _request(cancel, host, path, data=None, bearer=None):
+    """Requêtes TLS directes vers des destinations fixes. Les réponses 3xx sont refusées."""
+    _check(cancel)
+    headers = {"Accept": "application/json", "User-Agent": "Minecraft-Couchcraft-Batocera",
+               "Cache-Control": "no-store"}
+    body = None
+    if data is not None:
+        if host == _MS:
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            body = urlencode(data).encode("ascii")
+        else:
+            headers["Content-Type"] = "application/json"
+            body = json.dumps(data).encode("utf-8")
+    if host in (_XBL, _XSTS):
+        headers["x-xbl-contract-version"] = "1"
+    if bearer is not None:
+        if host != _MC:
+            raise AuthError("service")
+        headers["Authorization"] = "Bearer " + _secret(bearer)
+    try:
+        # HTTPSConnection vérifie par défaut le certificat et le nom du serveur.
+        connection = HTTPSConnection(host, timeout=_TIMEOUT)
+        try:
+            connection.request("POST" if body is not None else "GET", path, body=body, headers=headers)
+            with connection.getresponse() as response:
+                status = response.status
+                if status < 200 or 300 <= status < 400 or status >= 500 or status == 429:
+                    raise AuthError("service")
+                raw = response.read(_MAX_RESPONSE + 1)
+        finally:
+            connection.close()
+    except (HTTPException, OSError, ValueError):
+        _check(cancel)
+        raise AuthError("network") from None
+    _check(cancel)
+    if len(raw) > _MAX_RESPONSE:
+        raise AuthError("service")
+    try:
+        result = json.loads(raw)
+    except (ValueError, RecursionError):
+        if status >= 400:
+            return status, {}
+        raise AuthError("service") from None
+    if not isinstance(result, dict):
+        raise AuthError("service")
+    return status, result
+
+
+def _oauth_error(data, *, renewing=False):
+    error = data.get("error")
+    if error in ("authorization_declined", "access_denied"):
+        raise AuthError("denied")
+    if error in ("expired_token", "bad_verification_code", "invalid_grant", "interaction_required",
+                 "login_required", "consent_required"):
+        raise AuthError("reauth" if renewing else "expired")
+    if error in ("unauthorized_client", "invalid_client", "invalid_scope", "invalid_resource",
+                 "unsupported_grant_type", "invalid_request"):
+        raise AuthError("client")
+    raise AuthError("service")
+
+
+def login(client_id, show, cancel):
+    """Afficher l'URI officielle et le code court, puis attendre l'accord du joueur."""
+    client_id = _identifier(client_id, "client")
+    status, device = _request(cancel, _MS, _OAUTH + "devicecode", {"client_id": client_id, "scope": _SCOPE})
+    if status != 200 or "error" in device:
+        _oauth_error(device)
+    url = device.get("verification_uri")
+    code = device.get("user_code")
+    expiry, delay = device.get("expires_in"), device.get("interval", 5)
+    if (not isinstance(url, str) or url.removesuffix("/") not in VERIFICATION_URIS
+            or not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9-]{6,16}", code)
+            or type(expiry) is not int or not 1 <= expiry <= 3600
+            or type(delay) is not int or not 1 <= delay <= 300):
+        raise AuthError("service")
+    poll = {"client_id": client_id, "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+            "device_code": _secret(device.get("device_code"))}
+    deadline = monotonic() + expiry
+    show(url.removesuffix("/"), code, expiry)
+    # RFC 8628 §3.5. Le premier appel attend lui aussi l'intervalle de Microsoft.
+    while True:
+        if cancel.wait(max(0, min(delay, deadline - monotonic()))):
+            raise AuthError("cancelled")
+        if monotonic() >= deadline:
+            raise AuthError("expired")
+        status, data = _request(cancel, _MS, _OAUTH + "token", poll)
+        if status == 200 and "error" not in data:
+            return _session(client_id, data, cancel)
+        if data.get("error") == "slow_down":
+            delay += 5
+        elif data.get("error") != "authorization_pending":
+            _oauth_error(data)
+
+
+def refresh(client_id, refresh_token, cancel):
+    """Réutiliser l'accord du joueur et vérifier de nouveau son accès Java."""
+    client_id = _identifier(client_id, "client")
+    body = {"client_id": client_id, "grant_type": "refresh_token", "scope": _SCOPE,
+            "refresh_token": _secret(refresh_token, "reauth")}
+    status, data = _request(cancel, _MS, _OAUTH + "token", body)
+    if status != 200 or "error" in data:
+        _oauth_error(data, renewing=True)
+    return _session(client_id, data, cancel, refresh_token)
+
+
+def _xbox(cancel, host, path, audience, properties):
+    status, data = _request(cancel, host, path, {
+        "Properties": properties, "RelyingParty": audience, "TokenType": "JWT"})
+    if status != 200 or "XErr" in data:
+        reason = str(data.get("XErr"))
+        if reason in ("2148916236", "2148916237", "2148916238"):
+            raise AuthError("family")
+        if reason in ("2148916233", "2148916235", "2148916227", "2148916229", "2148916234"):
+            raise AuthError("xbox")
+        raise AuthError("reauth" if status == 401 else "service")
+    return _secret(data.get("Token")), data
+
+
+def _xuid(claim, token):
+    # Métadonnée pour --xuid uniquement. Les droits et le profil proviennent
+    # toujours des deux réponses HTTPS authentifiées de Minecraft Services.
+    value = claim.get("xid") or claim.get("xuid")
+    if not value:
+        try:
+            _, body, _ = token.split(".")
+            metadata = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+            value = metadata.get("xuid") or metadata.get("xid")
+        except (ValueError, AttributeError, RecursionError):
+            raise AuthError("service") from None
+    if not re.fullmatch("[1-9][0-9]{0,19}", str(value)) or int(value) >= 2 ** 64:
+        raise AuthError("service")
+    return str(value)
+
+
+def _session(client_id, data, cancel, previous=None):
+    access = _secret(data.get("access_token"))
+    renewed = _secret(data.get("refresh_token", previous), "reauth")
+    user, _ = _xbox(cancel, _XBL, "/user/authenticate", "http://auth.xboxlive.com",
+                    {"AuthMethod": "RPS", "SiteName": _XBL, "RpsTicket": "d=" + access})
+    ticket, result = _xbox(cancel, _XSTS, "/xsts/authorize", "rp://api.minecraftservices.com/",
+                           {"SandboxId": "RETAIL", "UserTokens": [user]})
+    try:
+        claim = result["DisplayClaims"]["xui"][0]
+        uhs = _secret(claim["uhs"])
+    except (KeyError, IndexError, TypeError):
+        raise AuthError("service") from None
+    status, auth = _request(cancel, _MC, "/authentication/login_with_xbox",
+                            {"identityToken": f"XBL3.0 x={uhs};{ticket}"})
+    if status != 200:
+        raise AuthError("client" if status == 403 else "service")
+    token = _secret(auth.get("access_token"))
+    # Même format de jeton Bearer et même taille maximale que le pont Java.
+    if len(token) > 16384 or not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):
+        raise AuthError("service")
+    status, rights = _request(cancel, _MC, "/entitlements/mcstore", bearer=token)
+    # Un abonnement peut ne rien déclarer dans la liste des achats.
+    # Exiger un droit Java explicite même lorsque la liste du magasin est vide.
+    if status == 200 and rights.get("items") == []:
+        status, rights = _request(cancel, _MC, "/entitlements/license?requestId=" + str(uuid4()), bearer=token)
+    if status != 200 or not isinstance(rights.get("items"), list):
+        raise AuthError("reauth" if status == 401 else "service")
+    if not any(isinstance(i, dict) and i.get("name") in ("game_minecraft", "product_minecraft")
+               for i in rights["items"]):
+        raise AuthError("license")
+    status, profile = _request(cancel, _MC, "/minecraft/profile", bearer=token)
+    if status != 200:
+        raise AuthError("profile" if status == 404 else "reauth" if status == 401 else "service")
+    name = profile.get("name")
+    if not isinstance(name, str) or not re.fullmatch("[A-Za-z0-9_]{1,16}", name):
+        raise AuthError("profile")
+    return Session(name, _identifier(profile.get("id"), "profile"), _xuid(claim, token),
+                   token, renewed, client_id)

@@ -27,7 +27,7 @@ Ouvre **Ports → Minecraft**. À chaque ouverture, **JOUER** est déjà sélect
 | **JOUER** | Lance le mode actif avec **A / croix**, **Entrée** ou **Start**. |
 | **MODE DE JEU** | Retrouve Minecraft classique, Survie à la carte, les campagnes et les autres aventures. Chaque mode garde ses mondes. |
 | **ONLINE** | [Crée ou rejoins un salon VoxLink](#online-avec-voxlink) pour le mode actif. Le partage Internet est facultatif. |
-| **PARAMÈTRES** | Choisis la **Langue**, règle le démarrage et le rendu dans **Lancement et graphismes**, attribue une tenue à chaque pseudo dans **Skins**, configure le [**Chat vocal**](#chat-vocal) et ouvre [**Réseau**](#réseau-local) pour jouer en LAN. |
+| **PARAMÈTRES** | Ouvre [**Comptes**](#profil-local-ou-compte-microsoft), choisis la **Langue**, règle le démarrage et le rendu dans **Lancement et graphismes**, attribue une tenue à chaque pseudo dans **Skins**, configure le [**Chat vocal**](#chat-vocal) et ouvre [**Réseau**](#réseau-local) pour jouer en LAN. |
 | **AIDE** | Consulte les guides d’installation, les commandes, les conseils pour jouer à plusieurs et les fiches des aventures. |
 
 Pour changer de mode, ouvre **MODE DE JEU** et parcours les fiches avec **Haut / Bas**. Les icônes de manette indiquent les touches disponibles. Si la fiche indique **À installer**, valide avec **A / croix** ou **Entrée** et attends la fin de l’installation. Une fois la fiche prête, valide-la pour revenir à l’accueil, puis choisis **JOUER**. Tu peux aussi lancer une fiche prête directement avec **Start / Options**.
@@ -66,6 +66,21 @@ Le menu et l’aide changent de langue immédiatement. À chaque démarrage, le 
 2. Dans **Solo**, ouvre le monde fourni avec l’aventure ou crée un monde de survie. Une fois J1 dans le monde, J2, J3 et J4 appuient chacun à leur tour sur **Start** et choisissent leur profil. À quatre, Couchcraft divise l’écran en quatre vues.
 3. Pour revenir à EmulationStation, sauvegarde et quitte le monde, puis sélectionne **Quitter le jeu** dans le menu principal de Minecraft. CLauncher se ferme automatiquement après une sortie normale. **Hotkey + Start** reste disponible.
 
+### Profil local ou compte Microsoft
+
+Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il reprend ton pseudo CLauncher pour **JOUER** et les parties que tu héberges. Pour rejoindre une partie, tu peux choisir un pseudo invité commun au LAN et à Online.
+
+**La connexion Microsoft nécessite une application enregistrée et autorisée.** Cette branche est livrée sans identifiant d’application. Dans ce cas, le menu indique que l’inscription du lanceur est en attente et le profil local reste disponible. La personne qui configure le lanceur peut suivre [COMPTES.md](COMPTES.md). Une fois cette configuration faite, utilise un compte qui donne accès à **Minecraft Java Edition** et possède un profil Java.
+
+1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et sélectionne à nouveau ta fiche. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
+2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur un PC partagé, laisse **Mémoriser jusqu’au redémarrage** sur **Non**. Valide **Connexion par QR code**.
+3. **Scanne le QR code** avec ton téléphone ou ouvre l’adresse affichée dans un navigateur. Le QR code contient uniquement l’adresse Microsoft. Sur la page Microsoft, saisis le code affiché à côté du QR code, vérifie le compte et l’application puis confirme. Utilise seulement un code que tu viens de demander sur ce PC. Garde-le secret.
+4. **Vérifie ton nom Minecraft Java** dans le lanceur puis choisis **JOUER**, **Lancer en invité LAN** ou **ONLINE**. Ton nom Java remplace aussi le pseudo invité tant que le compte Microsoft est actif. Chaque PC connecté à la même partie doit utiliser une identité distincte.
+
+**Retrouver sa progression.** Minecraft identifie le joueur par un identifiant unique (UUID). Un passage du profil local au compte Microsoft peut donc afficher un autre inventaire dans le même monde, même à pseudo identique. Pour retrouver le précédent, reprends le même profil et les mêmes règles de connexion que lors de ta première visite.
+
+**Quitter ou changer de compte.** Par défaut, la connexion vaut pour cette ouverture du lanceur et la partie lancée. Avec **Mémoriser jusqu’au redémarrage → Oui**, les autres utilisateurs du PC pourront jouer avec ton compte jusqu’au redémarrage de Batocera. Repasser sur **Profil local** garde la connexion. Pour l’effacer de ce PC, choisis **Déconnecter et oublier** et confirme. Tes mondes sont conservés. Tu peux ensuite connecter un autre compte.
+
 ### Réseau local
 
 ![Écran Réseau avec un exemple d’adresse locale et un port fixe](interface/reseau.jpg)
@@ -75,7 +90,7 @@ Pour jouer sur le même réseau sans VoxLink, prépare le même mode de jeu avec
 1. **Sur le PC hôte**, active **Ouverture LAN automatique**. Note l’adresse affichée sous **IP locale de ce PC**. Si plusieurs adresses apparaissent, prends celle du réseau partagé avec l’invité.
 2. Sur **Port LAN**, utilise **Gauche / Droite** pour choisir **Auto** ou **Fixe**. En mode fixe, garde le port proposé, `25565`, ou appuie sur **A** pour saisir un autre numéro entre `1024` et `65535`. Enregistre avec **Start / F8**.
 3. Choisis **JOUER** puis ouvre ton monde dans **Solo**. En mode **Auto**, relève dans le chat le port attribué à cette partie.
-4. **Sur le PC invité**, dans **Paramètres → Réseau**, choisis un **Pseudo de l’invité** distinct de ceux des autres joueurs. Sélectionne **Lancer en invité LAN** pour enregistrer et ouvrir le mode actif avec ce pseudo. Dans Minecraft, choisis **Multijoueur** puis le monde de l’hôte.
+4. **Sur le PC invité**, ouvre **Paramètres → Réseau**. Avec le profil local, choisis un **Pseudo de l’invité** distinct de ceux des autres joueurs. Avec Microsoft, le jeu utilise ton nom Java. Sélectionne **Lancer en invité LAN** pour ouvrir le mode actif. Dans Minecraft, choisis **Multijoueur** puis le monde de l’hôte.
 5. Si le monde n’apparaît pas, choisis **Connexion directe** et entre l’adresse IP de l’hôte suivie du port, par exemple `192.168.1.20:25565`. Remplace ces deux valeurs par celles du PC hôte.
 
 Le lanceur reprend au départ l’état du mod LAN installé. Désactive **Ouverture LAN automatique** et enregistre avec **Start / F8** pour que tes mondes ne s’ouvrent plus automatiquement au réseau. Ce choix vaut pour tous les modes, sans renommer de fichier. Tu peux toujours rejoindre une partie. Pour héberger un salon VoxLink, réactive cette option.
@@ -90,17 +105,17 @@ Si le port fixe est occupé, le jeu signale l’échec du partage. Reviens à **
 
 **Mise à jour depuis la version CLI** — Ferme Minecraft et CLauncher puis mets à jour le port sur chaque PC. Recrée le salon depuis **ONLINE** et utilise le nouveau code. Tes mondes, ton pseudo invité, tes réglages et tes favoris restent en place. Les anciens codes peuvent être périmés. L’ancien exécutable peut rester en cache, le lanceur ne l’utilise plus.
 
-1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Lance une première fois ce profil avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric**. Une fois au menu de Minecraft, quitte le jeu.
-2. **Pour chaque session**, rouvre le port, sélectionne de nouveau la fiche et choisis **ONLINE** à l’accueil. Le mode revient à Minecraft classique au démarrage. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
-3. **Chez l’hôte**, ouvre **Créer un salon**, donne-lui un nom de 11 caractères maximum et règle **PC maximum**, hôte compris. Privilégie **Privé** avec un mot de passe sur un réseau local de confiance. Pour accueillir les invités du lanceur, choisis **Oui** dans **Profils locaux VoxLink**. Lis l’avertissement, puis confirme avec **Autoriser et jouer** en privé ou **Publier et jouer** en public. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
-4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité**, puis valide **Rejoindre**. Dès que Minecraft arrive à l’écran titre, le mod ouvre son écran de connexion et tente de rejoindre le salon. Si Minecraft demande un réglage au premier démarrage, termine-le pour atteindre l’écran titre. La partie reste enregistrée chez l’hôte.
+1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Prépare chaque mode une première fois en **Profil local** avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric**. Une fois au menu de Minecraft, quitte le jeu.
+2. **Pour chaque session**, rouvre le port, sélectionne de nouveau la fiche, vérifie le profil actif dans **Paramètres → Comptes** et choisis **ONLINE** à l’accueil. Le mode revient à Minecraft classique au démarrage. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
+3. **Chez l’hôte**, ouvre **Créer un salon**, donne-lui un nom de 11 caractères maximum et règle **PC maximum**, hôte compris. Privilégie **Privé** avec un mot de passe sur un réseau local de confiance. Pour demander une session vérifiée aux invités, laisse **Profils locaux VoxLink** sur **Non**. Pour accueillir aussi des amis de confiance avec un profil local, choisis **Oui**. Dans ce cas, lis l’avertissement et confirme avec **Autoriser et jouer** en privé ou **Publier et jouer** en public. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
+4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité** ou ton nom Minecraft Java, puis valide **Rejoindre**. Dès que Minecraft arrive à l’écran titre, le mod ouvre son écran de connexion et tente de rejoindre le salon. Si Minecraft demande un réglage au premier démarrage, termine-le pour atteindre l’écran titre. La partie reste enregistrée chez l’hôte.
 5. **Pour arrêter le partage**, l’hôte sauvegarde et quitte le monde. Ouvrir un autre monde dans la même session ne crée pas de nouveau salon. Pour le partager, quitte Minecraft et repasse par **ONLINE**.
 
-**Profils locaux VoxLink** revient sur **Non** à chaque création. Si tu choisis **Oui**, l’option s’applique uniquement au monde partagé pendant ce salon, y compris aux connexions LAN directes. Le mot de passe protège seulement l’accès par VoxLink. Minecraft ne vérifie pas à qui appartient un pseudo local. Un autre joueur pourrait reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus.
+Le choix de ton compte et les règles d’accès à ton salon sont indépendants. **Profils locaux VoxLink** revient sur **Non** à chaque création, que le salon soit privé ou public. Si tu choisis **Oui**, l’option s’applique uniquement au monde partagé pendant ce salon, y compris aux connexions LAN directes. Le mot de passe protège seulement l’accès par VoxLink. Minecraft ne vérifie pas à qui appartient un pseudo local. Un autre joueur pourrait reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus.
 
 ![Choix du pseudo invité pour rejoindre un salon](interface/invite.jpg)
 
-Au premier essai, le lanceur propose ton pseudo local personnalisé ou un nom comme `Invite_A4B2C7` si tu utilises encore `Joueur1`. Choisis un pseudo de 1 à 16 caractères parmi `A–Z`, `a–z`, `0–9` et `_`. Ce PC mémorise un seul pseudo invité pour tous les modes, commun à **Online** et à **Lancer en invité LAN**. Tu peux ensuite lui attribuer une tenue dans **Paramètres → Skins**. CLauncher, **JOUER** et les parties que tu héberges gardent ton pseudo local.
+Avec **Profil local**, le lanceur propose ton pseudo local personnalisé ou un nom comme `Invite_A4B2C7` si tu utilises encore `Joueur1`. Choisis un pseudo de 1 à 16 caractères parmi `A–Z`, `a–z`, `0–9` et `_`. Ce PC mémorise un seul pseudo invité pour tous les modes, commun à **Online** et à **Lancer en invité LAN**. Tu peux ensuite lui attribuer une tenue dans **Paramètres → Skins**. CLauncher, **JOUER** et les parties que tu héberges gardent ton pseudo local.
 
 Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix directionnelle sélectionne une touche, **A / croix** la saisit, **X / carré** efface un caractère, **Start / Options** valide la saisie et **B / rond** l’annule.
 
@@ -109,8 +124,8 @@ Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix d
 | Trouver une partie | Choisis le même mode de jeu que l’hôte avant d’ouvrir **Online → Salons publics**. La liste affiche les salons compatibles avec ce profil sous Minecraft 26.3 Fabric. Si elle est vide, le lanceur réessaie jusqu’à six fois à dix secondes d’intervalle. **X / F5** relance la recherche. |
 | Salon absent de la liste | Chez l’hôte, vérifie que **Public** a été choisi sans mot de passe puis confirmé avec **Publier et jouer**. Ouvre le monde dans **Solo**. Dès que le code apparaît dans le chat, l’invité peut utiliser **Online → Rejoindre par code**, même si la liste est vide. |
 | Retrouver un salon | Dans **Favoris et historique**, **X / carré** ajoute ou retire un favori. Les codes sont conservés sur ce PC sans les mots de passe. Ils peuvent expirer, même dans les favoris. Demande alors un nouveau code à l’hôte. |
-| Résoudre « Ce nom est déjà pris » | Sur le PC invité, change le **Pseudo de l’invité** dans **Online** ou **Paramètres → Réseau**. Choisis un nom différent de ceux de l’hôte et de tous les autres joueurs, y compris en écran partagé. Pour retrouver ton inventaire dans un monde déjà visité, reprends exactement ton ancien pseudo, majuscules comprises. |
-| Résoudre « Session non valide » | Le lanceur utilise un pseudo local pour l’invité. Vérifie que l’hôte accepte les profils locaux. S’il a oublié de choisir **Oui** dans **Profils locaux VoxLink**, il peut recréer le salon avec cette option et te communiquer le nouveau code. Si sa configuration VoxLink interdit les profils locaux, le lanceur respecte ce choix. Une session Minecraft authentifiée est alors nécessaire. |
+| Résoudre « Ce nom est déjà pris » | Avec Microsoft, vérifie que chaque PC utilise un profil Java distinct. Avec un profil local, change le **Pseudo de l’invité** dans **Online** ou **Paramètres → Réseau**. Choisis un nom différent de ceux de l’hôte et de tous les autres joueurs, y compris en écran partagé. Pour retrouver ton inventaire dans un monde déjà visité, reprends exactement ton ancien pseudo, majuscules comprises. |
+| Résoudre « Session non valide » | Si le salon exige une session vérifiée, utilise [**Compte Microsoft**](#profil-local-ou-compte-microsoft). Si tu l’utilises déjà, déconnecte-toi puis reconnecte-toi. Pour accueillir des amis de confiance en profil local, l’hôte peut recréer le salon avec **Profils locaux VoxLink → Oui** et communiquer le nouveau code. |
 | Rendre une partie visible sur VoxLink | Laisse le champ **Mot de passe** vide, passe **Visibilité** sur **Public** et confirme avec **Publier et jouer**. Un mot de passe rend automatiquement le salon privé. Avant le démarrage, le lanceur sauvegarde les mondes du profil dans `/userdata/saves/minecraft/catalogue/sauvegardes/`. Prévois l’espace nécessaire. Un monde créé ensuite ne figure pas dans cette copie. |
 | Corriger un profil incompatible | Vérifie la fiche et les versions sur chaque PC, actualise le profil si nécessaire avec **X / F5**, puis relance-le une fois en local. VoxLink n’installe aucun mod fourni par l’hôte. Vérifie séparément les mods personnels et les imports. |
 
@@ -147,6 +162,8 @@ Les réglages se trouvent dans `/userdata/saves/minecraft/catalogue/vocal.json`.
 **Avec VoxLink**, active le vocal sur les deux PC pour discuter. Le transport UDP du mod utilise le port **24454**. S’il est déjà utilisé, ferme la partie qui l’occupe ou désactive le vocal. Aucune redirection de port supplémentaire n’est à configurer sur la box. Le serveur LAN de l’hôte reste accessible sur son réseau. Une liaison chargée ou un relais distant peut retarder la voix.
 
 ### Passer l’écran de version de CLauncher
+
+Les réglages ci-dessous concernent le **profil local**. Avec un compte Microsoft actif, le lanceur utilise directement Fabric et demande une préparation locale si des fichiers manquent.
 
 Depuis l’accueil, ouvre **PARAMÈTRES → Lancement et graphismes** ou appuie sur **L3**, **R3** ou **F6**. Sur la première ligne, appuie sur **Droite** pour choisir **Lancement direct → Oui**. Valide avec **A / croix** ou **Entrée**, puis choisis **JOUER** à l’accueil.
 
@@ -201,6 +218,8 @@ Tu veux explorer et cuisiner dans le même monde ? Ouvre **MODE DE JEU → Survi
 Fabric charge les mods au lancement. Retirer un mod qui ajoute des blocs ou change la génération du terrain peut rendre un monde inutilisable. Pour changer les activités, quitte Minecraft puis reviens au catalogue. Les campagnes suivent leurs propres règles et restent séparées.
 
 ### Choisir mes skins
+
+Le vestiaire utilise les pseudos locaux de CLauncher. Si l’un d’eux correspond à ton nom Minecraft Java, sa tenue peut s’afficher sur ce PC avec ton compte Microsoft. Le lanceur n’envoie aucun skin à ton compte.
 
 Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde. **Un pseudo garde sa tenue dans tous les modes** sur ce PC. Après la mise à jour, le lanceur reprend le vestiaire de Minecraft classique. Si tu n’en avais pas, il utilise le plus récent parmi les modes installés. Les anciens fichiers restent en place.
 

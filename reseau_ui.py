@@ -54,11 +54,11 @@ LABELS = {
         "Guarda los ajustes en este PC. Para alojar una partida, vuelve al inicio, elige JUGAR y abre tu mundo en solitario.",
         "Salva le impostazioni su questo PC. Per ospitare, torna al menu principale, scegli GIOCA e apri il mondo in giocatore singolo."),
     "help_guest": (
-        "Enregistre et lance le mode sélectionné avec ton pseudo d’invité. Dans Minecraft, choisis Multijoueur puis le monde de l’hôte.",
-        "Save and launch the selected mode with your guest name. In Minecraft, choose Multiplayer and select the host’s world.",
-        "Speichere und starte den gewählten Modus mit deinem Gastnamen. Wähle in Minecraft Mehrspieler und dann die Welt des Gastgebers.",
-        "Guarda y abre el modo elegido con tu nombre de invitado. En Minecraft, elige Multijugador y selecciona el mundo del anfitrión.",
-        "Salva e avvia la modalità scelta con il nome dell’ospite. In Minecraft, scegli Multigiocatore e poi il mondo di chi ospita."),
+        "Enregistre et lance le mode sélectionné. Dans Minecraft, choisis Multijoueur puis le monde de l’hôte.",
+        "Save and launch the selected mode. In Minecraft, choose Multiplayer and select the host’s world.",
+        "Speichere und starte den gewählten Modus. Wähle in Minecraft Mehrspieler und dann die Welt des Gastgebers.",
+        "Guarda y abre el modo elegido. En Minecraft, elige Multijugador y selecciona el mundo del anfitrión.",
+        "Salva e avvia la modalità scelta. In Minecraft, scegli Multigiocatore e poi il mondo di chi ospita."),
 }
 
 FIELDS = ("enabled", "port", "nickname", "apply", "guest")
@@ -94,7 +94,9 @@ class PortKeyboard(online_ui.Keyboard):
 
 
 class Selection:
-    def __init__(self, item, values):
+    def __init__(self, item, values, microsoft_name=""):
+        # Le brouillon est enregistré dans reseau.json. Il garde le pseudo local.
+        self.microsoft_name = microsoft_name
         self.item, self.draft = item, dict(values)
         self.fixed = self.draft["port"] or DEFAULT_PORT
         self.index, self.notice, self.keyboard = 0, "", None
@@ -132,7 +134,7 @@ class Selection:
         if key in ("up", "down"):
             self.index = (self.index + (1 if key == "down" else -1)) % len(FIELDS)
         elif key == "play" or (key == "activate" and self.field in ("apply", "guest")):
-            if not lancement.valid_guest_name(self.draft["nickname"]):
+            if not self.microsoft_name and not lancement.valid_guest_name(self.draft["nickname"]):
                 self.index, self.notice = FIELDS.index("nickname"), "invalid_nickname"
                 return
             return "apply" if key == "play" else self.field
@@ -144,7 +146,7 @@ class Selection:
                     self.keyboard = PortKeyboard(self.draft["port"])
                 else:
                     self.draft["port"] = 0 if self.draft["port"] else self.fixed
-            elif self.field == "nickname" and key == "activate":
+            elif self.field == "nickname" and key == "activate" and not self.microsoft_name:
                 self.keyboard = online_ui.Keyboard("nickname", self.draft["nickname"])
 
 
@@ -154,7 +156,7 @@ class Panel(online_ui.Panel):
 
     def open(self, item, values, addresses):
         self.reset()
-        self.form = Selection(item, values)
+        self.form = Selection(item, values, self.microsoft_name)
         self.refresh_addresses(addresses)
 
     def refresh_addresses(self, addresses):
@@ -236,14 +238,20 @@ class Panel(online_ui.Panel):
         port = form.draft["port"]
         enabled = tr("on" if form.draft["enabled"] else "off")
         port_value = f'{tr("fixed")}   {port}' if port else tr("auto")
-        details = dict(enabled=enabled, port=port_value, nickname=form.draft["nickname"] or "—")
+        nickname = form.microsoft_name or form.draft["nickname"] or "—"
+        details = dict(enabled=enabled, port=port_value, nickname=nickname)
+        titles = {field: tr(field) for field in FIELDS}
+        if form.microsoft_name:
+            titles["nickname"] = tr("microsoft_name")
         for field in FIELDS:
-            rows.add(self._row("net:" + field, field == form.field, tr(field), details.get(field),
+            rows.add(self._row("net:" + field, field == form.field, titles[field], details.get(field),
                                adjustable=field in ("enabled", "port")))
-        summary.add(self._label(tr(form.field), "title", 2))
-        summary.add(self._label(tr("help_" + form.field), "", 6))
+        summary.add(self._label(titles[form.field], "title", 2))
+        readonly = form.field == "nickname" and form.microsoft_name
+        if not readonly:
+            summary.add(self._label(tr("help_" + form.field), "", 6))
         if form.field in ("nickname", "guest"):
-            summary.add(self._label(tr("nickname_tip"), "", 5))
+            summary.add(self._label(tr("microsoft_tip" if form.microsoft_name else "nickname_tip"), "", 5))
         summary.add(self.Gtk.Separator())
         summary.add(self._label(tr("addresses"), "accent"))
         if self.addresses:
@@ -258,7 +266,8 @@ class Panel(online_ui.Panel):
             footer.pack_start(self._label(message or tr(form.notice), "warning", 2), True, True, 0)
         else:
             footer.add(self.pads.hint("UD", self.t("Choisir")))
-            footer.add(self.pads.hint("A", self.t("Valider")))
+            if not readonly:
+                footer.add(self.pads.hint("A", self.t("Valider")))
             footer.add(self.pads.button("X", tr("refresh_ip"), "update", shortcut="F5"))
             footer.pack_end(self.pads.button("START", tr("apply"), "play", "primary", "F8"), False, False, 0)
         self.root.add(footer)

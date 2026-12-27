@@ -133,6 +133,39 @@ class NetworkSettings(unittest.TestCase):
         self.assertEqual(panel.command("back"), "return")
         self.assertIsNone(panel.form)
 
+    def test_java_name_is_read_only_without_replacing_local_preferences(self):
+        panel = ui.Panel.__new__(ui.Panel)
+        panel.root, panel.widget, panel.Gtk, panel.pads = Mock(), Mock(), Mock(), Mock()
+        panel.root.get_children.return_value = []
+        panel._label, panel._row, panel._box = Mock(), Mock(), Mock()
+        panel.t = langues.Text("fr")
+        panel.microsoft_name = "Java_27"
+        item = dict(id="classic", title="Minecraft")
+        original = dict(enabled=True, port=0, nickname="Mia_2")
+        for panel.locale in range(len(langues.LANGUAGES)):
+            panel.open(item, original, [])
+            panel._label.reset_mock()
+            panel._row.reset_mock()
+            for key in ("net:nickname", "activate", "left", "right"):
+                panel.command(key)
+                self.assertIsNone(panel.form.keyboard)
+            panel._row.assert_any_call("net:nickname", True, panel.tr("microsoft_name"), "Java_27", adjustable=False)
+            labels = [call.args[0] for call in panel._label.call_args_list]
+            self.assertIn(panel.tr("microsoft_tip"), labels)
+            self.assertNotIn(panel.tr("help_nickname"), labels)
+            self.assertNotIn(panel.tr("nickname_tip"), labels)
+            panel.command("net:enabled")
+            panel.refresh_addresses(["192.168.1.15"])
+            for command, result in (("net:apply", "apply"), ("net:guest", "guest"), ("play", "apply")):
+                self.assertEqual(panel.command(command), result)
+                self.assertEqual(panel.values, dict(enabled=False, port=0, nickname="Mia_2"))
+        panel.microsoft_name = ""
+        panel.open(item, original, [])
+        panel._input = Mock()
+        panel.command("net:nickname")
+        panel._input.assert_called_once()
+        self.assertEqual(panel.form.keyboard.value, "Mia_2")
+
     def test_locales(self):
         for key, texts in ui.LABELS.items():
             self.assertEqual(len(texts), len(langues.LANGUAGES), key)

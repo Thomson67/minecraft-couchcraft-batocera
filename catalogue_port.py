@@ -16,6 +16,7 @@ from zipfile import BadZipFile
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
 import accueil
 import anciens_mondes
+import comptes
 import lancement
 import online
 import reseau
@@ -30,7 +31,8 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
-         "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
+         "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
+         "entrees-manette-v5.py", "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
          "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "couchcraft-voice.jar",
          "online.py", "online_ui.py", "voxlink.py", "voxlink_config.py", "voxlink_fabric.py",
          "couchcraft-online.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
@@ -213,13 +215,22 @@ def main():
             return
         # Tant que la préparation n’a pas abouti, garder le menu ouvert
         # pour afficher une erreur ou permettre la réparation du profil.
+        # Le port classique conserve sa copie du pilote. Le catalogue sait aussi
+        # reconnaître la JVM lancée via le pont de session Microsoft.
+        base.INPUT_HELPER = str(SOURCE / base.INPUT_HELPER)
+        accounts = comptes.backend(manager)
         ready = {}
 
         def prepare(selected, rooms=None, values=None):
             app, env = prepare_launch(base, manager, selected)
             if rooms is not None:
                 return rooms.prepare(env, values)
-            ready[selected] = app, env
+            if accounts.active_name():
+                t = langues.Text(langues.preference(manager))
+                launch = online.Rooms(manager, {"id": selected}, t)
+                ready[selected] = launch.prepare(env, {"role": "play"})
+            else:
+                ready[selected] = app, env
 
         key = args.profil
         if not key:
@@ -236,7 +247,10 @@ def main():
         if key:
             if key not in ready:
                 prepare(key)
-            start(base, *ready[key], lock, manager.direct_launch())
+            if isinstance(ready[key], online.Game):
+                ready[key].play()
+            else:
+                start(base, *ready[key], lock, manager.direct_launch())
 
 
 if __name__ == "__main__":

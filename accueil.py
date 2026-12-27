@@ -10,7 +10,7 @@ FILES = ("accueil.py", "musique.py", "paysage.py", "interface/lac.jpg", "interfa
 HOME = (("play", "JOUER"), ("modes", "MODE DE JEU"), ("online", "ONLINE"),
         ("settings", "PARAMÈTRES"), ("guide", "AIDE"))
 SETTINGS = (("graphics", "Lancement et graphismes"), ("skins", "Skins"), ("language", "Langue"),
-            ("voice", "Chat vocal"), ("network", "Réseau"),
+            ("voice", "Chat vocal"), ("network", "Réseau"), ("accounts", "Comptes"),
             ("music", "Musique du menu"), ("animation", "Fond animé"))
 LANGUAGE = tuple(LANGUAGES.items())
 
@@ -69,7 +69,7 @@ class Navigation:
         if key in ("settings", "modes"):
             self.page, self.index = key, 0
             return "refresh"
-        if key in ("guide", "play", "graphics", "skins", "online", "voice", "network", "music", "animation"):
+        if key in ("guide", "play", "graphics", "skins", "online", "voice", "network", "accounts", "music", "animation"):
             return key
 
 
@@ -154,6 +154,7 @@ def stylesheet(unit, font):
 
 # Petits pictogrammes monochromes sur une grille de 24 unités.
 ICONS = {
+    "accounts": "M8 2h8v2h2v6h-2v2H8v-2H6V4h2zM5 14h14v2h3v6H2v-6h3z",
     "music": "M9 5l12-3v14a4 4 0 1 1-3-4V7l-6 2v10a4 4 0 1 1-3-4z",
     "animation": "M1 3h22v18H1zm2 2v13l5-8 4 6 3-4 6 6V5zm12 2h3v3h-3z",
     "network": "M7 1h10v7h-4v3h7v4h3v8h-8v-8h3v-2H6v2h3v8H1v-8h3v-4h7V8H7zM9 3v3h6V3zM3 17v4h4v-4zM17 17v4h4v-4z",
@@ -240,7 +241,7 @@ class Panel:
         self.toggles = {}
         for page, choices in (("home", HOME), ("settings", SETTINGS), ("language", LANGUAGE)):
             settings = page == "settings"
-            group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=unit*2//5 if settings else unit*2//3)
+            group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=unit//3 if settings else unit*2//3)
             column.pack_start(group, False, False, 0)
             self.buttons[page] = (group, [])
             if page == "settings":
@@ -248,7 +249,7 @@ class Panel:
             for i, (key, text) in enumerate(choices):
                 button = Gtk.Button()
                 button.set_can_focus(False)
-                button.set_size_request(width, unit*31//10 if settings else unit * (5 if key == "modes" else 4))
+                button.set_size_request(width, unit*14//5 if settings else unit * (5 if key == "modes" else 4))
                 button.get_style_context().add_class("launch")
                 inner = Gtk.Box(spacing=unit)
                 button.add(inner)
@@ -262,13 +263,19 @@ class Panel:
                     name.get_style_context().add_class("sub-name")
                 name.set_single_line_mode(True)
                 caption.pack_start(name, False, False, 0)
-                inner.pack_start(caption, True, True, 0)
+                inner.pack_start(caption, key != "play", True, 0)
                 if key == "modes":
                     self.mode = label("", "mode-name")
                     self.mode.set_ellipsize(Pango.EllipsizeMode.END)
                     self.mode.set_max_width_chars(1)
                     caption.pack_start(self.mode, False, False, 0)
-                if key in ("music", "animation"):
+                if key == "play":
+                    self.account = label("", "mode-name")
+                    self.account.set_xalign(1)
+                    self.account.set_ellipsize(Pango.EllipsizeMode.END)
+                    self.account.set_max_width_chars(1)
+                    inner.pack_end(self.account, True, True, 0)
+                elif key in ("music", "animation"):
                     self.toggles[key] = label("", "mode-name")
                     inner.pack_end(self.toggles[key], False, False, 0)
                 elif key == "language":

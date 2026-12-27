@@ -13,7 +13,8 @@ from xml.etree import ElementTree
 
 BUTTONS = {"l3": "BTN_THUMBL", "r3": "BTN_THUMBR", "l2": "BTN_TL2", "r2": "BTN_TR2"}
 TRIGGERS = {"l2": ("ABS_Z", "ABS_BRAKE"), "r2": ("ABS_RZ", "ABS_GAS")}
-MAIN_CLASSES = {b"net.fabricmc.loader.impl.launch.knot.KnotClient", b"net.minecraft.client.main.Main"}
+MAIN_CLASSES = {b"net.fabricmc.loader.impl.launch.knot.KnotClient", b"net.minecraft.client.main.Main",
+               b"fr.couchcraft.session.Launch"}
 
 
 def _helper(path):

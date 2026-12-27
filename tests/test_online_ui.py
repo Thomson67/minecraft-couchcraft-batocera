@@ -98,6 +98,59 @@ class OnlineUI(unittest.TestCase):
             self.assertIsNone(form.command("online:3"))
             self.assertEqual((form.notice, form.field), ("invalid_nickname", "nickname"))
 
+    def test_java_name_locked_for_join_code_public_and_history(self):
+        panel = self.immediate_panel()
+        panel.root, panel.widget = Mock(), Mock()
+        panel.root.get_children.return_value = []
+        panel.Gtk, panel._label = Mock(), Mock()
+        panel.query.return_value = [dict(name="Monde", code="ABC234")]
+        item = panel.form.item
+        panel.microsoft_name = "Java_27"
+        for index in (1, 2, 3):
+            with self.subTest(index=index):
+                panel.open(item, "Invite_42")
+                panel.command(f"online:{index}")
+                if index == 1:
+                    enter(panel.form, "abc234")
+                else:
+                    panel.command("activate")
+                for key in ("online:2", "activate", "left", "right"):
+                    panel.command(key)
+                    self.assertIsNone(panel.form.keyboard)
+                self.assertEqual(list(panel._rows())[2], (2, panel.tr("microsoft_name"), "Java_27"))
+                panel._label.reset_mock()
+                panel._details(Mock())
+                labels = [call.args[0] for call in panel._label.call_args_list]
+                self.assertIn(panel.tr("microsoft_tip"), labels)
+                self.assertNotIn(panel.tr("nickname_tip"), labels)
+                self.assertNotIn(panel.tr("nickname_edit"), labels)
+                self.assertEqual(panel.command("play"), "launch")
+                self.assertEqual(panel.values["nickname"], "Java_27")
+        panel.microsoft_name = ""
+        panel.open(item, "Invite_42")
+        panel.command("online:1")
+        panel.command("online:2")
+        self.assertEqual(panel.form.keyboard.value, "Invite_42")
+
+    def test_microsoft_host_still_chooses_local_access_per_room(self):
+        panel = self.lobby_panel()
+        panel.root, panel.widget = Mock(), Mock()
+        panel.root.get_children.return_value = []
+        panel.Gtk, panel._label = Mock(), Mock()
+        panel.microsoft_name = "Java_27"
+        panel.open(panel.form.item, "Invite_42")
+        panel.command("online:0")
+        panel._details(Mock())
+        self.assertTrue(any("Java_27" in call.args[0] for call in panel._label.call_args_list))
+        self.assertFalse(panel.values["local_profiles"])
+        self.assertNotIn("nickname", panel.values)
+        panel.command("online:3")
+        self.assertIsNone(panel.command("play"))
+        self.assertEqual(panel.form.page, "confirm")
+        self.assertNotIn("local_confirmed", panel.values)
+        self.assertEqual(panel.command("online:1"), "launch")
+        self.assertTrue(panel.values["local_confirmed"])
+
     def test_new_host_is_private_and_public_requires_second_action(self):
         form = selection()
         form.command("activate")

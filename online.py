@@ -12,6 +12,8 @@ import sys
 import tempfile
 
 import catalogue
+import comptes
+import microsoft_auth
 import graphismes
 import langues
 import lancement
@@ -201,17 +203,26 @@ class Rooms:
         if (type(local) is not bool or values.get("local_confirmed", False) is not local
                 or (local and role != "host")):
             raise ValueError(message(self.t, "invalid"))
+        try:
+            account = comptes.backend(self.manager).session(self.client.cancelled)
+        except microsoft_auth.AuthError as error:
+            raise ValueError(comptes.message(self.t, error.code)) from None
+        if role == "play" and account is None:
+            raise ValueError(comptes.message(self.t, "reauth"))
         guest_name = None
-        if role in ("join", "lan"):
+        if not account and role in ("join", "lan"):
             guest_name = values["nickname"] if "nickname" in values else self.guest_name()
             if not lancement.valid_guest_name(guest_name):
                 raise ValueError(message(self.t, "invalid"))
         try:
-            command = lancement.direct_command(base, Path(env["HOME"]) / ".clauncher", guest_name=guest_name)
+            command = lancement.direct_command(base, Path(env["HOME"]) / ".clauncher",
+                                               guest_name=guest_name, account=account)
         except (OSError, ValueError, KeyError, RuntimeError, IndexError, TypeError):
+            if account:
+                raise ValueError(comptes.message(self.t, "setup")) from None
             raise ValueError(message(self.t, "profile")) from None
-        if role == "lan":
-            return Game(self, env, command)
+        if role in ("lan", "play"):
+            return Game(self, env, command, account)
         if not isinstance(password, str) or not re.fullmatch(r"[ -~]{0,32}", password):
             raise ValueError(message(self.t, "invalid"))
         password = password.strip()
@@ -251,12 +262,12 @@ class Rooms:
             raise ValueError(message(self.t, "network"))
         if public:
             snapshot(self.manager, self.key)
-        if role == "join":
+        if role == "join" and not account:
             try:
                 reseau.save_guest_name(self.manager, guest_name)
             except (OSError, ValueError):
                 raise ValueError(message(self.t, "nickname_save")) from None
-        game = Game(self, env, command)
+        game = Game(self, env, command, account)
         voice.add_mods(game.env, [*mods, BRIDGE])
         if role == "host" and env.get("COUCHCRAFT_VOICE_MODS"):
             game.env["COUCHCRAFT_VOICE_VOXLINK"] = "1"
@@ -271,14 +282,16 @@ class Rooms:
 
 class Game:
     """Une seule JVM. Seul le mod Fabric crée ou rejoint le salon."""
-    def __init__(self, rooms, env, command):
+    def __init__(self, rooms, env, command, account=None):
+        # La JVM ne reçoit que le jeton du jeu, jamais celui de renouvellement Microsoft.
+        self._token = account.token.encode("ascii") if account else None
         self.rooms, self.command, self.env = rooms, command, env.copy()
         for key in ("COUCHCRAFT_ONLINE_DIR", "COUCHCRAFT_ONLINE_FD", "COUCHCRAFT_VOICE_VOXLINK"):
             self.env.pop(key, None)
         self.request = None
 
     def close(self):
-        self.request = None
+        self.request = self._token = None
 
     def _pipe(self, stack):
         # Requête courte à usage unique, sans mot de passe dans argv, l'environnement
@@ -333,9 +346,12 @@ class Game:
                             self.env["COUCHCRAFT_ONLINE_FD"] = str(fd)
                             inherited = (fd,)
                         java = subprocess.Popen(self.command, cwd=base.ROOT, env=self.env, pass_fds=inherited,
+                                                stdin=subprocess.PIPE if self._token else None,
                                                 stdout=output, stderr=subprocess.STDOUT)
                     for sig in (signal.SIGTERM, signal.SIGINT):
                         old[sig] = signal.signal(sig, stop)
+                    if self._token:
+                        java.communicate(input=self._token)
                     result = java.wait()
                     if history:
                         self._remember(*history)

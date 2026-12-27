@@ -14,6 +14,13 @@ LABELS = {
     "name": ("Nom du salon (11 caractères max.)", "Room name (up to 11 characters)",
              "Raumname (max. 11 Zeichen)", "Nombre de la sala (máx. 11 caracteres)", "Nome stanza (max 11 caratteri)"),
     "nickname": ("Pseudo de l’invité", "Guest name", "Gastname", "Nombre del invitado", "Nome dell’ospite"),
+    "microsoft_name": ("Pseudo Java · Microsoft", "Java name · Microsoft", "Java-Name · Microsoft",
+                       "Nombre de Java · Microsoft", "Nome Java · Microsoft"),
+    "microsoft_tip": ("Ton compte Microsoft détermine ton pseudo Minecraft Java. Reviens au profil local pour modifier ton pseudo d’invité.",
+                      "Your Microsoft account sets your Minecraft Java name. Switch to the local profile to edit your guest name.",
+                      "Dein Microsoft-Konto legt deinen Minecraft-Java-Namen fest. Wechsle zum lokalen Profil, um deinen Gastnamen zu ändern.",
+                      "Tu cuenta Microsoft determina tu nombre de Minecraft Java. Vuelve al perfil local para editar tu nombre de invitado.",
+                      "Il tuo account Microsoft determina il nome di Minecraft Java. Torna al profilo locale per modificare il nome dell’ospite."),
     "password": ("Mot de passe", "Password", "Passwort", "Contraseña", "Password"),
     "optional": ("Facultatif", "Optional", "Optional", "Opcional", "Facoltativa"),
     "visibility": ("Visibilité", "Visibility", "Sichtbarkeit", "Visibilidad", "Visibilità"),
@@ -60,11 +67,11 @@ LABELS = {
                 "Ponle nombre a la sala.", "Dai un nome alla stanza."),
     "failure": ("Salons indisponibles. Réessaie.", "Rooms unavailable. Try again.", "Räume nicht verfügbar. Versuche es erneut.",
                 "Salas no disponibles. Vuelve a intentarlo.", "Stanze non disponibili. Riprova."),
-    "first": ("Sur chaque PC, lance une fois le même mode en local. Choisissez des pseudos différents. Online charge le mod VoxLink pour cette partie.",
-              "Play the same mode locally once on each PC. Use different player names. Online loads the VoxLink mod for this session.",
-              "Startet auf jedem PC einmal denselben Modus lokal. Wählt verschiedene Spielernamen. Online lädt die Mod VoxLink für diese Partie.",
-              "Inicia una vez el mismo modo en local en cada PC. Usad nombres distintos. Online carga el mod VoxLink para esta partida.",
-              "Avvia la stessa modalità una volta in locale su ogni PC. Usate nomi diversi. Online carica la mod VoxLink per questa partita."),
+    "first": ("Sur chaque PC, lance une fois le même mode avec JOUER. Utilisez des profils différents. Online charge VoxLink pour cette partie.",
+              "Use PLAY to start the same mode once on each PC. Use separate player profiles. Online loads VoxLink for this session.",
+              "Startet auf jedem PC einmal denselben Modus mit SPIELEN. Nutzt verschiedene Spielerprofile. Online lädt VoxLink für diese Partie.",
+              "Usad JUGAR para iniciar el mismo modo una vez en cada PC. Usad perfiles distintos. Online carga VoxLink para esta partida.",
+              "Avviate la stessa modalità una volta su ogni PC con GIOCA. Usate profili distinti. Online carica VoxLink per questa partita."),
     "invite": ("Ouvre ton monde dans Solo. Attends que VoxLink affiche le code de 6 caractères dans le chat, puis donne-le à tes invités.",
                "Open your world in Singleplayer. Wait for VoxLink to show the 6-character code in chat, then share it with your guests.",
                "Öffne deine Welt im Einzelspieler. Warte, bis VoxLink den sechsstelligen Code im Chat anzeigt, und gib ihn deinen Gästen.",
@@ -123,21 +130,21 @@ LABELS = {
               "Warte im Minecraft-Titelbildschirm, während VoxLink die Verbindung automatisch versucht. Prüfe bei Problemen den Code mit dem Gastgeber.",
               "Espera en la pantalla de título mientras VoxLink intenta conectarte automáticamente. Si falla, comprueba el código con el anfitrión.",
               "Attendi nella schermata iniziale mentre VoxLink tenta di connetterti automaticamente. Se non riesci a entrare, verifica il codice con l’host."),
-    "nickname_tip": ("Choisis un pseudo différent de celui de l’hôte et des autres joueurs. Garde le même pour retrouver ton inventaire.",
-                     "Use a name different from the host and all other players. Keep the same name to recover your inventory.",
-                     "Wähle einen anderen Namen als der Gastgeber und die anderen Spieler. Behalte ihn, um dein Inventar wiederzufinden.",
-                     "Usa un nombre distinto al del anfitrión y los demás jugadores. Consérvalo para recuperar tu inventario.",
-                     "Scegli un nome diverso da quello di chi ospita e degli altri giocatori. Mantienilo per ritrovare il tuo inventario."),
+    "nickname_tip": ("L’hôte doit accepter les profils locaux. Choisis un pseudo unique et garde-le pour retrouver ton inventaire.",
+                     "The host must allow local profiles. Pick a unique name and keep it to recover your inventory.",
+                     "Der Gastgeber muss lokale Profile zulassen. Wähle einen eindeutigen Namen und behalte ihn für dein Inventar.",
+                     "El anfitrión debe aceptar perfiles locales. Elige un nombre único y consérvalo para recuperar tu inventario.",
+                     "L’host deve accettare i profili locali. Scegli un nome univoco e mantienilo per ritrovare il tuo inventario."),
     "nickname_edit": ("Valide pour ouvrir le clavier. Ce PC mémorise le pseudo d’invité sans changer ton pseudo local.",
                       "Confirm to open the keyboard. This PC remembers your guest name without changing your local name.",
                       "Bestätige, um die Tastatur zu öffnen. Dieser PC merkt sich den Gastnamen. Dein lokaler Name bleibt gleich.",
                       "Confirma para abrir el teclado. Este PC recuerda tu nombre de invitado sin cambiar el nombre local.",
                       "Conferma per aprire la tastiera. Questo PC ricorda il nome dell’ospite senza cambiare il nome locale."),
-    "browse": ("Seuls les salons compatibles avec ce profil sont affichés. Sélectionne un salon pour voir les options de connexion.",
-               "Only rooms matching this profile are listed. Select a room for join options.",
-               "Nur zum Profil passende Räume werden angezeigt. Wähle einen Raum für die Beitrittsoptionen.",
-               "Solo se muestran salas compatibles con este perfil. Selecciona una sala para ver cómo unirte.",
-               "Vedi solo le stanze compatibili con il profilo. Seleziona una stanza per le opzioni di accesso."),
+    "browse": ("La liste tient compte du mode de jeu et des mods. Sélectionne un salon pour voir les options de connexion.",
+               "The list matches your game mode and mods. Select a room for join options.",
+               "Die Liste richtet sich nach Spielmodus und Mods. Wähle einen Raum für die Beitrittsoptionen.",
+               "La lista tiene en cuenta el modo de juego y los mods. Selecciona una sala para ver cómo unirte.",
+               "L’elenco tiene conto della modalità e delle mod. Seleziona una stanza per le opzioni di accesso."),
     "recent": ("Les codes enregistrés sur ce PC peuvent expirer, même dans les favoris. Demande le nouveau code à l’hôte.",
                "Codes saved on this PC can expire, even in favourites. Ask the host for a new code.",
                "Auf diesem PC gespeicherte Codes können auch in Favoriten ablaufen. Frage den Gastgeber nach dem neuen Code.",
@@ -206,9 +213,10 @@ class Keyboard:
 
 
 class Selection:
-    def __init__(self, item, guest_name=""):
+    def __init__(self, item, guest_name="", microsoft_name=""):
         self.item = item
-        self.guest_name = guest_name
+        self.microsoft_name = microsoft_name
+        self.guest_name = microsoft_name or guest_name
         self.maximum = 8 if item["id"] in ("classic", "rulezero") else item["fiche"].maximum
         self.minimum = 2  # La limite du salon compte les PC. La carte compte tous les joueurs.
         self.page, self.index = "menu", 0
@@ -303,6 +311,8 @@ class Selection:
                 return "launch"
         elif self.page in ("host", "join"):
             if key == "activate" and self.field in LENGTH:
+                if self.field == "nickname" and self.microsoft_name:
+                    return
                 value = self.draft[self.field]
                 self.keyboard = Keyboard(self.field, "" if self.field == "name" and value == "Couchcraft" else value)
             elif key == "play" or (key == "activate" and self.field in ("host", "connect")):
@@ -332,6 +342,7 @@ class Selection:
 
 class Panel:
     refresh_timer = None
+    microsoft_name = ""
 
     def __init__(self, Gtk, GLib, Pango, unit, pads, t, dispatch, query=None):
         self.Gtk, self.GLib, self.Pango = Gtk, GLib, Pango
@@ -413,7 +424,7 @@ class Panel:
 
     def open(self, item, guest_name=""):
         self.reset()
-        self.form = Selection(item, guest_name)
+        self.form = Selection(item, guest_name, self.microsoft_name)
         self.render()
 
     def busy(self, text):
@@ -567,6 +578,8 @@ class Panel:
                     text = str(form.draft[key])
                 elif key in LENGTH:
                     text = display(key, form.draft[key]) or (tr("optional") if key == "password" else "—")
+                    if key == "nickname" and form.microsoft_name:
+                        key = "microsoft_name"
                 yield index, tr(key), text
         elif not form.rooms:
             yield 0, tr("refresh"), ""
@@ -592,6 +605,8 @@ class Panel:
         if page == "confirm" and form.draft["local_profiles"]:
             title = "confirm_local_public" if form.draft["public"] else "confirm_local"
         panel.add(self._label(tr(title), "title", 2))
+        if form.microsoft_name and form.page in ("menu", "host"):
+            panel.add(self._label(tr("microsoft_name") + "   " + form.microsoft_name, "accent", 2))
         if form.page == "menu":
             notes = ("first", "privacy")
         elif page == "host":
@@ -605,8 +620,11 @@ class Panel:
             if form.draft["local_profiles"]:
                 notes = ("local_risk", "public_tip" if form.draft["public"] else "local_lan", "ip")
         elif page == "join":
-            tip = "nickname_edit" if form.field == "nickname" else "guest"
-            notes = ("login", "nickname_tip", tip, "privacy")
+            if form.microsoft_name:
+                notes = ("microsoft_tip", "login", "guest", "privacy")
+            else:
+                tip = "nickname_edit" if form.field == "nickname" else "guest"
+                notes = ("login", "nickname_tip", tip, "privacy")
         else:
             notes = ("recent" if page == "history" else "browse", "guest")
             if page == "lobby" and not form.rooms and message:
@@ -674,7 +692,8 @@ class Panel:
             footer.pack_start(self._label(message or tr(form.notice), "warning", 3), True, True, 0)
         else:
             footer.add(self.pads.hint("UD", self.t("Choisir")))
-            footer.add(self.pads.hint("A", self.t("Valider")))
+            if form.field != "nickname" or not form.microsoft_name:
+                footer.add(self.pads.hint("A", self.t("Valider")))
             if form.page in ("host", "join"):
                 footer.pack_end(self.pads.button("START", tr("host" if form.page == "host" else "connect"),
                                                 "play", "primary"), False, False, 0)

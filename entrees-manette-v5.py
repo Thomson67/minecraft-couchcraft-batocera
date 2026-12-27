@@ -524,7 +524,8 @@ def quit_session(launcher):
     if os.getppid() != launcher:
         return True
     print("Hotkey + Start · fermeture de Minecraft et CLauncher", flush=True)
-    classes = {b"net.fabricmc.loader.impl.launch.knot.KnotClient", b"net.minecraft.client.main.Main"}
+    classes = {b"net.fabricmc.loader.impl.launch.knot.KnotClient", b"net.minecraft.client.main.Main",
+               b"fr.couchcraft.session.Launch"}
     games = []
     for entry in Path("/proc").iterdir():
         if not entry.name.isdecimal() or process_parent(entry.name) != launcher:

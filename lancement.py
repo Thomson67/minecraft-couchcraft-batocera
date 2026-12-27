@@ -13,6 +13,9 @@ from uuid import UUID
 
 
 CLIENT = "net.fabricmc.loader.impl.launch.knot.KnotClient"
+SESSION = Path(__file__).with_name("couchcraft-session.jar")
+SESSION_SHA = "da1d078bd60479507b9706e3f5c9443b3b4d23de7bdf9041ca68303d520b8f40"
+SESSION_MAIN = "fr.couchcraft.session.Launch"
 # Seules les options de gestion de la mémoire connues du port sont réutilisées.
 TUNING = frozenset("""
     -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:MaxGCPauseMillis=100
@@ -64,7 +67,7 @@ def valid_guest_name(name):
     return isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_]{1,16}", name) is not None
 
 
-def direct_command(base, data, *, guest_name=None):
+def direct_command(base, data, *, guest_name=None, account=None):
     """Réutilise exclusivement l'instance Couchcraft déjà préparée pour ce HOME."""
     instances = data / "instances"
     instance = instances / base.INSTANCE
@@ -80,10 +83,8 @@ def direct_command(base, data, *, guest_name=None):
             or config["selected_version"] != mc or config["mod_loader"] != 1
             or not game.is_dir()):
         raise ValueError(f"Prépare le profil avec Minecraft {mc} et Fabric.")
-    nickname = profile["nickname"]
     memory = profile["memory_mb"]
-    if (not isinstance(nickname, str) or not re.fullmatch(r"[a-zA-Z0-9_]+", nickname)
-            or config["nickname"] != nickname or type(memory) is not int or not 512 <= memory <= 4096):
+    if type(memory) is not int or not 512 <= memory <= 4096:
         raise ValueError("Confirme ton pseudo et la mémoire dans CLauncher.")
     shared = data / "shared"
     if shared.resolve() != (base.data_dir(base.ROOT) / "shared").resolve():
@@ -99,22 +100,35 @@ def direct_command(base, data, *, guest_name=None):
             or not (assets / "indexes" / (str(index["id"]) + ".json")).is_file()):
         raise ValueError("Index des ressources à vérifier.")
     tuning, cp = java_parameters(instance, shared, version, loader, mc)
-    # L'invité a son propre identifiant stable. Le changement de pseudo vaut
-    # pour cette commande uniquement, sans réécrire les deux fichiers CLauncher.
-    if guest_name is not None:
-        if not valid_guest_name(guest_name):
-            raise ValueError("Pseudo de l’invité incorrect.")
-        nickname = guest_name
-    digest = hashlib.md5(("OfflinePlayer:" + nickname).encode(), usedforsecurity=False)
-    player = str(UUID(bytes=digest.digest(), version=3))
+    if account is not None:
+        # L'authentification fournit le nom et l'UUID. Aucune réécriture du profil local.
+        if (guest_name is not None or not valid_guest_name(account.name)
+                or SESSION.is_symlink() or not SESSION.is_file()
+                or hashlib.sha256(SESSION.read_bytes()).hexdigest() != SESSION_SHA):
+            raise ValueError("Session Microsoft incorrecte.")
+        cp = str(SESSION) + os.pathsep + cp
+        identity = [SESSION_MAIN, "--username", account.name, "--uuid", account.uuid,
+                    "--userType", "msa", "--clientId", account.client_id, "--xuid", account.xuid]
+    else:
+        nickname = profile["nickname"]
+        if (not isinstance(nickname, str) or not re.fullmatch(r"[a-zA-Z0-9_]+", nickname)
+                or config["nickname"] != nickname):
+            raise ValueError("Confirme ton pseudo et la mémoire dans CLauncher.")
+        if guest_name is not None:
+            if not valid_guest_name(guest_name):
+                raise ValueError("Pseudo de l’invité incorrect.")
+            nickname = guest_name
+        digest = hashlib.md5(("OfflinePlayer:" + nickname).encode(), usedforsecurity=False)
+        player = str(UUID(bytes=digest.digest(), version=3))
+        identity = [CLIENT, "--username", nickname, "--uuid", player, "--accessToken", "null",
+                    "--userType", "mojang", "--clientId", "0", "--xuid", "0"]
     java = base.ROOT / "runtime/java/current/bin/java"
     args = [str(java), f"-Xmx{memory}M", "-Xms512M", *tuning,
             f"-Djava.library.path={versions / version / 'natives'}",
             "-Dminecraft.launcher.brand=CLauncher", "-Dminecraft.launcher.version=3.0", "-Dfile.encoding=UTF-8"]
     if (game / "mods").is_dir() and any((game / "mods").iterdir()):
         args.append(f"-Dfabric.addMods={game / 'mods'}")
-    return args + ["-cp", cp, CLIENT, "--username", nickname, "--uuid", player,
-                   "--accessToken", "null", "--userType", "mojang", "--clientId", "0", "--xuid", "0",
+    return args + ["-cp", cp, *identity,
                    "--version", version, "--gameDir", str(game), "--assetsDir", str(assets),
                    "--assetIndex", str(index["id"]), "--userProperties", "{}", "--versionType", "release",
                    "--fullScreen"]
