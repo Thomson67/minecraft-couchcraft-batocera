@@ -36,13 +36,15 @@ Pour installer la stable depuis le partage Batocera, télécharge [install.sh](h
 
 ## Catalogue et écran partagé
 
-Le menu propose cinq langues. Minecraft classique reste sélectionné par défaut. Tous les modes partagent les mêmes réglages graphiques et le même vestiaire. Chaque mode garde ses propres mondes. Le port utilise Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Il reste indépendant de PartyDeck.
+Le menu propose cinq langues. Tous les modes partagent les mêmes réglages graphiques et le même vestiaire. Chaque mode garde ses propres mondes. Le port utilise Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Il reste indépendant de PartyDeck.
 
 ### Menu principal
 
 ![Accueil du lanceur sur un écran 16:9 avant le premier téléchargement](interface/accueil.jpg)
 
-Ouvre **Ports → Minecraft**. À chaque ouverture, **JOUER** est déjà sélectionné et le mode actif est **Minecraft classique**.
+Ouvre **Ports → Minecraft**. À l’accueil, **JOUER** est déjà sélectionné. La première fois, le lanceur propose **Minecraft classique**. Ensuite, il retrouve le dernier mode lancé sur ce PC, y compris ta combinaison d’activités dans **Survie à la carte**. Si ce mode n’est plus jouable, il revient à **Minecraft classique**.
+
+Tu peux parcourir les fiches ou en sélectionner une sans changer le mode mémorisé. Le lanceur le met à jour quand tu lances le jeu. Aucun monde ni salon ne s’ouvre automatiquement au retour dans le lanceur.
 
 | Menu | Utilisation |
 | --- | --- |
@@ -117,7 +119,7 @@ Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il re
 
 **La connexion Microsoft nécessite une application enregistrée et autorisée.** Cette version est livrée sans identifiant d’application. Dans ce cas, le menu indique que l’inscription du lanceur est en attente et le profil local reste disponible. La personne qui configure le lanceur peut suivre [COMPTES.md](COMPTES.md). Une fois cette configuration faite, utilise un compte qui donne accès à **Minecraft Java Edition** et possède un profil Java.
 
-1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et sélectionne à nouveau ta fiche. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
+1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et vérifie le mode affiché à l’accueil. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
 2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur un PC partagé, laisse **Mémoriser jusqu’au redémarrage** sur **Non**. Valide **Connexion par QR code**.
 3. **Scanne le QR code** avec ton téléphone ou ouvre l’adresse affichée dans un navigateur. Le QR code contient uniquement l’adresse Microsoft. Sur la page Microsoft, saisis le code affiché à côté du QR code, vérifie le compte et l’application puis confirme. Utilise seulement un code que tu viens de demander sur ce PC. Garde-le secret.
 4. **Vérifie ton nom Minecraft Java** dans le lanceur puis choisis **JOUER**, **Lancer en invité LAN** ou **ONLINE**. Ton nom Java remplace aussi le pseudo invité tant que le compte Microsoft est actif. Chaque PC connecté à la même partie doit utiliser une identité distincte.
@@ -130,7 +132,7 @@ Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il re
 
 ![Écran Réseau avec un exemple d’adresse locale et un port fixe](interface/reseau.jpg)
 
-Pour jouer sur le même réseau sans VoxLink, prépare le même mode de jeu avec les mêmes versions et les mêmes mods sur chaque PC. Lance le mode une fois avec **JOUER**, attends le menu de Minecraft puis quitte. À la réouverture, sélectionne à nouveau le mode et ouvre **Paramètres → Réseau**.
+Pour jouer sur le même réseau sans VoxLink, prépare le même mode de jeu avec les mêmes versions et les mêmes mods sur chaque PC. Lance le mode une fois avec **JOUER**, attends le menu de Minecraft puis quitte. À la réouverture, vérifie le mode affiché et ouvre **Paramètres → Réseau**.
 
 1. **Sur le PC hôte**, active **Ouverture LAN automatique**. Note l’adresse affichée sous **IP locale de ce PC**. Si plusieurs adresses apparaissent, prends celle du réseau partagé avec l’invité.
 2. Sur **Port LAN**, utilise **Gauche / Droite** pour choisir **Auto** ou **Fixe**. En mode fixe, garde le port proposé, `25565`, ou appuie sur **A** pour saisir un autre numéro entre `1024` et `65535`. Enregistre avec **Start / F8**.
@@ -151,7 +153,7 @@ Si le port fixe est occupé, le jeu signale l’échec du partage. Reviens à **
 **Mise à jour depuis la version CLI** — Ferme Minecraft et CLauncher puis mets à jour le port sur chaque PC. Recrée le salon depuis **ONLINE** et utilise le nouveau code. Tes mondes, ton pseudo invité, tes réglages et tes favoris restent en place. Les anciens codes peuvent être périmés. L’ancien exécutable peut rester en cache, le lanceur ne l’utilise plus.
 
 1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Prépare chaque mode une première fois en **Profil local** avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric**. Une fois au menu de Minecraft, quitte le jeu.
-2. **Pour chaque session**, rouvre le port, sélectionne de nouveau la fiche, vérifie le profil actif dans **Paramètres → Comptes** et choisis **ONLINE** à l’accueil. Le mode revient à Minecraft classique au démarrage. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
+2. **Pour chaque session**, rouvre le port et vérifie que tous les PC affichent le même mode à l’accueil. Vérifie le profil actif dans **Paramètres → Comptes** et choisis **ONLINE** à l’accueil. Online utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
 3. **Chez l’hôte**, ouvre **Créer un salon**, donne-lui un nom de 11 caractères maximum et règle **PC maximum**, hôte compris. Privilégie **Privé** avec un mot de passe sur un réseau local de confiance. Pour demander une session vérifiée aux invités, laisse **Profils locaux VoxLink** sur **Non**. Pour accueillir aussi des amis de confiance avec un profil local, choisis **Oui**. Dans ce cas, lis l’avertissement et confirme avec **Autoriser et jouer** en privé ou **Publier et jouer** en public. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
 4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité** ou ton nom Minecraft Java, puis valide **Rejoindre**. Dès que Minecraft arrive à l’écran titre, le mod ouvre son écran de connexion et tente de rejoindre le salon. Si Minecraft demande un réglage au premier démarrage, termine-le pour atteindre l’écran titre. La partie reste enregistrée chez l’hôte.
 5. **Pour arrêter le partage**, l’hôte sauvegarde et quitte le monde. Ouvrir un autre monde dans la même session ne crée pas de nouveau salon. Pour le partager, quitte Minecraft et repasse par **ONLINE**.
@@ -331,7 +333,9 @@ Derivative conserve les cartes de normales pour les détails de surface. Les car
 
 **Animations du joueur.** Ouvre **Paramètres → Lancement et graphismes → Animations du joueur**, choisis **Fluides**, puis valide **Appliquer** avec **A / croix** ou **Entrée**. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** et déplace-toi pour voir ton personnage en mouvement. Pour désactiver le mod, reviens à **Classiques** (valeur par défaut) et applique ce choix.
 
-Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https://modrinth.com/mod/smoothplayeranimations/version/F86g7aQe) (`spa_packs`) et Fabric API si nécessaire. Le port ne distribue pas ces JAR. Le réglage agit côté client pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix. **La compatibilité à quatre reste à vérifier.**
+Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https://modrinth.com/mod/smoothplayeranimations/version/F86g7aQe) (`spa_packs`) et Fabric API si nécessaire. Le port ne distribue pas ces JAR. Le réglage agit côté client pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix.
+
+Avec **Fluides**, le lanceur charge aussi [Couchcraft Animations](bridge/animations/SharedViews.java). Ce correctif conserve les mouvements de chaque vue quand Couchcraft passe d’un joueur à l’autre. Si tu avais déjà choisi **Fluides**, il suffit de mettre à jour le lanceur. Pour vérifier le résultat, fais courir J1 puis J2 et observe les mains et les pieds dans les deux vues. Le rendu en écran partagé reste à confirmer sur Batocera.
 
 Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets de côté les anciens JAR concernés en les déplaçant hors de `/userdata/saves/minecraft/mods/`. Les identifiants à rechercher sont `smoothplayeranimations`, `smoothplayeranimations_lv2` et `mc_motion_matching`. Relance ensuite le jeu.
 
@@ -503,6 +507,8 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 ### Vérifications
 
 La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+
+Avec un JDK 21, `python3 bridge/animations/check.py` reconstruit le complément d’animations, compare le JAR et simule les arrivées et les départs de J2 à J4. Ajoute le chemin du JAR officiel de Smooth Player Animations en argument pour vérifier aussi son empreinte et les deux méthodes ciblées. Après une modification, reconstruis avec `python3 bridge/animations/build.py` et reporte le SHA-256 du JAR dans `graphismes.py`.
 
 #### Essai vocal à réaliser sur deux Batocera
 

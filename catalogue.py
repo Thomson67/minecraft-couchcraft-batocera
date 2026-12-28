@@ -21,6 +21,7 @@ import realisme
 import mondes
 import narrations
 import reseau
+import lancement
 from fiches import FICHES, survie_card
 from packs_visuels import fetch_visual
 
@@ -373,9 +374,21 @@ class Catalogue:
         if not bundle:
             raise ValueError("Installe d’abord ce profil.")
         state = json.loads((bundle / "manifest.json").read_text())
-        if state.get("id") != key or state.get("minecraft") != MC:
+        if not isinstance(state, dict) or state.get("id") != key or state.get("minecraft") != MC:
             raise ValueError("Manifeste incompatible.")
         return bundle, state
+
+    def last_mode(self):
+        path = self.folder / "dernier-mode"
+        try:
+            if not path.is_symlink() and path.is_file() and path.stat().st_size <= 96:
+                key = path.read_text(encoding="ascii").strip()
+                if key != "classic":
+                    self.state(key)  # Identifiant du catalogue, profil installé et manifeste compatible.
+                return key
+        except (OSError, ValueError, RecursionError):
+            pass
+        return "classic"
 
     def direct_launch(self):
         path = self.folder / "lancement-direct"
@@ -547,14 +560,19 @@ class Catalogue:
             validate_file(target, {"file": name, "size": len(data), "sha256": digest})
             packs.append(name)
 
+        def add_helper(name, digest):
+            helper = session / "mods" / name
+            if os.path.lexists(helper):
+                raise ValueError(f"Nom de mod réservé · {helper.name}")
+            bridge = Path(__file__).with_name(name)
+            validate_file(bridge, {"file": name, "sha256": digest})
+            shutil.copyfile(bridge, helper)
+
+        if graphismes.PLAYER_ANIMATIONS in assets:
+            add_helper(graphismes.ANIMATIONS_MOD, graphismes.ANIMATIONS_HASH)
         pro = "physicsmod-pro" in assets
         if realistic:
-            helper = session / "mods" / realisme.DISTANCE_MOD
-            if helper.exists():
-                raise ValueError(f"Nom de mod réservé · {helper.name}")
-            bridge = Path(__file__).with_name(helper.name)
-            validate_file(bridge, {"file": helper.name, "sha256": realisme.DISTANCE_HASH})
-            shutil.copyfile(bridge, helper)
+            add_helper(realisme.DISTANCE_MOD, realisme.DISTANCE_HASH)
             if pro:
                 shader = game / "shaderpacks" / realisme.OCEAN
                 ocean = realisme.ocean_zip(assets["derivative"][0])
@@ -625,7 +643,10 @@ class Catalogue:
         current, _ = self.state(key)
         runtime = managed_pointer(game, ".session", ".jeu-")
         progress("Retrait des extensions…")
+        was_last = self.last_mode() == key
         (game / ".actif").unlink()
+        if was_last:
+            lancement.remember_mode(self.folder, "classic")
         if runtime:
             (game / ".session").unlink()
             shutil.rmtree(runtime)

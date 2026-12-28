@@ -8,6 +8,7 @@ import shlex
 import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 from uuid import UUID
 
@@ -134,6 +135,21 @@ def direct_command(base, data, *, guest_name=None, account=None):
                    "--fullScreen"]
 
 
+def remember_mode(folder, key):
+    """Aussi appelé par le veilleur isolé (-I), sans les modules du port."""
+    path = folder / "dernier-mode"
+    try:
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            return
+        with TemporaryDirectory(dir=folder) as temp:
+            staged = Path(temp) / path.name
+            staged.write_text(key + "\n", encoding="ascii")
+            staged.replace(path)
+    except OSError as error:
+        # Un réglage non inscriptible ne doit jamais interrompre le jeu.
+        print(f"Dernier mode non mémorisé · {error}", file=sys.stderr)
+
+
 def play_direct(base, env, confirmation=None):
     import sortie
     data = Path(env["HOME"]) / ".clauncher"
@@ -214,7 +230,7 @@ def close_launcher(parent):
             pass
 
 
-def watch(parent, log):
+def watch(parent, log, folder, key):
     started = False
     pending = b""
     while os.getppid() == parent:
@@ -224,25 +240,27 @@ def watch(parent, log):
             continue
         *lines, pending = (pending + block).split(b"\n")
         for line in lines:
-            if START in line:
+            if not started and START in line:
+                remember_mode(folder, key)
                 started = True
             elif started and line.rstrip().endswith(SUCCESS):
                 close_launcher(parent)
                 return
 
 
-def watch_launcher(app, env, root):
+def watch_launcher(app, env, root, catalogue, key):
     # Ouvrir le journal AVANT execve, en ignorant toute session précédente.
     # Le descripteur est lu par un enfant, le PID de CLauncher reste celui du port.
     for folder in (app.parent, Path(env["HOME"]) / ".clauncher", root):
         try:
             with (folder / "clauncher.log").open("a+b") as log:
                 log.seek(0, os.SEEK_END)
-                subprocess.Popen([sys.executable, "-I", __file__, str(os.getpid())], stdin=log, env=env)
+                subprocess.Popen([sys.executable, "-I", __file__, str(os.getpid()), catalogue, key],
+                                 stdin=log, env=env)
                 return
         except OSError as error:
             print(f"Fermeture automatique · {error}", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    watch(int(sys.argv[1]), sys.stdin.buffer)
+    watch(int(sys.argv[1]), sys.stdin.buffer, Path(sys.argv[2]), sys.argv[3])

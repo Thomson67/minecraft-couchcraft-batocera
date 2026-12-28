@@ -2,8 +2,10 @@
 import hashlib
 import json
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
+import catalogue_port
 import graphismes
 import test_realisme
 from test_catalogue import archive, silent
@@ -41,13 +43,13 @@ class PlayerAnimations(unittest.TestCase):
 
     def test_classic_isolated_session_deduplicates_manual_jars_and_restores_mods(self):
         personal = self.f.mod.parent
-        for mod in ("fabric-api", "spa_packs", "other_mod"):
+        for mod in ("fabric-api", "spa_packs", "couchcraft_animations", "other_mod"):
             (personal / f"manual-{mod}.jar").write_bytes(archive({"fabric.mod.json": {"id": mod}}))
         originals = {p.name: p.read_bytes() for p in personal.iterdir()}
         self.choose("custom", animations="smooth")
         self.assertIn("fabric.modsFolder", self.f.launch_env("classic")["_JAVA_OPTIONS"])
         ids = mod_ids(self.mods)
-        for mod in ("couchcraft", "fabric-api", "spa_packs", "other_mod"):
+        for mod in ("couchcraft", "fabric-api", "spa_packs", "couchcraft_animations", "other_mod"):
             self.assertEqual(ids.count(mod), 1)
         for name in (self.api, self.spa["file"]):
             self.assertEqual((self.mods / name).read_bytes(), self.f.mock_data[name])
@@ -74,6 +76,7 @@ class PlayerAnimations(unittest.TestCase):
                         ids = mod_ids(mods)
                         self.assertEqual(ids.count("fabric-api"), 1)
                         self.assertEqual(ids.count("spa_packs"), int(animations == "smooth"))
+                        self.assertEqual(ids.count("couchcraft_animations"), int(animations == "smooth"))
                         self.assertIn("couchcraft_omega", ids)
                     self.assertNotIn("spa_packs", mod_ids(campaign / ".actif/mods"))
 
@@ -85,8 +88,28 @@ class PlayerAnimations(unittest.TestCase):
             self.f.launch_env("city")
             ids = mod_ids(mods)
             self.assertIn("couchcraft", ids)
-            for mod in ("spa_packs", "fabric-api"):
+            for mod in ("spa_packs", "couchcraft_animations", "fabric-api"):
                 self.assertEqual(ids.count(mod), int(animations == "smooth"))
+
+    def test_split_helper_is_pinned_and_only_used_with_managed_spa(self):
+        self.assertIn(graphismes.ANIMATIONS_MOD, catalogue_port.FILES)
+        self.choose("custom", animations="smooth")
+        self.f.launch_env("classic")
+        helper = self.mods / graphismes.ANIMATIONS_MOD
+        with ZipFile(helper) as jar:
+            meta = json.loads(jar.read("fabric.mod.json"))
+            self.assertEqual(meta["depends"]["spa_packs"], "=" + self.spa["version"])
+            self.assertEqual(meta["environment"], "client")
+            self.assertEqual([x for x in jar.namelist() if x.endswith(".class")],
+                             ["fr/couchcraft/animations/mixin/SharedViews.class"])
+        previous = helper.resolve()
+        with patch.object(graphismes, "ANIMATIONS_HASH", "0" * 64):
+            with self.assertRaisesRegex(ValueError, "Empreinte"):
+                self.f.launch_env("classic")
+            self.assertEqual(previous, helper.resolve())
+            self.choose("custom", animations="classic", firstperson="on")
+            self.f.launch_env("classic")
+            self.assertFalse(helper.exists())
 
     def test_wardrobe_independent_of_animations(self):
         wardrobe = self.c.wardrobe

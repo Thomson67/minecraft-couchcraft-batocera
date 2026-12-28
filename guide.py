@@ -30,7 +30,7 @@ def basics(base):
     return [
         page("classic", "Installer Minecraft", "Premiers pas",
              ("1   Ouvre le jeu classique",
-              "Ouvre Ports → Minecraft. À chaque ouverture, Minecraft classique est le mode actif. "
+              "Ouvre Ports → Minecraft. Au premier lancement, le mode actif est Minecraft classique. "
               "Pour commencer, reviens à l’accueil avec B / rond ou Échap, puis valide JOUER avec A / croix ou Entrée."),
              ("2   Lance le premier téléchargement",
               f"Connecte Batocera à Internet. Dans CLauncher, garde Minecraft Java {MC} et Fabric. "
@@ -42,7 +42,7 @@ def basics(base):
              ("Sur une autre Batocera", "La rubrique Installer le port donne la commande à utiliser sur un autre PC.")),
         page("menu", "Menu principal", "Premiers pas",
              ("JOUER", "Lance le mode actif avec A / croix, Entrée ou Start / Options. "
-              "À chaque ouverture, le lanceur revient à Minecraft classique. Tes autres mondes restent dans leur mode."),
+              "À l’ouverture, JOUER est sélectionné. Aucun monde ni salon ne s’ouvre automatiquement."),
              ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A / croix "
               "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A / croix ou Entrée sélectionne le mode "
               "et te ramène sur JOUER. Start / Options lance la fiche directement. B / rond ou Échap garde le mode précédent."),
@@ -54,6 +54,9 @@ def basics(base):
              ("AIDE", "Les icônes de manette indiquent les commandes disponibles comme dans Mode de jeu. "
               "Haut et Bas changent de rubrique. Gauche et Droite font défiler le texte. "
               "Dans Mode de jeu, Gauche ou F3 ouvre le guide de la fiche affichée."),
+             ("Dernier mode joué", "Le lanceur retrouve le dernier mode lancé sur ce PC, y compris ta combinaison d’activités dans Survie à la carte. "
+              "Parcourir les fiches ou en sélectionner une sans jouer ne change pas le mode mémorisé. "
+              "Si ce mode n’est plus jouable, le lanceur revient à Minecraft classique."),
              ("Personnaliser l’accueil", "Dans Paramètres, Musique du menu et Fond animé sont activés par défaut. "
               "Sur chaque ligne, valide ou appuie sur Gauche ou Droite pour changer le réglage. "
               "Le fond animé fait défiler le jour, la nuit et les saisons, avec des reflets sur l’eau et de la fumée."),
@@ -70,7 +73,7 @@ def basics(base):
               "Les instructions sont dans COMPTES.md sur le dépôt du lanceur."),
              ("1   Prépare chaque mode une fois", "Avec Profil local, sélectionne le mode voulu puis JOUER. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric. Une fois au menu de Minecraft, quitte le jeu. "
-              "Rouvre le lanceur et sélectionne à nouveau ce mode."),
+              "Rouvre le lanceur et vérifie le mode affiché à l’accueil."),
              ("2   Connecte ton compte", "Dans Paramètres → Comptes → Compte Microsoft, choisis si tu veux mémoriser la connexion "
               "puis valide Connexion par QR code. Scanne le QR code ou ouvre l’adresse affichée. Sur la page Microsoft, "
               "saisis le code affiché à côté et confirme. Utilise seulement un code demandé par toi sur ce PC. Garde-le secret."),
@@ -158,7 +161,7 @@ def basics(base):
         page("lan", "Réseau local", "Jouer à plusieurs",
              ("1   Prépare les deux PC", "Sur le même réseau, choisis le même mode de jeu avec les mêmes versions et les mêmes mods. "
               "Sur chaque PC, lance ce mode une fois avec JOUER, attends le menu de Minecraft puis quitte. "
-              "À la réouverture, sélectionne à nouveau le mode et ouvre Paramètres → Réseau."),
+              "À la réouverture, vérifie le mode affiché et ouvre Paramètres → Réseau."),
              ("2   Sur le PC hôte", "Active Ouverture LAN automatique. Repère l’adresse IP locale de l’hôte sur le réseau partagé. "
               "Sur Port LAN, utilise Gauche ou Droite pour choisir Auto ou Fixe. "
               "En mode Fixe, garde le port proposé (25565) ou appuie sur A / croix pour saisir un numéro de 1024 à 65535. "
@@ -177,7 +180,7 @@ def basics(base):
              ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A / croix ou Entrée. Pour Survie à la carte, "
               "coche les mêmes activités. Lance une fois JOUER sur chaque PC. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
-             ("2   Retrouve ta fiche", "À la réouverture, sélectionne de nouveau le même profil sur chaque PC, puis choisis ONLINE. "
+             ("2   Vérifie le mode de jeu", "À la réouverture, vérifie que tous les PC affichent le même mode, puis choisis ONLINE. "
               f"Le lanceur installe VoxLink Fabric 1.2.4 pour Minecraft {MC} uniquement dans Online. "
               "Vérifie que les versions des mods correspondent. VoxLink ne publie pas la liste des mods de l’hôte "
               "et ne vérifie pas les mods requis chez l’invité."),

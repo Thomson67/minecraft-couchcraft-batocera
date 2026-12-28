@@ -111,7 +111,12 @@ class Sessions(unittest.TestCase):
         data = Path(env["HOME"]) / ".clauncher"
         self.prepare_files(data)
         env = self.fixture.launch_env("phare")
-        self.assertTrue(lancement.play_direct(self.base, env))
+        self.manager.set_direct_launch(True)
+        with self.base.session_lock(self.root) as lock, patch("os.chdir"), \
+                patch.object(self.base, "start_input_helper"), patch("os.execve") as execute:
+            port.start(self.manager, "phare", self.app, env, lock)
+            execute.assert_not_called()
+        self.assertEqual(port.Catalogue(self.base).last_mode(), "phare")
         args, options = json.loads((data / "game.log").read_text())
         self.assertIn(VERSION, args)
         game = Path(args[args.index("--gameDir") + 1])
@@ -147,6 +152,7 @@ class Sessions(unittest.TestCase):
             self.assertIsNone(lancement.fabric_version(version, "26.3"))
 
     def test_start_keeps_helpers_and_only_reopens_for_setup_or_failure(self):
+        self.manager.install("phare", fixtures.silent)
         self.prepare_files(self.data)
         for direct, code, reopen in ((False, 0, True), (True, 0, False), (True, 1, True), (True, 143, False)):
             with self.subTest(direct=direct, code=code), self.base.session_lock(self.root) as lock, \
@@ -154,12 +160,16 @@ class Sessions(unittest.TestCase):
                     patch("os.execve") as execute, patch.object(lancement, "watch_launcher") as watch, \
                     redirect_stderr(StringIO()):
                 env = dict(self.env, EXIT_STATUS=str(code))
-                port.start(self.base, self.app, env, lock, direct)
+                self.manager.set_direct_launch(direct)
+                lancement.remember_mode(self.manager.folder, "phare")
+                port.start(self.manager, "classic", self.app, env, lock)
                 self.assertEqual([x.args[2] for x in helper.call_args_list], ["souris", "clavier"])
                 if reopen:
-                    watch.assert_called_once_with(self.app, env, self.root)
+                    self.assertEqual(self.manager.last_mode(), "phare")
+                    watch.assert_called_once_with(self.app, env, self.root, self.manager.folder, "classic")
                     execute.assert_called_once_with(self.app, [self.app], env)
                 else:
+                    self.assertEqual(self.manager.last_mode(), "classic")
                     execute.assert_not_called()
                     watch.assert_not_called()
 
@@ -175,13 +185,15 @@ class Watcher(unittest.TestCase):
             def read(self, size):
                 return next(self.parts)
 
-        with patch("os.getppid", return_value=123), patch.object(lancement, "close_launcher") as close:
+        with patch("os.getppid", return_value=123), patch.object(lancement, "close_launcher") as close, \
+                patch.object(lancement, "remember_mode") as save:
             stream = Stream()
-            lancement.watch(123, stream)
+            lancement.watch(123, stream, Path("catalogue"), "phare")
+            save.assert_called_once_with(Path("catalogue"), "phare")
             self.assertIsNone(next(stream.parts, None))
             close.assert_called_once_with(123)
         with patch("os.getppid", return_value=124), patch("os.kill") as kill:
-            lancement.watch(123, BytesIO())
+            lancement.watch(123, BytesIO(), Path("catalogue"), "phare")
             lancement.close_launcher(123)
             kill.assert_not_called()
 
@@ -195,7 +207,11 @@ from pathlib import Path
 import lancement
 root = Path(sys.argv[1])
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0 if (root / "saved").exists() else 1))
-lancement.watch_launcher(root / "CLauncher-start", dict(os.environ, DISPLAY=""), root)
+folder = root / "catalogue"
+folder.mkdir()
+lancement.watch_launcher(root / "CLauncher-start", dict(os.environ, DISPLAY=""), root, folder, "phare")
+time.sleep(.35)
+assert not (folder / "dernier-mode").exists()
 with (root / "clauncher.log").open("ab", buffering=0) as log:
     log.write(lancement.START + b"new\\n[ERROR] Failed\\n")
     time.sleep(.35)
@@ -206,6 +222,7 @@ sys.exit(2)
 """
             result = subprocess.run([sys.executable, "-c", launcher, temp], timeout=6, cwd=port.SOURCE)
             self.assertEqual(result.returncode, 0)
+            self.assertEqual((Path(temp) / "catalogue/dernier-mode").read_text(), "phare\n")
 
 
 if __name__ == "__main__":

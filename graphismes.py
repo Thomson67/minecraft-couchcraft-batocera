@@ -22,6 +22,8 @@ REALISTIC_PACKS = [("patrix", "Patrix 32x"), *((name, _PACKS[name][1]) for name 
 RENDER_MODS = ("couchcraft_omega", "sodium", "iris")
 SHADER = "complementary-unbound"
 PLAYER_ANIMATIONS = "spa_packs"
+ANIMATIONS_MOD = "couchcraft-animations.jar"
+ANIMATIONS_HASH = "94fa7656cb739bfc2d7373f99d452c1aaf50683a7af542eb806b7208dbc19b45"
 PLAYER_EFFECTS = {
     "firstperson": ("firstperson", "notenoughanimations"),
     "skinlayers3d": ("skinlayers3d",),
@@ -130,6 +132,8 @@ def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=()
     managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS, *player}
     if omega or player:
         managed.add("fabric-api")
+    if PLAYER_ANIMATIONS in player:
+        managed.add("couchcraft_animations")
     if skins:
         managed.update(("customskinloader", "customskinloader-bootstrap"))
     if realistic:

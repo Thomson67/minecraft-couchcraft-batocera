@@ -18,6 +18,7 @@ from zipfile import BadZipFile
 from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
 import accueil
 import captures
+import graphismes
 import mise_a_jour
 import realisme
 import anciens_mondes
@@ -36,7 +37,7 @@ CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
-         "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
+         "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD, graphismes.ANIMATIONS_MOD,
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
          "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
@@ -193,7 +194,9 @@ def prepare_launch(base, manager, key):
     return app, env
 
 
-def start(base, app, env, lock, direct=False):
+def start(manager, key, app, env, lock):
+    base = manager.base
+    direct = manager.direct_launch()
     root = base.ROOT
     os.set_inheritable(lock.fileno(), True)
     os.chdir(root)
@@ -203,11 +206,12 @@ def start(base, app, env, lock, direct=False):
     base.start_input_helper(root, env, "clavier", "clavier-virtuel.log")
     try:
         if direct and lancement.play_direct(base, env, confirmation):
+            lancement.remember_mode(manager.folder, key)
             return
     finally:
         if confirmation is not None:
             os.close(confirmation)
-    lancement.watch_launcher(app, env, root)
+    lancement.watch_launcher(app, env, root, manager.folder, key)
     os.execve(app, [app], env)
 
 
@@ -324,7 +328,7 @@ def main():
             if isinstance(ready[key], online.Game):
                 ready[key].play()
             else:
-                start(base, *ready[key], lock, manager.direct_launch())
+                start(manager, key, *ready[key], lock)
 
 
 if __name__ == "__main__":

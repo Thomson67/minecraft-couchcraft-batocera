@@ -431,6 +431,7 @@ _RELOAD = object()
 
 def run(manager, helper_path, prepare=None):
     nav = accueil.Navigation(langues.preference(manager))
+    nav.active = manager.last_mode()
     player = musique.Player(manager)
     try:
         player.start()
@@ -457,7 +458,9 @@ def _window(manager, helper_path, prepare, nav, player):
     except (ImportError, ValueError) as error:
         raise RuntimeError(f"GTK 3 indisponible pour le catalogue · {error}") from error
 
-    menu = Selection(manager.entries(), nav.active)
+    entries = manager.entries()
+    nav.sync(entries)
+    menu = Selection(entries, nav.active)
     guide = None
     edit = None
     composing = None

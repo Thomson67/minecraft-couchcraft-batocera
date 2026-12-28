@@ -226,7 +226,10 @@ assert list(folder.iterdir()) == [] and folder.stat().st_mode & 0o777 == 0o700
         rooms = self.backend("phare")
         self.assertEqual(rooms.guest_name(), "Camille")
         game = rooms.prepare(env, dict(JOIN, nickname="ThomsonP2"))
-        game.close()
+        self.assertEqual(self.manager.last_mode(), "classic")
+        with patch.object(self.base, "start_input_helper"):
+            game.play()
+        self.assertEqual(self.manager.last_mode(), "phare")
         self.assertEqual(game.command[game.command.index("--username") + 1], "ThomsonP2")
         self.assertEqual(game.command[game.command.index("--uuid") + 1], "1be30ae9-13cc-3678-aedf-77d6ef2c9aa6")
         self.assertEqual(self.manager.wardrobe.nickname("phare"), "Camille")
@@ -234,6 +237,7 @@ assert list(folder.iterdir()) == [] and folder.stat().st_mode & 0o777 == 0o700
         self.s.prepare_files(self.s.data)
         again = self.rooms.prepare(self.env, JOIN)
         again.close()
+        self.assertEqual(self.manager.last_mode(), "phare")
         self.assertEqual(again.command[again.command.index("--uuid") + 1], "1be30ae9-13cc-3678-aedf-77d6ef2c9aa6")
 
     def test_guest_validation_and_failed_join_preserve_saved_name(self):

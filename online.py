@@ -358,10 +358,12 @@ class Game:
                     if self._token:
                         java.communicate(input=self._token)
                     result = java.wait()
+                    if result in (0, -signal.SIGTERM, 128 + signal.SIGTERM):
+                        lancement.remember_mode(self.rooms.manager.folder, self.rooms.key)
+                    else:
+                        print(f"Minecraft · sortie {result} · {data / 'game.log'}", file=sys.stderr)
                     if history:
                         self._remember(*history)
-                    if result not in (0, -signal.SIGTERM, 128 + signal.SIGTERM):
-                        print(f"Minecraft · sortie {result} · {data / 'game.log'}", file=sys.stderr)
         finally:
             self.close()
             for sig, handler in old.items():
