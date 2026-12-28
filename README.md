@@ -373,6 +373,7 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Moteur | Couchcraft classique utilise le rendu habituel. Omega ajoute Sodium pour le terrain et Iris pour les shaders. Essaie Omega sans shaders pour comparer les performances à quatre. |
 | Shaders | [Reimagined](interface/shaders.jpg) garde les nuages cubiques. Unbound privilégie un aspect plus réaliste pour le ciel et l’eau. Les deux activent Omega. Rule Zero garde les shaders désactivés. |
 | Qualité | Affecte uniquement les shaders. Les ombres portent jusqu’à 96 blocs en Faible, 128 en Moyenne, 192 en Haute et 224 en Ultra. Haute ajoute les ombres des créatures. Ultra ajoute notamment des lumières colorées et des flaques. |
+| Luminosité nocturne | **Naturelle** (par défaut) conserve la luminosité du shader. Essaie **Légèrement éclaircie**, **Claire** ou **Très claire** pour mieux distinguer les joueurs la nuit. |
 | Textures | Vanilla, Faithful 32x et 64x, Stay True Updated, Optimum Realism 64x, rotrBLOCKS 128x en 2D ou 3D et ModernArch 128x. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
 | Animations du joueur | **Classiques** conserve les mouvements du jeu. **Fluides** active Smooth Player Animations indépendamment du profil graphique choisi. |
@@ -382,6 +383,8 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
 | VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |
 | [Limite de FPS](interface/limite-fps.jpg) | **30, 60, 90 ou 120 FPS** plafonnent le nombre d’images calculées par seconde. **Illimité** retire le plafond de Minecraft. **Réglage du jeu** restaure la valeur précédente de chaque mode. |
+
+**Si J2 apparaît tout noir la nuit**, essaie **Paramètres → Lancement et graphismes → Luminosité nocturne → Claire**, puis valide **Appliquer**. La ligne apparaît avec **Réaliste** et **Ultra réaliste** (Derivative ou Derivative-Pro). En **Personnalisé**, active d’abord **Complementary Reimagined** ou **Unbound**. Toutes les vues partagent ce réglage, qui laisse le gamma du jeu intact. Il reste sans effet dans les modes sans shaders comme Rule Zero.
 
 Le compteur, la VSync et la limite de FPS sont indépendants. Les trois utilisent **Réglage du jeu** par défaut pour conserver les préférences de chaque mode. Le port utilise `debug-profile.json` pour le compteur, puis `enableVsync` et `maxFps` dans `options.txt` pour la synchronisation et la limite. Après validation, les choix s’appliquent au prochain lancement du mode.
 

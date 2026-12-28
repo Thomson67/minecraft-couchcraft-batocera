@@ -13,6 +13,9 @@ DISTANCE_MOD = "couchcraft-distance.jar"
 DISTANCE_HASH = "8b8dc55c0210125bb54dbdb7a4de31e592dab29161cc0f9467a8a792da7478c8"
 NORMAL = "Derivative.zip"
 OCEAN = "Derivative-Pro.zip"
+# Derivative 26.5 utilise 0.0005 par défaut. BASIC_BRIGHTNESS affecterait
+# aussi les grottes et le plein jour. Laisser cette valeur au joueur.
+_NIGHT = {"soft": "0.001", "bright": "0.002", "very_bright": "0.004"}
 DERIVATIVE = {
     "NORMAL_MAP": "true", "SPECULAR_MAP": "false", "PARALLAX": "false",
     "VOLUMETRIC_FOG_DENSITY": "1.0", "BLOOM_AMOUNT": "0.3",
@@ -85,9 +88,13 @@ def mob_pack(source):
 
 def derivative_options(values):
     """Cartes de normales labPBR, sans les reflets rouges observés avec Derivative."""
+    settings = DERIVATIVE.copy()
     if texture(values) in HD_TEXTURES:
-        return dict(DERIVATIVE, TEXTURE_FORMAT="0")
-    return DERIVATIVE
+        settings["TEXTURE_FORMAT"] = "0"
+    night = values.get("night", "natural")
+    if night != "natural":
+        settings["NIGHT_BRIGHTNESS"] = _NIGHT[night]
+    return settings
 
 
 def options(values):

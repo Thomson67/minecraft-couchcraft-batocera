@@ -503,6 +503,8 @@ class Catalogue:
             saved.pop("patrix_mobs")
         if saved["animations"] == "classic":
             saved.pop("animations")
+        if saved["night"] == "natural":
+            saved.pop("night")
         for field in graphismes.PLAYER_EFFECTS:
             if saved[field] == "off":
                 saved.pop(field)

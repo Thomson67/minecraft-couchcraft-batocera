@@ -316,6 +316,10 @@ def basics(base):
              ("Profils réalistes", "À quatre, commence par Réaliste (16 chunks en solo, 12 en écran partagé). Ultra réaliste passe de 32 à 16 chunks et ajoute Physics Mod. "
               "Les deux gardent Derivative et OpenGL quand tu changes de pack. "
               "Personnalisé rétablit tes réglages manuels."),
+             ("Luminosité nocturne", "Si J2 apparaît tout noir la nuit, essaie « Claire » puis valide Appliquer. "
+              "Par défaut, « Naturelle » garde la luminosité du shader. Pour un effet plus discret, choisis « Légèrement éclaircie » et pour plus de lumière, « Très claire ». "
+              "Ce réglage commun aux vues conserve le gamma du jeu. Il apparaît dans les deux profils réalistes et dans Personnalisé avec Complementary Reimagined ou Unbound. "
+              "Les modes sans shaders comme Rule Zero l’ignorent."),
              TEXTURES_HD,
              PATRIX_MOBS,
              ROTRBLOCKS,

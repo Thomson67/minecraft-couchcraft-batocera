@@ -32,6 +32,8 @@ PLAYER_EFFECTS = {
 }
 ANIMATION_CONFLICTS = {"smoothplayeranimations", "smoothplayeranimations_lv2", "mc_motion_matching"}
 FIXED_TEXTURES = {"anaglyph", "silta", "rulezero", "city"}
+NIGHT_LEVELS = [("natural", "Naturelle"), ("soft", "Légèrement éclaircie"),
+                ("bright", "Claire"), ("very_bright", "Très claire")]
 
 
 def choices(key):
@@ -48,6 +50,7 @@ def choices(key):
         "engine": [("classic", "Couchcraft classique"), ("omega", "Couchcraft Omega Iris")],
         "shader": shaders,
         "quality": [("low", "Faible"), ("medium", "Moyenne"), ("high", "Haute"), ("ultra", "Ultra")],
+        "night": list(NIGHT_LEVELS),
         "texture": textures,
         **{field: list(REALISTIC_PACKS) for field in realisme.TEXTURE_FIELDS.values()},
         "patrix_mobs": [("on", "Oui"), ("off", "Non")],
@@ -76,7 +79,7 @@ def for_mode(key, settings):
     if isinstance(settings, dict):
         values = {**dict.fromkeys(realisme.TEXTURE_FIELDS.values(), "patrix"), **dict.fromkeys(PLAYER_EFFECTS, "off"),
                   "patrix_mobs": realisme.DEFAULT_MOBS, "preset": "custom", "animations": "classic", "fps": "default",
-                  "vsync": "default", "fps_limit": "default", **settings}
+                  "vsync": "default", "fps_limit": "default", "night": "natural", **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:
         if realisme.active(values):
@@ -297,14 +300,14 @@ def apply(game, journal, values, packs, atomic, *, classic=False, pro=False):
     realistic = realisme.active(values)
     shader = not realistic and values["shader"] != "off"
     raw = _read(path) if shader or "preset" in original else None
-    # Une transition vers un pack ordinaire peut garder Complementary actif.
-    # Libérer alors ses deux réglages de matériaux sans perdre les autres options.
+    # Complementary peut rester actif quand on change de textures ou de nuit.
+    # Conserver la clé historique « materials » pour relire les journaux antérieurs.
     recovery = json.loads(previous or b"{}")
     source = raw
-    materials = rendu_options.materials(values)
-    if shader and (materials or "materials" in original):
+    overrides = rendu_options.complementary_overrides(values) if shader else {}
+    if shader and (overrides or "materials" in original):
         saved = original.setdefault("materials", {})
-        source = _merge(raw, "=", materials, saved, {})
+        source = _merge(raw, "=", overrides, saved, {})
         if saved:
             recovery.setdefault("materials", {}).update(saved)
         else:

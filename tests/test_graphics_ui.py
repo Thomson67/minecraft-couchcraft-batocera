@@ -154,6 +154,40 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(form.values, dict(graphismes.defaults("classic"), backend="opengl"))
         graphismes.validate("classic", form.values)
 
+    def test_night_brightness_follows_the_shader_and_survives_preset_changes(self):
+        form = GraphicsEdit(self.manager)
+        form.index = tuple(SETTINGS).index("quality")
+        for shader in ("off", "reimagined", "unbound"):
+            self.assertEqual(form.value("shader"), shader)
+            form.command("down")
+            self.assertEqual(form.field, "texture" if shader == "off" else "night")
+            form.command("up")
+            form.change("shader", 1)
+        form.change("night", 1)
+        self.assertEqual(form.value("night"), "natural")
+        form.command("up")
+        form.command("right")
+        form.command("down")
+        form.command("down")
+        self.assertEqual(form.field, "night")
+        before = form.values.copy()
+        for level in ("soft", "bright", "very_bright", "natural"):
+            form.command("right")
+            self.assertEqual(form.values, dict(before, night=level))
+        form.command("left")
+        form.change("engine", 1)
+        self.assertFalse(form.visible("night"))
+        for preset in ("realistic", "ultra_realistic"):
+            form.change("preset", 1)
+            self.assertEqual(form.value("preset"), preset)
+            self.assertTrue(form.visible("night"))
+            self.assertEqual(form.value("night"), "very_bright")
+        form.command(KEYS["F5"])
+        self.assertTrue(form.visible(form.field))
+        self.assertFalse(form.visible("night"))
+        self.assertEqual(form.value("night"), "natural")
+        self.manager.set_graphics.assert_not_called()
+
     def test_fps_limit_navigation_leaves_counter_and_vsync_alone(self):
         form = GraphicsEdit(self.manager)
         form.command("up")
@@ -192,6 +226,8 @@ class GraphicsMenuTests(unittest.TestCase):
             self.assertEqual(form.command("activate"), "activate")
             self.assertFalse(form.terms)
             form.command("down")
+            self.assertEqual(form.field, "night")
+            form.command("down")
             self.assertEqual(form.field, "texture")
             self.assertEqual(form.value("texture"), "patrix")
             form.command("down")
@@ -209,7 +245,7 @@ class GraphicsMenuTests(unittest.TestCase):
                 form.command("left")
             form.command("down")
             self.assertEqual(form.field, "fps")
-            for field in ("skinlayers3d", "firstperson", "animations", "texture"):
+            for field in ("skinlayers3d", "firstperson", "animations", "texture", "night"):
                 form.command("up")
                 self.assertEqual(form.field, field)
             form.command("up")
@@ -225,14 +261,14 @@ class GraphicsMenuTests(unittest.TestCase):
 
     def test_texture_row_and_terms_follow_the_active_preset(self):
         form = GraphicsEdit(self.manager)
-        for key in ("down", "right", "down"):
+        for key in ("down", "right", "down", "down"):
             form.command(key)
         self.assertEqual(form.field, "texture")
         self.assertEqual(list(form.choices["texture"]),
                          ["patrix", "optimum", "rotrblocks", "rotrblocks3d", "modernarch"])
         form.command("left")
         self.assertEqual(form.value("texture"), "modernarch")
-        for key in ("up", "right", "down", "left", "left", "down", "down"):
+        for key in ("up", "up", "right", "down", "down", "left", "left", "down", "down"):
             form.command(key)
         self.assertEqual(form.field, "animations")
         self.assertIsNone(form.command("activate"))
@@ -246,7 +282,7 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(form.command("activate"), "activate")
         self.assertEqual(form.values, dict(form.defaults, preset="ultra_realistic",
                                            realistic_texture="modernarch", ultra_realistic_texture="rotrblocks3d"))
-        for key in ("back", "up", "left", "down"):
+        for key in ("back", "up", "up", "left", "down", "down"):
             form.command(key)
         self.assertEqual(form.field, "texture")
         self.assertEqual(form.value("texture"), "modernarch")
@@ -268,7 +304,7 @@ class GraphicsMenuTests(unittest.TestCase):
             self.assertIn(request.example, captures._GALLERIES)
             form.command("right")
         self.assertEqual(form.preview, "patrix")
-        for key in ("back", "up", "pack", "right"):
+        for key in ("back", "up", "up", "pack", "right"):
             form.command(key)
         self.assertEqual(form.preview_request().example, "reference")
         self.assertIn("modernarch", form.preview_request().slot)
@@ -280,7 +316,7 @@ class GraphicsMenuTests(unittest.TestCase):
     def test_mob_switch_appears_only_with_alternative_realistic_textures(self):
         form = GraphicsEdit(self.manager)
         self.assertFalse(form.visible("patrix_mobs"))
-        for key in ("down", "right", "down"):
+        for key in ("down", "right", "down", "down"):
             form.command(key)
         self.assertFalse(form.visible("patrix_mobs"))
         form.command("right")
@@ -408,7 +444,8 @@ class GraphicsMenuTests(unittest.TestCase):
         for lang in ("en", "de", "es", "it"):
             t = langues.Text(lang)
             for label in (*apercus.CAPTIONS.values(), "Aperçu", "Chargement de l’aperçu…",
-                          "Aperçu indisponible", *dict(graphismes.choices("classic")["preset"]).values()):
+                          "Aperçu indisponible", *dict(graphismes.choices("classic")["preset"]).values(),
+                          *dict(graphismes.choices("classic")["night"]).values()):
                 self.assertIn(label, t.lookup)
 
     def test_unreadable_or_stale_settings_can_be_reset(self):

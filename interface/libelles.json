@@ -365,6 +365,36 @@
     "Calidad de shaders",
     "Qualità degli shader"
   ],
+  "Luminosité nocturne": [
+    "Night brightness",
+    "Nachthelligkeit",
+    "Brillo nocturno",
+    "Luminosità notturna"
+  ],
+  "Naturelle": [
+    "Natural",
+    "Natürlich",
+    "Natural",
+    "Naturale"
+  ],
+  "Légèrement éclaircie": [
+    "Slightly brighter",
+    "Leicht aufgehellt",
+    "Algo más claro",
+    "Poco più luminosa"
+  ],
+  "Claire": [
+    "Bright",
+    "Hell",
+    "Claro",
+    "Luminosa"
+  ],
+  "Très claire": [
+    "Very bright",
+    "Sehr hell",
+    "Muy claro",
+    "Molto luminosa"
+  ],
   "Textures": [
     "Textures",
     "Texturen",

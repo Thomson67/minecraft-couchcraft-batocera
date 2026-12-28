@@ -55,10 +55,16 @@ def _realistic_slot(preset, pack, mobs, smooth):
     return preset + suffix + ("-smooth" if smooth else "")
 
 
-_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth) + effects
+def _night_suffix(night):
+    # Les captures faites avant ce réglage gardent leur nom pour la nuit naturelle.
+    return "" if night == "natural" else "-night-" + night
+
+
+_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth) + effects + _night_suffix(night)
                     for preset in realisme.TEXTURE_FIELDS
                     for pack in ("patrix", *realisme.HD_TEXTURES)
                     for mobs in (False, True) for smooth in (False, True)
+                    for night, _ in graphismes.NIGHT_LEVELS
                     for effects in ("", "-body", "-3d", "-body-3d")}
 
 
@@ -74,6 +80,8 @@ def _slot(values):
     smooth = values["animations"] == "smooth"
     effects = ("-body" if values.get("firstperson") == "on" else "") + (
         "-3d" if values.get("skinlayers3d") == "on" else "")
+    if preset != "custom" or values["shader"] != "off":
+        effects += _night_suffix(values.get("night", "natural"))
     if preset != "custom":
         return _realistic_slot(preset, realisme.texture(values), realisme.separate_mobs(values), smooth) + effects
     # Les FPS, la VSync et une qualité désactivée ne changent pas la scène.

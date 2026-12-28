@@ -10,6 +10,7 @@ UNLIMITED_FRAMERATE_CUTOFF = "260"
 SHADER_FILE = "ComplementaryUnbound_r5.10.1.zip"
 _STYLES = {"reimagined": "1", "unbound": "4"}
 _QUALITIES = ("low", "medium", "high", "ultra")
+_NIGHT = {"soft": "1.30", "bright": "1.60", "very_bright": "2.00"}
 
 # Iris déduit le profil à partir de ses options, il ne lit pas une clé « profile ».
 # Valeurs des quatre préréglages de shaders/shaders.properties dans le ZIP r5.10.1.
@@ -37,13 +38,19 @@ def shadow_distances():
     return {key: int(float(n)) for key, n in zip(_QUALITIES, _PRESETS["shadowDistance"])}
 
 
-def materials(values):
-    """Complementary r5.10.1. Le profil labPBR active la parallaxe par défaut."""
-    if values["shader"] == "off" or values.get("texture") not in ("optimum", "rotrblocks", "rotrblocks3d", "modernarch"):
+def complementary_overrides(values):
+    """Options temporaires indépendantes de la qualité et du style de Complementary."""
+    if values["shader"] == "off":
         return {}
-    settings = {"RP_MODE": "3"}
-    if values["quality"] in ("low", "medium"):
-        settings["POM"] = "false"
+    settings = {}
+    if values.get("texture") in ("optimum", "rotrblocks", "rotrblocks3d", "modernarch"):
+        settings["RP_MODE"] = "3"
+        if values["quality"] in ("low", "medium"):
+            settings["POM"] = "false"
+    night = values.get("night", "natural")
+    if night != "natural":
+        # Le shader ignore LIGHT_NIGHT_I tant que les multiplicateurs sont désactivés.
+        settings.update(LIGHT_COLOR_MULTS="true", LIGHT_NIGHT_I=_NIGHT[night])
     return settings
 
 

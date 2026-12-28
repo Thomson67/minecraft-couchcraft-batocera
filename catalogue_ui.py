@@ -51,6 +51,7 @@ SETTINGS = {
     "engine": "Moteur",
     "shader": "Shaders Complementary",
     "quality": "Qualité des shaders",
+    "night": "Luminosité nocturne",
     "texture": "Textures",
     "patrix_mobs": "Créatures de Patrix",
     "animations": "Animations du joueur",
@@ -103,6 +104,8 @@ class GraphicsEdit:
         return self.direct if field == "direct" else self.values[self.option_key(field)]
 
     def visible(self, field):
+        if field == "night":
+            return realisme.active(self.values) or self.values["shader"] != "off"
         if field == "patrix_mobs":
             return realisme.active(self.values) and self.value("texture") != "patrix"
         return self.values["preset"] == "custom" or field not in CUSTOM_FIELDS
@@ -905,7 +908,7 @@ def _window(manager, helper_path, prepare, nav, player):
         controls.set_sensitive(not edit.terms)
         reset_graphics.set_visible(not edit.terms)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
-        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "animations",
+        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "night", "animations",
                                                               "firstperson", "skinlayers3d")
                                and (edit.values["engine"] == "omega" or preset != "custom"))
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
