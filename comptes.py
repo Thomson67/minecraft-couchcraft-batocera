@@ -172,11 +172,11 @@ class Accounts:
 
 
 ERRORS = {
-    "unconfigured": ("Connexion en attente de l’inscription du lanceur auprès de Microsoft et Minecraft. Le profil local reste disponible.",
-                     "Sign-in is pending launcher registration with Microsoft and Minecraft. The local profile is available.",
-                     "Die Registrierung des Launchers bei Microsoft und Minecraft steht noch aus. Das lokale Profil bleibt verfügbar.",
-                     "Falta registrar el lanzador en Microsoft y Minecraft. El perfil local sigue disponible.",
-                     "Il launcher è in attesa di registrazione presso Microsoft e Minecraft. Il profilo locale resta disponibile."),
+    "unconfigured": ("Connexion Microsoft en attente de validation par Mojang. Le profil local reste disponible.",
+                     "Microsoft sign-in is awaiting approval from Mojang. You can still use a local profile.",
+                     "Die Microsoft-Anmeldung wartet auf die Freigabe durch Mojang. Das lokale Profil bleibt verfügbar.",
+                     "El inicio de sesión con Microsoft está pendiente de aprobación por Mojang. El perfil local sigue disponible.",
+                     "L’accesso con Microsoft è in attesa di approvazione da parte di Mojang. Il profilo locale resta disponibile."),
     "client": ("L’application doit être autorisée par Microsoft et Minecraft.",
                "Microsoft and Minecraft must approve this app.", "Microsoft und Minecraft müssen die App freigeben.",
                "Microsoft y Minecraft deben autorizar la aplicación.", "Microsoft e Minecraft devono autorizzare l’app."),

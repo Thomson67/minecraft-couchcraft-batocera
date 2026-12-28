@@ -32,6 +32,7 @@ import langues
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
+RELEASE = "v0.4.0"
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
@@ -61,6 +62,9 @@ def port_bytes(base, menu):
 
 
 def install(base, remove=False, *, channel="stable", revision="", internal=False):
+    if channel == "stable" and not revision:
+        # Installations manuelles depuis les sources ou l'ancien point d'entrée.
+        revision = RELEASE
     root, port = base.ROOT, base.PORTS / base.PORT
     if os.path.lexists(port) and (not base.port_is_managed(port) or
                                  port.read_bytes() not in (port_bytes(base, True), port_bytes(base, False))):

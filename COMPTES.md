@@ -1,6 +1,6 @@
 # Activer la connexion Microsoft sur Batocera
 
-Le port démarre en **Profil local**. Cette version ne contient encore aucun identifiant d’application Microsoft. **Paramètres → Comptes → Compte Microsoft** explique que l’inscription est en attente. Tant que cet identifiant manque, le lanceur ne demande aucun code de connexion.
+Le port démarre en **Profil local**. L’application du projet est enregistrée dans Microsoft Entra. La demande d’accès aux services Minecraft Java a été envoyée à Mojang et reste en attente de réponse. La v0.4.0 est distribuée sans identifiant d’application. Sans configuration locale, le lanceur ne demande aucun code de connexion. Les joueurs n’ont aucune démarche d’inscription à faire pour le projet.
 
 La personne qui publie le lanceur inscrit l’application une seule fois. Les joueurs ont ensuite besoin d’un compte Microsoft personnel qui donne accès à Minecraft Java Edition et d’un profil Java. La connexion Microsoft ne fournit aucune licence. Chaque PC qui rejoint une partie avec un compte vérifié doit utiliser un profil Java distinct.
 
