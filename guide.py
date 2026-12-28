@@ -329,10 +329,9 @@ def basics(base):
              ("Corps en vue subjective", "Dans Paramètres → Lancement et graphismes, choisis Oui puis Appliquer. Le lanceur installe "
               "First-person Model avec Not Enough Animations et Fabric API. Regarde vers le bas pour voir ton "
               "corps. F6 l’affiche ou le masque en jeu."),
-             ("Skins en relief", "Dans le même menu, choisis Oui puis Appliquer. Appuie sur F5 pour voir ton personnage de près. 3D "
-              "Skin Layers donne du volume aux détails de la seconde couche du skin, si elle existe. Le relief peut "
-              "manquer avec CustomSkinLoader. Sur 26.3, le lanceur n’installe pas le module de compatibilité prévu "
-              "pour 1.21.4 et 1.21.5."),
+             ("Skins en relief", "Choisis Oui puis Appliquer. Appuie sur Haut de la croix ou F5 pour regarder ton personnage de près. "
+              "3D Skin Layers donne du volume aux détails de la seconde couche du skin. Si elle est vide, le skin reste plat. "
+              "Avec les animations Fluides, le lanceur active automatiquement Couchcraft Relief."),
              ("Réglages et compatibilité des deux effets", "Les deux options sont indépendantes et sur Non par défaut. Elles valent pour tous les modes et "
               "toutes les vues de ce PC. Les effets restent à tester à quatre en écran partagé et avec les "
               "animations fluides. En cas de souci, essaie Animations du joueur → Classiques ou désactive l’effet "

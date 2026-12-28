@@ -341,7 +341,9 @@ Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets d
 
 **Corps en vue subjective et skins en relief.** Dans **Paramètres → Lancement et graphismes**, passe l’un ou les deux réglages sur **Oui**, puis valide **Appliquer**. Les deux sont sur **Non** par défaut. Chaque choix vaut pour tous les modes et toutes les vues de ce PC.
 
-Le relief peut manquer sur les skins du vestiaire fournis par CustomSkinLoader. Le lanceur n’installe pas le module de compatibilité prévu pour Minecraft 1.21.4 et 1.21.5 sur la version 26.3. Les effets restent à tester à quatre en écran partagé et avec les animations fluides. En cas de souci, essaie **Animations du joueur → Classiques** ou désactive l’effet concerné.
+**Skins en relief** donne du volume aux détails dessinés sur la seconde couche du skin. Appuie sur **Haut de la croix directionnelle** ou **F5** et regarde ton personnage de près, de trois quarts. Dans **Jeux vidéo**, compare par exemple la tunique de Link à la salopette de Mario. La tunique couvre une plus grande partie du torse. Un skin sans seconde couche reste plat.
+
+Sur Fabric 26.3, CustomSkinLoader 15.2 fournit déjà une texture lisible par 3D Skin Layers 1.12.0. Quand **Skins en relief** et **Animations du joueur → Fluides** sont activés ensemble, le lanceur ajoute automatiquement [Couchcraft Relief](bridge/relief/AnimatedLayers.java) pour que les reliefs suivent les mouvements. Il fonctionne côté client, sans modifier les PNG ni les mods d’origine. Pour comparer le rendu, garde le même skin et passe uniquement les animations sur **Classiques**. Le rendu en jeu reste à confirmer sur Batocera.
 
 **Comparer les aperçus.** Dans **Lancement et graphismes**, sélectionne **Profil graphique**, **Shaders Complementary**, **Textures**, **Distance de rendu** ou **Qualité des shaders** si un shader est actif. Appuie sur **Y / triangle** ou **F2** pour agrandir l’aperçu de la ligne. Dans cette vue, **Gauche / Droite** parcourt les valeurs de ce seul réglage sans les appliquer. **B / rond** ou **Échap** revient au formulaire.
 
@@ -509,6 +511,8 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 Avec un JDK 21, `python3 bridge/animations/check.py` reconstruit le complément d’animations, compare le JAR et simule les arrivées et les départs de J2 à J4. Ajoute le chemin du JAR officiel de Smooth Player Animations en argument pour vérifier aussi son empreinte et les deux méthodes ciblées. Après une modification, reconstruis avec `python3 bridge/animations/build.py` et reporte le SHA-256 du JAR dans `graphismes.py`.
+
+Pour le relief, `python3 bridge/relief/check.py` vérifie le JAR et les six parties du skin sur quatre vues simulées. Passe le chemin du JAR de Smooth Player Animations en argument pour contrôler aussi la signature du second passage de rendu. Pour reconstruire ce complément, utilise `python3 bridge/relief/build.py` puis actualise `RELIEF_HASH` dans `graphismes.py`.
 
 #### Essai vocal à réaliser sur deux Batocera
 

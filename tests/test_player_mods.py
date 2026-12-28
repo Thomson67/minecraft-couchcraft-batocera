@@ -3,8 +3,11 @@ import json
 from itertools import product
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
+import catalogue_port
 import captures
+import graphismes
 import test_realisme
 import online
 from test_catalogue import archive, silent
@@ -41,6 +44,7 @@ class PlayerMods(unittest.TestCase):
                 for mod in ("firstperson", "notenoughanimations"):
                     self.assertEqual(ids.count(mod), int(body == "on"))
                 self.assertEqual(ids.count("skinlayers3d"), int(layers == "on"))
+                self.assertNotIn("couchcraft_relief", ids)
                 self.assertNotIn("couchcraft_omega", ids)
         self.assertFalse(self.mods.exists())
 
@@ -74,20 +78,22 @@ class PlayerMods(unittest.TestCase):
         campaign = self.c.profile("phare")
         mods = ("firstperson", "notenoughanimations", "skinlayers3d")
         personal = self.f.mod.parent
-        for mod in (*mods, "fabric-api", "other_mod"):
+        for mod in (*mods, "fabric-api", "other_mod", "couchcraft_relief"):
             (personal / f"manual-{mod}.jar").write_bytes(archive({"fabric.mod.json": {"id": mod}}))
         originals = {p.name: p.read_bytes() for p in personal.iterdir()}
         self.choose("realistic", firstperson="on", skinlayers3d="on", animations="smooth")
         for key, folder in (("classic", self.mods), ("phare", campaign / ".session/mods")):
             self.f.launch_env(key)
             ids = mod_ids(folder)
-            for mod in (*mods, "fabric-api", "couchcraft_omega", "spa_packs"):
+            for mod in (*mods, "fabric-api", "couchcraft_omega", "spa_packs", "couchcraft_relief"):
                 self.assertEqual(ids.count(mod), 1, (key, mod))
+            self.assertEqual((folder / graphismes.RELIEF_MOD).read_bytes(),
+                             (catalogue_port.SOURCE / graphismes.RELIEF_MOD).read_bytes())
             for mod in mods:
                 name = self.c.render_files[mod]["file"]
                 self.assertEqual((folder / name).read_bytes(), self.f.mock_data[name])
         self.assertIn("other_mod", mod_ids(self.mods))
-        self.assertTrue(set(mods).isdisjoint(mod_ids(campaign / ".actif/mods")))
+        self.assertTrue({*mods, "couchcraft_relief"}.isdisjoint(mod_ids(campaign / ".actif/mods")))
         self.assertEqual({p.name: p.read_bytes() for p in personal.iterdir()}, originals)
 
     def test_wardrobe_independent_of_skin_layers(self):
@@ -98,15 +104,38 @@ class PlayerMods(unittest.TestCase):
         for name in choices:
             (folder / f"{name}.png").write_bytes(skin(name))
         wardrobe.save("classic", dict(enabled=True, choices=choices), silent)
-        for layers in ("on", "off"):
-            self.choose("custom", skinlayers3d=layers)
+        for layers, animations in product(("on", "off"), ("classic", "smooth")):
+            self.choose("custom", skinlayers3d=layers, animations=animations)
             self.f.launch_env("classic")
             self.assertTrue((self.mods / self.c.files["customskinloader"]["file"]).is_file())
             self.assertEqual("skinlayers3d" in mod_ids(self.mods), layers == "on")
+            self.assertEqual("couchcraft_relief" in mod_ids(self.mods), layers == "on" and animations == "smooth")
+            self.assertEqual("couchcraft_animations" in mod_ids(self.mods), animations == "smooth")
             self.assertEqual(wardrobe.current("classic")["choices"], choices)
             for name in choices:
                 equipped = self.f.classic / "CustomSkinLoader/LocalSkin/skins" / f"{name}.png"
                 self.assertEqual(equipped.read_bytes(), skin(name))
+
+    def test_relief_bridge_is_client_only_and_pinned_to_both_mods(self):
+        self.assertIn(graphismes.RELIEF_MOD, catalogue_port.FILES)
+        with ZipFile(catalogue_port.SOURCE / graphismes.RELIEF_MOD) as jar:
+            meta = json.loads(jar.read("fabric.mod.json"))
+            self.assertEqual(meta["environment"], "client")
+            for mod in ("spa_packs", "skinlayers3d"):
+                self.assertEqual(meta["depends"][mod], "=" + self.c.render_files[mod]["version"])
+            self.assertEqual({name for name in jar.namelist() if name.endswith(".class")},
+                             {"fr/couchcraft/relief/mixin/BendAccess.class",
+                              "fr/couchcraft/relief/mixin/AnimatedLayers.class"})
+        self.choose("custom", animations="smooth", skinlayers3d="on")
+        self.f.launch_env("classic")
+        previous = self.mods.resolve()
+        with patch.object(graphismes, "RELIEF_HASH", "0" * 64):
+            with self.assertRaisesRegex(ValueError, "Empreinte"):
+                self.f.launch_env("classic")
+            self.assertEqual(self.mods.resolve(), previous)
+            self.choose("custom", animations="classic", skinlayers3d="on")
+            self.f.launch_env("classic")
+            self.assertNotIn("couchcraft_relief", mod_ids(self.mods))
 
     def test_conflicts_detected_by_mod_id(self):
         manual = self.f.mod.parent / "renamed.jar"

@@ -570,6 +570,9 @@ class Catalogue:
 
         if graphismes.PLAYER_ANIMATIONS in assets:
             add_helper(graphismes.ANIMATIONS_MOD, graphismes.ANIMATIONS_HASH)
+            # SPA remplace le rendu des vêtements, quel que soit le fournisseur du skin.
+            if "skinlayers3d" in assets:
+                add_helper(graphismes.RELIEF_MOD, graphismes.RELIEF_HASH)
         pro = "physicsmod-pro" in assets
         if realistic:
             add_helper(realisme.DISTANCE_MOD, realisme.DISTANCE_HASH)

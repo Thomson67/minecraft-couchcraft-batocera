@@ -55,11 +55,11 @@ _AIDE = {
         "I dettagli della skin restano piatti. Scegli Sì per dare volume ai vestiti e ai capelli sullo strato esterno. Le skin scelte non cambiano.",
     ),
     ("skinlayers3d", "on"): (
-        "3D Skin Layers ajoute du relief à la couche extérieure du skin. Vérifie de près avec F5. Certains skins locaux peuvent rester plats, surtout si cette couche est vide.",
-        "3D Skin Layers gives the outer skin layer depth. Check up close with F5. Some local skins may look flat, especially if this layer is empty.",
-        "3D Skin Layers gibt der äußeren Skin-Ebene Tiefe. Prüfe den Effekt mit F5 aus der Nähe. Manche lokalen Skins bleiben flach, besonders wenn diese Ebene leer ist.",
-        "3D Skin Layers da volumen a la capa exterior de la skin. Compruébalo de cerca con F5. Algunas skins locales pueden verse planas, sobre todo si esa capa está vacía.",
-        "3D Skin Layers dà volume allo strato esterno della skin. Provalo da vicino con F5. Alcune skin locali possono apparire piatte, specie se lo strato è vuoto.",
+        "3D Skin Layers donne du relief à la seconde couche du skin. Vérifie de près avec F5. Avec les animations Fluides, Couchcraft Relief s’active automatiquement.",
+        "3D Skin Layers gives the outer skin layer depth. Check up close with F5. With Smooth animations, Couchcraft Relief turns on automatically.",
+        "3D Skin Layers gibt der äußeren Skin-Ebene Tiefe. Prüfe den Effekt mit F5 aus der Nähe. Bei flüssigen Animationen wird Couchcraft Relief automatisch aktiviert.",
+        "3D Skin Layers da volumen a la capa exterior de la skin. Compruébalo de cerca con F5. Con las animaciones Fluidas, Couchcraft Relief se activa automáticamente.",
+        "3D Skin Layers dà volume allo strato esterno della skin. Provalo da vicino con F5. Con le animazioni Fluide, Couchcraft Relief si attiva automaticamente.",
     ),
     ("preset", "custom"): (
         "Choisis le moteur, les textures et les shaders séparément. Passe à un profil réaliste pour les régler ensemble. Tes choix personnels restent en mémoire.",

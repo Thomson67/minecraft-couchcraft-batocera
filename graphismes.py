@@ -24,6 +24,8 @@ SHADER = "complementary-unbound"
 PLAYER_ANIMATIONS = "spa_packs"
 ANIMATIONS_MOD = "couchcraft-animations.jar"
 ANIMATIONS_HASH = "94fa7656cb739bfc2d7373f99d452c1aaf50683a7af542eb806b7208dbc19b45"
+RELIEF_MOD = "couchcraft-relief.jar"
+RELIEF_HASH = "6bbe05f6e7cc5aed47d460b56431ddcfae55748546df194f47d829e6b0cac88e"
 PLAYER_EFFECTS = {
     "firstperson": ("firstperson", "notenoughanimations"),
     "skinlayers3d": ("skinlayers3d",),
@@ -134,6 +136,8 @@ def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=()
         managed.add("fabric-api")
     if PLAYER_ANIMATIONS in player:
         managed.add("couchcraft_animations")
+        if "skinlayers3d" in player:
+            managed.add("couchcraft_relief")
     if skins:
         managed.update(("customskinloader", "customskinloader-bootstrap"))
     if realistic:
