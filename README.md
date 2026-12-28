@@ -282,19 +282,19 @@ Un skin change l’apparence de ton personnage. Les textures changent l’aspect
 
 **Choix rapide sans ouvrir la grille** — Sur un pseudo, **Gauche / Droite** change la tenue et **RB / R1** ou **F2** passe au pack suivant. Sur la ligne au-dessus du premier pseudo, **Gauche / Droite** active ou désactive les skins pour tous les joueurs.
 
-Le catalogue propose **137 modèles en 14 collections**. Le lanceur installe directement 119 skins. Le vestiaire conserve tes choix précédents et tes PNG personnels. Pour passer de Mario à Spider-Man, sélectionne le pseudo qui porte Mario et appuie une fois sur **R1 / F2**.
+Le catalogue propose **147 modèles en 14 collections**. Le lanceur installe directement 129 skins. Le vestiaire conserve tes choix précédents et tes PNG personnels. Pour passer de Mario à Spider-Man, sélectionne le pseudo qui porte Mario et appuie une fois sur **R1 / F2**.
 
 | Collection incluse | Skins |
 | --- | --- |
-| Jeux vidéo | Mario, Bowser, Link, Yoshi, Zelda, Toad, Wario, Waluigi, Shy Guy, Donkey Kong, Samus Aran, Mega Man, Sonic, Reimu Hakurei, Ayano Aishi, Yuri (DDLC), Link au bouclier |
-| Comics | Spider-Man, Batman, Iron Man, Captain America, Deadpool, Groot, Joker, Miles Morales, Loki, Venom, Cyclope, Wolverine |
-| Mangas et jeux | Goku Super Saiyan, Luffy, Sacha, Yoshi rétro, Chevaucheur, Mage azur, Hu Tao, Son Goku, Naruto Uzumaki, Itachi Uchiha, Roronoa Zoro, Zenitsu Agatsuma, Ayanokoji, Écolière rubis, Tenue écarlate |
+| Jeux vidéo | Mario, Bowser, Link, Yoshi, Zelda, Toad, Wario, Waluigi, Shy Guy, Donkey Kong, Samus Aran, Mega Man, Sonic, Reimu Hakurei, Ayano Aishi, Yuri (DDLC), Link au bouclier, Link en bleu |
+| Comics | Spider-Man, Batman, Iron Man, Captain America, Deadpool, Groot, Joker, Miles Morales, Loki, Venom, Cyclope, Wolverine, Captain America 2 |
+| Mangas et jeux | Goku Super Saiyan, Luffy, Sacha, Yoshi rétro, Chevaucheur, Mage azur, Hu Tao, Son Goku, Naruto Uzumaki, Itachi Uchiha, Roronoa Zoro, Zenitsu Agatsuma, Ayanokoji, Écolière rubis, Tenue écarlate, Saber en armure |
 | Dessins animés | Homer Simpson, Taz, Winnie, Minion, Rick Sanchez, Peter Griffin |
-| Aventure | Stormtrooper, Pirate squelette, Aviateur, Zombie, Herobrine chic, Armure de cuir, Grenouille pirate, Ghostface, Capitaine pirate, Roi du Nether, Soldat masqué, Forgeron, Bûcheron, Ombre dorée, Explorateur, Héros à la cape, Renard mage, Vieux sage, Sage en toge |
-| Animaux et fêtes | Père Noël, Lutine de Noël, Manchot de Noël, Ronald, Panda géant, Doge, Neko, Neko rose, Bonhomme de neige, Gorille, Chat noir, Manchot à écharpe, Canard de Noël, Grinch, Steve de Noël, Écharpe grise, Bonnet de Noël |
-| Styles | Veste rouge, Rose pastel, Gentleman, Cravate rouge, Chaîne en or, Awesome Boy, Galaxy Girl, GamerFleet, Jazzghost, Jenny Belle, Verity, Nœud papillon, Robe rose, Cardigan sable, Cheveux roses |
+| Aventure | Stormtrooper, Pirate squelette, Aviateur, Zombie, Herobrine chic, Armure de cuir, Grenouille pirate, Ghostface, Capitaine pirate, Roi du Nether, Soldat masqué, Forgeron, Bûcheron, Ombre dorée, Explorateur, Héros à la cape, Renard mage, Vieux sage, Sage en toge, Masque de nuit, Officier kaki |
+| Animaux et fêtes | Père Noël, Lutine de Noël, Manchot de Noël, Ronald, Panda géant, Doge, Neko, Neko rose, Bonhomme de neige, Gorille, Chat noir, Manchot à écharpe, Canard de Noël, Grinch, Steve de Noël, Écharpe grise, Bonnet de Noël, Singe à lunettes |
+| Styles | Veste rouge, Rose pastel, Gentleman, Cravate rouge, Chaîne en or, Awesome Boy, Galaxy Girl, GamerFleet, Jazzghost, Jenny Belle, Verity, Nœud papillon, Robe rose, Cardigan sable, Cheveux roses, Tablier noir, Veste crème |
 | Insolites | Chat en costume, Zombie poulet, Renard chic, Pyjama renard, Zombie rose, Steve en toge, Citrouille, Canard pilote, Steve poulet, Poulet agent |
-| Mode urbaine | Costume noir, Sweat bleu, Lunettes noires, T-shirt blanc, Sweat araignée, Style gothique, Creeper néon, Tenue orange |
+| Mode urbaine | Costume noir, Sweat bleu, Lunettes noires, T-shirt blanc, Sweat araignée, Style gothique, Creeper néon, Tenue orange, Tresses vertes, Portugal n° 7 |
 
 Si tu as déjà copié `Skins-26.zip`, tu peux le laisser en place. Le vestiaire masque les doublons connus dans les ZIP et conserve la tenue déjà portée par chaque joueur. Pour garder une variante à part, ajoute son PNG dans `skins/mes-skins/`.
 

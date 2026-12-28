@@ -289,7 +289,7 @@ def basics(base):
               "dans Paramètres → Skins et valide une seule fois pour tous les modes."),
              ("Choix rapide sans la grille", "Sur un pseudo, Gauche / Droite change la tenue. R1 ou F2 passe au pack suivant. "
               "Sur la ligne au-dessus du premier pseudo, Gauche / Droite active ou désactive les skins pour tous les joueurs."),
-             ("119 skins inclus", "Avec les 18 skins téléchargés à la première ouverture, tu peux choisir parmi 137 modèles "
+             ("129 skins inclus", "Avec les 18 skins téléchargés à la première ouverture, tu peux choisir parmi 147 modèles "
               "en 14 collections. La première activation télécharge CustomSkinLoader."),
              ("Packs de skins", "À la première ouverture, le vestiaire télécharge aussi les collections Classiques, Fantastique, Agents, Animaux et Ville. "
               f"Pour ajouter ton pack, copie le ZIP intact dans {FILES}/skins.zip puis rouvre le vestiaire. "

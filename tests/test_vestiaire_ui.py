@@ -115,6 +115,20 @@ class Vestiaire(unittest.TestCase):
         self.assertIsNone(form.command("back"))
         self.assertEqual(form.command(PAD["pageup"]), "return")
 
+    def test_seventh_page_with_three_skins(self):
+        form = self.grid_form(147)
+        self.assertEqual(form.grid.pages, 7)
+        form.command(PAD["pageup"])
+        self.assertEqual(tuple(form.grid.visible), ("144", "145", "146"))
+        form.command("tile:3")
+        self.assertIsNotNone(form.grid)
+        form.command("tile:2")
+        self.assertEqual(form.values["choices"]["J1"], "146")
+        form.command("activate")
+        self.assertEqual(form.grid.page, 6)
+        form.command("right")
+        self.assertEqual(form.grid.cursor, 0)
+
     def test_grid_skips_empty_tiles_and_wraps(self):
         form = self.grid_form()
         grid = form.grid
@@ -127,7 +141,7 @@ class Vestiaire(unittest.TestCase):
         form.command("tile:16")
         self.assertIsNone(form.grid)
         self.assertEqual(form.values["choices"]["J1"], "136")
-        for count in (1, 7, 8, 24, 25, 119, 137, 138, 241):
+        for count in (1, 7, 8, 24, 25, 119, 129, 137, 138, 147, 241):
             form = self.grid_form(count)
             for key in ("right", "left", "up", "down", "pack", "skins", "update"):
                 for _ in range(count + 1):

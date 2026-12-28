@@ -27,12 +27,14 @@ PACKS = {
         "sonic": "Sonic", "reimu-hakurei": "Reimu Hakurei", "ayano-aishi": "Ayano Aishi",
         "yuri-ddlc": "Yuri (DDLC)",
         "link-bouclier": "Link au bouclier",
+        "link-bleu": "Link en bleu",
     },
     "Comics": {
         "spider-man": "Spider-Man", "batman": "Batman", "iron-man": "Iron Man",
         "captain-america": "Captain America", "deadpool": "Deadpool", "groot": "Groot",
         "joker": "Joker", "miles-morales": "Miles Morales", "loki": "Loki", "venom": "Venom",
         "cyclope": "Cyclope", "wolverine": "Wolverine",
+        "captain-america-acier": "Captain America 2",
     },
     "Mangas et jeux": {
         "goku": "Goku Super Saiyan", "luffy": "Luffy", "sacha": "Sacha",
@@ -41,6 +43,7 @@ PACKS = {
         "son-goku": "Son Goku", "naruto": "Naruto Uzumaki", "itachi": "Itachi Uchiha",
         "zoro": "Roronoa Zoro", "zenitsu": "Zenitsu Agatsuma", "ayanokoji": "Ayanokoji",
         "ecoliere-rubis": "Écolière rubis", "tenue-ecarlate": "Tenue écarlate",
+        "saber-armure": "Saber en armure",
     },
     "Dessins animés": {
         "homer": "Homer Simpson", "taz": "Taz", "winnie": "Winnie", "minion": "Minion",
@@ -57,6 +60,7 @@ PACKS = {
         "ombre-doree": "Ombre dorée", "explorateur": "Explorateur",
         "heros-cape": "Héros à la cape", "renard-mage": "Renard mage", "vieux-sage": "Vieux sage",
         "sage-toge": "Sage en toge",
+        "masque-nuit": "Masque de nuit", "officier-kaki": "Officier kaki",
     },
     "Animaux et fêtes": {
         "pere-noel": "Père Noël", "lutine": "Lutine de Noël", "manchot": "Manchot de Noël",
@@ -66,6 +70,7 @@ PACKS = {
         "manchot-echarpe": "Manchot à écharpe", "canard-noel": "Canard de Noël",
         "grinch": "Grinch", "steve-noel": "Steve de Noël", "echarpe-grise": "Écharpe grise",
         "bonnet-noel": "Bonnet de Noël",
+        "singe-lunettes": "Singe à lunettes",
     },
     "Styles": {
         "veste-rouge": "Veste rouge", "pastel": "Rose pastel", "gentleman": "Gentleman",
@@ -74,6 +79,7 @@ PACKS = {
         "jazzghost": "Jazzghost", "jenny-belle": "Jenny Belle", "verity": "Verity",
         "noeud-papillon": "Nœud papillon", "robe-rose": "Robe rose",
         "cardigan-sable": "Cardigan sable", "cheveux-roses": "Cheveux roses",
+        "tablier-noir": "Tablier noir", "veste-creme": "Veste crème",
     },
     "Insolites": {
         "chat-costume": "Chat en costume", "zombie-poulet": "Zombie poulet",
@@ -87,6 +93,7 @@ PACKS = {
         "lunettes-noires": "Lunettes noires", "t-shirt-blanc": "T-shirt blanc",
         "sweat-araignee": "Sweat araignée", "style-gothique": "Style gothique",
         "creeper-neon": "Creeper néon", "street-orange": "Tenue orange",
+        "tresses-vertes": "Tresses vertes", "portugal-7": "Portugal n° 7",
     },
 }
 INCLUDED_SKINS = {f"skins-jeux/{slug}.png": (pack, label)
