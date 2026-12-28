@@ -1,0 +1,33 @@
+name: Publication de Minecraft Couchcraft v0.4.0
+on:
+  push:
+    branches: [main]
+    paths: ['releases/v0.4.0.md', '.github/workflows/release.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    # Limiter cette publication à la transition de la v0.3.0 vers la v0.4.0.
+    if: github.repository == 'Thomson67/minecraft-couchcraft-batocera' && github.event.before == '989ab58a76beab7a68f5886cf01fbfdbb43c07b3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Vérifier les installateurs et construire le paquet
+        run: |
+          python3 -B -m unittest discover -s tests -p test_release.py
+          python3 -B tools/build_release.py
+          cd dist
+          echo 'b9d05d5e2d9b12fe37024295b01b04b17b340b88403088a42fb9aeb03c997b08  install-minecraft-couchcraft.py' | sha256sum --check
+          sha256sum --check SHA256SUMS
+      - name: Publier la version stable et ses deux fichiers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "v0.4.0 · Minecraft Couchcraft pour Batocera" \
+            --notes-file releases/v0.4.0.md dist/install-minecraft-couchcraft.py dist/SHA256SUMS
