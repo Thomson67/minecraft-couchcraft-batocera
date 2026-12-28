@@ -244,11 +244,11 @@ _AIDE = {
         "La messa a fuoco segue il mirino. La sfocatura davanti e dietro al bersaglio scende al 20% dell’intensità dell’opzione Cinematografica.",
     ),
     ("dof", "foreground"): (
-        "Garde tes mains, ton arme et le décor nets jusqu’à la cible, sur au moins deux blocs. Au-delà, le flou augmente progressivement.",
-        "Keep your hands, weapon and everything up to your target sharp for at least two blocks. Beyond that, the background gradually blurs.",
-        "Deine Hände, deine Waffe und die Umgebung bleiben bis zum Ziel scharf, mindestens zwei Blöcke weit. Dahinter nimmt die Unschärfe allmählich zu.",
-        "Las manos, el arma y el entorno se ven nítidos hasta el objetivo. La zona nítida abarca al menos dos bloques. Más allá, el fondo se desenfoca poco a poco.",
-        "Mani, arma e ambiente restano nitidi fino al bersaglio, per almeno due blocchi. Più lontano, lo sfondo si sfoca gradualmente.",
+        "Chaque vue mesure la distance en neuf points autour du viseur. La mise au point suit le décor en douceur. Les cinq premiers blocs restent nets et le flou au loin reste léger.",
+        "Each view samples nine points around the crosshair. Focus shifts smoothly with the scene. The first five blocks stay sharp and distant blur stays subtle.",
+        "Jede Ansicht misst die Entfernung an neun Punkten um das Fadenkreuz. Der Fokus folgt der Szene sanft. Die ersten fünf Blöcke bleiben scharf, die Ferne wird leicht unscharf.",
+        "Cada vista mide la distancia en nueve puntos alrededor de la mira. El enfoque cambia suavemente. Los primeros cinco bloques se ven nítidos y el fondo se desenfoca ligeramente.",
+        "Ogni visuale misura la distanza in nove punti attorno al mirino. Il fuoco si sposta gradualmente. I primi cinque blocchi restano nitidi e lo sfondo si sfoca leggermente.",
     ),
     ("dof", "cinematic"): (
         "Retrouve le rendu d’origine de Derivative. La mise au point suit ton viseur et le flou s’applique devant et derrière la cible. Ton arme peut aussi devenir floue.",

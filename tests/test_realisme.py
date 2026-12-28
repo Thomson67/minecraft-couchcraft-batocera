@@ -47,10 +47,14 @@ class Graphics(unittest.TestCase):
             },
             'derivative': {
                 'shaders/shaders.properties': b'',
+                'shaders/program/Post/Temporal.vert': (
+                    b'centerDepthSmooth = mix(prevCenterDepth, centerDepth, FOCUSING_SPEED);\r\n'),
                 'shaders/program/Post/DoF.glsl': (
                     b'float dist = GetDepthLinear(depth);\n'
+                    b'CoC *= screenSize * DOF_INTENSITY * 1e3 * TAU;\n'
                     b'IsDofHandPixel(sampleCoordR) IsDofHandPixel(sampleCoord)\n'
-                    b'IsDofHandPixel(sampleCoordB) IsDofHandPixel(sampleCoord)\n'),
+                    b'IsDofHandPixel(sampleCoordB) IsDofHandPixel(sampleCoord)\n'
+                    b'sceneData *= rSteps;\n'),
                 'shaders/program/Gbuffers/Water.vert': b'viewPos = gl_ModelViewMatrix * gl_Vertex;',
                 'shaders/program/Gbuffers/Water.frag': b'if (materialIDs == 17u) normalData = FixWaterNormal(a);',
             },

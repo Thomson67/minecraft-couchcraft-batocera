@@ -583,12 +583,25 @@ class Catalogue:
             name = realisme.shader_name(values, pro)
             if name != realisme.NORMAL:
                 shader = game / "shaderpacks" / name
-                data = realisme.shader_zip(assets["derivative"][0], pro=pro, foreground=values["dof"] == "foreground")
-                if not os.path.lexists(shader):
+                source = assets["derivative"][0]
+                foreground = values["dof"] == "foreground"
+                data = realisme.shader_zip(source, pro=pro, foreground=foreground)
+                install = not os.path.lexists(shader)
+                if not install:
+                    conflict = f"Shader personnel conservé. Déplace {shader} puis réessaie."
+                    if shader.is_symlink() or not shader.is_file() or shader.stat().st_size > len(data):
+                        raise ValueError(conflict)
+                    installed = checksum(shader)
+                    if installed != hashlib.sha256(data).hexdigest():
+                        # Seule la variante exacte du lanceur précédent est remplaçable.
+                        if not foreground:
+                            raise ValueError(conflict)
+                        old = realisme.shader_zip(source, pro=pro, foreground=True, legacy=True)
+                        if installed != hashlib.sha256(old).hexdigest():
+                            raise ValueError(conflict)
+                        install = True
+                if install:
                     self.base.write_atomic(shader, data)
-                elif shader.is_symlink() or not shader.is_file() or shader.stat().st_size != len(data) or (
-                        checksum(shader, "sha256") != hashlib.sha256(data).hexdigest()):
-                    raise ValueError(f"Shader personnel conservé. Déplace {shader} puis réessaie.")
         elif values["texture"] == "vanilla":
             packs = []
         if dressed:

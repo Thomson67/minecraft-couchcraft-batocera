@@ -17,6 +17,9 @@ FOREGROUND = {NORMAL: "Derivative-Couchcraft-DOF.zip", OCEAN: "Derivative-Pro-Co
 # Derivative 26.5 utilise 0.0005 par défaut. BASIC_BRIGHTNESS affecterait
 # aussi les grottes et le plein jour. Laisser cette valeur au joueur.
 _NIGHT = {"soft": "0.001", "bright": "0.002", "very_bright": "0.004"}
+# Valeurs proposées par Derivative 26.5. Le rayon du flou du fond est
+# proportionnel à l'intensité, y compris quand la cible est très proche.
+_DOF_INTENSITY = {"light": "0.001", "foreground": "0.0015", "cinematic": "0.005"}
 DERIVATIVE = {
     "NORMAL_MAP": "true", "SPECULAR_MAP": "false", "PARALLAX": "false",
     "VOLUMETRIC_FOG_DENSITY": "1.0", "BLOOM_AMOUNT": "0.3",
@@ -103,8 +106,9 @@ def derivative_options(values):
     mode = values["dof"]
     settings["DOF_ENABLED"] = "false" if mode == "off" else "true"
     if mode != "off":
-        settings.update(FOCUS_MODE="0", DOF_IGNORE_HAND="true",
-                        DOF_INTENSITY="0.001" if mode == "light" else "0.005")
+        settings.update(FOCUS_MODE="0", DOF_IGNORE_HAND="true", DOF_INTENSITY=_DOF_INTENSITY[mode])
+    if mode == "foreground":
+        settings["DOF_CHROMA_DISPERSION"] = "false"
     return settings
 
 
@@ -139,7 +143,68 @@ def _ocean_hooks():
     }
 
 
-def _foreground(data):
+# Dans la passe de sommets, neuf lectures par sommet du plein écran suffisent.
+# L'écartement dépend de la hauteur de la vue pour garder le même angle en split.
+# La médiane rejette une silhouette centrale isolée. On conserve une visée
+# lointaine à travers une ouverture même si son encadrement domine les mesures.
+_SCENE_FOCUS = b"""
+        float ccDepths[9];
+        int ccCount = 0;
+        float ccAim = 0.0;
+        for (int ccY = -1; ccY <= 1; ++ccY) {
+            for (int ccX = -1; ccX <= 1; ++ccX) {
+                vec2 ccOffset = vec2(0.17 * float(ccX), 0.12 * float(ccY)) * (screenSize).y;
+                ivec2 ccPos = clamp(ivec2(screenSize * 0.5 + ccOffset), ivec2(0), ivec2(screenSize) - 1);
+                float ccDepth = texelFetch(depthtex2, ccPos, 0).x;
+                if (ccDepth < 0.56 || ccDepth >= 0.999999) continue;
+                float ccZ = (ccDepth * 2.0 - 1.0) * gbufferProjectionInverse[2][3]
+                            + gbufferProjectionInverse[3][3];
+                float ccDistance = 1.0 / max(ccZ, 0.00001);
+                if (ccX == 0 && ccY == 0) ccAim = ccDistance;
+                int ccIndex = ccCount;
+                while (ccIndex > 0) {
+                    if (ccDepths[ccIndex - 1] <= ccDistance) break;
+                    ccDepths[ccIndex] = ccDepths[ccIndex - 1];
+                    --ccIndex;
+                }
+                ccDepths[ccIndex] = ccDistance;
+                ++ccCount;
+            }
+        }
+        float ccSceneFocus = 64.0;
+        if (ccCount >= 4) ccSceneFocus = clamp(max(ccAim, ccDepths[ccCount / 2]), 2.0, 64.0);
+        float ccPrev = (prevCenterDepth >= 2.0 && prevCenterDepth <= 64.0) ? prevCenterDepth : ccSceneFocus;
+        float ccTau = ccSceneFocus > ccPrev ? 0.12 : 0.28;
+        float ccBlend = 1.0 - exp(-clamp(frameTime, 0.0, 0.1) / ccTau);
+        centerDepthSmooth = 1.0 / mix(1.0 / ccPrev, 1.0 / ccSceneFocus, ccBlend);
+"""
+
+# Derivative tronque les décalages aux pixels entiers. Pour un rayon inférieur
+# au pixel, mélanger progressivement le filtrage à la couleur d'origine.
+_BLUR_RADIUS = b"""
+    float ccBlurRadius = max(abs(CoC.x), abs(CoC.y));
+    float ccRamp = smoothstep(ccSharpRange, ccSharpRange + max(12.0, focusDist), dist);
+    float ccAmount = ccRamp * min(ccBlurRadius / 1.65, 1.0) * 0.75;
+    if (ccAmount < 0.02) {
+        sceneData = texelFetch(colortex4, texel, 0).rgb;
+        return;
+    }
+    CoC *= clamp(ccBlurRadius, 1.65, 2.0) / ccBlurRadius;
+"""
+
+
+def _focus_hook(data):
+    start = b"centerDepthSmooth = mix(prevCenterDepth, centerDepth,"
+    if data.count(start) != 1:
+        raise ValueError("Derivative 26.5 · mise au point temporelle introuvable.")
+    before, _, tail = data.partition(start)
+    expression, end, after = tail.partition(b";")
+    if not end or b"FOCUSING_SPEED" not in expression or b"\n" in expression:
+        raise ValueError("Derivative 26.5 · expression de mise au point inattendue.")
+    return before + _SCENE_FOCUS + after
+
+
+def _foreground(data, legacy=False):
     """Derivative 26.5. La passe des entités peut contenir les bras et les objets.
     Conserver la mise au point de chaque vue et ne flouter que ce qui est derrière.
     """
@@ -148,9 +213,26 @@ def _foreground(data):
         raise ValueError("Derivative 26.5 · calcul de profondeur introuvable.")
     # Même seuil pour la cible et les échantillons, avec une petite marge pour
     # les arrondis entre la profondeur du tampon et la distance de mise au point.
-    data = data.replace(anchor, b"""
+    if legacy:
+        # Conserver exactement les octets de la première version pour la migration.
+        protection = b"""
     focusDist = max(2.0, focusDist);
-    float ccSharpDepth = far * (focusDist - near) / ((far - near) * focusDist) + 0.000001;
+    float ccSharpDepth = far * (focusDist - near) / ((far - near) * focusDist) + 0.000001;"""
+    else:
+        # Laisser de la place au personnage à la troisième personne et à sa
+        # proximité immédiate, même pendant le changement de mise au point.
+        protection = b"""
+    focusDist = max(2.0, focusDist);
+    float ccSharpRange = max(5.0, focusDist * 1.15);
+    float ccSharpDepth = far * (ccSharpRange - near) / ((far - near) * ccSharpRange) + 0.000001;"""
+        scale = b"CoC *= screenSize * DOF_INTENSITY * 1e3 * TAU;"
+        blend = b"sceneData *= rSteps;"
+        if data.count(scale) != 1 or data.count(blend) != 1:
+            raise ValueError("Derivative 26.5 · rayon de flou introuvable.")
+        data = data.replace(scale, scale + _BLUR_RADIUS)
+        data = data.replace(blend, blend + b"""
+    sceneData = mix(texelFetch(colortex4, texel, 0).rgb, sceneData, ccAmount);""")
+    data = data.replace(anchor, protection + b"""
     if (depth <= ccSharpDepth) {
         sceneData = texelFetch(colortex4, texel, 0).rgb;
         return;
@@ -166,18 +248,21 @@ def _foreground(data):
     return data
 
 
-def shader_zip(source, *, pro, foreground):
+def shader_zip(source, *, pro, foreground, legacy=False):
     """Créer uniquement sur le PC les variantes nécessaires, depuis le ZIP vérifié."""
     hooks = _ocean_hooks() if pro else {}
     dof = "shaders/program/Post/DoF.glsl"
+    temporal = "shaders/program/Post/Temporal.vert"
     output = BytesIO()
     with ZipFile(source) as src, ZipFile(output, "w") as dst:
-        if foreground and src.namelist().count(dof) != 1:
+        if foreground and (src.namelist().count(dof) != 1 or (not legacy and src.namelist().count(temporal) != 1)):
             raise ValueError("Derivative 26.5 · fichier de profondeur de champ absent ou en double.")
         for entry in src.infolist():
             data = src.read(entry)
             if foreground and entry.filename == dof:
-                data = _foreground(data)
+                data = _foreground(data, legacy)
+            if foreground and not legacy and entry.filename == temporal:
+                data = _focus_hook(data)
             if entry.filename in hooks:
                 anchor, patch = hooks.pop(entry.filename)
                 if data.count(anchor) != 1:
