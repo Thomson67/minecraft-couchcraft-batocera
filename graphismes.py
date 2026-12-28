@@ -20,6 +20,8 @@ _PACKS = {
 TEXTURES = {key: slug for key, (slug, _) in _PACKS.items()}
 RENDER_MODS = ("couchcraft_omega", "sodium", "iris")
 SHADER = "complementary-unbound"
+PLAYER_ANIMATIONS = "spa_packs"
+ANIMATION_CONFLICTS = {"smoothplayeranimations", "smoothplayeranimations_lv2", "mc_motion_matching"}
 FIXED_TEXTURES = {"anaglyph", "silta", "rulezero", "city"}
 
 
@@ -38,6 +40,7 @@ def choices(key):
         "shader": shaders,
         "quality": [("low", "Faible"), ("medium", "Moyenne"), ("high", "Haute"), ("ultra", "Ultra")],
         "texture": textures,
+        "animations": [("classic", "Classiques"), ("smooth", "Fluides")],
         "distance": [("default", "Réglage du jeu")] + [(str(d), f"{d} chunks") for d in (8, 12, 16, 24, 32)],
         "backend": [("default", "Réglage du jeu"), ("opengl", "OpenGL"), ("vulkan", "Vulkan")],
         "fps": [("default", "Réglage du jeu"), ("on", "Toujours"), ("overlay", "Avec F3")],
@@ -58,7 +61,8 @@ def for_mode(key, settings):
     # Conserver le rendu des anciens fichiers classic.json et global.json.
     values = settings
     if isinstance(settings, dict):
-        values = {"preset": "custom", "fps": "default", "vsync": "default", "fps_limit": "default", **settings}
+        values = {"preset": "custom", "animations": "classic", "fps": "default",
+                  "vsync": "default", "fps_limit": "default", **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:
         if realisme.active(values):
@@ -103,11 +107,13 @@ def check_asset(name, path, spec):
                 raise ValueError(f"Version ou identifiant inattendu · {name}")
 
 
-def personal_mods(folder, *, omega=True, skins=False, realistic=False):
+def personal_mods(folder, *, omega=True, skins=False, realistic=False, smooth=False):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
     managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS}
-    if omega:
+    if omega or smooth:
         managed.add("fabric-api")
+    if smooth:
+        managed.add(PLAYER_ANIMATIONS)
     if skins:
         managed.update(("customskinloader", "customskinloader-bootstrap"))
     if realistic:
@@ -119,11 +125,14 @@ def personal_mods(folder, *, omega=True, skins=False, realistic=False):
             with ZipFile(path) as jar:
                 if "fabric.mod.json" in jar.namelist():
                     meta = json.loads(jar.read("fabric.mod.json"), strict=False)
+                    if smooth and meta.get("id") in ANIMATION_CONFLICTS:
+                        raise ValueError(f"{path.name} incompatible avec Smooth Player Animations. "
+                                         "Choisis les animations classiques ou déplace ce mod personnel.")
                     if (meta.get("id") in managed
                             or "couchcraft" in meta.get("provides", [])):
                         continue
-        except (BadZipFile, ValueError) as error:
-            raise ValueError(f"Vérifie le mod personnel {path.name} avant de lancer Omega.") from error
+        except (BadZipFile, json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ValueError(f"Vérifie le mod personnel {path.name} avant de lancer le jeu.") from error
         yield path
 
 

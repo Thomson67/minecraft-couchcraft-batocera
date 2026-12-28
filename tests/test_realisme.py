@@ -1,16 +1,22 @@
 """Installations de session, transitions, captures et téléchargement sans Minecraft."""
 import hashlib
 import json
-import shutil
+import os
+from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 import captures
+from catalogue import fetch as download
 import catalogue_port
 import graphismes
 import realisme
 import test_catalogue as fixtures
+
+
+def png(index=0):
+    return (catalogue_port.SOURCE / tuple(catalogue_port.INCLUDED_SKINS)[index]).read_bytes()
 
 
 class Graphics(unittest.TestCase):
@@ -174,29 +180,112 @@ class Graphics(unittest.TestCase):
         self.assertEqual(self.c.graphics()["preset"], "realistic")
         self.f.launch_env("classic")
 
-    def test_captures_offline_first_local_and_no_overwrite(self):
-        shots = self.game / 'screenshots'
-        shots.mkdir(exist_ok=True)
-        local = shots / "test.png"
-        png = catalogue_port.SOURCE / next(iter(catalogue_port.INCLUDED_SKINS))
-        shutil.copyfile(png, local)
-        captures.begin(self.c, "classic", "custom")
-        captures.collect(self.c)
-        self.assertEqual(captures.preview(self.c, 'custom'), (None, ''))
+    def screenshot(self, index, game=None):
+        shot = (game or self.game) / "screenshots" / f"{index}.png"
+        shot.parent.mkdir(exist_ok=True)
+        shot.write_bytes(png(index))
+        os.utime(shot, (index, index))
+        return shot
+
+    @patch("captures.time.time_ns", return_value=1)
+    def test_captures_offline_first_local_and_no_overwrite(self, _clock):
+        self.screenshot(0)  # Antérieure au lancement
         captures.begin(self.c, "classic", "ultra_realistic")
-        shutil.copyfile(png, local)
-        local.touch()
         captures.collect(self.c)
-        target, kind = captures.preview(self.c, 'ultra_realistic')
-        self.assertEqual(kind, "local")
-        self.assertEqual(target.read_bytes(), local.read_bytes())
+        self.assertEqual(captures.preview(self.c, "ultra_realistic"), (None, ""))
         self.f.download.assert_not_called()
-        self.assertEqual(captures.preview(self.c, 'realistic'), (None, ''))
-        with patch.dict(captures._EXAMPLES, {"reference":(6,3,hashlib.sha256(b"jpg").hexdigest())}):
+        with patch.dict(captures._EXAMPLES, {"reference": (6, 3, hashlib.sha256(b"jpg").hexdigest())}):
             self.f.mock_data['darknior-6.jpg'] = b'bad'
             with self.assertRaises(ValueError):
-                captures.fetch(self.c, 'realistic')
+                captures.fetch(self.c, 'ultra_realistic')
             self.f.mock_data['darknior-6.jpg'] = b'jpg'
-            self.assertEqual(captures.fetch(self.c, 'realistic')[1], "reference")
-            self.assertEqual(captures.preview(self.c, 'realistic')[1], "reference")
-            self.assertEqual(captures.preview(self.c, 'ultra_realistic')[1], "local")
+            self.assertEqual(captures.fetch(self.c, 'ultra_realistic')[1], "reference")
+            self.assertEqual(captures.preview(self.c, 'ultra_realistic')[1], "reference")
+            self.assertEqual(captures.preview(self.c, 'realistic'), (None, ''))
+            self.assertEqual(captures.request("preset", dict(self.c.graphics(), preset="realistic")).example, "patrix")
+            captures.begin(self.c, "classic", "ultra_realistic")
+            local = self.screenshot(1)
+            captures.collect(self.c)
+            target, kind = captures.preview(self.c, 'ultra_realistic')
+            self.assertEqual(kind, "local")
+            self.assertEqual(target.read_bytes(), local.read_bytes())
+
+    @patch("captures.time.time_ns", return_value=1)
+    def test_custom_f2_follows_rendering_at_launch(self, _clock):
+        first = self.c.graphics()
+        self.f.launch_env("classic")
+        self.screenshot(1)
+        self.choose("custom", texture="faithful")
+        second = self.c.graphics()
+        captures.collect(self.c)
+        self.assertEqual(captures.preview(self.c, captures.request("preset", second)), (None, ""))
+        self.f.launch_env("classic")
+        self.screenshot(2)
+        captures.collect(self.c)
+        for i, values in enumerate((first, second), 1):
+            view = captures.request("preset", values)
+            self.assertEqual(captures.preview(self.c, view)[0].read_bytes(), png(i))
+        self.assertEqual(captures.preview(self.c, captures.request("texture", second)), (None, ""))
+
+    def test_only_active_visual_settings_affect_preview(self):
+        original = self.c.graphics()
+        changed = dict(original, fps="on", vsync="off", fps_limit="60", quality="high")
+        self.assertEqual(captures.request("preset", changed), captures.request("preset", original))
+        for field in ("fps", "vsync", "fps_limit", "quality", "engine", "backend"):
+            self.assertIsNone(captures.request(field, changed))
+        active = dict(original, engine="omega", shader="unbound")
+        self.assertNotEqual(captures.request("preset", active).slot,
+                            captures.request("preset", dict(active, quality="high")).slot)
+        for field in ("distance", "quality"):
+            self.assertEqual(captures.request(field, active).example, "chart")
+
+    @patch("captures.time.time_ns", return_value=1)
+    def test_fixed_textures_never_replace_personal_preview(self, _clock):
+        self.c.install("city", fixtures.silent)
+        self.f.launch_env("classic")
+        self.screenshot(1)
+        self.f.launch_env("city")
+        self.screenshot(2, self.c.profile("city"))
+        captures.collect(self.c)
+        view = captures.request("texture", self.c.graphics())
+        self.assertEqual(captures.preview(self.c, view), (None, "personal"))
+
+    @patch("captures.time.time_ns", return_value=1)
+    def test_only_eight_custom_copies_preserving_originals(self, _clock):
+        for i, (texture, _) in enumerate(graphismes.choices("classic")["texture"][:9], 1):
+            values = dict(self.c.graphics(), texture=texture)
+            captures.begin(self.c, "classic", values)
+            self.screenshot(i)
+            captures.collect(self.c)
+            if i == 1:
+                first = captures.preview(self.c, captures.request("preset", values))[0]
+                os.utime(first, (1, 1))
+        self.assertFalse(first.exists())
+        self.assertEqual(len(list(self.c.render_root.glob("custom-*.png"))), 8)
+        for i in range(1, 10):
+            self.assertEqual((self.game / "screenshots" / f"{i}.png").read_bytes(), png(i))
+
+    @patch.dict(captures._GALLERIES, {"faithful": ("1/2/example.png", len(png()), hashlib.sha256(png()).hexdigest())})
+    @patch("catalogue.subprocess.run")
+    def test_gallery_cache_survives_bad_response_and_failed_decode(self, curl):
+        self.f.download.side_effect = download
+        view = captures.request("texture", dict(self.c.graphics(), texture="faithful"))
+        responses = iter((png(), b"<html>not an image</html>" * 3, png()))
+
+        def receive(cmd, **kwargs):
+            self.assertTrue(cmd[-1].startswith("https://media.forgecdn.net/attachments/"))
+            self.assertNotIn("--location", cmd)
+            Path(cmd[cmd.index("-o") + 1]).write_bytes(next(responses))
+            return curl.return_value
+
+        curl.side_effect = receive
+        curl.return_value.returncode = 0
+        target, kind = captures.fetch(self.c, view)
+        self.assertEqual(kind, "faithful")
+        self.assertEqual(captures.preview(self.c, view), (target, kind))
+        curl.assert_called_once()
+        with self.assertRaises(ValueError):
+            captures.fetch(self.c, view)
+        with self.assertRaises(OSError):
+            captures.fetch(self.c, view, check_image=Mock(side_effect=OSError))
+        self.assertEqual(target.read_bytes(), png())

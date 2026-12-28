@@ -1,17 +1,90 @@
-"""Aperçus locaux par préréglage. Aucune capture du joueur ne quitte ce PC."""
+"""Aperçus des réglages. Aucune capture du joueur ne quitte ce PC."""
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import struct
 from tempfile import TemporaryDirectory
 import time
+from typing import NamedTuple
 
-# Darknior, Bato-Minecraft v0.5.1. La deuxième vue emploie Physics Pro.
+import graphismes
+
+# Darknior, Bato-Minecraft v0.5.1. La vue 4 active Unbound, la 6 utilise Physics Pro.
 _URL = "https://raw.githubusercontent.com/Darknior/Bato-Minecraft/0b580e88716469a01a95ee8042d991b9cd698c8f/ui/previews/"
 _EXAMPLES = {
     "vanilla": (1, 602974, "1bd040dcfbb98d6802126a4c2c255f4e3780747fec2494b056ba52f0c033675b"),
+    "unbound": (4, 576774, "9ecd0a57646755b1934d246902509f5ff91d731e1781fabe1afbfc08189ce409"),
     "reference": (6, 747054, "9724d66e17f9dda90be2223c4c6aacb337e5bcfcf80f3ba4967ef78bd7cabeaa"),
 }
-_PRESETS = ("custom", "realistic", "ultra_realistic")
+# Captures des galeries CurseForge des auteurs. Les photos illustrent le style
+# d'un pack et ne certifient ni la résolution ni la combinaison de shaders.
+_CDN = "https://media.forgecdn.net/attachments/"
+_GALLERIES = {
+    "patrix": ("1871/601/2026-08-16_21-02-54-jpg.jpg", 195274,
+        "7cb4fe43a499574039e84a52ec94120e7156a0451fcc88f2acb3a2af6783d38b"),
+    "reimagined": ("610/577/2023-01-21_10.png", 2187262,
+        "8398c467ec9d5db8d4ca0e21e921f82bcd5f4f20b71ac76484fc914a47739374"),
+    "faithful": ("396/424/2021-09-22_20.png", 2924175,
+        "5762042fde3b490b6bcf0be98f5b8936acd5435a57d79724205c527cfa28fa43"),
+    "faithful64": ("1331/845/screenshot-2025-09-21-13-06-36-png.png", 700436,
+        "18d54b6992ede6cba942bd20db140480b46154b9926a8a8ab4af18360553e9d2"),
+    "staytrue": ("2442/470/cherry-jpg.jpg", 483649,
+        "1ea7c528ea737836cbad217979ad5baf2cf89a8781e9f4a6478d4afbe807947f"),
+    "optimum": ("933/867/2024-07-19_23.jpg", 512534,
+        "d58d3f57a7a740fac165ea51402278140dd9d760b43eec36315b53b01b071b02"),
+    "modernarch": ("1360/537/2025-10-17_19-02-48-jpg.jpg", 162462,
+        "d2c3623e8132bb2368e40a08cc2f5574bca67e4d05a7e663e008dc208dba6786"),
+    "rotrblocks": ("597/901/0-main.jpg", 666327,
+        "58d4b37156f0aae58f0b5d1eedf449cdab031743d5cd253f6d04a3160bc6d8bd"),
+    "rotrblocks3d": ("598/914/13.jpg", 517393,
+        "dd7dc0df8b8b4d9c6066d81325be96231cc8e2707dec919bd76947371e221fb6"),
+}
+_PRESETS = {"custom": "vanilla", "realistic": "patrix", "ultra_realistic": "reference"}
+_CUSTOM = re.compile(r"custom-[0-9a-f]{16}")
+
+
+class View(NamedTuple):
+    field: str
+    value: str
+    example: str
+    slot: str = ""
+
+
+def _slot(values):
+    preset = values["preset"]
+    smooth = values["animations"] == "smooth"
+    if preset != "custom":
+        return preset + ("-smooth" if smooth else "")
+    # Les FPS, la VSync et une qualité désactivée ne changent pas la scène.
+    recipe = [values[k] for k in ("engine", "texture", "shader", "distance", "backend")]
+    if values["shader"] != "off":
+        recipe.append(values["quality"])
+    if smooth:
+        recipe.append("smooth")
+    return "custom-" + sha256(json.dumps(recipe).encode()).hexdigest()[:16]
+
+
+def request(field, values):
+    """Séparer le rendu d'ensemble des illustrations propres à chaque option."""
+    if field == "preset":
+        preset = values[field]
+        example = _PRESETS[preset]
+        if preset == "custom":
+            if values["shader"] != "off":
+                example = values["shader"]
+            elif values["texture"] != "default":
+                example = values["texture"]
+        return View(field, preset, example, _slot(values))
+    if field == "texture":
+        if values[field] == "default":
+            return View(field, "default", "personal", _slot(values))
+        return View(field, values[field], values[field])
+    if field == "shader":
+        return View(field, values[field], "vanilla" if values[field] == "off" else values[field])
+    if field == "distance" or (field == "quality" and values["shader"] != "off"):
+        return View(field, values[field], "chart")
+    return None
 
 
 def _image(path):
@@ -27,11 +100,21 @@ def _image(path):
             f.read() == b'\0\0\0\0IEND\xaeB`\x82')
 
 
-def begin(manager, key, preset):
+def _valid_slot(name):
+    return isinstance(name, str) and (name in _PRESETS or name in ("realistic-smooth", "ultra_realistic-smooth")
+                                      or _CUSTOM.fullmatch(name) is not None)
+
+
+def begin(manager, key, values):
     """Le jeu produit lui-même la capture avec F2. Une seule session peut être active."""
     try:
-        if preset in _PRESETS:
-            state = json.dumps([key, preset, time.time_ns()]).encode()
+        # Ces cartes imposent leurs ressources, même pour « Packs du jeu ».
+        if key in graphismes.FIXED_TEXTURES:
+            (manager.render_root / 'derniere-partie.json').unlink(missing_ok=True)
+            return
+        slot = _slot(values) if isinstance(values, dict) else values
+        if _valid_slot(slot):
+            state = json.dumps([key, slot, time.time_ns()]).encode()
             manager.base.write_atomic(manager.render_root / 'derniere-partie.json', state)
     except OSError:
         pass
@@ -43,9 +126,11 @@ def collect(manager):
     try:
         if marker.is_symlink() or not marker.is_file() or marker.stat().st_size > 512:
             return
-        key, preset, start = json.loads(marker.read_bytes())
+        key, slot, start = json.loads(marker.read_bytes())
         marker.unlink()
-        if preset not in _PRESETS or not isinstance(start, int) or not isinstance(key, str):
+        if not _valid_slot(slot) or not isinstance(start, int) or not isinstance(key, str):
+            return
+        if key in graphismes.FIXED_TEXTURES:
             return
         game = manager.storage if key == 'classic' else manager.profile(key)
         shots = game / "screenshots"
@@ -55,42 +140,64 @@ def collect(manager):
                       if not p.is_symlink() and p.is_file())
         stamp, path = max(candidates, default=(0, None))
         if path and stamp >= start and _image(path):
-            manager.base.write_atomic(manager.render_root / (preset + '.png'), path.read_bytes())
+            manager.base.write_atomic(manager.render_root / (slot + '.png'), path.read_bytes())
+            if _CUSTOM.fullmatch(slot):
+                copies = [p for p in manager.render_root.glob('custom-*.png')
+                          if _CUSTOM.fullmatch(p.stem) and not p.is_symlink() and p.is_file()]
+                for old in sorted(copies, key=lambda p: p.stat().st_mtime_ns, reverse=True)[8:]:
+                    old.unlink()
     except (OSError, ValueError, TypeError, struct.error):
         pass
 
 
-def _reference(manager, preset):
-    if preset not in _PRESETS:
-        raise ValueError("Aperçu inconnu.")
-    kind = 'vanilla' if preset == 'custom' else 'reference'
-    number, size, digest = _EXAMPLES[kind]
-    name = f"darknior-{number}.jpg"
-    return manager.render_root / name, kind, dict(file=name, url=_URL + str(number) + '.jpg',
-                                                    size=size, sha256=digest, pack="preview")
+def _view(view):
+    if isinstance(view, View):
+        return view
+    if isinstance(view, str) and view in _PRESETS:
+        return View("preset", view, _PRESETS[view], view)
+    raise ValueError("Aperçu inconnu.")
 
 
-def preview(manager, preset):
+def _reference(manager, kind):
+    if kind in _GALLERIES:
+        asset, size, digest = _GALLERIES[kind]
+        name = "galerie-" + asset.replace("/", "-")
+        url = _CDN + asset
+    else:
+        number, size, digest = _EXAMPLES[kind]
+        name = f"darknior-{number}.jpg"
+        url = _URL + str(number) + ".jpg"
+    return manager.render_root / name, dict(file=name, url=url, size=size, sha256=digest, pack="preview")
+
+
+def preview(manager, view):
     from catalogue import validate_file
-    path, kind, spec = _reference(manager, preset)
-    local = manager.render_root / (preset + ".png")
-    if _image(local):
-        return local, "local"
+    view = _view(view)
+    if _valid_slot(view.slot):
+        local = manager.render_root / (view.slot + ".png")
+        if _image(local):
+            return local, "local"
+    if view.example == "personal":
+        return None, "personal"
+    path, spec = _reference(manager, view.example)
     try:
         validate_file(path, spec)
-        return path, kind
+        return path, view.example
     except (OSError, ValueError):
         return None, ""
 
 
-def fetch(manager, preset):
+def fetch(manager, view, *, check_image=None):
     from catalogue import fetch as download, validate_file
-    target, kind, spec = _reference(manager, preset)
+    kind = _view(view).example
+    target, spec = _reference(manager, kind)
     if target.is_symlink():
         return None, ""
     with TemporaryDirectory(dir=manager.render_root) as tmp:
         staged = Path(tmp) / spec["file"]
         download(spec, staged)
         validate_file(staged, spec)
+        if check_image:
+            check_image(staged)
         staged.replace(target)
     return target, kind

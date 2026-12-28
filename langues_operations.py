@@ -381,9 +381,14 @@ _MODELES = {
     "Vérifie le PNG de {}.": (
         "Check the PNG for {}.", "Prüfe die PNG-Datei von {}.",
         "Revisa el PNG de {}.", "Controlla il PNG di {}."),
-    "Vérifie le mod personnel {} avant de lancer Omega.": (
-        "Check your mod {} before starting Omega.", "Prüfe deine Mod {}, bevor du Omega startest.",
-        "Revisa tu mod {} antes de iniciar Omega.", "Controlla la tua mod {} prima di avviare Omega."),
+    "Vérifie le mod personnel {} avant de lancer le jeu.": (
+        "Check your mod {} before starting the game.", "Prüfe deine Mod {}, bevor du das Spiel startest.",
+        "Revisa tu mod {} antes de iniciar el juego.", "Controlla la tua mod {} prima di avviare il gioco."),
+    "{} incompatible avec Smooth Player Animations. Choisis les animations classiques ou déplace ce mod personnel.": (
+        "{} conflicts with Smooth Player Animations. Choose Classic animations or move this mod out of the mods folder.",
+        "{} ist mit Smooth Player Animations inkompatibel. Wähle Klassisch oder verschiebe diese Mod aus dem Mods-Ordner.",
+        "{} es incompatible con Smooth Player Animations. Elige Clásicas o mueve este mod fuera de la carpeta de mods.",
+        "{} non è compatibile con Smooth Player Animations. Scegli Classiche o sposta questa mod fuori dalla cartella delle mod."),
     "Carte absente · Dépose {} dans catalogue/imports/.": (
         "Map missing · Place {} in catalogue/imports/.", "Karte fehlt · Lege {} in catalogue/imports/ ab.",
         "Falta el mapa · Coloca {} en catalogue/imports/.", "Mappa mancante · Copia {} in catalogue/imports/."),

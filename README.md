@@ -237,6 +237,8 @@ Sur une fiche qui n’a pas encore servi, CLauncher s’ouvre pour préparer le 
 | Aller au pack suivant dans la liste des pseudos | RB / R1 | F2 |
 | Enregistrer toutes les tenues depuis la liste des pseudos | Start / Options | F8 |
 | Ouvrir Lancement et graphismes depuis l’accueil ou Paramètres | Clic sur L3 ou R3 | F6 |
+| Agrandir l’aperçu du réglage graphique sélectionné | Y / triangle | F2 |
+| Comparer les valeurs dans l’aperçu sans les appliquer | Gauche ou droite | ← ou → |
 | Enregistrer les réglages de Réseau ou de Chat vocal | Start / Options | F8 |
 | Réinitialiser uniquement le rendu dans Lancement et graphismes | X / carré puis A / croix | F5 puis Entrée |
 | Vérifier et mettre à jour le profil | X / carré | F5 |
@@ -314,11 +316,23 @@ Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L
 | Réaliste | Patrix 32×, Derivative 26.5, OpenGL et animaux détaillés | 16 chunks | 12 chunks | 8 chunks |
 | Ultra réaliste | Même base, vue plus lointaine et effets de destruction avec Physics Mod | 32 chunks | 16 chunks | 12 chunks |
 
-Commence par **Réaliste** à quatre. Les deux profils téléchargent [Patrix 32× Basic](https://www.curseforge.com/minecraft/texture-packs/patrix-32x/files/9400829), [Derivative](https://www.curseforge.com/minecraft/shaders/derivative-remastered/files/10283166), Lithium, Continuity (correction des vitres), Entity Model Features et Entity Texture Features. Les réglages s’inspirent du [profil de Darknior](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/docs/ultra-realism.md). Le [module de distance](bridge/distance/RenderDistance.java) réagit au passage entre une et plusieurs vues locales. Les joueurs réseau seuls ne déclenchent pas ce changement. Le serveur peut limiter la distance. Les performances à quatre restent à mesurer sur Batocera.
+Commence par **Réaliste** à quatre. Les deux profils téléchargent [Patrix 32× Basic](https://www.curseforge.com/minecraft/texture-packs/patrix-32x/files/9400829), [Derivative](https://www.curseforge.com/minecraft/shaders/derivative-remastered/files/10283166), Lithium, Continuity (correction des vitres), Entity Model Features (EMF) et Entity Texture Features (ETF). Avec EMF et ETF, Patrix détaille notamment les animaux et les créatures. Ton personnage garde sa silhouette. Pour changer sa tenue, ouvre [**Paramètres → Skins**](#choisir-mes-skins).
 
-**Comparer les captures.** Utilise **Y / triangle** ou **F2** dans les graphismes pour agrandir l’image. **Gauche / Droite** parcourt les trois aperçus sans appliquer de réglage. **B / rond** ou **Échap** revient au formulaire. Au premier affichage, les images de référence sont téléchargées et vérifiées. Personnalisé montre le [jeu sans shaders](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/ui/previews/1.jpg). Les deux profils réalistes partagent la [capture de Darknior avec Physics Pro](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/ui/previews/6.jpg). Ces images illustrent le style.
+Les réglages s’inspirent du [profil de Darknior](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/docs/ultra-realism.md). Le [module de distance](bridge/distance/RenderDistance.java) réagit au passage entre une et plusieurs vues locales. Les joueurs réseau seuls ne déclenchent pas ce changement. Le serveur peut limiter la distance. Les performances à quatre restent à mesurer sur Batocera.
 
-Dans Minecraft, appuie sur **F2** dans le paysage de ton choix. À la prochaine ouverture du lanceur, la dernière capture PNG de cette partie devient l’aperçu du profil sur ce PC. Reprends le même emplacement dans les autres profils pour comparer. Aucun envoi en ligne. L’original reste dans `screenshots/`, la copie dans `catalogue/graphismes/` sous le nom `custom.png`, `realistic.png` ou `ultra_realistic.png`. Supprime la copie pour retrouver l’exemple.
+**Animations du joueur.** Ouvre **Paramètres → Lancement et graphismes → Animations du joueur**, choisis **Fluides**, puis valide **Appliquer** avec **A / croix** ou **Entrée**. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** et déplace-toi pour voir ton personnage en mouvement. Pour désactiver le mod, reviens à **Classiques** (valeur par défaut) et applique ce choix.
+
+Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https://modrinth.com/mod/smoothplayeranimations/version/F86g7aQe) (`spa_packs`) et Fabric API si nécessaire. Le port ne distribue pas ces JAR. Le réglage agit côté client pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix. **La compatibilité à quatre reste à vérifier.**
+
+Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets de côté les anciens JAR concernés en les déplaçant hors de `/userdata/saves/minecraft/mods/`. Les identifiants à rechercher sont `smoothplayeranimations`, `smoothplayeranimations_lv2` et `mc_motion_matching`. Relance ensuite le jeu.
+
+**Comparer les aperçus.** Dans **Lancement et graphismes**, sélectionne **Profil graphique**, **Shaders Complementary**, **Textures**, **Distance de rendu** ou **Qualité des shaders** si un shader est actif. Appuie sur **Y / triangle** ou **F2** pour agrandir l’aperçu de la ligne. Dans cette vue, **Gauche / Droite** parcourt les valeurs de ce seul réglage sans les appliquer. **B / rond** ou **Échap** revient au formulaire.
+
+Les images des auteurs et de Darknior donnent une idée du rendu, qui peut varier sur ton PC. Pour la distance et la qualité, des schémas illustrent les différences. Les autres réglages, comme la limite de FPS, gardent leur explication sans aperçu.
+
+**Voir tes propres captures.** Dans Minecraft, appuie sur **F2**. À la prochaine ouverture du lanceur, ta dernière capture de cette partie remplace l’exemple du profil sur ce PC. Avec **Personnalisé**, elle s’affiche uniquement si les réglages visuels correspondent. Pour comparer deux profils, prends tes captures au même endroit.
+
+Les originaux restent dans `screenshots/` et aucune capture n’est envoyée en ligne. Le lanceur place les copies dans `/userdata/saves/minecraft/catalogue/graphismes/` et conserve les huit plus récentes pour **Personnalisé** (`custom-<empreinte>.png`). Les deux autres profils utilisent `realistic.png` et `ultra_realistic.png`, avec le suffixe `-smooth` pour les animations fluides. L’ancienne copie `custom.png` reste sur le disque. Appuie à nouveau sur F2 en jeu pour associer une image à tes réglages actuels.
 
 **Vagues et physique.** Ultra réaliste utilise [Physics Mod 3.2.8 public](https://modrinth.com/mod/physicsmod/version/jTBmURC6). Les vagues Ocean V3 de l’exemple nécessitent ta propre copie de `physics-mod-pro-v190b-fabric-mc-26.3.jar` dans `/userdata/saves/minecraft/catalogue/imports/`. Applique à nouveau Ultra réaliste. Le lanceur vérifie le fichier, prépare `Derivative-Pro.zip` localement et conserve l’archive originale. Pour retrouver l’édition publique, retire le JAR Pro des imports et valide à nouveau le profil. Le lanceur ne distribue pas l’édition Pro.
 
@@ -342,6 +356,7 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Qualité | Affecte uniquement les shaders. Les ombres portent jusqu’à 96 blocs en Faible, 128 en Moyenne, 192 en Haute et 224 en Ultra. Haute ajoute les ombres des créatures. Ultra ajoute notamment des lumières colorées et des flaques. |
 | Textures | Vanilla, Faithful 32x et 64x, Stay True Updated, Optimum Realism 64x, rotrBLOCKS 128x en 2D ou 3D et ModernArch 128x. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
+| Animations du joueur | **Classiques** conserve les mouvements du jeu. **Fluides** active Smooth Player Animations indépendamment du profil graphique choisi. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
 | VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |

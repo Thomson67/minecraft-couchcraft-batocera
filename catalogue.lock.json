@@ -444,6 +444,13 @@
     }
   },
   "graphics": {
+    "spa_packs": {
+      "version": "2.1.0+26.3",
+      "file": "SmoothPlayerAnimations_Fabric_26.3_2.1.0.jar",
+      "url": "https://cdn.modrinth.com/data/ZdlGpqTS/versions/F86g7aQe/SmoothPlayerAnimations_Fabric_26.3_2.1.0.jar",
+      "size": 773520,
+      "sha512": "d72b3f14e02b21ed7e18fe97f28e3abd8b9eb6b51affbdff76e22601ef83d253cf877e1965dee0064aaaf8dda3868a5288506ac0b0cb2aecb962e90313ea0b0c"
+    },
     "couchcraft_omega": {
       "version": "0.2.0+lab.8",
       "file": "couchcraft-omega-0.2.0_lab.8.jar",

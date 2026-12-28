@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 import accueil
 import aide_graphismes
 import apercus
+import captures
 import langues
 import legendes
 import musique
@@ -50,6 +51,7 @@ SETTINGS = {
     "shader": "Shaders Complementary",
     "quality": "Qualité des shaders",
     "texture": "Textures",
+    "animations": "Animations du joueur",
     "distance": "Distance de rendu",
     "backend": "API graphique",
     "fps": "Afficher les FPS",
@@ -110,13 +112,25 @@ class GraphicsEdit:
             return
         index = values.index(self.values[field])
         value = values[(index + delta) % len(values)]
+        self._set_option(self.values, field, value)
+
+    @staticmethod
+    def _set_option(values, field, value):
         if (field == "shader" and value != "off") or (field == "backend" and value == "vulkan"):
-            self.values["engine"] = "omega"
+            values["engine"] = "omega"
         elif field == "engine" and value == "classic":
-            self.values["shader"] = "off"
-            if self.values["backend"] == "vulkan":
-                self.values["backend"] = "opengl"
-        self.values[field] = value
+            values["shader"] = "off"
+            if values["backend"] == "vulkan":
+                values["backend"] = "opengl"
+        values[field] = value
+
+    def preview_request(self):
+        if self.terms or not self.visible(self.field):
+            return None
+        values = self.values.copy()
+        if self.preview is not None:
+            self._set_option(values, self.field, self.preview)
+        return captures.request(self.field, values)
 
     def command(self, key):
         if self.preview is not None:
@@ -125,7 +139,7 @@ class GraphicsEdit:
             if key in ("back", "activate", "pack", "uninstall", "graphics"):
                 self.preview = None
             elif key in ("left", "right"):
-                choices = tuple(self.choices["preset"])
+                choices = tuple(self.choices[self.field])
                 i = choices.index(self.preview) + (1 if key == "right" else -1)
                 self.preview = choices[i % len(choices)]
             return
@@ -136,7 +150,8 @@ class GraphicsEdit:
             return
         if key in ("pack", "uninstall"):
             # F2 ou Y / triangle, sans toucher aux options en cours d’édition.
-            self.preview = self.values["preset"]
+            if self.preview_request() is not None:
+                self.preview = self.values[self.field]
             return
         if (key == "activate" and self.visible("texture")
                 and self.values["texture"] in ("rotrblocks", "rotrblocks3d")
@@ -367,6 +382,13 @@ def stylesheet(unit, font):
     button.filter.selected {{ font-weight: bold; }}
     .setting {{ border-radius: 3px; border: 2px solid transparent; padding: {unit//3}px; }}
     .graphics .setting {{ padding: 0 {unit//3}px; }}
+    progressbar.scale trough, progressbar.chosen trough {{
+      background: #233952; border: 0; min-height: {unit // 2}px;
+    }}
+    progressbar.scale progress, progressbar.chosen progress {{
+      background: #6095ba; border: 0; min-height: {unit // 2}px;
+    }}
+    progressbar.chosen progress {{ background: #b6ec91; }}
     button.option {{ background-color: transparent; border-color: transparent; padding: {unit//3}px; box-shadow: none; }}
     button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
@@ -811,15 +833,23 @@ def _window(manager, helper_path, prepare, nav, player):
         refresh_graphics(retry=True)
 
     def refresh_graphics(retry=False):
+        def option_label(name):
+            value = edit.direct if name == "direct" else edit.values[name]
+            if name == "animations" and value == "classic" and t.code != "fr":
+                # « Classiques » désigne aussi une collection du vestiaire.
+                return t("Animations classiques")
+            return t(edit.choices[name][value])
+
         preset = edit.values["preset"]
-        current = edit.preview or preset
-        gallery.select(current, t(edit.choices["preset"][current]), retry=retry)
+        request = edit.preview_request()
+        title = t(edit.choices[edit.field][request.value]) if request else ""
+        gallery.select(request, title, retry=retry)
         if edit.preview is not None:
             pages.set_visible_child_name("preview")
             return
         pages.set_visible_child_name("details")
-        enlarge.set_visible(not edit.terms)
-        gallery.thumbnail.set_visible(not edit.terms)
+        enlarge.set_visible(request is not None)
+        gallery.thumbnail.set_visible(request is not None)
         recipe_details.set_visible(preset != "custom")
         if preset != "custom":
             ultra = preset == "ultra_realistic"
@@ -833,7 +863,7 @@ def _window(manager, helper_path, prepare, nav, player):
             options_list = edit.choices[name]
             style = row.get_style_context()
             (style.add_class if name == edit.field else style.remove_class)("selected")
-            value.set_label(t(options_list[edit.direct if name == "direct" else edit.values[name]]))
+            value.set_label(option_label(name))
             # Un clic sur la valeur fixe affiche tout de même la raison du verrouillage.
             for control in (previous, following):
                 control.set_sensitive(len(options_list) > 1)
@@ -842,7 +872,7 @@ def _window(manager, helper_path, prepare, nav, player):
         if field == "direct":
             field_help.set_text(t(DIRECT_HELP))
         else:
-            title += "  ·  " + t(edit.choices[field][edit.values[field]])
+            title += "  ·  " + option_label(field)
             field_help.set_text(aide_graphismes.explication(field, edit.values, t.code))
         if edit.terms:
             field_help.set_text(t("Usage personnel uniquement. En confirmant, tu acceptes les conditions de rotrBLOCKS.")
@@ -851,7 +881,7 @@ def _window(manager, helper_path, prepare, nav, player):
         controls.set_sensitive(not edit.terms)
         reset_graphics.set_visible(not edit.terms)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
-        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit")
+        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "animations")
                                and (edit.values["engine"] == "omega" or preset != "custom"))
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
@@ -1160,6 +1190,8 @@ def _window(manager, helper_path, prepare, nav, player):
                 _, index, key = key.split(":")
                 edit.index = int(index)
             action = edit.command(key)
+            if action in ("return", "activate"):
+                gallery.select(None, "")
             if action == "return":
                 edit = None
                 refresh()

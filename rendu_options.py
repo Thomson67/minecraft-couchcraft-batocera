@@ -32,6 +32,11 @@ _PRESETS = {
 }
 
 
+def shadow_distances():
+    """Portée des ombres de chaque niveau de qualité, en blocs."""
+    return {key: int(float(n)) for key, n in zip(_QUALITIES, _PRESETS["shadowDistance"])}
+
+
 def materials(values):
     """Complementary r5.10.1. Le profil labPBR active la parallaxe par défaut."""
     if values["shader"] == "off" or values.get("texture") not in ("optimum", "rotrblocks", "rotrblocks3d", "modernarch"):

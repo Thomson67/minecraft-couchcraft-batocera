@@ -1091,12 +1091,6 @@
     "Vista previa",
     "Anteprima"
   ],
-  "En jeu, appuie sur F2 pour remplacer cet aperçu au prochain lancement.": [
-    "Press F2 in game to replace this preview the next time you open the launcher.",
-    "Drücke im Spiel F2, um diese Vorschau beim nächsten Start zu ersetzen.",
-    "Pulsa F2 durante el juego para cambiar esta vista previa la próxima vez que abras el lanzador.",
-    "Premi F2 in gioco per sostituire questa anteprima al prossimo avvio."
-  ],
   "Chargement de l’aperçu…": [
     "Loading preview…",
     "Vorschau wird geladen…",
@@ -1468,5 +1462,71 @@
     "Aktueller Skin",
     "Skin actual",
     "Skin attuale"
+  ],
+  "Animations du joueur": [
+    "Player animations",
+    "Spieleranimationen",
+    "Animaciones del jugador",
+    "Animazioni del giocatore"
+  ],
+  "Animations classiques": [
+    "Classic",
+    "Klassisch",
+    "Clásicas",
+    "Classiche"
+  ],
+  "Fluides": [
+    "Smooth",
+    "Flüssig",
+    "Fluidas",
+    "Fluide"
+  ],
+  "Unbound sur textures Vanilla · Darknior": [
+    "Unbound with Vanilla textures · Darknior",
+    "Unbound mit Vanilla-Texturen · Darknior",
+    "Unbound con texturas Vanilla · Darknior",
+    "Unbound con texture Vanilla · Darknior"
+  ],
+  "Créatures de Patrix 32× · Galerie de l’auteur": [
+    "Patrix 32× mobs · Creator gallery",
+    "Kreaturen aus Patrix 32× · Galerie des Autors",
+    "Criaturas de Patrix 32× · Galería del autor",
+    "Creature di Patrix 32× · Galleria dell’autore"
+  ],
+  "Exemple de l’auteur. Le rendu peut varier.": [
+    "Creator example. Results may vary.",
+    "Beispiel des Autors. Die Darstellung kann abweichen.",
+    "Ejemplo del autor. El resultado puede variar.",
+    "Esempio dell’autore. Il risultato può variare."
+  ],
+  "rotrBLOCKS · Exemple de l’auteur, variante de feuillage non précisée.": [
+    "rotrBLOCKS · Creator example, foliage variant unspecified.",
+    "rotrBLOCKS · Beispiel des Autors, Laubvariante nicht angegeben.",
+    "rotrBLOCKS · Ejemplo del autor, variante de follaje sin especificar.",
+    "rotrBLOCKS · Esempio dell’autore, variante del fogliame non indicata."
+  ],
+  "Packs du jeu · Appuie sur F2 dans Minecraft pour voir ton rendu ici.": [
+    "In-game packs · Press F2 in Minecraft to see your result here.",
+    "Spielpakete · Drücke in Minecraft F2, um deine Ansicht hier zu sehen.",
+    "Packs del juego · Pulsa F2 en Minecraft para ver aquí el resultado.",
+    "Pacchetti di gioco · Premi F2 in Minecraft per vedere qui il risultato."
+  ],
+  "Portée des ombres en blocs": [
+    "Shadow distance in blocks",
+    "Schattenreichweite in Blöcken",
+    "Distancia de las sombras en bloques",
+    "Distanza delle ombre in blocchi"
+  ],
+  "Distance de rendu en chunks": [
+    "Render distance in chunks",
+    "Sichtweite in Chunks",
+    "Distancia de renderizado en chunks",
+    "Distanza di rendering in chunk"
+  ],
+  "Dans Minecraft, F2 enregistre une capture pour l’aperçu du profil graphique.": [
+    "In Minecraft, press F2 to save a screenshot for your graphics preset preview.",
+    "Drücke in Minecraft F2, um einen Screenshot für die Vorschau des Grafikprofils zu speichern.",
+    "En Minecraft, pulsa F2 para guardar una captura para la vista previa del perfil gráfico.",
+    "In Minecraft, premi F2 per salvare uno screenshot per l’anteprima del profilo grafico."
   ]
 }

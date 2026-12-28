@@ -189,6 +189,7 @@ def prepare_launch(base, manager, key):
             env.pop("JAVA_TOOL_OPTIONS", None)
     reseau.configure(manager, env)
     voice.prepare(manager, key, env)
+    captures.begin(manager, key, values)
     return app, env
 
 
@@ -296,7 +297,6 @@ def main():
 
         def prepare(selected, rooms=None, values=None):
             app, env = prepare_launch(base, manager, selected)
-            captures.begin(manager, selected, env.get("COUCHCRAFT_RENDER_PRESET", "custom"))
             if rooms is not None:
                 return rooms.prepare(env, values)
             if accounts.active_name():

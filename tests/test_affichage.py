@@ -1,7 +1,7 @@
 """Compteur FPS et synchronisation de Java 26.3 avant le démarrage du jeu."""
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 import catalogue_ui
 import graphismes
@@ -97,7 +97,8 @@ class Affichage(unittest.TestCase):
         self.assertIn("enableVsync:false", self.options.read_text().splitlines())
         with patch.object(self.f.base, "write_atomic") as write:
             self.f.launch_env("classic")
-            write.assert_not_called()
+            # Seul le début de la nouvelle session F2 est daté à chaque lancement.
+            write.assert_called_once_with(self.c.render_root / "derniere-partie.json", ANY)
         self.choose(vsync="on", fps="overlay")
         self.f.launch_env("classic")
         self.assertEqual(json.loads(self.debug.read_text())["custom"]["minecraft:fps"], "inOverlay")

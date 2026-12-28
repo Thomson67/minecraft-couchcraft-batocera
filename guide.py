@@ -305,11 +305,19 @@ def basics(base):
               "Depuis l’accueil ou Paramètres, tu peux aussi utiliser L3, R3 ou F6. Si un clic de stick sert de Hotkey, "
               "utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
-             ("Profils réalistes", "Dans Profil graphique, choisis Réaliste pour commencer à quatre. Les deux profils utilisent Patrix 32×, Derivative et OpenGL. "
-              "Réaliste passe de 16 à 12 chunks en écran partagé. Ultra réaliste passe de 32 à 16 et ajoute Physics Mod. "
-              "Personnalisé retrouve tes réglages manuels. Les cartes avec des textures obligatoires gardent leurs ressources."),
-             ("Aperçus et captures", "Dans les graphismes, Y / triangle ou F2 agrandit l’image. Compare avec gauche et droite sans changer ta sélection. "
-              "Les deux profils réalistes partagent l’exemple de Darknior avec Physics Pro. Dans Minecraft, appuie sur F2. Au prochain lancement, ta dernière capture illustrera ce profil sur ce PC."),
+             ("Profils réalistes", "À quatre, commence par Réaliste (16 chunks en solo, 12 en écran partagé). Ultra réaliste passe de 32 à 16 chunks et ajoute Physics Mod. "
+              "Les deux utilisent Derivative et OpenGL. Avec EMF et ETF, Patrix 32× détaille les animaux et les créatures. Ton personnage garde sa silhouette. "
+              "Change sa tenue dans Paramètres → Skins. Personnalisé rétablit tes réglages manuels."),
+             ("Animations du joueur", "Dans Paramètres → Lancement et graphismes → Animations du joueur, choisis Fluides puis valide Appliquer avec A / croix ou Entrée. "
+              "En jeu, appuie sur Haut de la croix directionnelle ou F5 pour voir ton personnage bouger. "
+              "Ce choix vaut pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix. La compatibilité à quatre reste à vérifier. "
+              "Pour désactiver le mod, choisis Classiques (par défaut) et applique."),
+             ("Conflit d’animations", "Le lanceur télécharge Smooth Player Animations et Fabric API si nécessaire. "
+              "Si Minecraft classique signale un conflit, ferme le jeu et déplace les anciens JAR concernés hors de mods/. "
+              "Cherche les identifiants smoothplayeranimations, smoothplayeranimations_lv2 ou mc_motion_matching."),
+             ("Aperçu du réglage sélectionné", "Sur le profil, les shaders, les textures, la distance ou la qualité (shader actif), appuie sur Y / triangle ou F2. "
+              "Gauche / Droite compare les valeurs sans les appliquer. B / rond ou Échap revient aux réglages. "
+              "Les exemples des auteurs et de Darknior peuvent différer du rendu sur ton PC. La distance et la qualité ont des schémas indicatifs. Les autres réglages restent sans aperçu."),
              ("Vagues en Ultra réaliste", "L’édition publique de Physics Mod est automatique. Pour Ocean V3, place ta copie de physics-mod-pro-v190b-fabric-mc-26.3.jar dans saves/minecraft/catalogue/imports/ puis applique Ultra réaliste. Pour revenir à l’édition publique, retire le fichier et applique à nouveau le profil."),
              TEXTURES_HD,
              ROTRBLOCKS,
@@ -327,9 +335,9 @@ def basics(base):
               "une TV à 60 Hz, commence à 60 FPS. Si le jeu ralentit à quatre, essaie 30 FPS. Illimité retire le "
               "plafond du jeu. La VSync ou le pilote peut encore limiter les FPS. Réglage du jeu rétablit la valeur "
               "précédente de chaque mode."),
-             ("Comparer deux réglages", "Gauche et droite affichent l’effet du choix dans le volet de droite. Valide avec A / croix ou Entrée puis joue. "
-              "Attends que le terrain soit chargé et note les FPS. Quitte le jeu, change un seul réglage et reviens au "
-              "même endroit avec le même nombre de joueurs. Compare aussi la fluidité en tournant la caméra."),
+             ("Comparer tes captures", "Dans Minecraft, appuie sur F2. Pour comparer le rendu et les FPS, garde le même point de vue et le même nombre de joueurs. Au prochain lancement, "
+              "la dernière capture de ta partie remplace l’exemple du profil sur ce PC. Pour Personnalisé, les réglages visuels doivent correspondre. "
+              "Le lanceur garde les 8 dernières copies custom-<empreinte>.png dans catalogue/graphismes/. Les originaux restent dans screenshots/."),
              ("Après la mise à jour", "Le lanceur reprend les graphismes de Minecraft classique pour tous les modes. "
               "Les anciennes préférences des aventures restent sur le disque. Chaque aventure conserve ses mondes."),
              ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "

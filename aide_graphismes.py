@@ -3,6 +3,20 @@
 # Les cinq textes de chaque choix suivent l’ordre français, anglais, allemand, espagnol, italien.
 _LANGUES = ("fr", "en", "de", "es", "it")
 _AIDE = {
+    ("animations", "classic"): (
+        "Mouvements habituels de Minecraft. Choisis Fluides pour articuler les bras, les jambes et le dos, quel que soit ton skin ou ton profil graphique.",
+        "Standard Minecraft movement. Choose Smooth for bending arms, legs and backs with any skin or graphics preset.",
+        "Normale Minecraft-Bewegungen. Mit Flüssig bewegen sich Arme, Beine und Rücken gelenkiger, unabhängig von Skin und Grafikprofil.",
+        "Movimientos normales de Minecraft. Elige Fluidas para articular brazos, piernas y espalda con cualquier skin o perfil gráfico.",
+        "Movimenti normali di Minecraft. Scegli Fluide per articolare braccia, gambe e schiena con qualsiasi skin o profilo grafico.",
+    ),
+    ("animations", "smooth"): (
+        "Smooth Player Animations anime la marche, la course et les sauts. En jeu, appuie sur Haut de la croix ou F5 pour te voir. À quatre, la compatibilité reste à tester.",
+        "Smooth Player Animations changes walking, running and jumping. Press D-pad Up or F5 in game to see yourself. Four-player support still needs testing.",
+        "Smooth Player Animations ändert Gehen, Rennen und Springen. Drücke im Spiel Steuerkreuz oben oder F5, um dich zu sehen. Noch nicht mit vier Spielern getestet.",
+        "Smooth Player Animations cambia la forma de caminar, correr y saltar. Pulsa arriba en la cruceta o F5 para verte. Falta probarlo con cuatro jugadores.",
+        "Smooth Player Animations cambia camminata, corsa e salti. Premi Su sulla croce direzionale o F5 per vederti. Da provare in quattro.",
+    ),
     ("preset", "custom"): (
         "Choisis le moteur, les textures et les shaders séparément. Passe à un profil réaliste pour les régler ensemble. Tes choix personnels restent en mémoire.",
         "Choose the engine, textures and shaders separately. Switch to a realistic preset to set them together. Your custom choices are kept.",

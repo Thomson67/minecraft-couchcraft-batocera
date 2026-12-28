@@ -5,9 +5,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from catalogue_ui import GraphicsEdit, KEYS, PAD, Selection, configure_pad, pad_actions
+from catalogue_ui import GraphicsEdit, KEYS, PAD, SETTINGS, Selection, configure_pad, pad_actions
 import accueil
 import apercus
+import captures
 import graphismes
 import langues
 
@@ -191,7 +192,13 @@ class GraphicsMenuTests(unittest.TestCase):
             self.assertEqual(form.command("activate"), "activate")
             self.assertFalse(form.terms)
             form.command("down")
+            self.assertEqual(form.field, "animations")
+            form.command("right")
+            self.assertEqual(form.values["animations"], "smooth")
+            form.command("left")
+            form.command("down")
             self.assertEqual(form.field, "fps")
+            form.command("up")
             form.command("up")
             self.assertEqual(form.field, "preset")
             form.change("texture", 1)
@@ -223,9 +230,54 @@ class GraphicsMenuTests(unittest.TestCase):
             self.assertEqual(form.field, "preset")
         self.manager.set_graphics.assert_not_called()
 
+    def test_preview_steps_through_current_field_and_preserves_pending_choices(self):
+        form = GraphicsEdit(self.manager)
+        form.values.update(engine="omega", shader="unbound", texture="staytrue")
+        for field in SETTINGS:
+            form.index = tuple(SETTINGS).index(field)
+            saved = form.values.copy()
+            form.command(KEYS["F2"])
+            if field not in ("shader", "texture", "quality", "distance", "preset"):
+                self.assertIsNone(form.preview)
+                self.assertIsNone(form.preview_request())
+                continue
+            seen = set()
+            for _ in form.choices[field]:
+                view = form.preview_request()
+                self.assertEqual(view.field, field)
+                self.assertEqual(view.value, form.preview)
+                if field in ("quality", "distance"):
+                    self.assertEqual(view.example, "chart")
+                    selected = [n for _, n, active in apercus.chart_rows(view) if active]
+                    self.assertEqual(len(selected), int(view.value != "default"))
+                else:
+                    self.assertNotIn(view.example, seen)
+                    seen.add(view.example)
+                form.command("right")
+            self.assertEqual(form.preview, saved[field])
+            form.command("back")
+            self.assertEqual(form.values, saved)
+            self.assertFalse(form.terms)
+        self.manager.set_graphics.assert_not_called()
+
+    def test_field_sources_and_quality_chart_follow_real_options(self):
+        form = GraphicsEdit(self.manager)
+        form.index = tuple(SETTINGS).index("quality")
+        form.command("pack")
+        self.assertIsNone(form.preview)
+        form.change("shader", 1)
+        self.assertEqual([row[1] for row in apercus.chart_rows(form.preview_request())], [96, 128, 192, 224])
+        self.assertEqual(captures.request("preset", form.values).example, "reimagined")
+        form.change("shader", -1)
+        form.change("texture", -1)
+        self.assertEqual(captures.request("preset", form.values).example, "modernarch")
+        self.assertEqual(len({entry[0] for entry in captures._GALLERIES.values()}), len(captures._GALLERIES))
+        self.assertEqual(set(captures._GALLERIES), set(apercus.NAMES) | {"patrix", "rotrblocks", "rotrblocks3d"})
+
     def test_preview_fetch_stale_result_and_retry(self):
         view = apercus.Gallery.__new__(apercus.Gallery)
         view.source = view.preset = None
+        view.charts = []
         view.busy = view.closed = False
         view.manager, view._display, view.title = self.manager, Mock(), Mock()
         view.glib = SimpleNamespace(idle_add=lambda callback, *args: callback(*args))
@@ -239,6 +291,7 @@ class GraphicsMenuTests(unittest.TestCase):
             self.assertEqual(thread.call_count, 1)
             download.side_effect = OSError("offline")
             view._load("custom")
+            download.assert_not_called()
             self.assertEqual(thread.call_count, 2)
             self.assertEqual(thread.call_args.kwargs["args"], ("ultra_realistic",))
             view._load("ultra_realistic")
@@ -249,7 +302,14 @@ class GraphicsMenuTests(unittest.TestCase):
             view._load("ultra_realistic")
             view._display.assert_called_with(view.pix.Pixbuf.new_from_file_at_scale.return_value,
                                              apercus.CAPTIONS["local"])
-            self.assertEqual(download.call_count, 2)
+            self.assertEqual(download.call_count, 1)
+            latest = captures.View("texture", "modernarch", "modernarch")
+            view.select(latest, "ModernArch")
+            view.select(None, "")
+            view._ready(latest, Mock(), "ModernArch")
+            view._display.assert_called_with(None, "")
+            self.assertFalse(view.busy)
+            self.assertEqual(thread.call_count, 4)
 
     def test_preset_and_preview_translation_coverage(self):
         for lang in ("en", "de", "es", "it"):

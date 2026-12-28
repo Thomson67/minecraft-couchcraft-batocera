@@ -116,13 +116,16 @@ def fetch(spec, target):
     if spec.get("local") or "visual" in spec:
         raise ValueError("Téléchargement intégral non prévu pour ce contenu.")
     url = spec["url"]
-    if urlsplit(url).scheme != "https" or urlsplit(url).netloc not in {
+    parts = urlsplit(url)
+    gallery = (spec.get("pack") == "preview" and parts.netloc == "media.forgecdn.net"
+               and parts.path.startswith("/attachments/"))
+    if parts.scheme != "https" or (not gallery and parts.netloc not in {
             "cdn.modrinth.com", "github.com", "codeload.github.com", "raw.githubusercontent.com",
-            "drive.usercontent.google.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "handmadeskins.com"}:
+            "drive.usercontent.google.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "handmadeskins.com"}):
         raise ValueError("Source de téléchargement inconnue.")
     timeout = 900 if spec.get("kind") == "resources" and spec.get("size", 0) > 64 * 1024**2 else 180
     result = subprocess.run([
-        "curl", "-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+        "curl", "-q", "--fail", "--silent", "--show-error", *([] if gallery else ["--location"]), "--proto", "=https",
         "--proto-redir", "=https", "--retry", "0" if spec.get("pack") else "2",
         "--max-time", "12" if spec.get("pack") else str(timeout), "--connect-timeout", "12",
         "--max-filesize", str(spec.get("size", 67108864)), "--user-agent",
@@ -408,8 +411,14 @@ class Catalogue:
     def _render_assets(self, key, values, progress=None):
         """Un cache commun, jamais chargé directement par le jeu."""
         names = []
-        if values["engine"] == "omega" or realisme.active(values):
-            names.extend(["fabric-api", *graphismes.RENDER_MODS])
+        omega = values["engine"] == "omega" or realisme.active(values)
+        smooth = values["animations"] == "smooth"
+        if omega or smooth:
+            names.append("fabric-api")
+        if omega:
+            names.extend(graphismes.RENDER_MODS)
+        if smooth:
+            names.append(graphismes.PLAYER_ANIMATIONS)
         if realisme.active(values):
             names.extend(["patrix", "derivative", *realisme.EXTRAS])
             if values["preset"] == "ultra_realistic":
@@ -471,6 +480,8 @@ class Catalogue:
         self._render_assets(key, values, progress)
         # Le format manuel reste aussi lisible par le catalogue stable 0.3.0.
         saved = values.copy()
+        if saved["animations"] == "classic":
+            saved.pop("animations")
         if not realisme.active(values):
             saved.pop("preset", None)
         self.base.write_atomic(path, json_bytes(saved))
@@ -485,7 +496,8 @@ class Catalogue:
         wardrobe = self.wardrobe.current(key)
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
-            for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic):
+            for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic,
+                                                   smooth=values["animations"] == "smooth"):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
@@ -542,7 +554,7 @@ class Catalogue:
 
     def prepare_classic(self, values):
         if (values["engine"] == "classic" and not realisme.active(values) and not self.extras("classic")["skins"]
-                and not reseau.needs_session(self)):
+                and values["animations"] == "classic" and not reseau.needs_session(self)):
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()
             return False
