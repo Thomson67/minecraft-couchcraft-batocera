@@ -1,8 +1,24 @@
 """Aide affichée au fil des choix, avant leur enregistrement."""
 
+import realisme
+
 # Les cinq textes de chaque choix suivent l’ordre français, anglais, allemand, espagnol, italien.
 _LANGUES = ("fr", "en", "de", "es", "it")
 _AIDE = {
+    ("patrix_mobs", "on"): (
+        "Garde les animaux et monstres de Patrix avec tes blocs et ta végétation. Le lanceur prépare le complément sur ce PC. Ce choix vaut pour les deux profils réalistes.",
+        "Keep Patrix animals and monsters with your blocks and plants. The launcher builds the add-on locally for both realistic presets.",
+        "Tiere und Monster von Patrix mit deinen Blöcken und Pflanzen. Der Launcher erstellt das Zusatzpaket auf diesem PC für beide realistischen Profile.",
+        "Combina animales y monstruos de Patrix con tus bloques y plantas. El lanzador prepara el complemento en este PC para ambos perfiles realistas.",
+        "Combina animali e mostri di Patrix con i blocchi e la vegetazione scelti. Il launcher prepara il pacchetto su questo PC per entrambi i profili realistici.",
+    ),
+    ("patrix_mobs", "off"): (
+        "Garde les créatures du pack choisi ou de Minecraft. Choisis Oui pour ajouter celles de Patrix dans les deux profils réalistes.",
+        "Keep the selected pack’s mobs or Minecraft’s own. Choose Yes to add Patrix mobs to both realistic presets.",
+        "Behält die Kreaturen des gewählten Pakets oder von Minecraft. Wähle Ja für Patrix-Kreaturen in beiden realistischen Profilen.",
+        "Mantén las criaturas del pack elegido o de Minecraft. Elige Sí para añadir las de Patrix en ambos perfiles realistas.",
+        "Mantieni le creature del pacchetto scelto o di Minecraft. Scegli Sì per aggiungere quelle di Patrix in entrambi i profili realistici.",
+    ),
     ("animations", "classic"): (
         "Mouvements habituels de Minecraft. Choisis Fluides pour articuler les bras, les jambes et le dos, quel que soit ton skin ou ton profil graphique.",
         "Standard Minecraft movement. Choose Smooth for bending arms, legs and backs with any skin or graphics preset.",
@@ -25,18 +41,18 @@ _AIDE = {
         "Scegli separatamente motore, texture e shader. Un profilo realistico li imposta insieme. Le tue scelte personali vengono conservate.",
     ),
     ("preset", "realistic"): (
-        "Textures en relief, brume et animaux détaillés. Commence ici à quatre. La distance réduite et l’absence de Physics Mod allègent le rendu.",
-        "Surface detail, fog and more lifelike animals. Start here with four players. A shorter view distance and no Physics Mod reduce the load.",
-        "Mehr Oberflächendetails, Nebel und lebendigere Tiere. Starte zu viert hier. Die kürzere Sichtweite und der Verzicht auf Physics Mod sparen Leistung.",
-        "Texturas con relieve, niebla y animales detallados. Empieza aquí para jugar entre cuatro. Una distancia menor y la ausencia de Physics Mod reducen la carga.",
-        "Texture in rilievo, nebbia e animali dettagliati. Inizia qui se giocate in quattro. La distanza ridotta e l’assenza di Physics Mod alleggeriscono il carico.",
+        "Commence ici à quatre. Choisis ton pack sur la ligne Textures. Pour les arbres, essaie rotrBLOCKS 3D ou sa variante 2D plus légère.",
+        "Start here with four players. Choose a pack under Textures. For trees, try rotrBLOCKS 3D or its lighter 2D variant.",
+        "Starte zu viert hier. Wähle unter Texturen ein Paket. Probiere für Bäume rotrBLOCKS 3D oder die sparsamere 2D-Variante.",
+        "Empieza aquí para jugar entre cuatro. Elige un pack en Texturas. Para los árboles, prueba rotrBLOCKS 3D o su variante 2D más ligera.",
+        "Inizia qui per giocare in quattro. Scegli un pacchetto in Texture. Per gli alberi, prova rotrBLOCKS 3D o la variante 2D più leggera.",
     ),
     ("preset", "ultra_realistic"): (
-        "Vue plus lointaine et effets de destruction avec Physics Mod. Les vagues de l’aperçu nécessitent la version Pro fournie séparément. En cas de saccades, choisis Réaliste.",
-        "Longer views and destruction effects with Physics Mod. Waves in the example require the separately supplied Pro version. Switch to Realistic if the game stutters.",
-        "Weitere Sicht und Zerstörungseffekte mit Physics Mod. Die Wellen im Beispiel erfordern die separate Pro-Version. Bei Rucklern wähle Realistisch.",
-        "Mayor distancia y efectos de destrucción con Physics Mod. Las olas del ejemplo requieren la versión Pro por separado. Si hay tirones, elige Realista.",
-        "Vista più lontana ed effetti di distruzione con Physics Mod. Le onde dell’esempio richiedono la versione Pro separata. In caso di scatti, scegli Realistico.",
+        "Vue plus lointaine et effets de destruction avec Physics Mod. Choisis le pack de ce profil sur la ligne Textures. Les vagues Ocean V3 nécessitent Physics Pro.",
+        "Longer views and destruction effects with Physics Mod. Choose this preset’s pack under Textures. Ocean V3 waves require Physics Pro.",
+        "Weitere Sicht und Zerstörungseffekte mit Physics Mod. Wähle unter Texturen das Paket für dieses Profil. Ocean V3 erfordert Physics Pro.",
+        "Mayor distancia y efectos de destrucción con Physics Mod. Elige el pack del perfil en Texturas. Las olas Ocean V3 requieren Physics Pro.",
+        "Vista più lontana ed effetti di distruzione con Physics Mod. Scegli il pacchetto del profilo in Texture. Le onde Ocean V3 richiedono Physics Pro.",
     ),
     ("fps_limit", "default"): (
         "Chaque mode reprend sa propre limite de FPS. Les joueurs en écran partagé ont le même plafond. La VSync et le compteur restent réglables séparément.",
@@ -185,6 +201,13 @@ _AIDE = {
         "Añade luces de colores, charcos de lluvia y sombras hasta 224 bloques. Es el nivel más exigente para cuatro jugadores.",
         "Aggiunge luci colorate, pozzanghere e ombre fino a 224 blocchi. È il livello più impegnativo in quattro.",
     ),
+    ("texture", "patrix"): (
+        "Pack d’origine des deux profils réalistes. Retrouve les blocs, les animaux et les créatures de Patrix.",
+        "Original pack for both realistic presets. Restores Patrix blocks, animals and mobs.",
+        "Standardpaket beider realistischer Profile. Stellt Blöcke, Tiere und Kreaturen von Patrix wieder her.",
+        "Pack original de ambos perfiles realistas. Recupera los bloques, animales y criaturas de Patrix.",
+        "Pacchetto originale dei due profili realistici. Ripristina blocchi, animali e creature di Patrix.",
+    ),
     ("texture", "default"): (
         "Reprend tes packs personnels dans Minecraft classique et les textures d’origine dans les autres modes.",
         "Use your own resource packs in Classic Minecraft and the original textures in other modes.",
@@ -235,11 +258,11 @@ _AIDE = {
         "Il fogliame 2D è più leggero in quattro. Accetta le condizioni dell’autore prima dell’installazione.",
     ),
     ("texture", "rotrblocks3d"): (
-        "Le feuillage 3D a plus de volume et demande plus de puissance. Privilégie Couchcraft Omega Iris.",
-        "3D foliage adds depth and needs more graphics power. Couchcraft Omega Iris is recommended.",
-        "3D-Laub wirkt plastischer und braucht mehr Leistung. Wir empfehlen Couchcraft Omega Iris.",
-        "El follaje 3D aporta volumen y consume más recursos. Se recomienda Couchcraft Omega Iris.",
-        "Il fogliame 3D dà più volume e richiede più risorse. Si consiglia Couchcraft Omega Iris.",
+        "Le feuillage 3D donne du volume aux arbres. Si le jeu ralentit en forêt, choisis la variante 2D.",
+        "3D foliage gives trees more volume. Switch to 2D if the game slows down in forests.",
+        "3D-Laub gibt Bäumen mehr Volumen. Wenn das Spiel im Wald ruckelt, wähle die 2D-Variante.",
+        "El follaje 3D da volumen a los árboles. Si el juego se ralentiza en el bosque, elige la versión 2D.",
+        "Il fogliame 3D dà volume agli alberi. Se il gioco rallenta nei boschi, scegli la variante 2D.",
     ),
     ("texture", "modernarch"): (
         "Donne un aspect réaliste aux constructions modernes. À quatre, surveille les FPS.",
@@ -327,11 +350,21 @@ _CARTES = (
     "Anaglyph, Tales of Silta, Rule Zero y City of the Dead conservan sus texturas.",
     "Anaglyph, Tales of Silta, Rule Zero e City of the Dead mantengono le proprie texture.",
 )
+_CREATURES = (
+    "Choisis les créatures sur la ligne suivante.",
+    "Choose your mobs on the next line.",
+    "Wähle die Kreaturen in der nächsten Zeile.",
+    "Elige las criaturas en la siguiente línea.",
+    "Scegli le creature nella riga successiva.",
+)
 
 
 def explication(champ, valeurs, code="fr"):
     """Retourner le conseil du choix affiché ou laisser le menu utiliser son aide habituelle."""
-    textes = _AIDE.get((champ, valeurs.get(champ)))
+    if champ == "texture":
+        champ = realisme.texture_field(valeurs)
+    pack_realiste = champ in realisme.TEXTURE_FIELDS.values()
+    textes = _AIDE.get(("texture" if pack_realiste else champ, valeurs.get(champ)))
     if not textes:
         return ""
     index = _LANGUES.index(code) if code in _LANGUES else 0
@@ -340,4 +373,6 @@ def explication(champ, valeurs, code="fr"):
         return texte + " " + _SANS_SHADER[index]
     if champ == "texture":
         return texte + " " + _CARTES[index]
+    if pack_realiste and valeurs[champ] != "patrix":
+        return texte + " " + _CREATURES[index]
     return texte

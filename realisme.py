@@ -1,9 +1,12 @@
 """Deux profils de session pour Java 26.3. Les paramètres manuels restent indépendants."""
 from io import BytesIO
 import json
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 CHOICES = [("custom", "Personnalisé"), ("realistic", "Réaliste"), ("ultra_realistic", "Ultra réaliste")]
+TEXTURE_FIELDS = {"realistic": "realistic_texture", "ultra_realistic": "ultra_realistic_texture"}
+HD_TEXTURES = ("optimum", "rotrblocks", "rotrblocks3d", "modernarch")
+DEFAULT_MOBS = "on"
 EXTRAS = ("continuity", "lithium", "entity_texture_features", "entity_model_features")
 MANAGED = {*EXTRAS, "physicsmod", "couchcraft_distance"}
 DISTANCE_MOD = "couchcraft-distance.jar"
@@ -18,7 +21,73 @@ DERIVATIVE = {
 
 
 def active(values):
-    return values.get("preset") in ("realistic", "ultra_realistic")
+    return values.get("preset") in TEXTURE_FIELDS
+
+
+def texture_field(values):
+    """Un choix de textures par profil, y compris le profil personnalisé."""
+    return TEXTURE_FIELDS.get(values.get("preset"), "texture")
+
+
+def texture(values):
+    return values[texture_field(values)]
+
+
+def separate_mobs(values):
+    return active(values) and texture(values) in HD_TEXTURES and values.get("patrix_mobs", DEFAULT_MOBS) == "on"
+
+
+# L'archive 26.3 de Patrix contient aussi des entités de blocs (coffres, pots,
+# panneaux…) et des équipements de joueur. Ne pas les substituer au pack choisi.
+_MOBS = frozenset("""
+    allay armadillo axolotl bat bear bee blaze breeze camel cat chicken copper_golem
+    cow creaking creeper dolphin enderman endermite fish fox frog ghast goat guardian
+    hoglin horse illager iron_golem llama nautilus panda parrot phantom pig piglin
+    rabbit sheep silverfish skeleton slime sniffer snow_golem spider squid strider
+    sulfur_cube tadpole turtle wandering_trader warden witch wither wolf zombie
+""".split())
+
+
+def _mob_file(name):
+    if name in ("CREDITS.txt", "Features List (mobs).txt"):
+        return True
+    if not name.startswith("assets/minecraft/") or not name.endswith(
+            (".png", ".png.mcmeta", ".properties", ".jem")):
+        return False
+    path = name.removeprefix("assets/minecraft/")
+    if path.startswith("optifine/cem/"):
+        # Tous les modèles de cette version concernent les créatures, sauf la cloche.
+        return path != "optifine/cem/bell.jem"
+    if path.startswith(("optifine/anim/golem_eyes", "optifine/anim/warden_horn")):
+        return True
+    if path.startswith(("textures/entity/", "optifine/random/entity/")):
+        group, _, rest = path.split("/entity/", 1)[1].partition("/")
+        if group == "equipment":
+            return rest.partition("/")[0].endswith(("_saddle", "_body"))
+        return group in _MOBS
+    return False
+
+
+def mob_pack(source):
+    """Construire sur le PC un complément reproductible depuis le ZIP vérifié."""
+    data = BytesIO()
+    with ZipFile(source) as src, ZipFile(data, "w") as dst:
+        meta = json.loads(src.read("pack.mcmeta"))
+        meta["pack"]["description"] = "Patrix 32x · Mobs · Couchcraft"
+        dst.writestr(ZipInfo("pack.mcmeta"), json.dumps({"pack": meta["pack"]}))
+        for item in src.infolist():
+            if _mob_file(item.filename):
+                dst.writestr(ZipInfo(item.filename), src.read(item))
+        if "assets/minecraft/optifine/cem/cow.jem" not in dst.namelist():
+            raise ValueError("Modèles de créatures manquants dans Patrix.")
+    return data.getvalue()
+
+
+def derivative_options(values):
+    """Cartes de normales labPBR, sans les reflets rouges observés avec Derivative."""
+    if texture(values) in HD_TEXTURES:
+        return dict(DERIVATIVE, TEXTURE_FORMAT="0")
+    return DERIVATIVE
 
 
 def options(values):

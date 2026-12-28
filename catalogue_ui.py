@@ -20,6 +20,7 @@ import comptes_ui
 import online
 import online_ui
 import paysage
+import realisme
 import reseau
 import reseau_ui
 import voice
@@ -51,6 +52,7 @@ SETTINGS = {
     "shader": "Shaders Complementary",
     "quality": "Qualité des shaders",
     "texture": "Textures",
+    "patrix_mobs": "Créatures de Patrix",
     "animations": "Animations du joueur",
     "distance": "Distance de rendu",
     "backend": "API graphique",
@@ -58,7 +60,7 @@ SETTINGS = {
     "vsync": "VSync (synchro verticale)",
     "fps_limit": "Limite de FPS",
 }
-CUSTOM_FIELDS = ("engine", "shader", "quality", "texture", "distance", "backend")
+CUSTOM_FIELDS = ("engine", "shader", "quality", "distance", "backend")
 DIRECT_HELP = ("Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
                "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
                "Choisis Non pour retrouver l’écran de version.")
@@ -70,12 +72,12 @@ class GraphicsEdit:
         self.saved_direct = self.direct = manager.direct_launch()
         self.reset_requested = False
         self.terms = False
-        self.choices = {name: dict(options) for name, options in manager.graphics_choices("classic").items()}
-        self.choices["direct"] = {False: "Non", True: "Oui"}
+        self._options = {name: dict(options) for name, options in manager.graphics_choices("classic").items()}
+        self._options["direct"] = {False: "Non", True: "Oui"}
         self.defaults = manager.default_graphics("classic")
         try:
             self.saved = manager.graphics("classic")
-            if any(self.saved[name] not in self.choices[name] for name in self.defaults):
+            if any(self.saved[name] not in self._options[name] for name in self.defaults):
                 raise ValueError("Choix indisponible")
         except (OSError, ValueError, TypeError, KeyError):
             self.saved = None
@@ -87,7 +89,20 @@ class GraphicsEdit:
     def field(self):
         return tuple(SETTINGS)[self.index]
 
+    def option_key(self, field):
+        return realisme.texture_field(self.values) if field == "texture" else field
+
+    @property
+    def choices(self):
+        # La même ligne Textures pilote uniquement le profil en cours d’édition.
+        return {name: self._options[self.option_key(name)] for name in SETTINGS}
+
+    def value(self, field):
+        return self.direct if field == "direct" else self.values[self.option_key(field)]
+
     def visible(self, field):
+        if field == "patrix_mobs":
+            return realisme.active(self.values) and self.value("texture") != "patrix"
         return self.values["preset"] == "custom" or field not in CUSTOM_FIELDS
 
     def apply(self, manager, progress):
@@ -110,7 +125,7 @@ class GraphicsEdit:
         values = tuple(self.choices[field])
         if len(values) < 2:
             return
-        index = values.index(self.values[field])
+        index = values.index(self.value(field))
         value = values[(index + delta) % len(values)]
         self._set_option(self.values, field, value)
 
@@ -122,6 +137,8 @@ class GraphicsEdit:
             values["shader"] = "off"
             if values["backend"] == "vulkan":
                 values["backend"] = "opengl"
+        if field == "texture":
+            field = realisme.texture_field(values)
         values[field] = value
 
     def preview_request(self):
@@ -151,12 +168,10 @@ class GraphicsEdit:
         if key in ("pack", "uninstall"):
             # F2 ou Y / triangle, sans toucher aux options en cours d’édition.
             if self.preview_request() is not None:
-                self.preview = self.values[self.field]
+                self.preview = self.value(self.field)
             return
-        if (key == "activate" and self.visible("texture")
-                and self.values["texture"] in ("rotrblocks", "rotrblocks3d")
-                and (not self.saved or self.saved["preset"] != "custom"
-                     or self.saved["texture"] != self.values["texture"])):
+        if (key == "activate" and self.value("texture") in ("rotrblocks", "rotrblocks3d")
+                and (not self.saved or realisme.texture(self.saved) != self.value("texture"))):
             self.index = tuple(SETTINGS).index("texture")
             self.terms = True
             return
@@ -167,6 +182,8 @@ class GraphicsEdit:
         if key == "update":
             self.reset_requested = True
             self.values = self.defaults.copy()
+            if not self.visible(self.field):
+                self.index = tuple(SETTINGS).index("texture")
         elif key in ("up", "down"):
             step = 1 if key == "down" else -1
             self.index = (self.index + step) % len(SETTINGS)
@@ -613,8 +630,8 @@ def _window(manager, helper_path, prepare, nav, player):
             row.pack_start(control, False, False, 0)
         fields[field] = (row, value, arrow_left, arrow_right)
         controls.pack_start(row, True, True, 0)
-    recipe_details = box(True, unit // 3)
-    controls.pack_start(recipe_details, False, False, unit // 2)
+    recipe_details = box(True, unit // 4)
+    controls.pack_start(recipe_details, False, False, unit // 4)
     recipe_title = label(style="accent", wrap=True)
     recipe_mods = label(style="muted", wrap=True)
     recipe_distance = label(wrap=True)
@@ -833,16 +850,18 @@ def _window(manager, helper_path, prepare, nav, player):
         refresh_graphics(retry=True)
 
     def refresh_graphics(retry=False):
+        choices = edit.choices
+
         def option_label(name):
-            value = edit.direct if name == "direct" else edit.values[name]
+            value = edit.value(name)
             if name == "animations" and value == "classic" and t.code != "fr":
                 # « Classiques » désigne aussi une collection du vestiaire.
                 return t("Animations classiques")
-            return t(edit.choices[name][value])
+            return t(choices[name][value])
 
         preset = edit.values["preset"]
         request = edit.preview_request()
-        title = t(edit.choices[edit.field][request.value]) if request else ""
+        title = t(choices[edit.field][request.value]) if request else ""
         gallery.select(request, title, retry=retry)
         if edit.preview is not None:
             pages.set_visible_child_name("preview")
@@ -853,14 +872,14 @@ def _window(manager, helper_path, prepare, nav, player):
         recipe_details.set_visible(preset != "custom")
         if preset != "custom":
             ultra = preset == "ultra_realistic"
-            recipe_title.set_text("Patrix 32×  ·  Derivative 26.5  ·  OpenGL")
+            recipe_title.set_text(option_label("texture") + "  ·  Derivative 26.5  ·  OpenGL")
             recipe_distance.set_text(t("{solo} chunks en solo, {split} en écran partagé").format(
                 solo=32 if ultra else 16, split=16 if ultra else 12))
             recipe_mods.set_text("Couchcraft Omega Iris  ·  EMF  ·  ETF  ·  Continuity  ·  Lithium"
                                  + ("  ·  Physics Mod" if ultra else ""))
         for name, (row, value, previous, following) in fields.items():
             row.set_visible(edit.visible(name))
-            options_list = edit.choices[name]
+            options_list = choices[name]
             style = row.get_style_context()
             (style.add_class if name == edit.field else style.remove_class)("selected")
             value.set_label(option_label(name))

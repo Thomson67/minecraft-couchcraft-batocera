@@ -1109,11 +1109,11 @@
     "Ejemplo de Darknior sin shaders",
     "Esempio di Darknior senza shader"
   ],
-  "Exemple de Darknior en Ultra avec Physics Pro. L’eau peut différer.": [
-    "Darknior’s Ultra example with Physics Pro. Water may look different.",
-    "Ultra-Beispiel von Darknior mit Physics Pro. Wasser kann anders aussehen.",
-    "Ejemplo Ultra de Darknior con Physics Pro. El agua puede verse distinta.",
-    "Esempio Ultra di Darknior con Physics Pro. L’acqua può apparire diversa."
+  "Ultra avec Patrix et Physics Pro · Darknior": [
+    "Ultra with Patrix and Physics Pro · Darknior",
+    "Ultra mit Patrix und Physics Pro · Darknior",
+    "Ultra con Patrix y Physics Pro · Darknior",
+    "Ultra con Patrix e Physics Pro · Darknior"
   ],
   "Les cartes avec leurs propres textures conservent leur rendu.": [
     "Maps with their own textures keep their original look.",
@@ -1463,6 +1463,12 @@
     "Skin actual",
     "Skin attuale"
   ],
+  "Créatures de Patrix": [
+    "Patrix mobs",
+    "Patrix-Kreaturen",
+    "Criaturas de Patrix",
+    "Creature di Patrix"
+  ],
   "Animations du joueur": [
     "Player animations",
     "Spieleranimationen",
@@ -1486,6 +1492,12 @@
     "Unbound mit Vanilla-Texturen · Darknior",
     "Unbound con texturas Vanilla · Darknior",
     "Unbound con texture Vanilla · Darknior"
+  ],
+  "Exemple de Derivative · Textures non précisées": [
+    "Derivative example · Textures unspecified",
+    "Beispiel für Derivative · Texturen nicht angegeben",
+    "Ejemplo de Derivative · Texturas sin especificar",
+    "Esempio di Derivative · Texture non specificate"
   ],
   "Créatures de Patrix 32× · Galerie de l’auteur": [
     "Patrix 32× mobs · Creator gallery",

@@ -35,7 +35,16 @@ class Graphics(unittest.TestCase):
         self.shaders = self.game / 'shaderpacks'
         self.specs = self.c.render_files
         for key, entries in {
-            'patrix': {'pack.mcmeta': {}},
+            'patrix': {
+                'pack.mcmeta': {"pack": {"min_format": 97, "max_format": 97}},
+                'assets/minecraft/textures/entity/cow/cow.png': b'cow',
+                'assets/minecraft/optifine/cem/cow.jem': {},
+                'assets/minecraft/optifine/random/entity/cow/cow.properties': b'skins.1=1',
+                'assets/minecraft/textures/block/stone.png': b'stone',
+                'assets/minecraft/optifine/cem/bell.jem': {},
+                'assets/minecraft/textures/entity/chest/normal.png': b'chest',
+                'assets/minecraft/textures/entity/equipment/humanoid/iron.png': b'armor',
+            },
             'derivative': {
                 'shaders/shaders.properties': b'',
                 'shaders/program/Gbuffers/Water.vert': b'viewPos = gl_ModelViewMatrix * gl_Vertex;',
@@ -202,7 +211,7 @@ class Graphics(unittest.TestCase):
             self.assertEqual(captures.fetch(self.c, 'ultra_realistic')[1], "reference")
             self.assertEqual(captures.preview(self.c, 'ultra_realistic')[1], "reference")
             self.assertEqual(captures.preview(self.c, 'realistic'), (None, ''))
-            self.assertEqual(captures.request("preset", dict(self.c.graphics(), preset="realistic")).example, "patrix")
+            self.assertEqual(captures.request("preset", dict(self.c.graphics(), preset="realistic")).example, "derivative")
             captures.begin(self.c, "classic", "ultra_realistic")
             local = self.screenshot(1)
             captures.collect(self.c)
@@ -238,6 +247,47 @@ class Graphics(unittest.TestCase):
                             captures.request("preset", dict(active, quality="high")).slot)
         for field in ("distance", "quality"):
             self.assertEqual(captures.request(field, active).example, "chart")
+
+    @patch("captures.time.time_ns", return_value=1)
+    def test_creatures_affect_captures_only_with_alternative_realistic_textures(self, _clock):
+        values = dict(self.c.graphics(), preset="realistic", patrix_mobs="off")
+        for preset in ("custom", "realistic", "ultra_realistic"):
+            plain = dict(values, preset=preset)
+            self.assertEqual(captures.request("preset", plain),
+                             captures.request("preset", dict(plain, patrix_mobs="on")))
+        values["realistic_texture"] = "rotrblocks3d"
+        combined = dict(values, patrix_mobs="on")
+        captures.begin(self.c, "classic", combined)
+        self.screenshot(3)
+        captures.collect(self.c)
+        for field in ("texture", "preset"):
+            self.assertEqual(captures.preview(self.c, captures.request(field, values)), (None, ""))
+            path, kind = captures.preview(self.c, captures.request(field, combined))
+            self.assertEqual(kind, "local")
+            self.assertEqual(path.read_bytes(), png(3))
+
+    @patch("captures.time.time_ns", return_value=1)
+    def test_realistic_f2_matches_pack_preset_and_animation(self, _clock):
+        cases = []
+        for preset in ("realistic", "ultra_realistic"):
+            for pack in ("patrix", "optimum", "rotrblocks", "rotrblocks3d", "modernarch"):
+                for animations in ("classic", "smooth"):
+                    values = dict(self.c.graphics(), preset=preset, animations=animations,
+                                  **{preset + "_texture": pack})
+                    view = captures.request("preset", values)
+                    if pack == "patrix":
+                        self.assertEqual(view.slot, preset + ("-smooth" if animations == "smooth" else ""))
+                    self.assertEqual(captures.preview(self.c, view), (None, ""))
+                    captures.begin(self.c, "classic", values)
+                    cases.append(values)
+                    self.screenshot(len(cases))
+                    captures.collect(self.c)
+        for n, values in enumerate(cases, 1):
+            for field in ("preset", "texture"):
+                view = captures.request(field, dict(values, texture="faithful64"))
+                path, kind = captures.preview(self.c, view)
+                self.assertEqual(kind, "local")
+                self.assertEqual(path.read_bytes(), png(n))
 
     @patch("captures.time.time_ns", return_value=1)
     def test_fixed_textures_never_replace_personal_preview(self, _clock):

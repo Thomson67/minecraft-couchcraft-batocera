@@ -9,6 +9,7 @@ import time
 from typing import NamedTuple
 
 import graphismes
+import realisme
 
 # Darknior, Bato-Minecraft v0.5.1. La vue 4 active Unbound, la 6 utilise Physics Pro.
 _URL = "https://raw.githubusercontent.com/Darknior/Bato-Minecraft/0b580e88716469a01a95ee8042d991b9cd698c8f/ui/previews/"
@@ -21,6 +22,10 @@ _EXAMPLES = {
 # d'un pack et ne certifient ni la résolution ni la combinaison de shaders.
 _CDN = "https://media.forgecdn.net/attachments/"
 _GALLERIES = {
+    "derivative": ("2194/420/screenshot-2026-11-12-163602-png.png", 403071,
+        "d2edf1a9b332a72b54e49d34d06b5385da9e9f8a56b22250821c1734eb50add9"),
+    "patrix_blocks": ("590/214/themes.jpg", 4210552,
+        "563f09809c6c478f9cd01c1a1319eec57f65b111b6407567d205fd48f26f007c"),
     "patrix": ("1871/601/2026-08-16_21-02-54-jpg.jpg", 195274,
         "7cb4fe43a499574039e84a52ec94120e7156a0451fcc88f2acb3a2af6783d38b"),
     "reimagined": ("610/577/2023-01-21_10.png", 2187262,
@@ -40,8 +45,20 @@ _GALLERIES = {
     "rotrblocks3d": ("598/914/13.jpg", 517393,
         "dd7dc0df8b8b4d9c6066d81325be96231cc8e2707dec919bd76947371e221fb6"),
 }
-_PRESETS = {"custom": "vanilla", "realistic": "patrix", "ultra_realistic": "reference"}
+_PRESETS = {"custom": "vanilla", "realistic": "derivative", "ultra_realistic": "reference"}
 _CUSTOM = re.compile(r"custom-[0-9a-f]{16}")
+
+
+def _realistic_slot(preset, pack, mobs, smooth):
+    # Les captures antérieures sans suffixe de pack utilisaient toutes Patrix.
+    suffix = "" if pack == "patrix" else "-" + pack + ("-mobs" if mobs else "")
+    return preset + suffix + ("-smooth" if smooth else "")
+
+
+_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth)
+                    for preset in realisme.TEXTURE_FIELDS
+                    for pack in ("patrix", *realisme.HD_TEXTURES)
+                    for mobs in (False, True) for smooth in (False, True)}
 
 
 class View(NamedTuple):
@@ -55,7 +72,7 @@ def _slot(values):
     preset = values["preset"]
     smooth = values["animations"] == "smooth"
     if preset != "custom":
-        return preset + ("-smooth" if smooth else "")
+        return _realistic_slot(preset, realisme.texture(values), realisme.separate_mobs(values), smooth)
     # Les FPS, la VSync et une qualité désactivée ne changent pas la scène.
     recipe = [values[k] for k in ("engine", "texture", "shader", "distance", "backend")]
     if values["shader"] != "off":
@@ -70,13 +87,20 @@ def request(field, values):
     if field == "preset":
         preset = values[field]
         example = _PRESETS[preset]
-        if preset == "custom":
+        if not realisme.active(values):
             if values["shader"] != "off":
                 example = values["shader"]
             elif values["texture"] != "default":
                 example = values["texture"]
         return View(field, preset, example, _slot(values))
+    if field == "patrix_mobs" and realisme.active(values) and realisme.texture(values) in realisme.HD_TEXTURES:
+        if realisme.separate_mobs(values):
+            return View(field, "on", "patrix")
+        return View(field, "off", realisme.texture(values))
     if field == "texture":
+        if realisme.active(values):
+            pack = realisme.texture(values)
+            return View(field, pack, "patrix_blocks" if pack == "patrix" else pack, _slot(values))
         if values[field] == "default":
             return View(field, "default", "personal", _slot(values))
         return View(field, values[field], values[field])
@@ -101,7 +125,7 @@ def _image(path):
 
 
 def _valid_slot(name):
-    return isinstance(name, str) and (name in _PRESETS or name in ("realistic-smooth", "ultra_realistic-smooth")
+    return isinstance(name, str) and (name == "custom" or name in _REALISTIC_SLOTS
                                       or _CUSTOM.fullmatch(name) is not None)
 
 

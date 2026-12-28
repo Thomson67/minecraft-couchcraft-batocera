@@ -11,16 +11,17 @@ CAPTIONS = {
     "local": "Ta capture de jeu",
     "vanilla": "Exemple de Darknior sans shaders",
     "unbound": "Unbound sur textures Vanilla · Darknior",
+    "derivative": "Exemple de Derivative · Textures non précisées",
     "patrix": "Créatures de Patrix 32× · Galerie de l’auteur",
     "author": "Exemple de l’auteur. Le rendu peut varier.",
     "foliage": "rotrBLOCKS · Exemple de l’auteur, variante de feuillage non précisée.",
     "personal": "Packs du jeu · Appuie sur F2 dans Minecraft pour voir ton rendu ici.",
     "quality": "Portée des ombres en blocs",
     "distance": "Distance de rendu en chunks",
-    "reference": "Exemple de Darknior en Ultra avec Physics Pro. L’eau peut différer.",
+    "reference": "Ultra avec Patrix et Physics Pro · Darknior",
 }
 
-NAMES = {"faithful": "Faithful 32×", "faithful64": "Faithful 64×", "staytrue": "Stay True Updated",
+NAMES = {"patrix_blocks": "Patrix 32×", "faithful": "Faithful 32×", "faithful64": "Faithful 64×", "staytrue": "Stay True Updated",
          "modernarch": "ModernArch", "optimum": "Optimum Realism", "reimagined": "Reimagined"}
 
 

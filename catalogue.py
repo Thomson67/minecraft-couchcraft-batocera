@@ -420,7 +420,11 @@ class Catalogue:
         if smooth:
             names.append(graphismes.PLAYER_ANIMATIONS)
         if realisme.active(values):
-            names.extend(["patrix", "derivative", *realisme.EXTRAS])
+            texture = realisme.texture(values)
+            pack = "patrix" if texture == "patrix" else graphismes.TEXTURES[texture]
+            names.extend([pack, "derivative", *realisme.EXTRAS])
+            if realisme.separate_mobs(values):
+                names.append("patrix")
             if values["preset"] == "ultra_realistic":
                 pro = self.render_files["physicsmod-pro"]
                 names.append("physicsmod-pro" if os.path.lexists(self.imports / pro["file"]) else "physicsmod")
@@ -480,6 +484,11 @@ class Catalogue:
         self._render_assets(key, values, progress)
         # Le format manuel reste aussi lisible par le catalogue stable 0.3.0.
         saved = values.copy()
+        for field in realisme.TEXTURE_FIELDS.values():
+            if saved[field] == "patrix":
+                saved.pop(field)
+        if saved["patrix_mobs"] == realisme.DEFAULT_MOBS:
+            saved.pop("patrix_mobs")
         if saved["animations"] == "classic":
             saved.pop("animations")
         if not realisme.active(values):
@@ -493,6 +502,8 @@ class Catalogue:
         realistic = realisme.active(values)
         omega = values["engine"] == "omega" or realistic
         assets = self._render_assets(key, values)
+        # Le ZIP complet reste dans le cache. Seules ses créatures seront prioritaires.
+        mobs = assets.pop("patrix")[0] if realisme.separate_mobs(values) else None
         wardrobe = self.wardrobe.current(key)
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
@@ -523,6 +534,16 @@ class Catalogue:
                     staged.replace(target)
                 continue
             validate_file(target, spec)
+
+        if mobs is not None:
+            data = realisme.mob_pack(mobs)
+            digest = hashlib.sha256(data).hexdigest()
+            name = f"Couchcraft-Patrix-Mobs-{digest[:16]}.zip"
+            target = (game if classic else session) / "resourcepacks" / name
+            if not os.path.lexists(target):
+                self.base.write_atomic(target, data)
+            validate_file(target, {"file": name, "size": len(data), "sha256": digest})
+            packs.append(name)
 
         pro = "physicsmod-pro" in assets
         if realistic:

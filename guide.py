@@ -9,9 +9,13 @@ INSTALL = ("curl -fsSL https://raw.githubusercontent.com/Thomson67/"
            "minecraft-couchcraft-batocera/main/install.sh | bash")
 SYSTEM = "/userdata/system/minecraft-couchcraft"
 FILES = "/userdata/saves/minecraft"
-TEXTURES_HD = ("Textures plus fines", "Dans Textures, choisis Faithful 64x pour garder le style de Minecraft "
-               "ou Optimum Realism 64x pour des blocs plus réalistes. Pour les constructions modernes, essaie "
-               "ModernArch 128x. Valide ton choix, puis sélectionne JOUER.")
+TEXTURES_HD = ("Textures des profils réalistes", "Dans Profil graphique, choisis Réaliste ou Ultra réaliste. "
+               "Sur la ligne Textures, garde Patrix 32x par défaut ou essaie rotrBLOCKS 128x pour la végétation, "
+               "Optimum Realism 64x pour les blocs ou ModernArch 128x pour les constructions modernes. "
+               "Valide avec A / croix ou Entrée. Chaque profil mémorise son propre pack.")
+PATRIX_MOBS = ("Créatures de Patrix", "Avec Réaliste ou Ultra réaliste, choisis un autre pack que Patrix pour afficher cette ligne sous Textures. "
+               "« Oui » donne la priorité aux modèles, textures et variantes de créatures disponibles dans Patrix. Le lanceur les prépare localement sans changer tes blocs ni les ZIP. "
+               "« Non » garde les créatures du pack choisi ou du jeu. Ce choix vaut pour les deux profils. Patrix complet inclut déjà ses créatures.")
 ROTRBLOCKS = ("Feuillage de rotrBLOCKS", "Dans Textures, choisis rotrBLOCKS 128x · 2D pour un feuillage léger "
               "ou rotrBLOCKS 128x · 3D pour plus de volume. La 3D est plus exigeante. Pour cette variante, "
               "privilégie Couchcraft Omega Iris. Confirme les conditions de l’auteur avant l’installation "
@@ -294,9 +298,10 @@ def basics(base):
               "Rouvre le vestiaire et cherche la collection Mes skins. Tu peux garder les noms des fichiers. "
               "Les anciens PNG portant le pseudo exact dans skins/ restent disponibles. En LAN, choisis tes skins sur chaque PC."),
              ("Textures du monde", "Ouvre Paramètres → Lancement et graphismes → Textures. "
-              "Choisis Vanilla, Faithful 32x pour plus de détails ou Stay True Updated pour changer la végétation et les blocs. "
+              "Avec le profil Personnalisé, choisis Vanilla, Faithful 32x ou 64x pour plus de détails ou Stay True Updated pour changer la végétation et les blocs. "
               "« Packs du jeu » garde tes packs dans Minecraft classique et applique Vanilla aux autres modes."),
              TEXTURES_HD,
+             PATRIX_MOBS,
              ROTRBLOCKS,
              ("Ressources des aventures", "Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours "
               "leurs ressources pour que les éléments de l’aventure restent visibles.")),
@@ -306,8 +311,11 @@ def basics(base):
               "utilise l’autre. Haut et bas changent de ligne. "
               "Gauche et droite modifient la valeur. B / rond ou Échap annule."),
              ("Profils réalistes", "À quatre, commence par Réaliste (16 chunks en solo, 12 en écran partagé). Ultra réaliste passe de 32 à 16 chunks et ajoute Physics Mod. "
-              "Les deux utilisent Derivative et OpenGL. Avec EMF et ETF, Patrix 32× détaille les animaux et les créatures. Ton personnage garde sa silhouette. "
-              "Change sa tenue dans Paramètres → Skins. Personnalisé rétablit tes réglages manuels."),
+              "Les deux gardent Derivative et OpenGL quand tu changes de pack. "
+              "Personnalisé rétablit tes réglages manuels."),
+             TEXTURES_HD,
+             PATRIX_MOBS,
+             ROTRBLOCKS,
              ("Animations du joueur", "Dans Paramètres → Lancement et graphismes → Animations du joueur, choisis Fluides puis valide Appliquer avec A / croix ou Entrée. "
               "En jeu, appuie sur Haut de la croix directionnelle ou F5 pour voir ton personnage bouger. "
               "Ce choix vaut pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix. La compatibilité à quatre reste à vérifier. "
@@ -319,8 +327,6 @@ def basics(base):
               "Gauche / Droite compare les valeurs sans les appliquer. B / rond ou Échap revient aux réglages. "
               "Les exemples des auteurs et de Darknior peuvent différer du rendu sur ton PC. La distance et la qualité ont des schémas indicatifs. Les autres réglages restent sans aperçu."),
              ("Vagues en Ultra réaliste", "L’édition publique de Physics Mod est automatique. Pour Ocean V3, place ta copie de physics-mod-pro-v190b-fabric-mc-26.3.jar dans saves/minecraft/catalogue/imports/ puis applique Ultra réaliste. Pour revenir à l’édition publique, retire le fichier et applique à nouveau le profil."),
-             TEXTURES_HD,
-             ROTRBLOCKS,
              ("Relief et reflets", "Les effets de matière (PBR) dépendent du shader et de ses réglages. "
               "Certaines fonctions avancées d’Optimum Realism exigent des mods que le lanceur n’installe pas. "
               "À quatre, teste d’abord Faithful 64x sans shaders et vérifie les FPS avant de passer au 128x."),
@@ -335,9 +341,9 @@ def basics(base):
               "une TV à 60 Hz, commence à 60 FPS. Si le jeu ralentit à quatre, essaie 30 FPS. Illimité retire le "
               "plafond du jeu. La VSync ou le pilote peut encore limiter les FPS. Réglage du jeu rétablit la valeur "
               "précédente de chaque mode."),
-             ("Comparer tes captures", "Dans Minecraft, appuie sur F2. Pour comparer le rendu et les FPS, garde le même point de vue et le même nombre de joueurs. Au prochain lancement, "
-              "la dernière capture de ta partie remplace l’exemple du profil sur ce PC. Pour Personnalisé, les réglages visuels doivent correspondre. "
-              "Le lanceur garde les 8 dernières copies custom-<empreinte>.png dans catalogue/graphismes/. Les originaux restent dans screenshots/."),
+             ("Comparer tes captures", "Dans Minecraft, appuie sur F2 au même endroit pour chaque pack. Au prochain lancement, ta dernière capture illustre le profil, le pack "
+              "et le réglage d’animations utilisés sur ce PC. Pour Personnalisé, les autres réglages visuels doivent aussi correspondre. "
+              "Les originaux restent dans screenshots/."),
              ("Après la mise à jour", "Le lanceur reprend les graphismes de Minecraft classique pour tous les modes. "
               "Les anciennes préférences des aventures restent sur le disque. Chaque aventure conserve ses mondes."),
              ("Essai à quatre", "Choisis Reimagined pour garder le style de Minecraft ou Unbound pour un éclairage plus réaliste. "

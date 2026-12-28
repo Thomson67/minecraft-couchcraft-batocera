@@ -18,6 +18,7 @@ _PACKS = {
     "modernarch": ("modernarch", "ModernArch 128x"),
 }
 TEXTURES = {key: slug for key, (slug, _) in _PACKS.items()}
+REALISTIC_PACKS = [("patrix", "Patrix 32x"), *((name, _PACKS[name][1]) for name in realisme.HD_TEXTURES)]
 RENDER_MODS = ("couchcraft_omega", "sodium", "iris")
 SHADER = "complementary-unbound"
 PLAYER_ANIMATIONS = "spa_packs"
@@ -40,6 +41,8 @@ def choices(key):
         "shader": shaders,
         "quality": [("low", "Faible"), ("medium", "Moyenne"), ("high", "Haute"), ("ultra", "Ultra")],
         "texture": textures,
+        **{field: list(REALISTIC_PACKS) for field in realisme.TEXTURE_FIELDS.values()},
+        "patrix_mobs": [("on", "Oui"), ("off", "Non")],
         "animations": [("classic", "Classiques"), ("smooth", "Fluides")],
         "distance": [("default", "Réglage du jeu")] + [(str(d), f"{d} chunks") for d in (8, 12, 16, 24, 32)],
         "backend": [("default", "Réglage du jeu"), ("opengl", "OpenGL"), ("vulkan", "Vulkan")],
@@ -53,6 +56,7 @@ def choices(key):
 def defaults(key):
     values = {name: pairs[0][0] for name, pairs in choices(key).items()}
     values["quality"] = "medium"
+    values["patrix_mobs"] = realisme.DEFAULT_MOBS
     return values
 
 
@@ -61,7 +65,8 @@ def for_mode(key, settings):
     # Conserver le rendu des anciens fichiers classic.json et global.json.
     values = settings
     if isinstance(settings, dict):
-        values = {"preset": "custom", "animations": "classic", "fps": "default",
+        values = {**dict.fromkeys(realisme.TEXTURE_FIELDS.values(), "patrix"),
+                  "patrix_mobs": realisme.DEFAULT_MOBS, "preset": "custom", "animations": "classic", "fps": "default",
                   "vsync": "default", "fps_limit": "default", **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:
@@ -303,7 +308,7 @@ def apply(game, journal, values, packs, atomic, *, classic=False, pro=False):
         ("iris", game / "config/iris.properties", "=", iris, {}),
     ]
     for name in (realisme.NORMAL, realisme.OCEAN):
-        desired = realisme.DERIVATIVE if iris.get("shaderPack") == name else {}
+        desired = realisme.derivative_options(values) if iris.get("shaderPack") == name else {}
         files.append((name, game / "shaderpacks" / (name + ".txt"), "=", desired, {}))
     for group, target, sep, wanted, forced in files:
         if not wanted and not forced and group not in original:

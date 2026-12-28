@@ -313,12 +313,21 @@ Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L
 | Profil | Rendu | Distance solo | Distance à 2–4 | Simulation |
 | --- | --- | --- | --- | --- |
 | Personnalisé | Retrouve tes choix de moteur, textures et shaders | Selon ton réglage | Selon ton réglage | Selon le jeu |
-| Réaliste | Patrix 32×, Derivative 26.5, OpenGL et animaux détaillés | 16 chunks | 12 chunks | 8 chunks |
-| Ultra réaliste | Même base, vue plus lointaine et effets de destruction avec Physics Mod | 32 chunks | 16 chunks | 12 chunks |
+| Réaliste | Textures au choix, Derivative 26.5 et OpenGL | 16 chunks | 12 chunks | 8 chunks |
+| Ultra réaliste | Textures au choix, vue plus lointaine et effets de destruction avec Physics Mod | 32 chunks | 16 chunks | 12 chunks |
 
-Commence par **Réaliste** à quatre. Les deux profils téléchargent [Patrix 32× Basic](https://www.curseforge.com/minecraft/texture-packs/patrix-32x/files/9400829), [Derivative](https://www.curseforge.com/minecraft/shaders/derivative-remastered/files/10283166), Lithium, Continuity (correction des vitres), Entity Model Features (EMF) et Entity Texture Features (ETF). Avec EMF et ETF, Patrix détaille notamment les animaux et les créatures. Ton personnage garde sa silhouette. Pour changer sa tenue, ouvre [**Paramètres → Skins**](#choisir-mes-skins).
+**Changer les arbres, l’herbe et les blocs**
 
-Les réglages s’inspirent du [profil de Darknior](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/docs/ultra-realism.md). Le [module de distance](bridge/distance/RenderDistance.java) réagit au passage entre une et plusieurs vues locales. Les joueurs réseau seuls ne déclenchent pas ce changement. Le serveur peut limiter la distance. Les performances à quatre restent à mesurer sur Batocera.
+1. Dans **Paramètres → Lancement et graphismes → Profil graphique**, choisis **Réaliste** ou **Ultra réaliste**.
+2. Descends sur **Textures**. Essaie **rotrBLOCKS 128x · 3D** pour donner du volume au feuillage. À quatre, commence par **Réaliste** avec **rotrBLOCKS 128x · 2D**, plus léger. **ModernArch 128x** convient aux constructions modernes et **Optimum Realism 64x** aux blocs détaillés.
+3. Si tu as choisi un autre pack que Patrix, règle **Créatures de Patrix** juste sous **Textures**. Laisse **Oui** (par défaut) pour garder les animaux de Patrix avec le feuillage de rotrBLOCKS, par exemple. **Non** conserve les créatures du pack choisi ou du jeu.
+4. Valide avec **A / croix** ou **Entrée**. Pour rotrBLOCKS, confirme les conditions de l’auteur. Le lanceur mémorise un pack distinct pour **Réaliste**, **Ultra réaliste** et **Personnalisé**.
+
+**Créatures de Patrix** est un choix commun aux deux profils réalistes. Avec **Oui**, le lanceur charge en priorité les modèles, textures et variantes de créatures disponibles dans l’archive de Patrix. Il les prépare sur ton PC et laisse les ZIP d’origine intacts. Les blocs et la végétation restent ceux du pack choisi. Le résultat en jeu reste à vérifier. Le pack complet [Patrix 32× Basic](https://www.curseforge.com/minecraft/texture-packs/patrix-32x/files/9400829), proposé par défaut, inclut déjà ses créatures. La ligne est donc masquée quand tu le sélectionnes. Pour la tenue de ton joueur, ouvre [**Paramètres → Skins**](#choisir-mes-skins).
+
+Quel que soit le pack, les deux profils réalistes conservent [Derivative](https://www.curseforge.com/minecraft/shaders/derivative-remastered/files/10283166), Lithium, Continuity (correction des vitres), Entity Model Features (EMF) et Entity Texture Features (ETF). Les distances, les animations du joueur et la physique du profil restent inchangées.
+
+Derivative conserve les cartes de normales pour les détails de surface. Les cartes spéculaires et la parallaxe restent désactivées pour éviter les artefacts rouges signalés par [Darknior](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/docs/ultra-realism.md). Le [module de distance](bridge/distance/RenderDistance.java) réagit au passage entre une et plusieurs vues locales. Les joueurs réseau seuls ne déclenchent pas ce changement. Le serveur peut limiter la distance. Les performances à quatre restent à mesurer sur Batocera.
 
 **Animations du joueur.** Ouvre **Paramètres → Lancement et graphismes → Animations du joueur**, choisis **Fluides**, puis valide **Appliquer** avec **A / croix** ou **Entrée**. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** et déplace-toi pour voir ton personnage en mouvement. Pour désactiver le mod, reviens à **Classiques** (valeur par défaut) et applique ce choix.
 
@@ -328,11 +337,11 @@ Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets d
 
 **Comparer les aperçus.** Dans **Lancement et graphismes**, sélectionne **Profil graphique**, **Shaders Complementary**, **Textures**, **Distance de rendu** ou **Qualité des shaders** si un shader est actif. Appuie sur **Y / triangle** ou **F2** pour agrandir l’aperçu de la ligne. Dans cette vue, **Gauche / Droite** parcourt les valeurs de ce seul réglage sans les appliquer. **B / rond** ou **Échap** revient au formulaire.
 
-Les images des auteurs et de Darknior donnent une idée du rendu, qui peut varier sur ton PC. Pour la distance et la qualité, des schémas illustrent les différences. Les autres réglages, comme la limite de FPS, gardent leur explication sans aperçu.
+Les images des auteurs et de Darknior donnent une idée du rendu, qui peut varier sur ton PC. L’exemple de paysage de **Réaliste** illustre le shader Derivative. L’auteur ne précise pas les textures utilisées sur cette image. Pour la distance et la qualité, des schémas illustrent les différences. Les autres réglages, comme la limite de FPS, gardent leur explication sans aperçu.
 
-**Voir tes propres captures.** Dans Minecraft, appuie sur **F2**. À la prochaine ouverture du lanceur, ta dernière capture de cette partie remplace l’exemple du profil sur ce PC. Avec **Personnalisé**, elle s’affiche uniquement si les réglages visuels correspondent. Pour comparer deux profils, prends tes captures au même endroit.
+**Voir tes propres captures.** Dans Minecraft, appuie sur **F2**. À la prochaine ouverture du lanceur, ta dernière capture illustre le profil, le pack et le réglage d’animations utilisés sur ce PC. Avec **Personnalisé**, les autres réglages visuels doivent aussi correspondre. Pour comparer deux packs, prends tes captures au même endroit.
 
-Les originaux restent dans `screenshots/` et aucune capture n’est envoyée en ligne. Le lanceur place les copies dans `/userdata/saves/minecraft/catalogue/graphismes/` et conserve les huit plus récentes pour **Personnalisé** (`custom-<empreinte>.png`). Les deux autres profils utilisent `realistic.png` et `ultra_realistic.png`, avec le suffixe `-smooth` pour les animations fluides. L’ancienne copie `custom.png` reste sur le disque. Appuie à nouveau sur F2 en jeu pour associer une image à tes réglages actuels.
+Les originaux restent dans `screenshots/` et aucune capture n’est envoyée en ligne. Le lanceur place les copies dans `/userdata/saves/minecraft/catalogue/graphismes/` et conserve les huit plus récentes pour **Personnalisé** (`custom-<empreinte>.png`). L’ancienne copie `custom.png` reste sur le disque. Appuie à nouveau sur F2 en jeu pour associer une image à tes réglages actuels.
 
 **Vagues et physique.** Ultra réaliste utilise [Physics Mod 3.2.8 public](https://modrinth.com/mod/physicsmod/version/jTBmURC6). Les vagues Ocean V3 de l’exemple nécessitent ta propre copie de `physics-mod-pro-v190b-fabric-mc-26.3.jar` dans `/userdata/saves/minecraft/catalogue/imports/`. Applique à nouveau Ultra réaliste. Le lanceur vérifie le fichier, prépare `Derivative-Pro.zip` localement et conserve l’archive originale. Pour retrouver l’édition publique, retire le JAR Pro des imports et valide à nouveau le profil. Le lanceur ne distribue pas l’édition Pro.
 
@@ -368,17 +377,17 @@ Le compteur, la VSync et la limite de FPS sont indépendants. Les trois utilisen
 
 **Pour comparer deux réglages**, active **Afficher les FPS → Toujours**. Attends que le terrain soit chargé. Note les images par seconde et tourne la caméra. Quitte le jeu, change une seule option et reviens au même endroit avec le même nombre de joueurs. En écran partagé, les FPS mesurent la fluidité de la fenêtre entière. Le compteur peut se répéter dans plusieurs vues avec Couchcraft classique. Avec Omega, regarde d’abord la vue de J1.
 
-Sur la ligne **Textures**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le profil Personnalisé n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
+Avec **Personnalisé**, choisis [Faithful 32x](https://modrinth.com/resourcepack/faithful-32x) sur la ligne **Textures** pour augmenter le niveau de détail ou [Stay True Updated](https://www.curseforge.com/minecraft/texture-packs/stay-true-updated/files/10464448) pour changer les bois et la végétation. Dans le portage 16× de Stay True par SuwLeBalai, Minecraft 26.3 ignore sept fichiers de blocs dont les noms contiennent des espaces. Le profil Personnalisé n’ajoute ni OptiFine ni Continuity. Les textures connectées restent à tester.
 
 #### Textures détaillées
 
 ![Choix du feuillage 3D de rotrBLOCKS dans Lancement et graphismes](interface/textures.jpg)
 
-Choisis **Paramètres → Lancement et graphismes → Textures**. Fais défiler les choix avec **Gauche / Droite**, puis valide avec **A / croix** ou **Entrée**. Le lanceur récupère uniquement le pack choisi depuis la publication de l’auteur, vérifie sa taille et son empreinte SHA-512, puis le conserve en cache. Le changement s’applique au prochain lancement. Il ne crée ni mode de jeu ni copie du monde.
+Choisis **Paramètres → Lancement et graphismes → Textures**. Fais défiler les choix avec **Gauche / Droite**, puis valide avec **A / croix** ou **Entrée**. Le lanceur récupère le pack choisi auprès de l’auteur, vérifie sa taille et son empreinte, puis le conserve en cache. Si tu actives **Créatures de Patrix**, il récupère aussi Patrix si nécessaire. Le changement s’applique au prochain lancement. Il ne crée ni mode de jeu ni copie du monde.
 
 | Pack gratuit pour Java 26.3 | Téléchargement | Conseils |
 | --- | ---: | --- |
-| [Faithful 64x, Release 15](https://modrinth.com/resourcepack/faithful-64x/version/6QfM0mZq) | 18,5 Mio | Garde le style d’origine avec des détails plus fins. Bon premier essai à quatre. |
+| [Faithful 64x, Release 15](https://modrinth.com/resourcepack/faithful-64x/version/6QfM0mZq) | 18,5 Mio | Profil Personnalisé uniquement. Garde le style d’origine avec des détails plus fins. Bon premier essai à quatre. |
 | [Optimum Realism 64x, R4.2.3](https://modrinth.com/resourcepack/optimum-realism/version/7L50ruc8) | 74,5 Mio | Blocs réalistes. Certains [effets avancés](https://optimumrealism.com/installation) nécessitent des mods supplémentaires que le port n’installe pas. |
 | [rotrBLOCKS 128x, V89 2D](https://modrinth.com/resourcepack/rotrblocks/version/gYECQJlq) | 188,6 Mio | Feuillage plat, préférable pour commencer en écran partagé. |
 | [rotrBLOCKS 128x, V89 3D](https://modrinth.com/resourcepack/rotrblocks/version/QKS1LuEc) | 189,4 Mio | Feuillage en volume, plus exigeant dans les forêts. Essaie Omega Iris. |
