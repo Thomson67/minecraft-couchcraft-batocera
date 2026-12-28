@@ -55,10 +55,11 @@ def _realistic_slot(preset, pack, mobs, smooth):
     return preset + suffix + ("-smooth" if smooth else "")
 
 
-_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth)
+_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth) + effects
                     for preset in realisme.TEXTURE_FIELDS
                     for pack in ("patrix", *realisme.HD_TEXTURES)
-                    for mobs in (False, True) for smooth in (False, True)}
+                    for mobs in (False, True) for smooth in (False, True)
+                    for effects in ("", "-body", "-3d", "-body-3d")}
 
 
 class View(NamedTuple):
@@ -71,14 +72,18 @@ class View(NamedTuple):
 def _slot(values):
     preset = values["preset"]
     smooth = values["animations"] == "smooth"
+    effects = ("-body" if values.get("firstperson") == "on" else "") + (
+        "-3d" if values.get("skinlayers3d") == "on" else "")
     if preset != "custom":
-        return _realistic_slot(preset, realisme.texture(values), realisme.separate_mobs(values), smooth)
+        return _realistic_slot(preset, realisme.texture(values), realisme.separate_mobs(values), smooth) + effects
     # Les FPS, la VSync et une qualité désactivée ne changent pas la scène.
     recipe = [values[k] for k in ("engine", "texture", "shader", "distance", "backend")]
     if values["shader"] != "off":
         recipe.append(values["quality"])
     if smooth:
         recipe.append("smooth")
+    if effects:
+        recipe.append(effects)
     return "custom-" + sha256(json.dumps(recipe).encode()).hexdigest()[:16]
 
 

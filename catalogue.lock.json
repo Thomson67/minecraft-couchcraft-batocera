@@ -444,6 +444,27 @@
     }
   },
   "graphics": {
+    "firstperson": {
+      "version": "2.8.0",
+      "file": "firstperson-fabric-2.8.0-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/H5XMjpHi/versions/habJ03jb/firstperson-fabric-2.8.0-mc26.3.jar",
+      "size": 1526690,
+      "sha512": "f9987538660d7daa4824f18aa4589c6e81706f84a1333e496a5f7932873ff50cb7b4f9f8d9e438f7d523c1af58dc966c612e4e4f41cb07446e9466815281930c"
+    },
+    "notenoughanimations": {
+      "version": "1.12.8",
+      "file": "notenoughanimations-fabric-1.12.8-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/MPCX6s5C/versions/U91Zwupb/notenoughanimations-fabric-1.12.8-mc26.3.jar",
+      "size": 1869541,
+      "sha512": "e7d0e9b2b62ea14cdfe7e47918d3497000d98f0456b362d64cea2c1806c041c67d42162a7f7b2915a2c5daf7d227106d209baac5f0d68c72ed787f39008ba118"
+    },
+    "skinlayers3d": {
+      "version": "1.12.0",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/Dt9uLOmM/skinlayers3d-fabric-1.12.0-mc26.3.jar",
+      "size": 1892876,
+      "sha512": "1dde7d0d01bb11019ed52094e09903a75f77f1d12a4c892523f78ae96afd6d5aac585fc111321810c5c5ddb66034f67e7935ec0861a6cd7bca06313993fc4ef8"
+    },
     "spa_packs": {
       "version": "2.1.0+26.3",
       "file": "SmoothPlayerAnimations_Fabric_26.3_2.1.0.jar",

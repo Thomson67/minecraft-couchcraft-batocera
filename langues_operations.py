@@ -384,6 +384,16 @@ _MODELES = {
     "Vérifie le mod personnel {} avant de lancer le jeu.": (
         "Check your mod {} before starting the game.", "Prüfe deine Mod {}, bevor du das Spiel startest.",
         "Revisa tu mod {} antes de iniciar el juego.", "Controlla la tua mod {} prima di avviare il gioco."),
+    "{} incompatible avec First-person Model. Désactive Corps en vue subjective ou déplace ce mod personnel.": (
+        "{} conflicts with First-person Model. Turn off First-person body or move this mod out of the mods folder.",
+        "{} ist mit First-person Model inkompatibel. Deaktiviere Körper in Ego-Sicht oder verschiebe diese Mod aus dem Mods-Ordner.",
+        "{} es incompatible con First-person Model. Desactiva Cuerpo en primera persona o mueve este mod fuera de la carpeta de mods.",
+        "{} non è compatibile con First-person Model. Disattiva Corpo in prima persona o sposta questa mod fuori dalla cartella delle mod."),
+    "{} incompatible avec First-person Model et 3D Skin Layers. Désactive les deux effets ou déplace ce mod personnel.": (
+        "{} conflicts with First-person Model and 3D Skin Layers. Turn off both effects or move this mod out of the mods folder.",
+        "{} ist mit First-person Model und 3D Skin Layers inkompatibel. Deaktiviere beide Effekte oder verschiebe diese Mod aus dem Mods-Ordner.",
+        "{} es incompatible con First-person Model y 3D Skin Layers. Desactiva ambos efectos o mueve este mod fuera de la carpeta de mods.",
+        "{} non è compatibile con First-person Model e 3D Skin Layers. Disattiva entrambi gli effetti o sposta questa mod fuori dalla cartella delle mod."),
     "{} incompatible avec Smooth Player Animations. Choisis les animations classiques ou déplace ce mod personnel.": (
         "{} conflicts with Smooth Player Animations. Choose Classic animations or move this mod out of the mods folder.",
         "{} ist mit Smooth Player Animations inkompatibel. Wähle Klassisch oder verschiebe diese Mod aus dem Mods-Ordner.",

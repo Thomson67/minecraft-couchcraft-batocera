@@ -54,6 +54,8 @@ SETTINGS = {
     "texture": "Textures",
     "patrix_mobs": "Créatures de Patrix",
     "animations": "Animations du joueur",
+    "firstperson": "Corps en vue subjective",
+    "skinlayers3d": "Skins en relief",
     "distance": "Distance de rendu",
     "backend": "API graphique",
     "fps": "Afficher les FPS",
@@ -398,7 +400,7 @@ def stylesheet(unit, font):
     button.filter label {{ font-size: {int(unit*.93)}px; }}
     button.filter.selected {{ font-weight: bold; }}
     .setting {{ border-radius: 3px; border: 2px solid transparent; padding: {unit//3}px; }}
-    .graphics .setting {{ padding: 0 {unit//3}px; }}
+    .graphics .setting {{ padding: 0 {unit//3}px; border-width: 1px; }}
     progressbar.scale trough, progressbar.chosen trough {{
       background: #233952; border: 0; min-height: {unit // 2}px;
     }}
@@ -409,7 +411,7 @@ def stylesheet(unit, font):
     button.option {{ background-color: transparent; border-color: transparent; padding: {unit//3}px; box-shadow: none; }}
     button.option:hover {{ background-color: rgba(142,196,243,.14); }}
     button.arrow {{ min-width: {2*unit}px; padding: {unit//3}px; }}
-    .graphics button.option, .graphics button.arrow {{ padding: {unit//8}px {unit//3}px; }}
+    .graphics button.option, .graphics button.arrow {{ padding: 0 {unit//3}px; border-width: 1px; }}
     button.skin-cell {{
       padding: {unit//4}px; border: {border*2}px solid #2e465d; transition-duration: 0s;
       background-color: #203850; box-shadow: inset 0 -{lift}px #132739;
@@ -610,7 +612,7 @@ def _window(manager, helper_path, prepare, nav, player):
     header.pack_end(enlarge, False, False, 0)
     editor = box()
     root.pack_start(editor, True, True, 0)
-    controls = box(True, unit // 5)
+    controls = box(True, unit // 7)
     controls.set_size_request(int(screen.width * .55), -1)
     controls.get_style_context().add_class("panel")
     controls.get_style_context().add_class("graphics")
@@ -900,7 +902,8 @@ def _window(manager, helper_path, prepare, nav, player):
         controls.set_sensitive(not edit.terms)
         reset_graphics.set_visible(not edit.terms)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
-        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "animations")
+        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "animations",
+                                                              "firstperson", "skinlayers3d")
                                and (edit.values["engine"] == "omega" or preset != "custom"))
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))

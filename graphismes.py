@@ -22,6 +22,10 @@ REALISTIC_PACKS = [("patrix", "Patrix 32x"), *((name, _PACKS[name][1]) for name 
 RENDER_MODS = ("couchcraft_omega", "sodium", "iris")
 SHADER = "complementary-unbound"
 PLAYER_ANIMATIONS = "spa_packs"
+PLAYER_EFFECTS = {
+    "firstperson": ("firstperson", "notenoughanimations"),
+    "skinlayers3d": ("skinlayers3d",),
+}
 ANIMATION_CONFLICTS = {"smoothplayeranimations", "smoothplayeranimations_lv2", "mc_motion_matching"}
 FIXED_TEXTURES = {"anaglyph", "silta", "rulezero", "city"}
 
@@ -44,6 +48,7 @@ def choices(key):
         **{field: list(REALISTIC_PACKS) for field in realisme.TEXTURE_FIELDS.values()},
         "patrix_mobs": [("on", "Oui"), ("off", "Non")],
         "animations": [("classic", "Classiques"), ("smooth", "Fluides")],
+        **{field: [("off", "Non"), ("on", "Oui")] for field in PLAYER_EFFECTS},
         "distance": [("default", "Réglage du jeu")] + [(str(d), f"{d} chunks") for d in (8, 12, 16, 24, 32)],
         "backend": [("default", "Réglage du jeu"), ("opengl", "OpenGL"), ("vulkan", "Vulkan")],
         "fps": [("default", "Réglage du jeu"), ("on", "Toujours"), ("overlay", "Avec F3")],
@@ -65,7 +70,7 @@ def for_mode(key, settings):
     # Conserver le rendu des anciens fichiers classic.json et global.json.
     values = settings
     if isinstance(settings, dict):
-        values = {**dict.fromkeys(realisme.TEXTURE_FIELDS.values(), "patrix"),
+        values = {**dict.fromkeys(realisme.TEXTURE_FIELDS.values(), "patrix"), **dict.fromkeys(PLAYER_EFFECTS, "off"),
                   "patrix_mobs": realisme.DEFAULT_MOBS, "preset": "custom", "animations": "classic", "fps": "default",
                   "vsync": "default", "fps_limit": "default", **settings}
     validate("classic", values)
@@ -112,13 +117,19 @@ def check_asset(name, path, spec):
                 raise ValueError(f"Version ou identifiant inattendu · {name}")
 
 
-def personal_mods(folder, *, omega=True, skins=False, realistic=False, smooth=False):
+def player_mods(values):
+    mods = [PLAYER_ANIMATIONS] if values["animations"] == "smooth" else []
+    for field, names in PLAYER_EFFECTS.items():
+        if values[field] == "on":
+            mods.extend(names)
+    return mods
+
+
+def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=()):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
-    managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS}
-    if omega or smooth:
+    managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS, *player}
+    if omega or player:
         managed.add("fabric-api")
-    if smooth:
-        managed.add(PLAYER_ANIMATIONS)
     if skins:
         managed.update(("customskinloader", "customskinloader-bootstrap"))
     if realistic:
@@ -130,11 +141,17 @@ def personal_mods(folder, *, omega=True, skins=False, realistic=False, smooth=Fa
             with ZipFile(path) as jar:
                 if "fabric.mod.json" in jar.namelist():
                     meta = json.loads(jar.read("fabric.mod.json"), strict=False)
-                    if smooth and meta.get("id") in ANIMATION_CONFLICTS:
+                    ids = {str(name).lower() for name in (meta.get("id"), *meta.get("provides", []))}
+                    if PLAYER_ANIMATIONS in player and ids & ANIMATION_CONFLICTS:
                         raise ValueError(f"{path.name} incompatible avec Smooth Player Animations. "
                                          "Choisis les animations classiques ou déplace ce mod personnel.")
-                    if (meta.get("id") in managed
-                            or "couchcraft" in meta.get("provides", [])):
+                    if "firstperson" in player and "fastanim" in ids:
+                        raise ValueError(f"{path.name} incompatible avec First-person Model. "
+                                         "Désactive Corps en vue subjective ou déplace ce mod personnel.")
+                    if "tlskincape" in ids and ("firstperson" in player or "skinlayers3d" in player):
+                        raise ValueError(f"{path.name} incompatible avec First-person Model et 3D Skin Layers. "
+                                         "Désactive les deux effets ou déplace ce mod personnel.")
+                    if ids & managed:
                         continue
         except (BadZipFile, json.JSONDecodeError, UnicodeDecodeError) as error:
             raise ValueError(f"Vérifie le mod personnel {path.name} avant de lancer le jeu.") from error

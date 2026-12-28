@@ -412,13 +412,12 @@ class Catalogue:
         """Un cache commun, jamais chargé directement par le jeu."""
         names = []
         omega = values["engine"] == "omega" or realisme.active(values)
-        smooth = values["animations"] == "smooth"
-        if omega or smooth:
+        player = graphismes.player_mods(values)
+        if omega or player:
             names.append("fabric-api")
         if omega:
             names.extend(graphismes.RENDER_MODS)
-        if smooth:
-            names.append(graphismes.PLAYER_ANIMATIONS)
+        names.extend(player)
         if realisme.active(values):
             texture = realisme.texture(values)
             pack = "patrix" if texture == "patrix" else graphismes.TEXTURES[texture]
@@ -491,6 +490,9 @@ class Catalogue:
             saved.pop("patrix_mobs")
         if saved["animations"] == "classic":
             saved.pop("animations")
+        for field in graphismes.PLAYER_EFFECTS:
+            if saved[field] == "off":
+                saved.pop(field)
         if not realisme.active(values):
             saved.pop("preset", None)
         self.base.write_atomic(path, json_bytes(saved))
@@ -508,7 +510,7 @@ class Catalogue:
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
             for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic,
-                                                   smooth=values["animations"] == "smooth"):
+                                                   player=graphismes.player_mods(values)):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
@@ -575,7 +577,7 @@ class Catalogue:
 
     def prepare_classic(self, values):
         if (values["engine"] == "classic" and not realisme.active(values) and not self.extras("classic")["skins"]
-                and values["animations"] == "classic" and not reseau.needs_session(self)):
+                and not graphismes.player_mods(values) and not reseau.needs_session(self)):
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()
             return False

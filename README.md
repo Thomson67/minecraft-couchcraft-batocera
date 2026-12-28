@@ -335,11 +335,15 @@ Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https:
 
 Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets de côté les anciens JAR concernés en les déplaçant hors de `/userdata/saves/minecraft/mods/`. Les identifiants à rechercher sont `smoothplayeranimations`, `smoothplayeranimations_lv2` et `mc_motion_matching`. Relance ensuite le jeu.
 
+**Corps en vue subjective et skins en relief.** Dans **Paramètres → Lancement et graphismes**, passe l’un ou les deux réglages sur **Oui**, puis valide **Appliquer**. Les deux sont sur **Non** par défaut. Chaque choix vaut pour tous les modes et toutes les vues de ce PC.
+
+Le relief peut manquer sur les skins du vestiaire fournis par CustomSkinLoader. Le lanceur n’installe pas le module de compatibilité prévu pour Minecraft 1.21.4 et 1.21.5 sur la version 26.3. Les effets restent à tester à quatre en écran partagé et avec les animations fluides. En cas de souci, essaie **Animations du joueur → Classiques** ou désactive l’effet concerné.
+
 **Comparer les aperçus.** Dans **Lancement et graphismes**, sélectionne **Profil graphique**, **Shaders Complementary**, **Textures**, **Distance de rendu** ou **Qualité des shaders** si un shader est actif. Appuie sur **Y / triangle** ou **F2** pour agrandir l’aperçu de la ligne. Dans cette vue, **Gauche / Droite** parcourt les valeurs de ce seul réglage sans les appliquer. **B / rond** ou **Échap** revient au formulaire.
 
 Les images des auteurs et de Darknior donnent une idée du rendu, qui peut varier sur ton PC. L’exemple de paysage de **Réaliste** illustre le shader Derivative. L’auteur ne précise pas les textures utilisées sur cette image. Pour la distance et la qualité, des schémas illustrent les différences. Les autres réglages, comme la limite de FPS, gardent leur explication sans aperçu.
 
-**Voir tes propres captures.** Dans Minecraft, appuie sur **F2**. À la prochaine ouverture du lanceur, ta dernière capture illustre le profil, le pack et le réglage d’animations utilisés sur ce PC. Avec **Personnalisé**, les autres réglages visuels doivent aussi correspondre. Pour comparer deux packs, prends tes captures au même endroit.
+**Voir tes propres captures.** Dans Minecraft, appuie sur **F2**. À la prochaine ouverture du lanceur, ta dernière capture illustre le profil, le pack, les animations et les effets du joueur choisis sur ce PC. Avec **Personnalisé**, les autres réglages visuels doivent aussi correspondre. Pour comparer deux packs, prends tes captures au même endroit.
 
 Les originaux restent dans `screenshots/` et aucune capture n’est envoyée en ligne. Le lanceur place les copies dans `/userdata/saves/minecraft/catalogue/graphismes/` et conserve les huit plus récentes pour **Personnalisé** (`custom-<empreinte>.png`). L’ancienne copie `custom.png` reste sur le disque. Appuie à nouveau sur F2 en jeu pour associer une image à tes réglages actuels.
 
@@ -366,6 +370,8 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Textures | Vanilla, Faithful 32x et 64x, Stay True Updated, Optimum Realism 64x, rotrBLOCKS 128x en 2D ou 3D et ModernArch 128x. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
 | Animations du joueur | **Classiques** conserve les mouvements du jeu. **Fluides** active Smooth Player Animations indépendamment du profil graphique choisi. |
+| Corps en vue subjective | [First-person Model 2.8.0](https://modrinth.com/mod/first-person-model/version/habJ03jb) avec Not Enough Animations 1.12.8 et Fabric API. Regarde vers le bas pour voir ton corps. **F6** affiche ou masque le corps en jeu. |
+| Skins en relief | [3D Skin Layers 1.12.0](https://modrinth.com/mod/3dskinlayers/version/Dt9uLOmM) donne du volume aux détails de la seconde couche du skin, si elle existe. Appuie sur **F5** pour observer ton personnage de près. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
 | VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |

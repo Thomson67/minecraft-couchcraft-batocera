@@ -323,6 +323,17 @@ def basics(base):
              ("Conflit d’animations", "Le lanceur télécharge Smooth Player Animations et Fabric API si nécessaire. "
               "Si Minecraft classique signale un conflit, ferme le jeu et déplace les anciens JAR concernés hors de mods/. "
               "Cherche les identifiants smoothplayeranimations, smoothplayeranimations_lv2 ou mc_motion_matching."),
+             ("Corps en vue subjective", "Dans Paramètres → Lancement et graphismes, choisis Oui puis Appliquer. Le lanceur installe "
+              "First-person Model avec Not Enough Animations et Fabric API. Regarde vers le bas pour voir ton "
+              "corps. F6 l’affiche ou le masque en jeu."),
+             ("Skins en relief", "Dans le même menu, choisis Oui puis Appliquer. Appuie sur F5 pour voir ton personnage de près. 3D "
+              "Skin Layers donne du volume aux détails de la seconde couche du skin, si elle existe. Le relief peut "
+              "manquer avec CustomSkinLoader. Sur 26.3, le lanceur n’installe pas le module de compatibilité prévu "
+              "pour 1.21.4 et 1.21.5."),
+             ("Réglages et compatibilité des deux effets", "Les deux options sont indépendantes et sur Non par défaut. Elles valent pour tous les modes et "
+              "toutes les vues de ce PC. Les effets restent à tester à quatre en écran partagé et avec les "
+              "animations fluides. En cas de souci, essaie Animations du joueur → Classiques ou désactive l’effet "
+              "concerné."),
              ("Aperçu du réglage sélectionné", "Sur le profil, les shaders, les textures, la distance ou la qualité (shader actif), appuie sur Y / triangle ou F2. "
               "Gauche / Droite compare les valeurs sans les appliquer. B / rond ou Échap revient aux réglages. "
               "Les exemples des auteurs et de Darknior peuvent différer du rendu sur ton PC. La distance et la qualité ont des schémas indicatifs. Les autres réglages restent sans aperçu."),
@@ -341,8 +352,8 @@ def basics(base):
               "une TV à 60 Hz, commence à 60 FPS. Si le jeu ralentit à quatre, essaie 30 FPS. Illimité retire le "
               "plafond du jeu. La VSync ou le pilote peut encore limiter les FPS. Réglage du jeu rétablit la valeur "
               "précédente de chaque mode."),
-             ("Comparer tes captures", "Dans Minecraft, appuie sur F2 au même endroit pour chaque pack. Au prochain lancement, ta dernière capture illustre le profil, le pack "
-              "et le réglage d’animations utilisés sur ce PC. Pour Personnalisé, les autres réglages visuels doivent aussi correspondre. "
+             ("Comparer tes captures", "Dans Minecraft, appuie sur F2 au même endroit pour chaque pack. Au prochain lancement, ta dernière capture illustre le profil, le pack, "
+              "les animations et les effets du joueur choisis sur ce PC. Pour Personnalisé, les autres réglages visuels doivent aussi correspondre. "
               "Les originaux restent dans screenshots/."),
              ("Après la mise à jour", "Le lanceur reprend les graphismes de Minecraft classique pour tous les modes. "
               "Les anciennes préférences des aventures restent sur le disque. Chaque aventure conserve ses mondes."),
