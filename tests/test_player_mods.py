@@ -52,7 +52,7 @@ class PlayerMods(unittest.TestCase):
     def test_f2_preserves_existing_slots_and_distinguishes_player_combinations(self, _clock):
         cases = []
         for preset, animations in product(("custom", "realistic", "ultra_realistic"), ("classic", "smooth")):
-            values = dict(self.c.graphics(), preset=preset, animations=animations)
+            values = dict(self.c.graphics(), preset=preset, animations=animations, dof="cinematic")
             if preset == "custom":
                 legacy = "custom-a928fee2ce4cb207" if animations == "classic" else "custom-fa415d5f05ed14f4"
             else:

@@ -13,6 +13,7 @@ DISTANCE_MOD = "couchcraft-distance.jar"
 DISTANCE_HASH = "8b8dc55c0210125bb54dbdb7a4de31e592dab29161cc0f9467a8a792da7478c8"
 NORMAL = "Derivative.zip"
 OCEAN = "Derivative-Pro.zip"
+FOREGROUND = {NORMAL: "Derivative-Couchcraft-DOF.zip", OCEAN: "Derivative-Pro-Couchcraft-DOF.zip"}
 # Derivative 26.5 utilise 0.0005 par défaut. BASIC_BRIGHTNESS affecterait
 # aussi les grottes et le plein jour. Laisser cette valeur au joueur.
 _NIGHT = {"soft": "0.001", "bright": "0.002", "very_bright": "0.004"}
@@ -86,6 +87,11 @@ def mob_pack(source):
     return data.getvalue()
 
 
+def shader_name(values, pro):
+    base = OCEAN if pro else NORMAL
+    return FOREGROUND[base] if values["dof"] == "foreground" else base
+
+
 def derivative_options(values):
     """Cartes de normales labPBR, sans les reflets rouges observés avec Derivative."""
     settings = DERIVATIVE.copy()
@@ -94,6 +100,11 @@ def derivative_options(values):
     night = values.get("night", "natural")
     if night != "natural":
         settings["NIGHT_BRIGHTNESS"] = _NIGHT[night]
+    mode = values["dof"]
+    settings["DOF_ENABLED"] = "false" if mode == "off" else "true"
+    if mode != "off":
+        settings.update(FOCUS_MODE="0", DOF_IGNORE_HAND="true",
+                        DOF_INTENSITY="0.001" if mode == "light" else "0.005")
     return settings
 
 
@@ -105,12 +116,10 @@ def options(values):
                 textureFiltering="0", maxAnisotropyBit="2", particles="0", renderClouds='"true"')
 
 
-def ocean_zip(source):
-    """Adaptation locale pour l'interface Ocean V3, d'après Bato-Minecraft v0.5.1.
-    Le ZIP d'origine reste intact. Aucun shader ou fichier Pro n'est distribué.
-    """
+def _ocean_hooks():
+    """Interface Ocean V3, d'après Bato-Minecraft v0.5.1."""
     prefix = "shaders/program/Gbuffers/Water."
-    hooks = {
+    return {
         prefix + "vert": (
             b"viewPos = gl_ModelViewMatrix * gl_Vertex;",
             b"""#ifdef PHYSICS_OCEAN_V3
@@ -128,19 +137,59 @@ def ocean_zip(source):
 #endif
     if (materialIDs == 17u) normalData = FixWaterNormal"""),
     }
+
+
+def _foreground(data):
+    """Derivative 26.5. La passe des entités peut contenir les bras et les objets.
+    Conserver la mise au point de chaque vue et ne flouter que ce qui est derrière.
+    """
+    anchor = b"float dist = GetDepthLinear(depth);"
+    if data.count(anchor) != 1:
+        raise ValueError("Derivative 26.5 · calcul de profondeur introuvable.")
+    # Même seuil pour la cible et les échantillons, avec une petite marge pour
+    # les arrondis entre la profondeur du tampon et la distance de mise au point.
+    data = data.replace(anchor, b"""
+    focusDist = max(2.0, focusDist);
+    float ccSharpDepth = far * (focusDist - near) / ((far - near) * focusDist) + 0.000001;
+    if (depth <= ccSharpDepth) {
+        sceneData = texelFetch(colortex4, texel, 0).rgb;
+        return;
+    }
+    """ + anchor)
+    # Empêcher le flou d'étaler la silhouette sur le décor, y compris les
+    # échantillons rouge et bleu décalés. Comparer les profondeurs non linéaires.
+    for coord, count in ((b"sampleCoord", 2), (b"sampleCoordR", 1), (b"sampleCoordB", 1)):
+        test = b"IsDofHandPixel(" + coord + b")"
+        if data.count(test) != count:
+            raise ValueError("Derivative 26.5 · échantillonnage de profondeur inattendu.")
+        data = data.replace(test, b"texelFetch(depthtex1, " + coord + b", 0).x <= ccSharpDepth || " + test)
+    return data
+
+
+def shader_zip(source, *, pro, foreground):
+    """Créer uniquement sur le PC les variantes nécessaires, depuis le ZIP vérifié."""
+    hooks = _ocean_hooks() if pro else {}
+    dof = "shaders/program/Post/DoF.glsl"
     output = BytesIO()
     with ZipFile(source) as src, ZipFile(output, "w") as dst:
+        if foreground and src.namelist().count(dof) != 1:
+            raise ValueError("Derivative 26.5 · fichier de profondeur de champ absent ou en double.")
         for entry in src.infolist():
             data = src.read(entry)
+            if foreground and entry.filename == dof:
+                data = _foreground(data)
             if entry.filename in hooks:
                 anchor, patch = hooks.pop(entry.filename)
                 if data.count(anchor) != 1:
                     raise ValueError(f"Derivative 26.5 · repère absent dans {entry.filename}")
                 data = data.replace(anchor, b"\n" + patch, 1)
-            dst.writestr(entry, data)
+            # Sortie reproductible sans recompression pour les nouvelles variantes.
+            # Conserver à l'octet près les anciens ZIP Ocean déjà installés.
+            dst.writestr(ZipInfo(entry.filename) if foreground else entry, data)
         if hooks:
             raise ValueError("Derivative 26.5 · fichiers d’eau absents.")
-        dst.comment = b"Couchcraft Batocera: Derivative 26.5 Ocean V3"
+        dst.comment = b"Couchcraft Batocera: Derivative 26.5" + (b" Ocean V3" if pro else b"") + (
+            b" DOF" if foreground else b"")
     return output.getvalue()
 
 

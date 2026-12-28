@@ -47,6 +47,10 @@ class Graphics(unittest.TestCase):
             },
             'derivative': {
                 'shaders/shaders.properties': b'',
+                'shaders/program/Post/DoF.glsl': (
+                    b'float dist = GetDepthLinear(depth);\n'
+                    b'IsDofHandPixel(sampleCoordR) IsDofHandPixel(sampleCoord)\n'
+                    b'IsDofHandPixel(sampleCoordB) IsDofHandPixel(sampleCoord)\n'),
                 'shaders/program/Gbuffers/Water.vert': b'viewPos = gl_ModelViewMatrix * gl_Vertex;',
                 'shaders/program/Gbuffers/Water.frag': b'if (materialIDs == 17u) normalData = FixWaterNormal(a);',
             },
@@ -73,7 +77,7 @@ class Graphics(unittest.TestCase):
         self.f.launch_env("classic")
         personal = self.shaders / "ComplementaryUnbound_r5.10.1.zip.txt"
         old = personal.read_bytes()
-        self.choose("realistic")
+        self.choose("realistic", dof="cinematic")
         env = self.f.launch_env("classic")
         self.assertEqual(env["COUCHCRAFT_RENDER_PRESET"], "realistic")
         self.assertNotIn(self.f.base.JVM_OPTIONS, env["JAVA_TOOL_OPTIONS"])
@@ -128,7 +132,7 @@ class Graphics(unittest.TestCase):
         cfg.parent.mkdir()
         cfg.write_text('{"oceanPhysics":false, "shards": 50}')
         self.f.download.reset_mock()
-        self.choose("ultra_realistic")
+        self.choose("ultra_realistic", dof="cinematic")
         self.f.launch_env("classic")
         self.f.download.assert_not_called()
         self.assertTrue((self.mods / local.name).is_file())
@@ -276,7 +280,8 @@ class Graphics(unittest.TestCase):
                                   **{preset + "_texture": pack})
                     view = captures.request("preset", values)
                     if pack == "patrix":
-                        self.assertEqual(view.slot, preset + ("-smooth" if animations == "smooth" else ""))
+                        legacy = preset + ("-smooth" if animations == "smooth" else "")
+                        self.assertEqual(view.slot, legacy + "-dof-foreground")
                     self.assertEqual(captures.preview(self.c, view), (None, ""))
                     captures.begin(self.c, "classic", values)
                     cases.append(values)

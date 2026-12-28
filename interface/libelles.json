@@ -395,6 +395,30 @@
     "Muy claro",
     "Molto luminosa"
   ],
+  "Profondeur de champ": [
+    "Depth of field",
+    "Schärfentiefe",
+    "Profundidad de campo",
+    "Profondità di campo"
+  ],
+  "Légère": [
+    "Light",
+    "Leicht",
+    "Suave",
+    "Leggera"
+  ],
+  "Premier plan net": [
+    "Sharp foreground",
+    "Scharfer Vordergrund",
+    "Primer plano nítido",
+    "Primo piano nitido"
+  ],
+  "Cinématique": [
+    "Cinematic",
+    "Filmisch",
+    "Cinematográfica",
+    "Cinematografica"
+  ],
   "Textures": [
     "Textures",
     "Texturen",

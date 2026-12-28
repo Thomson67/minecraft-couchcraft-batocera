@@ -505,6 +505,8 @@ class Catalogue:
             saved.pop("animations")
         if saved["night"] == "natural":
             saved.pop("night")
+        if saved["dof"] == graphismes.DEFAULT_DOF:
+            saved.pop("dof")
         for field in graphismes.PLAYER_EFFECTS:
             if saved[field] == "off":
                 saved.pop(field)
@@ -578,12 +580,14 @@ class Catalogue:
         pro = "physicsmod-pro" in assets
         if realistic:
             add_helper(realisme.DISTANCE_MOD, realisme.DISTANCE_HASH)
-            if pro:
-                shader = game / "shaderpacks" / realisme.OCEAN
-                ocean = realisme.ocean_zip(assets["derivative"][0])
+            name = realisme.shader_name(values, pro)
+            if name != realisme.NORMAL:
+                shader = game / "shaderpacks" / name
+                data = realisme.shader_zip(assets["derivative"][0], pro=pro, foreground=values["dof"] == "foreground")
                 if not os.path.lexists(shader):
-                    self.base.write_atomic(shader, ocean)
-                elif shader.is_symlink() or not shader.is_file() or shader.read_bytes() != ocean:
+                    self.base.write_atomic(shader, data)
+                elif shader.is_symlink() or not shader.is_file() or shader.stat().st_size != len(data) or (
+                        checksum(shader, "sha256") != hashlib.sha256(data).hexdigest()):
                     raise ValueError(f"Shader personnel conservé. Déplace {shader} puis réessaie.")
         elif values["texture"] == "vanilla":
             packs = []

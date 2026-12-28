@@ -320,6 +320,9 @@ def basics(base):
               "Par défaut, « Naturelle » garde la luminosité du shader. Pour un effet plus discret, choisis « Légèrement éclaircie » et pour plus de lumière, « Très claire ». "
               "Ce réglage commun aux vues conserve le gamma du jeu. Il apparaît dans les deux profils réalistes et dans Personnalisé avec Complementary Reimagined ou Unbound. "
               "Les modes sans shaders comme Rule Zero l’ignorent."),
+             ("Profondeur de champ", "Uniquement avec Réaliste et Ultra réaliste. « Premier plan net » (par défaut) garde l’image nette jusqu’à ta cible, sur au moins 2 blocs, puis floute progressivement l’arrière-plan. "
+              "Tu peux garder le corps et ses animations. « Cinématique » fait le point sur ta cible et floute ce qui se trouve devant et derrière. "
+              "« Légère » réduit l’intensité du flou à 20 %. « Désactivée » coupe cet effet."),
              TEXTURES_HD,
              PATRIX_MOBS,
              ROTRBLOCKS,

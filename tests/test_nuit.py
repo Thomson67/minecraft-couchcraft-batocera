@@ -46,7 +46,7 @@ class LuminositeNocturne(unittest.TestCase):
             for level, value in (("natural", manual), ("soft", "0.001"), ("bright", "0.002"),
                                  ("very_bright", "0.004"), ("natural", manual)):
                 with self.subTest(preset=preset, level=level):
-                    self.choose(preset, night=level)
+                    self.choose(preset, night=level, dof="cinematic")
                     self.launch("classic")
                     self.assertIn("shaderPack=" + name, self.session.iris.read_text().splitlines())
                     lines = path.read_text().splitlines()
@@ -91,7 +91,7 @@ class LuminositeNocturne(unittest.TestCase):
         self.manager.install("phare", silent)
         self.choose("realistic")
         self.launch("phare")
-        path = self.manager.profile("phare") / "shaderpacks/Derivative.zip.txt"
+        path = self.manager.profile("phare") / "shaderpacks" / (realisme.FOREGROUND[realisme.NORMAL] + ".txt")
         self.assertIn("NIGHT_BRIGHTNESS=0.004", path.read_text().splitlines())
         self.session.f.download.reset_mock()
         self.choose("realistic", night="natural")

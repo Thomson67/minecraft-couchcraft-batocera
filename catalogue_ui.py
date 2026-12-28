@@ -52,6 +52,7 @@ SETTINGS = {
     "shader": "Shaders Complementary",
     "quality": "Qualité des shaders",
     "night": "Luminosité nocturne",
+    "dof": "Profondeur de champ",
     "texture": "Textures",
     "patrix_mobs": "Créatures de Patrix",
     "animations": "Animations du joueur",
@@ -106,6 +107,8 @@ class GraphicsEdit:
     def visible(self, field):
         if field == "night":
             return realisme.active(self.values) or self.values["shader"] != "off"
+        if field == "dof":
+            return realisme.active(self.values)
         if field == "patrix_mobs":
             return realisme.active(self.values) and self.value("texture") != "patrix"
         return self.values["preset"] == "custom" or field not in CUSTOM_FIELDS
@@ -618,7 +621,7 @@ def _window(manager, helper_path, prepare, nav, player):
     header.pack_end(enlarge, False, False, 0)
     editor = box()
     root.pack_start(editor, True, True, 0)
-    controls = box(True, unit // 7)
+    controls = box(True, 0)
     controls.set_size_request(int(screen.width * .55), -1)
     controls.get_style_context().add_class("panel")
     controls.get_style_context().add_class("graphics")
@@ -877,6 +880,8 @@ def _window(manager, helper_path, prepare, nav, player):
         pages.set_visible_child_name("details")
         enlarge.set_visible(request is not None)
         gallery.thumbnail.set_visible(request is not None)
+        # Laisser la place à la ligne de profondeur de champ et au résumé du profil en 720p.
+        controls.set_spacing(unit // 7 if preset == "custom" else 0)
         recipe_details.set_visible(preset != "custom")
         if preset != "custom":
             ultra = preset == "ultra_realistic"
@@ -908,8 +913,8 @@ def _window(manager, helper_path, prepare, nav, player):
         controls.set_sensitive(not edit.terms)
         reset_graphics.set_visible(not edit.terms)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
-        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "night", "animations",
-                                                              "firstperson", "skinlayers3d")
+        experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "night", "dof",
+                                                              "animations", "firstperson", "skinlayers3d")
                                and (edit.values["engine"] == "omega" or preset != "custom"))
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))

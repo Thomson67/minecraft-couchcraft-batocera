@@ -60,11 +60,17 @@ def _night_suffix(night):
     return "" if night == "natural" else "-night-" + night
 
 
-_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth) + effects + _night_suffix(night)
+def _dof_suffix(dof):
+    # Les anciennes captures utilisaient le flou d'origine de Derivative.
+    return "" if dof == "cinematic" else "-dof-" + dof
+
+
+_REALISTIC_SLOTS = {_realistic_slot(preset, pack, mobs, smooth) + effects + _night_suffix(night) + _dof_suffix(dof)
                     for preset in realisme.TEXTURE_FIELDS
                     for pack in ("patrix", *realisme.HD_TEXTURES)
                     for mobs in (False, True) for smooth in (False, True)
                     for night, _ in graphismes.NIGHT_LEVELS
+                    for dof, _ in graphismes.DOF_LEVELS
                     for effects in ("", "-body", "-3d", "-body-3d")}
 
 
@@ -83,6 +89,7 @@ def _slot(values):
     if preset != "custom" or values["shader"] != "off":
         effects += _night_suffix(values.get("night", "natural"))
     if preset != "custom":
+        effects += _dof_suffix(values.get("dof", graphismes.DEFAULT_DOF))
         return _realistic_slot(preset, realisme.texture(values), realisme.separate_mobs(values), smooth) + effects
     # Les FPS, la VSync et une qualité désactivée ne changent pas la scène.
     recipe = [values[k] for k in ("engine", "texture", "shader", "distance", "backend")]

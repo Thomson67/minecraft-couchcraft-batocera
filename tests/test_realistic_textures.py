@@ -37,8 +37,9 @@ class RealisticTextures(unittest.TestCase):
                     self.assertEqual(downloads, [filename] if preset == "realistic" else [])
                     self.assertEqual(active_packs(self.f.classic), [filename])
                     self.assertTrue((self.f.classic / "resourcepacks" / filename).is_file())
-                    self.assertIn("shaderPack=Derivative.zip", (self.f.classic / "config/iris.properties").read_text())
-                    shader = (self.f.classic / "shaderpacks/Derivative.zip.txt").read_text().splitlines()
+                    name = realisme.FOREGROUND[realisme.NORMAL]
+                    self.assertIn("shaderPack=" + name, (self.f.classic / "config/iris.properties").read_text())
+                    shader = (self.f.classic / "shaderpacks" / (name + ".txt")).read_text().splitlines()
                     hd = texture != "patrix"
                     self.assertIn("SPECULAR_MAP=false", shader)
                     self.assertEqual("TEXTURE_FORMAT=0" in shader, hd)
@@ -78,7 +79,7 @@ class RealisticTextures(unittest.TestCase):
         options.parent.mkdir(exist_ok=True)
         original = ["OTHER=true", "TEXTURE_FORMAT=1", "PARALLAX_SAMPLES=60", "PARALLAX_SHADOW=true"]
         options.write_text("\n".join(original) + "\n")
-        self.choose("ultra_realistic", ultra_realistic_texture="rotrblocks3d", patrix_mobs="off")
+        self.choose("ultra_realistic", ultra_realistic_texture="rotrblocks3d", patrix_mobs="off", dof="light")
         self.f.launch_env("classic")
         lines = options.read_text().splitlines()
         for setting in ("OTHER=true", "TEXTURE_FORMAT=0", "PARALLAX=false", "SPECULAR_MAP=false"):

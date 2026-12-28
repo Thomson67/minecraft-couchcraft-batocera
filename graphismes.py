@@ -34,6 +34,9 @@ ANIMATION_CONFLICTS = {"smoothplayeranimations", "smoothplayeranimations_lv2", "
 FIXED_TEXTURES = {"anaglyph", "silta", "rulezero", "city"}
 NIGHT_LEVELS = [("natural", "Naturelle"), ("soft", "Légèrement éclaircie"),
                 ("bright", "Claire"), ("very_bright", "Très claire")]
+DOF_LEVELS = [("off", "Désactivée"), ("light", "Légère"),
+              ("foreground", "Premier plan net"), ("cinematic", "Cinématique")]
+DEFAULT_DOF = "foreground"
 
 
 def choices(key):
@@ -51,6 +54,7 @@ def choices(key):
         "shader": shaders,
         "quality": [("low", "Faible"), ("medium", "Moyenne"), ("high", "Haute"), ("ultra", "Ultra")],
         "night": list(NIGHT_LEVELS),
+        "dof": list(DOF_LEVELS),
         "texture": textures,
         **{field: list(REALISTIC_PACKS) for field in realisme.TEXTURE_FIELDS.values()},
         "patrix_mobs": [("on", "Oui"), ("off", "Non")],
@@ -68,18 +72,19 @@ def choices(key):
 def defaults(key):
     values = {name: pairs[0][0] for name, pairs in choices(key).items()}
     values["quality"] = "medium"
+    values["dof"] = DEFAULT_DOF
     values["patrix_mobs"] = realisme.DEFAULT_MOBS
     return values
 
 
 def for_mode(key, settings):
     """Appliquer les exceptions à la session sans modifier les préférences communes."""
-    # Conserver le rendu des anciens fichiers classic.json et global.json.
+    # Compléter les anciens fichiers classic.json et global.json sans les réécrire.
     values = settings
     if isinstance(settings, dict):
         values = {**dict.fromkeys(realisme.TEXTURE_FIELDS.values(), "patrix"), **dict.fromkeys(PLAYER_EFFECTS, "off"),
                   "patrix_mobs": realisme.DEFAULT_MOBS, "preset": "custom", "animations": "classic", "fps": "default",
-                  "vsync": "default", "fps_limit": "default", "night": "natural", **settings}
+                  "vsync": "default", "fps_limit": "default", "night": "natural", "dof": DEFAULT_DOF, **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:
         if realisme.active(values):
@@ -318,7 +323,7 @@ def apply(game, journal, values, packs, atomic, *, classic=False, pro=False):
     minecraft, iris, preset = rendu_options.options(manual, (source or b"").decode("latin-1"))
     if realistic:
         minecraft.update(realisme.options(values))
-        iris.update(enableShaders="true", shaderPack=realisme.OCEAN if pro else realisme.NORMAL)
+        iris.update(enableShaders="true", shaderPack=realisme.shader_name(values, pro))
     fixed = {}
     if not classic:
         fixed["fullscreen"] = "true"
@@ -335,15 +340,24 @@ def apply(game, journal, values, packs, atomic, *, classic=False, pro=False):
         ("jeu", game / "options.txt", ":", minecraft, fixed),
         ("iris", game / "config/iris.properties", "=", iris, {}),
     ]
-    for name in (realisme.NORMAL, realisme.OCEAN):
-        desired = realisme.derivative_options(values) if iris.get("shaderPack") == name else {}
-        files.append((name, game / "shaderpacks" / (name + ".txt"), "=", desired, {}))
+    inherit = {}
+    for base, foreground in realisme.FOREGROUND.items():
+        inherit[foreground] = game / "shaderpacks" / (base + ".txt")
+        for name in (base, foreground):
+            desired = realisme.derivative_options(values) if iris.get("shaderPack") == name else {}
+            files.append((name, game / "shaderpacks" / (name + ".txt"), "=", desired, {}))
     for group, target, sep, wanted, forced in files:
         if not wanted and not forced and group not in original:
             continue
         before = _read(target)
         saved = original.setdefault(group, {})
-        after = _merge(before, sep, wanted, saved, forced)
+        source = before
+        if wanted and before is None and group in inherit:
+            # Au premier passage, reprendre les réglages personnels de la variante
+            # d'origine après restauration de ses éventuelles options temporaires.
+            parent = inherit[group]
+            source = changes[parent][1] if parent in changes else _read(parent)
+        after = _merge(source, sep, wanted, saved, forced)
         if saved:
             recovery.setdefault(group, {}).update(saved)
         else:
