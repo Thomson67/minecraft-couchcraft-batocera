@@ -1,16 +1,16 @@
-name: Publication de Minecraft Couchcraft v0.5.0
+name: Publication de Minecraft Couchcraft v0.5.1
 on:
   push:
     branches: [main]
-    paths: ['releases/v0.5.0.md', '.github/workflows/release.yml']
+    paths: ['releases/v0.5.1.md', '.github/workflows/release.yml']
 
 permissions:
   contents: write
 
 jobs:
   publish:
-    # Limiter cette publication à la transition de la v0.4.0 vers la v0.5.0.
-    if: github.repository == 'Thomson67/minecraft-couchcraft-batocera' && github.event.before == '680f739dbf05cbd736ac3e613e6edadd92a04cb7'
+    # Limiter cette publication à la transition de la v0.5.0 vers la v0.5.1.
+    if: github.repository == 'Thomson67/minecraft-couchcraft-batocera' && github.event.before == '26806db79634814ccf704c50b2548442b16042c6'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -22,12 +22,12 @@ jobs:
           python3 -B -m unittest discover -s tests -p test_release.py
           python3 -B tools/build_release.py
           cd dist
-          echo 'a6abfb175a0130f5cec60a55d12d6bbc48c8d5b9f3161d5f0b97fc9036515162  install-minecraft-couchcraft.py' | sha256sum --check
+          echo '78f8e132c939ea2eb90c0c00a2678b621af3b1b4e0abe00e036f18bad2cc02ac  install-minecraft-couchcraft.py' | sha256sum --check
           sha256sum --check SHA256SUMS
       - name: Publier la version stable et ses deux fichiers
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.5.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "v0.5.0 · Minecraft Couchcraft pour Batocera" \
-            --notes-file releases/v0.5.0.md dist/install-minecraft-couchcraft.py dist/SHA256SUMS
+          gh release create v0.5.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "v0.5.1 · Minecraft Couchcraft pour Batocera" \
+            --notes-file releases/v0.5.1.md dist/install-minecraft-couchcraft.py dist/SHA256SUMS
