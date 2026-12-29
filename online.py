@@ -157,7 +157,16 @@ def profile_tag(manager, key):
             manager.storage / "mods", omega=True, skins=True))
     else:
         _, state = manager.state(key)
-        mods = sorted(value for path, value in state["files"].items()
+        files = state["files"].copy()
+        if key == "twilightforest":
+            # La variante locale et celle sans musiques ont le même code de jeu.
+            # Conserver le tag des installations d’origine sans modifier le
+            # manifeste, qui valide toujours le JAR effectivement installé.
+            spec = manager.files[key]
+            name = "mods/" + spec["file"]
+            if "sans_musique" in spec and files.get(name) == spec["sans_musique"]["sha256"]:
+                files[name] = spec["sha256"]
+        mods = sorted(value for path, value in files.items()
                       if path.startswith("mods/") and "customskinloader" not in path.lower())
     data = json.dumps([catalogue.MC, "fabric", key, mods]).encode()
     # Le formulaire natif limite le nom à 20 caractères, dont 11 pour le joueur.

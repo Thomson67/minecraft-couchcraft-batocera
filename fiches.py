@@ -76,7 +76,7 @@ FICHES = {
                    "Multi prévu", preuve="L’auteur annonce la coop. Les sorts et interfaces doivent encore être essayés en écran partagé."),
     "twilightforest": Fiche("Plusieurs sessions", "FR · carnet et objectifs", "Progressive", "Avec aide · combats",
                             "À confirmer", validation="Portage non officiel Re26 · Fabric 26.3",
-                            preuve="Installe le même JAR sur chaque PC. Écran partagé, LAN et VoxLink restent à tester sur Batocera."),
+                            preuve="Installe la même version sur chaque PC. Écran partagé, LAN et VoxLink restent à tester sur Batocera."),
 }
 for story in narrations.campaigns():
     FICHES[story["id"]] = Fiche(
@@ -98,7 +98,7 @@ FILTRES = {"all": "Tous", "1": "Solo", "2": "2 joueurs", "3": "3 joueurs", "4": 
 
 def filter_cards(entries, mode):
     if mode == "imports":
-        return [r for r in entries if r["id"] in {"rulezero", "end", "twilightforest"}]
+        return [r for r in entries if r["id"] in {"rulezero", "end"}]
     if mode == "all":
         return [r for r in entries if r["status"] not in ("waiting", "blocked")]
     players = 4 if mode == "stories" else int(mode)

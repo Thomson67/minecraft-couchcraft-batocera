@@ -478,7 +478,7 @@ Dans **MODE DE JEU**, appuie sur **Gauche** ou **F3** pour ouvrir le guide de la
 
 ### Choisir une aventure à quatre
 
-Dans **MODE DE JEU**, clique sur **Campagnes à 4** ou utilise le raccourci de filtre. Les boutons **Solo**, **2 joueurs**, **3 joueurs** et **4 joueurs** couvrent tous les genres. Le filtre **Imports** réunit Rule Zero, BetterEnd et The Twilight Forest. Ces fiches apparaissent aussi dans **Tous** quand le fichier requis est présent ou que la fiche est installée. Le filtre reste sélectionné pendant la consultation du guide et l’installation. Il ne connecte aucune manette.
+Dans **MODE DE JEU**, clique sur **Campagnes à 4** ou utilise le raccourci de filtre. Les boutons **Solo**, **2 joueurs**, **3 joueurs** et **4 joueurs** couvrent tous les genres. Le filtre **Imports** réunit Rule Zero et BetterEnd. Ces fiches apparaissent aussi dans **Tous** quand le fichier requis est présent ou que la fiche est installée. Le filtre reste sélectionné pendant la consultation du guide et l’installation. Il ne connecte aucune manette.
 
 Chaque fiche indique le nombre de joueurs locaux visé, le split, le LAN, la durée, la langue du contenu, la difficulté et des conseils pour jouer en famille. Les durées estimées, la difficulté et les recommandations familiales sont indicatives. Une compatibilité « À confirmer » demande encore une partie réelle sur Batocera. Le guide précise ce qui a été vérifié.
 
@@ -512,18 +512,22 @@ Dans **MODE DE JEU → Imports**, **Rule Zero** nécessite le ZIP original avec 
 | [BetterNether](https://modrinth.com/mod/betternether) | Franchis le portail du Nether. WunderLib, WorldWeaver et BCLib sont installés avec le profil. |
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
 | [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
-| [The Twilight Forest](#the-twilight-forest) | Import local. Ouvre un portail vers une nouvelle dimension, explore ses donjons et bats des boss pour accéder à de nouvelles régions. |
+| [The Twilight Forest](#the-twilight-forest) | Installation automatique avec bruitages et complément français. Ouvre un portail vers une nouvelle dimension, explore ses donjons et bats des boss pour accéder à de nouvelles régions. |
 
 Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
 
 ### The Twilight Forest
 
-Dans **MODE DE JEU → Imports → The Twilight Forest**, utilise uniquement le [portage non officiel Re26 pour Fabric 26.3, version 4.8.4219](https://github.com/Lonmo0208/Twilightforest-Re26/releases/tag/Fabric-26.3-4.8.4219). Le JAR contient des musiques et reste en import local. Le mod ajoute une dimension avec progression à ton monde. Il ne fournit pas de carte préfabriquée.
+Le [portage non officiel Re26 pour Fabric 26.3, version 4.8.4219](https://github.com/Lonmo0208/Twilightforest-Re26/releases/tag/Fabric-26.3-4.8.4219) ajoute une dimension à ton monde. Tu y accèdes par un portail que tu construis en survie.
 
-1. Choisis **Attendre le fichier** et copie le JAR intact indiqué [ci-dessous](#fichiers-des-auteurs) dans `/userdata/saves/minecraft/catalogue/imports/`. Si tu l’as déjà copié, choisis **Installer**. Le lanceur vérifie sa taille, son empreinte SHA-256 et son identifiant Fabric. Il prépare automatiquement Fabric API et Fabric Loader **0.20.0 ou supérieur** pour cette fiche. Forge Config API Port est déjà inclus.
+1. Dans **MODE DE JEU → Tous → The Twilight Forest**, choisis **Installer** avec **A / croix** ou **Entrée**. Le lanceur prépare le mod avec ses bruitages, Fabric API et Fabric Loader **0.20.0 ou supérieur**. Forge Config API Port est déjà inclus.
 2. Sélectionne **Français** dans les paramètres de langue pour profiter du complément qui traduit le carnet d’explorateur, les objectifs, les menus, les noms et les sous-titres du mod.
 3. Dans **Solo**, crée un monde en survie. Creuse un bassin de **2 × 2** sur un bloc de profondeur et remplis-le d’eau. Plante une fleur sur chacun des **12 blocs de terre** du pourtour, y compris les coins. Jette **un diamant** dans l’eau. Après l’éclair, entre dans le portail.
 4. Cherche le **Nâga** dans sa cour, puis suis les objectifs dans **Progrès**. Rouvre toujours ce monde avec cette fiche.
+
+**Téléchargement automatique.** Le lanceur demande uniquement les portions du JAR qui excluent les neuf morceaux de musique. Si le serveur refuse la lecture partielle, l’installation s’arrête. Réessaie plus tard ou utilise ton original complet.
+
+**Pour garder les musiques**, copie le [JAR original](#fichiers-des-auteurs) intact dans `/userdata/saves/minecraft/catalogue/imports/`, puis choisis **Installer**. Si la fiche est déjà installée, choisis **Mettre à jour** avec **X / carré** ou **F5**. Le lanceur vérifie la taille et l’empreinte SHA-256 du JAR. Il privilégie un original valide, même si tu l’as renommé en gardant l’extension `.jar` ou s’il se trouve déjà dans le dossier `mods/` du profil classique. Une mise à jour conserve le JAR complet déjà installé et tes mondes.
 
 L’écran partagé, le LAN et VoxLink restent à tester sur Batocera. En réseau, installe la même version sur chaque PC.
 
@@ -542,7 +546,7 @@ Le [complément français](twilightforest-fr.json) adapte et complète les [text
 | Profil | Original dans `catalogue/imports/` | Utilisation |
 | --- | --- | --- |
 | BetterEnd | `better-end-26.303.0-fabric.jar` | Requis. Un exemplaire renommé en .jar est aussi reconnu. |
-| The Twilight Forest | `twilightforest.re26-26.3-4.8.4219-fabric.jar` | Requis. Portage Re26 pour Fabric uniquement. |
+| The Twilight Forest | `twilightforest.re26-26.3-4.8.4219-fabric.jar` | Facultatif pour les musiques. Portage Re26 pour Fabric uniquement. |
 | Tales of Silta | `resourcepack_tales_of_silta_26.3.zip` | Facultatif. Le datapack reste automatique. |
 
 Si tu disposes du ZIP complet de Tales of Silta, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
@@ -572,7 +576,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 17 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 Avec un JDK 21, `python3 bridge/animations/check.py` reconstruit le complément d’animations, compare le JAR et simule les arrivées et les départs de J2 à J4. Ajoute le chemin du JAR officiel de Smooth Player Animations en argument pour vérifier aussi son empreinte et les deux méthodes ciblées. Après une modification, reconstruis avec `python3 bridge/animations/build.py` et reporte le SHA-256 du JAR dans `graphismes.py`.
 

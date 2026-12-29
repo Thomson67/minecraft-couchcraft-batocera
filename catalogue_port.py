@@ -40,6 +40,7 @@ RECONNECT = SOURCE / "couchcraft-reconnect.jar"
 RECONNECT_SHA = "9bb8856b7b9d234828ff3317b96bb246ced6685e75d2f08b0d4d14c9aa5f63df"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
+         "twilightforest.py", "plages_github.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
          graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD,

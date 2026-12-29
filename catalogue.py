@@ -24,6 +24,7 @@ import reseau
 import lancement
 from fiches import FICHES, survie_card
 from packs_visuels import fetch_visual
+from twilightforest import fetch_twilight
 
 LOCK = Path(__file__).with_name("catalogue.lock.json")
 CAMPAIGNS = {entry["id"]: entry for entry in narrations.campaigns() + aventures.campaigns()}
@@ -106,8 +107,11 @@ def validate_file(path, spec, *, original=False):
         raise ValueError(f"Fichier absent ou lien inattendu · {spec['file']}")
     size = path.stat().st_size
     expected = spec
-    if not original and "visual" in spec and size == spec["visual"]["size"]:
-        expected = spec["visual"]
+    if not original and size != spec.get("size"):
+        for variant in ("visual", "sans_musique"):
+            if variant in spec and size == spec[variant]["size"]:
+                expected = spec[variant]
+                break
     if size != expected.get("size", size):
         raise ValueError(f"Fichier absent ou taille incorrecte · {spec['file']}")
     if "tree_sha256" not in expected:
@@ -117,7 +121,7 @@ def validate_file(path, spec, *, original=False):
 
 
 def fetch(spec, target):
-    if spec.get("local") or "visual" in spec:
+    if spec.get("local") or "visual" in spec or "sans_musique" in spec:
         raise ValueError("Téléchargement intégral non prévu pour ce contenu.")
     url = spec["url"]
     parts = urlsplit(url)
@@ -733,6 +737,22 @@ class Catalogue:
             validate_file(imported, spec, original=True)
             shutil.copyfile(imported, target)
             return
+        if "sans_musique" in spec:
+            # Une copie complète fournie après l’installation est prioritaire.
+            # Une copie SMB en cours sous le nom officiel doit être signalée.
+            if os.path.lexists(imported):
+                validate_file(imported, spec, original=True)
+                shutil.copyfile(imported, target)
+                validate_file(target, spec, original=True)
+                return
+            for candidate in self._candidates(spec):
+                try:
+                    validate_file(candidate, spec, original=True)
+                except (ValueError, FileNotFoundError):
+                    continue
+                shutil.copyfile(candidate, target)
+                validate_file(target, spec, original=True)
+                return
         if existing and existing.is_file() and not existing.is_symlink():
             try:
                 validate_file(existing, spec)
@@ -743,6 +763,9 @@ class Catalogue:
                 return
         if spec.get("local"):
             shutil.copyfile(self._local_jar(spec), target)
+        elif "sans_musique" in spec:
+            progress(f"GitHub · {filename}")
+            fetch_twilight(spec, target)
         elif "visual" in spec:
             progress(f"Modrinth · Installation des visuels de {filename}…")
             fetch_visual(spec, target)
@@ -775,7 +798,7 @@ class Catalogue:
             directory(bundle / sub)
         records, packs, worlds = {}, [], []
         # Contrôler le fichier local avant tout téléchargement de dépendances.
-        ordered = sorted(plan.items(), key=lambda item: not item[1].get("local"))
+        ordered = sorted(plan.items(), key=lambda item: not (item[1].get("local") or "sans_musique" in item[1]))
         for i, (name, spec) in enumerate(ordered, 1):
             kind, filename = spec["kind"], spec["file"]
             progress(f"{i}/{len(plan)}  ·  {filename}")

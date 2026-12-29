@@ -134,7 +134,7 @@ def basics(base):
         page("filtres", "Combien de joueurs ?", "Premiers pas",
              ("Filtrer les fiches", "Dans Mode de jeu, utilise F4, Tab ou Hotkey + Select pour changer de filtre. "
               "Si Select est la Hotkey, utilise Hotkey + R1. Tu peux aussi cliquer directement sur un filtre. "
-              "Tous montre les fiches prêtes à jouer ou à installer. Imports regroupe BetterEnd, Rule Zero et The Twilight Forest."),
+              "Tous montre les fiches prêtes à jouer ou à installer. Imports regroupe BetterEnd et Rule Zero."),
              ("Campagnes à 4", "Ce filtre affiche les récits prévus ou envisagés pour quatre joueurs locaux. "
               "Les lettres de minuit et La boussole des brumes attendent quatre participants. "
               "Le phare de Brume et La fête du moulin proposent des objectifs individuels à réaliser ensemble."),
@@ -283,7 +283,7 @@ def basics(base):
              ("Pour chaque mod", "Les rubriques qui suivent les conseils généraux indiquent les fichiers prévus, "
               "les dépendances, les options et les limites de chaque profil.")),
         page("imports", "Fichiers des auteurs", "Contenus",
-             ("Où copier les fichiers", "Ouvre Mode de jeu → Imports pour trouver BetterEnd, Rule Zero et The Twilight Forest. "
+             ("Où copier les fichiers", "Ouvre Mode de jeu → Imports pour trouver BetterEnd et Rule Zero. "
               "Utilise le partage Batocera, puis saves → minecraft → catalogue → imports. "
               f"Le chemin local est {FILES}/catalogue/imports/. Garde les ZIP et JAR intacts."),
              ("Rule Zero", "Utilise le ZIP de la page de l’auteur et le nom indiqué. Sélectionne Attendre le fichier avant de copier, "
@@ -294,9 +294,10 @@ def basics(base):
              ("BetterEnd", "Sur sa fiche, choisis A / croix pour attendre le JAR, puis copie l’original indiqué dans le guide. "
               "Le lanceur vérifie le fichier et installe les dépendances. B / rond ou Échap annule l’attente. "
               "Si le fichier est déjà reconnu, choisis directement Installer."),
-             ("The Twilight Forest", "Utilise le portage non officiel Re26 pour Fabric 26.3, version 4.8.4219. "
-              "Le lanceur vérifie la taille et l’empreinte SHA-256 de ton JAR. En français, le complément traduit le carnet, "
-              "les objectifs, les menus, les noms et les sous-titres du mod. Consulte la fiche pour ouvrir le portail."),
+             ("The Twilight Forest", "Dans Mode de jeu → Tous, choisis The Twilight Forest puis Installer avec A / croix. "
+              "Le lanceur récupère le portage non officiel Re26 4.8.4219 pour Fabric 26.3 avec les bruitages et le complément français, "
+              "sans les neuf morceaux. Pour les musiques, copie le JAR complet dans imports avant l’installation ou mets à jour "
+              "la fiche avec X / F5 après la copie. Le lanceur conserve un original déjà installé."),
              ("Tales of Silta", "Le lanceur récupère les visuels sur Modrinth sans télécharger les musiques du pack. "
               "Le datapack de Silta est aussi installé. Si le serveur refuse le téléchargement partiel, "
               "réessaie plus tard ou utilise ton ZIP original de la version indiquée."),
@@ -490,8 +491,9 @@ def profile_page(manager, row):
         sections.insert(0, ("Dans Mode de jeu", action + "Sur la fiche prête, valide avec A / croix ou Entrée pour "
                             "revenir sur JOUER. Tu peux aussi lancer le jeu directement avec Start / Options."))
     for spec in plan.values():
-        if spec.get("local") or "visual" in spec:
+        if spec.get("local") or "visual" in spec or spec.get("sans_musique"):
             label = ("ZIP de la carte requis" if spec["kind"] == "world-import" else
+                     "JAR original facultatif" if spec.get("sans_musique") else
                      "JAR original requis" if spec.get("local") else "ZIP original facultatif")
             sections.append((label, spec["file"] + "\n" + str(manager.imports) + "/"))
     files = []

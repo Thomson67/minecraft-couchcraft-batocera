@@ -317,6 +317,26 @@ _MESSAGES = {
     "Portions du pack invalides.": (
         "Invalid parts of the pack.", "Ungültige Paketteile.",
         "Partes del paquete no válidas.", "Parti del pacchetto non valide."),
+    "Redirection GitHub refusée.": (
+        "GitHub redirect rejected.", "GitHub-Weiterleitung abgelehnt.",
+        "Redirección de GitHub rechazada.", "Reindirizzamento di GitHub rifiutato."),
+    "Trop de redirections GitHub.": (
+        "Too many GitHub redirects.", "Zu viele GitHub-Weiterleitungen.",
+        "Demasiadas redirecciones de GitHub.", "Troppi reindirizzamenti di GitHub."),
+    "Le fichier temporaire doit être vide.": (
+        "The temporary file must be empty.", "Die temporäre Datei muss leer sein.",
+        "El archivo temporal debe estar vacío.", "Il file temporaneo deve essere vuoto."),
+    "Téléchargement partiel GitHub impossible.": (
+        "Partial download from GitHub failed.", "Teildownload von GitHub fehlgeschlagen.",
+        "Error en la descarga parcial desde GitHub.", "Download parziale da GitHub non riuscito."),
+    "Format du portage The Twilight Forest inattendu.": (
+        "Unexpected file format for The Twilight Forest.", "Unerwartetes Dateiformat für The Twilight Forest.",
+        "Formato de archivo inesperado para The Twilight Forest.", "Formato file imprevisto per The Twilight Forest."),
+    "The Twilight Forest · Assemblage incorrect. Réessaie ou utilise le JAR original dans imports.": (
+        "The Twilight Forest · Assembly failed. Try again or put the original JAR in imports.",
+        "The Twilight Forest · Erstellen der JAR fehlgeschlagen. Versuche es erneut oder lege die Original-JAR in imports ab.",
+        "The Twilight Forest · No se pudo crear el JAR. Vuelve a intentarlo o copia el JAR original en imports.",
+        "The Twilight Forest · Creazione del JAR non riuscita. Riprova o copia il JAR originale in imports."),
     "Choisis au moins une activité.": (
         "Choose at least one activity.", "Wähle mindestens eine Aktivität.",
         "Elige al menos una actividad.", "Scegli almeno un’attività."),
