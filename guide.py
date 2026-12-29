@@ -68,8 +68,6 @@ def basics(base):
              ("Quel profil choisir ?", "Dans Paramètres → Comptes, Profil local utilise par défaut ton pseudo CLauncher. "
               "Pour Online Microsoft ou un salon VoxLink qui vérifie les sessions, choisis Compte Microsoft. "
               "Il te faut un compte avec accès à Minecraft Java Edition et un profil Java."),
-             ("Si la connexion est indisponible", "Vérifie la connexion Internet et l’heure de Batocera. Si ton compte ne donne pas accès à Minecraft Java, "
-              "choisis un autre compte ou reviens au profil local pour jouer sur ce PC, en LAN ou dans un salon VoxLink qui l’accepte."),
              ("1   Prépare chaque mode une fois", "Avec Profil local, sélectionne le mode voulu puis JOUER. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric. Une fois au menu de Minecraft, quitte le jeu. "
               "Rouvre le lanceur et vérifie le mode affiché à l’accueil."),
@@ -82,11 +80,14 @@ def basics(base):
               "Même après un redémarrage, toute personne qui utilise ce PC pourra jouer avec ton compte."),
              ("3   Connecte ton compte", "Valide Connexion par QR code. Scanne le QR code ou ouvre l’adresse affichée. "
               "Sur la page Microsoft, saisis le code affiché à côté et confirme. Utilise seulement un code demandé par toi sur ce PC. Garde-le secret."),
-             ("4   Vérifie ton nom", "Quand ton nom Minecraft Java apparaît, choisis JOUER ou ONLINE. "
-              "Ce nom remplace aussi le pseudo invité en LAN et dans VoxLink. Changer de profil peut changer ton inventaire "
-              "dans le même monde, même si les noms se ressemblent. Reprends le profil initial pour le retrouver."),
-             ("Renouvellement automatique", "Au lancement du jeu, le lanceur renouvelle ta session si nécessaire. "
-              "Si elle a expiré, reconnecte-toi par QR code."),
+             ("4   Vérifie le récapitulatif", "Après l’accord Microsoft, le lanceur remplace le QR code par les vérifications Xbox, Minecraft, accès Java et profil. "
+              "Vérifie ton pseudo Java, l’état de la connexion et la durée retenue. Continuer te ramène aux paramètres ou à ONLINE."),
+             ("Si la connexion échoue", "L’étape et le motif restent affichés. Si l’accès Java n’est pas confirmé, vérifie que le même compte ouvre Minecraft Java Edition "
+              "dans le lanceur officiel. Choisis Réessayer ou Retour. Ne partage jamais de QR code, code de connexion ou jeton."),
+             ("Compte mémorisé", "À la réouverture, le lanceur affiche le pseudo mémorisé. Il vérifie la session au lancement du jeu. "
+              "Si Microsoft le demande, reconnecte-toi par QR code."),
+             ("Ton pseudo et ton inventaire", "Ton pseudo Java remplace le pseudo invité en LAN et dans VoxLink. "
+              "Si ton inventaire a changé dans un monde, reprends le profil utilisé lors de ta première visite."),
              ("Déconnecter et oublier", "Revenir au profil local garde la connexion. Pour l’effacer de ce PC, ouvre Paramètres → Comptes, "
               "choisis Déconnecter et oublier puis confirme."),
              ("Qui peut rejoindre mon salon ?", "Ton choix de compte ne change pas les règles du salon. L’hôte choisit à chaque création "
@@ -187,7 +188,8 @@ def basics(base):
              ("Réglages réseau", f"{FILES}/catalogue/reseau.json")),
         page("servers", "Online Microsoft", "Jouer à plusieurs",
              ("1   Connecte ton profil Java", "Commence avec Minecraft classique. Si tu n’as jamais lancé ce mode, suis la rubrique Comptes. "
-              "Ouvre ONLINE → Online Microsoft et connecte-toi par QR code si nécessaire. Vérifie ton nom Java, puis valide le lancement."),
+              "Ouvre ONLINE → Online Microsoft et connecte-toi par QR code si nécessaire. Dans le récapitulatif, vérifie ton pseudo Java et valide Continuer. "
+              "De retour dans Online Microsoft, choisis Voir les serveurs."),
              ("2   Choisis ton serveur", "Minecraft ouvre la liste des serveurs sans passer par VoxLink. Si tu restes sur l’écran titre, "
               "choisis Jouer online avec Omega ou Multijoueur avec Couchcraft classique. Sélectionne un serveur ou ajoute son adresse."),
              ("Trouver un serveur avec Omega", "Dans Serveurs publics, filtre par langue ou par pays. L’étoile ajoute un serveur aux Favoris. "

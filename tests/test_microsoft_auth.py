@@ -2,6 +2,8 @@
 import base64
 from io import BytesIO
 import json
+from socket import EAI_AGAIN, gaierror
+from ssl import SSLCertVerificationError
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs
@@ -66,9 +68,9 @@ class Authentication(TestCase):
             raise value
         return Response(value)
 
-    def login(self, replies):
+    def login(self, replies, progress=None):
         self.replies = list(replies)
-        return auth.login(CLIENT, self.show, self.clock)
+        return auth.login(CLIENT, self.show, self.clock, progress=progress)
 
     def fails(self, replies, code):
         with self.assertRaises(auth.AuthError) as caught:
@@ -121,6 +123,58 @@ class Authentication(TestCase):
                         (400, {"error": "authorization_pending"}), *success()[1:]])
             self.show.assert_called_once_with(url, DEVICE["user_code"], 900)
             self.assertEqual(self.clock.waits, [3, 3, 8, 8])
+
+    def test_progress_only_reports_fixed_steps_after_microsoft_approval(self):
+        events = []
+        def report(stage):
+            events.append((stage, len(self.traffic)))
+        self.login([DEVICE, (400, {"error": "authorization_pending"}), *success()[1:]], report)
+        self.assertEqual(events, [("xbox", 3), ("xsts", 4), ("minecraft", 5),
+                                  ("rights", 6), ("profile", 7)])
+        events.clear()
+        self.traffic.clear()
+        with self.assertRaisesRegex(auth.AuthError, "denied"):
+            self.login([DEVICE, (400, {"error": "authorization_declined"})], report)
+        self.assertEqual(events, [])
+        with self.assertRaisesRegex(auth.AuthError, "license"):
+            self.login([*success()[:5], {"items": []}, {"items": []}], report)
+        self.assertEqual([stage for stage, _ in events], ["xbox", "xsts", "minecraft", "rights"])
+
+    def test_cancel_during_progress_stops_the_next_request(self):
+        def report(stage):
+            if stage == "xsts":
+                self.clock.stopped = True
+        with self.assertRaisesRegex(auth.AuthError, "cancelled"):
+            self.login(success(), report)
+        self.assertEqual(self.traffic[-1][2], "/user/authenticate")
+
+    def test_temporary_sign_in_if_only_renewal_is_missing(self):
+        oauth = dict(access_token="private-ms")
+        result = self.login([DEVICE, oauth, *success()[2:]])
+        self.assertIsNone(result.refresh_token)
+        self.assertEqual(result.name, PROFILE["name"])
+        self.fails([DEVICE, oauth, *success()[2:5], {"items": []}, {"items": []}], "license")
+        self.fails([DEVICE, {}, *success()[2:]], "service")
+        for invalid in ("", None, "invalid\nprivate"):
+            self.fails([DEVICE, dict(oauth, refresh_token=invalid)], "reauth")
+
+    def test_retry_transient_polling_errors_only_with_backoff(self):
+        replies = [DEVICE, TimeoutError("private"), (400, {"error": "slow_down"}),
+                   ConnectionResetError("private"), *success()[1:]]
+        result = self.login(replies)
+        self.assertEqual(result.name, PROFILE["name"])
+        self.assertEqual(self.clock.waits, [5, 10, 15, 30])
+        self.show.assert_called_once()
+        self.assertEqual(len({entry[3] for entry in self.traffic[1:5]}), 1)
+        self.clock.waits.clear()
+        self.fails([DEVICE, gaierror(EAI_AGAIN, "private"), TimeoutError(), TimeoutError()], "network")
+        self.assertEqual(self.clock.waits, [5, 10, 20])
+        self.clock.waits.clear()
+        self.fails([dict(DEVICE, expires_in=9), TimeoutError()], "expired")
+        self.assertEqual(self.clock.waits, [5, 4])
+        self.fails([DEVICE, SSLCertVerificationError("private")], "network")
+        self.fails([DEVICE, TimeoutError(), (400, {"error": "access_denied"})], "denied")
+        self.fails([DEVICE, OAUTH, TimeoutError()], "network")
 
     def test_poll_stops_on_expiry_refusal_or_cancel(self):
         self.fails([dict(DEVICE, expires_in=2)], "expired")
@@ -199,10 +253,17 @@ class Authentication(TestCase):
 
     def test_entitlement_and_profile_are_both_required(self):
         for products in ([{"name": "game_dungeons"}], [{"name": "game_minecraft_bedrock"}]):
-            self.fails([*success()[:5], {"items": products}], "license")
-        for profile in ((404, {}), dict(PROFILE, id="bad"), dict(PROFILE, name="A b")):
+            profile = self.login([*success()[:5], {"items": products}, *success()[5:]])
+            self.assertEqual(profile.name, PROFILE["name"])
+            self.assertIn("/entitlements/license?", self.traffic[-2][2])
+            self.fails([*success()[:5], {"items": products}, {"items": products}], "license")
+            self.assertIn("/entitlements/license?", self.traffic[-1][2])
+        for profile in ((404, {}), dict(PROFILE, id="bad"), dict(PROFILE, name="A b"), dict(PROFILE, demo=True)):
             self.fails([*success()[:6], profile], "profile")
         self.fails([*success()[:5], (401, {"message": "private"})], "reauth")
+        for malformed in ({}, {"items": {}}, {"items": [{}]}, {"items": [None]}):
+            self.fails([*success()[:5], malformed], "service")
+            self.assertEqual(self.traffic[-1][2], "/entitlements/mcstore")
 
     def test_xuid_in_minecraft_metadata(self):
         replies = success()
@@ -211,10 +272,13 @@ class Authentication(TestCase):
         replies[4] = {"access_token": "header." + payload + ".footer"}
         self.assertEqual(self.login(replies).xuid, "999")
         replies[4] = {"access_token": "broken"}
-        self.fails(replies, "service")
+        self.fails(replies, "xuid")
+        for invalid in ("0", "0123", 2 ** 64, -1, "private"):
+            replies[3]["DisplayClaims"]["xui"][0]["xid"] = invalid
+            self.fails(replies, "xuid")
 
     def test_java_bearer_matches_the_bridge(self):
-        for token in ("bad=middle", "a" * 16385, "bad\r\nheader", "%bad"):
+        for token in ("null", "bad=middle", "a" * 16385, "bad\r\nheader", "%bad"):
             self.fails([*success()[:4], {"access_token": token}], "service")
         for token in ("A.b_c-0~+/==", "a" * 16384):
             replies = success()
@@ -226,3 +290,23 @@ class Authentication(TestCase):
             self.fails([reply], "service")
         self.fails([TimeoutError("private")], "network")
         self.assertEqual(len(self.traffic), 7)
+
+    def test_only_http_error_status_is_preserved(self):
+        for value in (None, True, 200, 302, 399, 600, 401.0, "403 private", {"private": 401}):
+            self.assertIsNone(auth.AuthError("service", value).status)
+        for position, status, extra in (
+                (0, 400, {"error": "invalid_client"}), (1, 400, {"error": "access_denied"}),
+                (2, 401, {}), (3, 401, {"XErr": "2148916238"}),
+                (4, 403, {"errorMessage": "Invalid app registration, private"}),
+                (5, 401, {}), (5, 403, {}), (6, 404, {}), (6, 429, {}), (6, 503, {})):
+            with self.subTest(position=position, status=status):
+                with self.assertRaises(auth.AuthError) as caught:
+                    self.login([*success()[:position], (status, dict(extra, message="private"))])
+                error = caught.exception
+                self.assertEqual(error.status, status)
+                self.assertEqual(str(error), error.code)
+                self.assertNotIn("private", repr(vars(error)))
+        self.replies = [(400, {"error": "invalid_grant"})]
+        with self.assertRaises(auth.AuthError) as caught:
+            auth.refresh(CLIENT, "private-old", self.clock)
+        self.assertEqual(caught.exception.status, 400)

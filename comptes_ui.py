@@ -65,6 +65,31 @@ LABELS = {
               "Entrar con código QR", "Accedi con codice QR"),
     "wait": ("Demande du code à Microsoft…", "Requesting a code from Microsoft…",
              "Code wird bei Microsoft angefordert…", "Solicitando el código a Microsoft…", "Richiesta del codice a Microsoft…"),
+    "checking": ("Vérification en cours…", "Checking…", "Überprüfung läuft…", "Comprobando…", "Verifica in corso…"),
+    "approved": ("Connexion Microsoft validée", "Microsoft sign-in confirmed", "Microsoft-Anmeldung bestätigt",
+                 "Acceso a Microsoft confirmado", "Accesso Microsoft confermato"),
+    "connected": ("Compte connecté", "Signed in", "Angemeldet", "Sesión iniciada", "Accesso effettuato"),
+    "saved": ("Compte mémorisé", "Saved account", "Gespeichertes Konto", "Cuenta guardada", "Account memorizzato"),
+    "expired": ("Session expirée", "Session expired", "Sitzung abgelaufen", "Sesión caducada", "Sessione scaduta"),
+    "valid": ("Accès Java confirmé", "Java access confirmed", "Java-Zugriff bestätigt",
+              "Acceso a Java confirmado", "Accesso a Java confermato"),
+    "next_launch": ("La session sera vérifiée au lancement du jeu.", "Your session will be checked when you start the game.",
+                    "Die Sitzung wird beim Spielstart geprüft.", "La sesión se comprobará al iniciar el juego.",
+                    "La sessione verrà verificata all’avvio del gioco."),
+    "continue": ("Continuer", "Continue", "Weiter", "Continuar", "Continua"),
+    "manage": ("Gérer le compte", "Manage account", "Konto verwalten", "Gestionar cuenta", "Gestisci account"),
+    "to_online": ("Retour au menu Online", "Back to Online", "Zurück zu Online", "Volver a Online", "Torna a Online"),
+    "to_settings": ("Retour aux paramètres", "Back to settings", "Zurück zu den Einstellungen",
+                    "Volver a ajustes", "Torna alle impostazioni"),
+    "retry": ("Réessayer", "Try again", "Erneut versuchen", "Reintentar", "Riprova"),
+    "failure": ("Connexion interrompue", "Sign-in interrupted", "Anmeldung unterbrochen",
+                "Acceso interrumpido", "Accesso interrotto"),
+    "xbox": ("Profil Xbox", "Xbox profile", "Xbox-Profil", "Perfil de Xbox", "Profilo Xbox"),
+    "xsts": ("Autorisation Xbox", "Xbox authorization", "Xbox-Autorisierung", "Autorización de Xbox", "Autorizzazione Xbox"),
+    "minecraft": ("Services Minecraft", "Minecraft services", "Minecraft-Dienste", "Servicios de Minecraft", "Servizi Minecraft"),
+    "rights": ("Accès à Minecraft Java", "Minecraft Java access", "Zugriff auf Minecraft Java", "Acceso a Minecraft Java", "Accesso a Minecraft Java"),
+    "profile": ("Profil Java", "Java profile", "Java-Profil", "Perfil de Java", "Profilo Java"),
+    "storage": ("Enregistrement du compte", "Saving your account", "Konto speichern", "Guardando la cuenta", "Salvataggio account"),
     "scan": ("1. Scanne ce QR code avec ton téléphone ou ouvre cette adresse dans ton navigateur.",
              "1. Scan this QR code with your phone or open this address in your browser.",
              "1. Scanne den QR-Code mit deinem Smartphone oder öffne diese Adresse im Browser.",
@@ -95,6 +120,7 @@ LABELS = {
 # Les deux durées historiques gardent leurs valeurs booléennes.
 DURATIONS = {"once": False, "restart": True, "device": "device"}
 EXPLANATIONS = {"once": ("temporary",), "restart": ("shared",), "device": ("device_help", "device_forget")}
+STAGES = ("microsoft", "xbox", "xsts", "minecraft", "rights", "profile", "storage")
 
 
 class Selection:
@@ -114,6 +140,10 @@ class Selection:
 
     @property
     def rows(self):
+        if self.page == "success":
+            return ("continue", "manage")
+        if self.page == "failure":
+            return ("retry", "back", "local")
         if self.page == "confirm":
             return ("cancel", "forget")
         if self.page == "confirm_device":
@@ -140,12 +170,16 @@ class Selection:
         return choice
 
     def command(self, key):
+        if key == "play" and self.field in ("login", "microsoft", "continue"):
+            key = "activate"
         if key == "exit":
             return "exit"
         if key == "back":
-            if self.page == "choose":
+            if self.page in ("choose", "success"):
                 return "return"
-            if self.page == "confirm_device":
+            if self.page == "failure":
+                self.focus("login", "login")
+            elif self.page == "confirm_device":
                 self.focus("duration", "device")
             elif self.page == "duration":
                 self.focus("choose" if self.status["name"] else "login", "remember")
@@ -164,8 +198,14 @@ class Selection:
             self.index = self.rows.index(key[8:])
             return self.command("activate")
         elif key == "activate":
-            if self.field == "cancel":
+            if self.field in ("cancel", "back"):
                 return self.command("back")
+            if self.field == "retry":
+                self.focus("login", "login")
+                return "login"
+            if self.field == "manage":
+                self.focus("choose", "microsoft")
+                return
             if self.page == "confirm":
                 return "forget"
             if self.page == "confirm_device":
@@ -191,12 +231,16 @@ class Panel(online_ui.Panel):
     pending = timer = None
     on_selected = None
     direct_login = False
+    stage = "microsoft"
+    failure = ""
 
     def __init__(self, Gtk, GLib, Pango, unit, pads, t, dispatch, backend):
         self.backend = backend
         super().__init__(Gtk, GLib, Pango, unit, pads, t, dispatch)
 
     def tr(self, key):
+        if key == "back":
+            return self.t("Retour")
         if key == "cancel":
             return self.t("Annuler")
         return LABELS[key][self.locale]
@@ -205,6 +249,9 @@ class Panel(online_ui.Panel):
         if self.pending is not None:
             self.pending.set()
             self.pending = None
+        self._stop_countdown()
+
+    def _stop_countdown(self):
         if self.timer is not None:
             self.GLib.source_remove(self.timer)
             self.timer = None
@@ -212,6 +259,7 @@ class Panel(online_ui.Panel):
 
     def reset(self):
         self._cancel()
+        self.stage, self.failure = "microsoft", ""
         self.on_selected = None
         self.direct_login = False
         super().reset()
@@ -239,17 +287,32 @@ class Panel(online_ui.Panel):
             self.form = Selection(self.backend.status())
             self.render()
 
-    def _complete(self, cancel, error):
+    def _advance(self, cancel, stage):
+        if self.pending is not cancel or stage not in STAGES:
+            return
+        self._stop_countdown()
+        self.stage = stage
+        self.render()
+
+    def _complete(self, cancel, error, http=None):
         if self.pending is not cancel:
             return
         self._cancel()
         # La réponse peut avoir été validée juste avant Retour ou l’expiration,
         # pendant que le callback attend encore le fil GTK.
         status = self.backend.status()
-        if status["microsoft"]:
-            self._selected()
-            return
-        self.render(comptes.message(self.t, error) if error else "")
+        if status["microsoft"] and status["name"]:
+            self.form = Selection(status)
+            self.form.focus("success", "continue")
+        elif error:
+            # Cette page reste affichée même en cas de mouvement du stick.
+            if error == "xuid":
+                self.stage = "xbox"
+            self.failure = comptes.message(self.t, "signin_again" if error == "reauth" else error)
+            if type(http) is int and 400 <= http <= 599:
+                self.failure += f"  (HTTP {http})"
+            self.form.focus("failure", "retry")
+        self.render()
 
     def command(self, key):
         if self.form is None:
@@ -264,6 +327,11 @@ class Panel(online_ui.Panel):
             self.reset()
             return "return"
         action = self.form.command(key)
+        if action == "continue":
+            if self.on_selected:
+                self._selected()
+                return
+            action = "return"
         if action in ("return", "exit"):
             self.reset()
             return action
@@ -288,6 +356,11 @@ class Panel(online_ui.Panel):
                     self.form.remember = DURATIONS[action]
                     self.form.focus("login", "login")
             elif action in ("local", "microsoft"):
+                if action == "microsoft" and self.form.status["microsoft"] and not self.on_selected:
+                    self.form = Selection(self.backend.status())
+                    self.form.focus("success", "continue")
+                    self.render()
+                    return
                 self.backend.select(action == "microsoft")
         except Exception as error:
             self.render(comptes.message(self.t, getattr(error, "code", "storage")))
@@ -301,6 +374,7 @@ class Panel(online_ui.Panel):
 
     def _login(self):
         self._cancel()
+        self.stage, self.failure = "microsoft", ""
         cancel = self.pending = threading.Event()
         remember = self.form.remember
         self.render()
@@ -309,18 +383,23 @@ class Panel(online_ui.Panel):
             deadline = time.monotonic() + lifetime
             self.GLib.idle_add(self._challenge, cancel, url, code, deadline)
 
+        def progress(stage):
+            self.GLib.idle_add(self._advance, cancel, stage)
+
         def run():
             try:
-                self.backend.login(show, cancel, remember)
-            except Exception as error:
-                self.GLib.idle_add(self._complete, cancel, getattr(error, "code", "service"))
+                self.backend.login(show, cancel, remember, progress=progress)
+            except comptes.auth.AuthError as error:
+                self.GLib.idle_add(self._complete, cancel, error.code, error.status)
+            except Exception:
+                self.GLib.idle_add(self._complete, cancel, "service")
             else:
                 self.GLib.idle_add(self._complete, cancel, None)
 
         threading.Thread(target=run, daemon=True).start()
 
     def _challenge(self, cancel, url, code, deadline):
-        if self.pending is not cancel:
+        if self.pending is not cancel or self.stage != "microsoft":
             return
         self._clear()
         left, right = self._panes()
@@ -349,12 +428,18 @@ class Panel(online_ui.Panel):
         self.widget.show_all()
 
         def tick():
-            if self.pending is not cancel:
+            if self.pending is not cancel or self.counter is None:
                 return False
             remaining = ceil(deadline - time.monotonic())
             if remaining <= 0:
                 self.timer = None
-                self._complete(cancel, "expired")
+                # Le réseau connaît l'échéance réelle. Une dernière requête peut
+                # déjà avoir obtenu l'accord et attendre le fil graphique.
+                self.counter = None
+                self._clear()
+                self.root.pack_start(self._label(self.tr("checking"), "title"), True, True, 0)
+                self._footer()
+                self.widget.show_all()
                 return False
             self.counter.set_text(f"{self.tr('time')}   {remaining // 60:02}:{remaining % 60:02}")
             return True
@@ -380,7 +465,9 @@ class Panel(online_ui.Panel):
         status = self.form.status
         active = "microsoft" if status["microsoft"] else "local"
         caption = self.tr(active)
-        if active == "microsoft" and status["name"]:
+        if self.pending is not None or self.form.page == "failure":
+            caption = self.tr("microsoft")
+        elif active == "microsoft" and status["name"]:
             caption += "   ·   " + status["name"]
         header.add(self._label(caption, "accent"))
         self.root.add(header)
@@ -407,7 +494,13 @@ class Panel(online_ui.Panel):
     def render(self, message=""):
         self._clear()
         if self.pending is not None:
-            self.root.pack_start(self._label(self.tr("wait"), "title"), True, True, 0)
+            if self.stage == "microsoft":
+                self.root.pack_start(self._label(self.tr("wait"), "title"), True, True, 0)
+            else:
+                left, right = self._panes()
+                left.add(self._label(self.tr("approved"), "accent", 2))
+                left.add(self._label(self.tr("checking"), "title", 2))
+                self._steps(right)
             self._footer()
             self.widget.show_all()
             return
@@ -419,6 +512,10 @@ class Panel(online_ui.Panel):
             detail = ""
             if field == "remember":
                 detail = tr(form.duration)
+            elif field == "continue":
+                detail = tr("to_online" if self.on_selected else "to_settings")
+            elif field == "retry":
+                detail = tr("login")
             elif form.page == "duration" and field == form.duration:
                 detail = tr("active")
             elif field in ("microsoft", "local"):
@@ -426,6 +523,20 @@ class Panel(online_ui.Panel):
                 if field == active:
                     detail = "   ·   ".join(filter(None, (tr("active"), detail)))
             left.add(self._row("account:" + field, field == form.field, tr(field), detail, field == "remember"))
+        if form.page == "failure":
+            right.add(self._label(tr("failure"), "title", 2))
+            if self.stage != "microsoft":
+                right.add(self._label(tr("approved"), "accent", 2))
+            right.add(self._label(tr(self.stage), "name", 2))
+            right.add(self._label(self.failure, "warning", 7))
+            self._footer()
+            self.widget.show_all()
+            return
+        if form.page == "success" or (form.field == "microsoft" and status["name"]):
+            self._summary(right, message)
+            self._footer()
+            self.widget.show_all()
+            return
         if form.page == "confirm_device":
             title, notes = "confirm_device", EXPLANATIONS["device"]
         elif form.page == "duration":
@@ -438,8 +549,6 @@ class Panel(online_ui.Panel):
             title, notes = "login", ["microsoft_help", *EXPLANATIONS[form.duration]]
         elif form.field == "microsoft":
             title, notes = "microsoft", ["microsoft_help", "identity"]
-            if status["name"]:
-                notes = ["switch", EXPLANATIONS[form.duration][0], "identity"]
             if not status["configured"]:
                 message = comptes.message(self.t, "unconfigured")
                 notes = []
@@ -456,3 +565,31 @@ class Panel(online_ui.Panel):
             right.add(self._label(tr(note), "warning" if note in ("shared", "device_help") else "", 4))
         self._footer()
         self.widget.show_all()
+
+    def _steps(self, column):
+        current = STAGES.index(self.stage)
+        for i, stage in enumerate(STAGES[1:], 1):
+            style = "accent" if i < current else "name" if i == current else "muted"
+            text = self.tr(stage) + ("…" if i == current else "")
+            column.add(self._label(f"{i}   {text}", style, 2))
+
+    def _summary(self, column, message):
+        status, tr = self.form.status, self.tr
+        verified = status.get("verified", False)
+        renewable = status.get("renewable", True)
+        expired = not verified and not renewable
+        title = "saved" if status["remembered"] else "microsoft"
+        if verified or expired:
+            title = "connected" if verified else "expired"
+        column.add(self._label(tr(title), "warning" if expired else "accent", 2))
+        column.add(self._label(status["name"], "title", 1))
+        if not expired:
+            column.add(self._label(tr("valid" if verified else "next_launch"), "name", 3))
+        column.add(self.Gtk.Separator())
+        column.add(self._label(tr("remember") + "   ·   " + tr(self.form.duration), "", 2))
+        if not renewable:
+            message = comptes.message(self.t, "reauth" if expired else "no_refresh")
+        if message:
+            column.add(self._label(message, "warning", 5))
+        elif self.form.page == "choose":
+            column.add(self._label(tr("switch" if status["microsoft"] else "identity"), "muted", 3))

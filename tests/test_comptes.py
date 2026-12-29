@@ -56,7 +56,7 @@ class Accounts(unittest.TestCase):
         user = replace(self.user, client_id=a.client)
         with patch.object(auth, "login", return_value=user) as login:
             a.login(None, self.cancel)
-            login.assert_called_once_with(a.client, None, self.cancel)
+            login.assert_called_once_with(a.client, None, self.cancel, progress=None)
         self.assertEqual(a.session(self.cancel), user)
         self.assertFalse(self.config.exists())
         self.assertFalse(self.open().active_name())
@@ -95,7 +95,8 @@ class Accounts(unittest.TestCase):
 
     def test_default_only_in_memory_and_safe_status(self):
         a = self.login()
-        self.assertEqual(a.status(), dict(configured=True, microsoft=True, name=self.user.name, remembered=False))
+        self.assertEqual(a.status(), dict(configured=True, microsoft=True, name=self.user.name,
+                                          remembered=False, verified=True, renewable=True))
         self.assertEqual(a.session(self.cancel), self.user)
         self.assertFalse(self.runtime.exists())
         self.assertFalse(self.open().active_name())
@@ -107,6 +108,25 @@ class Accounts(unittest.TestCase):
         a.forget()
         with self.assertRaisesRegex(auth.AuthError, "reauth"):
             a.select(True)
+
+    def test_without_renewal_never_promises_a_saved_account(self):
+        self.user = replace(self.user, refresh_token=None)
+        a = self.login("device")
+        self.assertTrue(a.status()["verified"])
+        self.assertFalse(a.status()["renewable"])
+        self.assertFalse(a.status()["remembered"])
+        self.assertEqual(a.session(self.cancel), self.user)
+        for duration in (True, "device"):
+            with self.assertRaisesRegex(auth.AuthError, "no_refresh"):
+                a.set_remember(duration)
+        self.assertFalse(self.path.exists())
+        self.assertFalse(self.open().active_name())
+        a._created -= 901
+        self.assertFalse(a.status()["verified"])
+        with patch.object(auth, "refresh") as refresh:
+            with self.assertRaisesRegex(auth.AuthError, "reauth"):
+                a.session(self.cancel)
+            refresh.assert_not_called()
 
     def test_opt_in_and_rotation_and_forget(self):
         a = self.login(True)
@@ -121,9 +141,11 @@ class Accounts(unittest.TestCase):
         a.select(True)
         a = self.open()
         self.assertEqual(a.active_name(), self.user.name)
+        self.assertFalse(a.status()["verified"])
         new = replace(self.user, name="NouveauNom", refresh_token="replacement")
         with patch.object(auth, "refresh", return_value=new) as refresh:
             self.assertEqual(a.session(self.cancel), new)
+            self.assertTrue(a.status()["verified"])
             self.assertEqual(a.session(self.cancel), new)
             refresh.assert_called_once_with(self.user.client_id, self.user.refresh_token, self.cancel)
         self.assertEqual(json.loads(self.path.read_text())["refresh"], new.refresh_token)
@@ -162,7 +184,7 @@ class Accounts(unittest.TestCase):
 
     def test_do_not_switch_account_after_cancellation_or_forget(self):
         a = self.open()
-        def late_login(*args):
+        def late_login(*args, **kwargs):
             self.cancel.set()
             return self.user
         with patch.object(auth, "login", side_effect=late_login):

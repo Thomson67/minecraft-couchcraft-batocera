@@ -14,6 +14,7 @@ import microsoft_auth
 import online
 import online_ui
 import test_comptes
+import test_microsoft_auth
 import test_online
 import test_voxlink_fabric
 import voice
@@ -28,6 +29,7 @@ class OnlineModes(unittest.TestCase):
         (f.base.ROOT / comptes.CONFIG).write_text(self.user.client_id)
         self.accounts = f.manager._accounts = comptes.Accounts(f.base.ROOT, f.base.ROOT / "run")
         self.item = f.rooms.item
+        self.login_flow = microsoft_auth.login
         self.login = self.enterContext(patch.object(microsoft_auth, "login", return_value=self.user))
         self.enterContext(patch.object(microsoft_auth, "_request", side_effect=AssertionError))
         self.enterContext(patch.object(online.voxlink.Client, "lobby", side_effect=AssertionError))
@@ -82,6 +84,11 @@ class OnlineModes(unittest.TestCase):
         self.login.assert_not_called()
         with patch("comptes_ui.threading.Thread", side_effect=lambda target, daemon: Mock(start=target)):
             a.command("activate")
+        self.assertEqual(a.form.page, "success")
+        self.assertEqual(a.form.status["name"], self.user.name)
+        self.assertTrue(a.form.status["verified"])
+        self.assertFalse(p.form.microsoft_name)
+        a.command("activate")
         self.assertIsNone(a.form)
         self.assertIsNone(a.on_selected)
         self.assertEqual(p.form.microsoft_name, self.user.name)
@@ -100,6 +107,49 @@ class OnlineModes(unittest.TestCase):
         p.command("online:1")
         self.assertEqual(p.values["nickname"], "Guest")
         self.assertEqual(p.values["role"], "join")
+        self.assertEqual(self.login.call_count, 1)
+
+    def test_device_code_to_server_list_with_late_approval_and_license_check(self):
+        a = self.panel(comptes_ui.Panel)
+        p = self.panel()
+        def services():
+            p.microsoft_name = self.accounts.active_name()
+            p.open(self.item, "Guest", service=0)
+        services()
+        self.assertEqual(p.command("activate"), "sign_in")
+        a.open(sign_in=True, on_selected=services)
+        a._qr = Mock(return_value=Mock())
+        a.Pango.SCALE = 1024
+        self.login.side_effect = self.login_flow
+        replies = test_microsoft_auth.success()
+        replies[0] = dict(replies[0], expires_in=6)
+        replies.insert(5, {"items": [{"name": "game_dungeons"}]})
+        def request(cancel, host, path, *args, **kwargs):
+            if path.endswith("/token"):
+                # L'accord est obtenu par une requête démarrée avant la fin du QR.
+                self.assertIsNotNone(a.timer)
+                tick = a.GLib.timeout_add.call_args.args[1]
+                now = comptes_ui.time.monotonic()
+                with patch.object(comptes_ui, "time") as clock:
+                    clock.monotonic.return_value = now + 7
+                    self.assertFalse(tick())
+                self.assertFalse(cancel.is_set())
+            return 200, replies.pop(0)
+        microsoft_auth._request.side_effect = request
+        with patch("comptes_ui.threading.Thread", side_effect=lambda target, daemon: Mock(start=target)), \
+                patch.object(threading.Event, "wait", return_value=False), \
+                patch.object(a, "_advance", wraps=a._advance) as advance:
+            a.command("activate")
+        self.assertFalse(replies)
+        self.assertEqual([call.args[1] for call in advance.call_args_list], list(comptes_ui.STAGES[1:]))
+        self.assertEqual(a.form.page, "success")
+        self.assertEqual(a.form.status["name"], test_microsoft_auth.PROFILE["name"])
+        self.assertTrue(a.form.status["verified"])
+        self.assertIsNone(a.timer)
+        a.command("play")
+        self.assertEqual(p.form.microsoft_name, test_microsoft_auth.PROFILE["name"])
+        self.assertEqual(p.command("activate"), "launch")
+        self.assertEqual(p.values, {"role": "servers"})
         self.assertEqual(self.login.call_count, 1)
 
     def test_back_before_login_and_late_reply(self):

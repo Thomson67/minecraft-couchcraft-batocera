@@ -120,6 +120,8 @@ class Accounts:
         with self._lock:
             if not self._profile:
                 raise auth.AuthError("reauth")
+            if remember and not self._profile["refresh"]:
+                raise auth.AuthError("no_refresh")
             profile = dict(self._profile, remembered=remember)
             self._store(profile, self._active)
             self._profile = profile
@@ -134,6 +136,10 @@ class Accounts:
             profile = self._profile or {}
             status = dict(configured=bool(self.client), microsoft=self._active,
                           name=profile.get("name", ""), remembered=profile.get("remembered", False))
+            if profile:
+                # Un nom restauré depuis le disque n'est pas une session vérifiée.
+                status["verified"] = self._session is not None and time.monotonic() - self._created < 900
+                status["renewable"] = bool(profile["refresh"])
             if self._storage_error:
                 status["storage_error"] = True
             return status
@@ -148,6 +154,8 @@ class Accounts:
                 raise auth.AuthError("cancelled")
             if session.client_id != self.client or (expected and session.uuid != expected):
                 raise auth.AuthError("reauth")
+            if not session.refresh_token:
+                remember = False
             profile = dict(client=self.client, name=session.name, uuid=session.uuid,
                            refresh=session.refresh_token, remembered=remember)
             self._store(profile, True)
@@ -157,12 +165,14 @@ class Accounts:
             self._generation += 1
             return session
 
-    def login(self, show, cancel, remember=False):
+    def login(self, show, cancel, remember=False, progress=None):
         if not self.client:
             raise auth.AuthError("unconfigured")
         with self._lock:
             generation = self._generation
-        session = auth.login(self.client, show, cancel)
+        session = auth.login(self.client, show, cancel, progress=progress)
+        if progress:
+            progress("storage")
         self._accept(session, remember, cancel, generation)
 
     def select(self, microsoft):
@@ -194,6 +204,8 @@ class Accounts:
             if self._session and time.monotonic() - self._created < 900:
                 return self._session
             profile, generation = self._profile, self._generation
+            if not profile["refresh"]:
+                raise auth.AuthError("reauth")
         # Un échec de renouvellement ne lance jamais le monde sous une autre identité.
         fresh = auth.refresh(self.client, profile["refresh"], cancel)
         return self._accept(fresh, profile["remembered"], cancel, generation, profile["uuid"])
@@ -215,11 +227,11 @@ ERRORS = {
                      "Minecraft lehnt diese App-ID derzeit ab. Das lokale Profil bleibt verfügbar.",
                      "Minecraft rechaza actualmente este ID de aplicación. Puedes seguir usando el perfil local.",
                      "Minecraft al momento rifiuta questo ID app. Puoi ancora usare il profilo locale."),
-    "minecraft_denied": ("Minecraft a refusé la connexion (403). Réessaie plus tard.",
-                         "Minecraft denied sign-in (403). Try again later.",
-                         "Minecraft hat die Anmeldung abgelehnt (403). Versuche es später erneut.",
-                         "Minecraft denegó el acceso (403). Inténtalo más tarde.",
-                         "Minecraft ha negato l’accesso (403). Riprova più tardi."),
+    "minecraft_denied": ("Minecraft a refusé la connexion. Réessaie plus tard.",
+                         "Minecraft denied sign-in. Try again later.",
+                         "Minecraft hat die Anmeldung abgelehnt. Versuche es später erneut.",
+                         "Minecraft denegó el acceso. Inténtalo más tarde.",
+                         "Minecraft ha negato l’accesso. Riprova più tardi."),
     "network": ("Connexion impossible. Vérifie Internet et l’heure de Batocera.",
                 "Check your Internet connection and Batocera clock.", "Prüfe Internetverbindung und Batocera-Uhrzeit.",
                 "Comprueba Internet y la hora de Batocera.", "Verifica Internet e l’ora di Batocera."),
@@ -227,6 +239,11 @@ ERRORS = {
     "denied": ("Autorisation refusée.", "Access denied.", "Zugriff verweigert.", "Acceso denegado.", "Accesso negato."),
     "expired": ("Code expiré. Demande un nouveau code.", "Code expired. Request a new one.",
                 "Code abgelaufen. Fordere einen neuen an.", "Código caducado. Solicita otro.", "Codice scaduto. Richiedine un altro."),
+    "signin_again": ("La session n’a pas été acceptée. Choisis Réessayer pour demander un nouveau code.",
+                     "Session not accepted. Select Try again to request a new code.",
+                     "Sitzung nicht akzeptiert. Wähle Erneut versuchen, um einen neuen Code anzufordern.",
+                     "Sesión no aceptada. Elige Reintentar para solicitar otro código.",
+                     "Sessione non accettata. Scegli Riprova per richiedere un nuovo codice."),
     "reauth": ("Dans Paramètres → Comptes, déconnecte le compte et reconnecte-toi.",
                "Sign out and reconnect in Settings → Accounts.", "Unter Einstellungen → Konten abmelden und erneut anmelden.",
                "En Ajustes → Cuentas, cierra la sesión y vuelve a entrar.", "Esci e accedi di nuovo in Impostazioni → Account."),
@@ -234,11 +251,21 @@ ERRORS = {
              "Prüfe dein Xbox-Profil auf xbox.com.", "Comprueba tu perfil Xbox en xbox.com.", "Verifica il profilo Xbox su xbox.com."),
     "family": ("Vérifie les autorisations du groupe familial Xbox.", "Check your Xbox family permissions.",
                "Prüfe die Xbox-Familienfreigaben.", "Comprueba los permisos familiares de Xbox.", "Verifica le autorizzazioni della famiglia Xbox."),
-    "license": ("Connexion Minecraft réussie. Ce compte ne donne pas accès à Minecraft Java Edition.",
-                "Minecraft sign-in succeeded. This account has no access to Minecraft Java Edition.",
-                "Minecraft-Anmeldung erfolgreich. Dieses Konto hat keinen Zugriff auf Minecraft Java Edition.",
-                "Has iniciado sesión en Minecraft. Esta cuenta no tiene acceso a Minecraft Java Edition.",
-                "Accesso a Minecraft riuscito. Questo account non ha accesso a Minecraft Java Edition."),
+    "license": ("Accès Java non confirmé. Vérifie que le lanceur officiel propose Jouer ou Installer pour Java avec ce compte.",
+                "Java access not confirmed. Check that the official launcher offers Play or Install for Java with this account.",
+                "Java-Zugriff nicht bestätigt. Prüfe, ob der offizielle Launcher für Java mit diesem Konto Spielen oder Installieren anbietet.",
+                "Acceso a Java sin confirmar. Comprueba que el lanzador oficial ofrezca Jugar o Instalar para Java con esta cuenta.",
+                "Accesso a Java non confermato. Verifica che il launcher ufficiale offra Gioca o Installa per Java con questo account."),
+    "xuid": ("Identifiant Xbox indisponible. Vérifie ton profil sur xbox.com puis réessaie.",
+             "Xbox ID unavailable. Check your profile on xbox.com and retry.",
+             "Xbox-ID nicht verfügbar. Prüfe dein Profil auf xbox.com und versuche es erneut.",
+             "ID de Xbox no disponible. Revisa tu perfil en xbox.com y vuelve a intentarlo.",
+             "ID Xbox non disponibile. Controlla il profilo su xbox.com e riprova."),
+    "no_refresh": ("Microsoft n’a pas autorisé le renouvellement. Ce compte est connecté pour cette fois uniquement.",
+                   "Microsoft did not grant renewal. You are signed in for this session only.",
+                   "Microsoft hat die Verlängerung nicht genehmigt. Die Anmeldung gilt nur für diese Sitzung.",
+                   "Microsoft no autorizó la renovación. El acceso solo vale para esta sesión.",
+                   "Microsoft non ha autorizzato il rinnovo. L’accesso vale solo per questa sessione."),
     "profile": ("Crée ton profil Java sur minecraft.net puis reconnecte-toi.", "Create your Java profile on minecraft.net and sign in again.",
                 "Erstelle dein Java-Profil auf minecraft.net und melde dich erneut an.",
                 "Crea tu perfil de Java en minecraft.net y vuelve a iniciar sesión.", "Crea il tuo profilo Java su minecraft.net e accedi di nuovo."),

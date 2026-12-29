@@ -126,7 +126,7 @@ La branche de test inclut l’identifiant public de l’application. **Tu peux t
 1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et vérifie le mode affiché à l’accueil. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
 2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur ton PC personnel, choisis **Mémorisation → Sur ce PC** et confirme si tu veux retrouver ton compte au prochain démarrage. Sur un PC partagé, laisse **Cette fois**. Valide **Connexion par QR code**.
 3. **Scanne le QR code** avec ton téléphone ou ouvre l’adresse affichée dans un navigateur. Le QR code contient uniquement l’adresse Microsoft. Sur la page Microsoft, saisis le code affiché à côté du QR code, vérifie le compte et l’application puis confirme. Utilise seulement un code que tu viens de demander sur ce PC. Garde-le secret.
-4. **Vérifie ton nom Minecraft Java** dans le lanceur puis choisis **JOUER**, **Lancer en invité LAN** ou **ONLINE**. Ton nom Java remplace aussi le pseudo invité tant que le compte Microsoft est actif. Chaque PC connecté à la même partie doit utiliser une identité distincte.
+4. **Reviens à la TV.** Quand le lanceur reçoit ton accord, les vérifications Xbox, Minecraft, accès Java et profil remplacent le QR code. Le récapitulatif indique ton pseudo Java, l’état de la connexion et la durée de mémorisation retenue. Valide **Continuer** pour revenir aux paramètres, puis choisis **JOUER**, **Lancer en invité LAN** ou **ONLINE**. Ton nom Java remplace le pseudo invité tant que le compte Microsoft est actif. Chaque PC connecté à la même partie doit utiliser une identité distincte.
 
 **Retrouver sa progression.** Minecraft identifie le joueur par un identifiant unique (UUID). Un passage du profil local au compte Microsoft peut donc afficher un autre inventaire dans le même monde, même à pseudo identique. Pour retrouver le précédent, reprends le même profil et les mêmes règles de connexion que lors de ta première visite.
 
@@ -138,7 +138,7 @@ La branche de test inclut l’identifiant public de l’application. **Tu peux t
 | Jusqu’au redémarrage | Compte conservé | Nouvelle connexion |
 | Sur ce PC (avec confirmation) | Compte conservé | Compte conservé |
 
-Le lanceur renouvelle la session au lancement du jeu. Si Microsoft demande une nouvelle connexion, utilise **Déconnecter et oublier** puis refais la connexion par QR code. Toute personne qui lance Minecraft sur ce PC peut utiliser un compte mémorisé. Si le stockage protégé est indisponible, le choix **Sur ce PC** est refusé. Consulte [les conditions de stockage](COMPTES.md#données-de-connexion).
+Après un redémarrage, le lanceur indique que le compte est mémorisé. Il vérifie et renouvelle la session au lancement du jeu. Si Microsoft demande une nouvelle connexion, utilise **Déconnecter et oublier** puis refais la connexion par QR code. Toute personne qui lance Minecraft sur ce PC peut utiliser un compte mémorisé. Vérifie la durée affichée dans le récapitulatif, notamment si le stockage protégé est indisponible. Consulte [les conditions de stockage](COMPTES.md#données-de-connexion).
 
 **Quitter ou changer de compte.** Repasser sur **Profil local** garde le compte Microsoft avec sa durée. Sélectionne de nouveau **Compte Microsoft** pour le réutiliser. Pour l’effacer de ce PC, choisis **Déconnecter et oublier** et confirme. Tes mondes sont conservés. Tu peux ensuite connecter un autre compte.
 
@@ -162,12 +162,14 @@ Si le port fixe est occupé, le jeu signale l’échec du partage. Reviens à **
 
 1. **Choisis le mode à l’accueil.** Commence par **Minecraft classique**. Prépare-le une première fois avec **JOUER** si nécessaire. Sur un serveur distant, le monde et les règles de jeu sont ceux du serveur. Vérifie que le serveur accepte le client Java 26.3 et les mods de ton profil.
 2. **Ouvre ONLINE → Online Microsoft** et valide **Connexion par QR code** si tu n’as pas encore de compte connecté. Si tu as déjà enregistré un compte, sélectionne-le. Le profil actif apparaît en haut de l’écran. Reviens au profil local à tout moment avec **X / carré / F5 → Profil local**.
-3. **Vérifie ton nom Java**, puis valide **Voir les serveurs**. Le lanceur ouvre Minecraft avec le profil vérifié. Accepte les avertissements du jeu si tu souhaites continuer. Si le jeu reste au titre, choisis **Jouer online** avec Omega ou **Multijoueur** en classique. La liste s’ouvre sans rejoindre de serveur à ta place.
+3. **Vérifie ton nom Java** dans le récapitulatif après la connexion par QR code et valide **Continuer**. De retour dans **Online Microsoft**, choisis **Voir les serveurs**. Le lanceur ouvre Minecraft avec le profil vérifié. Accepte les avertissements du jeu si tu souhaites continuer. Si le jeu reste au titre, choisis **Jouer online** avec Omega ou **Multijoueur** en classique. La liste s’ouvre sans rejoindre de serveur à ta place.
 4. **Choisis un serveur ou ajoute son adresse.** [Omega](https://github.com/Darknior/CouchcraftOmegaIris/blob/lab-v0.4.4/docs/network/README.md) propose des filtres par langue ou pays, des favoris et un historique. Les serveurs sont gérés par leurs exploitants, qui peuvent voir ton adresse IP lors des requêtes. Garde les packs de ressources sur demande en cas de doute.
 
 **Un joueur par PC sur les serveurs Internet.** Seul le joueur connecté rejoint le serveur. Les manettes supplémentaires ne créent pas de nouvelles sessions Microsoft. Les autorisations multijoueur du compte restent applicables. Aucune inscription à un salon VoxLink n’est effectuée. L’accès à Realms n’est pas testé.
 
-En cas d’erreur d’authentification, vérifie le compte, son accès à Java et l’heure du PC. Une session Microsoft expirée ne bascule jamais automatiquement sur un pseudo local. Pour changer de compte, ouvre **Comptes → Déconnecter et oublier**. Le [module de navigation](bridge/servers/README.md) n’est chargé que pour ce lancement.
+Si la connexion échoue, l’étape et le motif restent affichés. Si l’accès Java n’est pas confirmé, vérifie que le même compte ouvre Minecraft Java Edition dans le lanceur officiel. Choisis **Réessayer** ou **Retour**. Pour demander de l’aide, indique [l’étape et le message](COMPTES.md#si-la-connexion-sarrête-après-laccord-microsoft) sans partager de QR code, code de connexion ni jeton.
+
+Une session Microsoft expirée ne bascule jamais automatiquement sur un pseudo local. Pour changer de compte, ouvre **Comptes → Déconnecter et oublier**. Le [module de navigation](bridge/servers/README.md) n’est chargé que pour ce lancement.
 
 ### Online avec VoxLink
 

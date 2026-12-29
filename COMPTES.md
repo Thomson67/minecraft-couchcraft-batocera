@@ -5,12 +5,18 @@ Le port démarre en **Profil local**. Sur `test/catalogue`, l’identifiant publ
 ## Choisir sa connexion
 
 1. Prépare le mode voulu sur chaque PC avec **Profil local → JOUER**, puis **Play** dans CLauncher. Si tu l’as déjà lancé sur ce PC, passe à la suite.
-2. Ouvre **ONLINE → Online Microsoft → Connexion par QR code** ou **Paramètres → Comptes → Compte Microsoft**. Avant de demander le code, choisis éventuellement **Mémorisation → Sur ce PC** et confirme. Scanne le QR code avec ton téléphone. Saisis sur le site Microsoft le code indiqué sur ta TV. Vérifie le nom de l’application et le compte avant de confirmer. Ne communique ce code à personne.
-3. Dans **Online Microsoft**, vérifie ton nom Java et valide **Voir les serveurs**. Le compte concerne uniquement J1. Le jeu reste maître des autorisations de connexion et du choix du serveur.
+2. Ouvre **ONLINE → Online Microsoft** ou **Paramètres → Comptes → Compte Microsoft**. Sur ton PC personnel, tu peux choisir **Mémorisation → Sur ce PC** et confirmer. Valide **Connexion par QR code**. Scanne le QR code avec ton téléphone. Saisis sur le site Microsoft le code indiqué sur ta TV. Vérifie le nom de l’application et le compte avant de confirmer.
+3. Reviens à la TV et laisse le lanceur ouvert. Dès qu’il reçoit l’accord de Microsoft, il remplace le QR code par les vérifications Xbox, Minecraft, accès Java et profil. Vérifie ton **pseudo Java**, l’**état** de la connexion et la **durée** retenue dans le récapitulatif. Choisis **Continuer** pour revenir au menu d’origine. Depuis **Online Microsoft**, valide ensuite **Voir les serveurs**. Seul J1 rejoint le serveur avec ce compte.
 4. Avec **Online VoxLink**, l’hôte peut demander des sessions vérifiées en laissant **Profils locaux VoxLink → Non**. Dans ce cas, utilise un compte Java différent pour chaque PC. Pour accepter des invités locaux, l’hôte doit confirmer ce choix à la création du salon.
 5. Pour reprendre ton profil local, appuie sur **X / carré / F5** sur l’écran de choix Online puis sélectionne **Profil local**. Pour effacer la connexion sur ce PC, choisis **Déconnecter et oublier**. Les mondes sont conservés. Une autre identité peut changer l’inventaire visible.
 
-**Diagnostic.** Un refus de l’application au niveau de Minecraft, un refus générique du service et l’absence de licence ont des messages distincts. Un QR code affiché confirme seulement le début de la connexion. Si le profil est incomplet, lance le mode une fois avec CLauncher avant de réessayer.
+## Si la connexion s’arrête après l’accord Microsoft
+
+L’écran garde l’étape et le motif de l’échec. Choisis **Réessayer** pour relancer la connexion ou **Retour** pour quitter cet écran. Pour demander de l’aide, indique seulement l’étape et le message. Ne partage jamais le QR code, un code de connexion ou un jeton.
+
+- **Accès Java non confirmé ou profil absent**. Ouvre le lanceur officiel Minecraft avec le même compte. Vérifie que tu peux lancer **Minecraft Java Edition** et que le pseudo Java est celui attendu. Reviens ensuite sur Batocera et réessaie.
+- **Échec réseau**. Vérifie la connexion Internet et l’heure de Batocera.
+- **Mode à préparer**. Si la connexion a réussi mais que les fichiers du mode manquent, lance ce mode une fois avec CLauncher en profil local, puis sélectionne de nouveau ton compte Microsoft.
 
 ## Pour les mainteneurs d’une autre distribution
 
@@ -62,7 +68,7 @@ Pour une diffusion générale, le mainteneur peut renseigner `CLIENT_ID` dans [c
 
 Le lanceur contacte les services Microsoft, Xbox et Minecraft en HTTPS lors de la connexion ou du renouvellement. Il demande les autorisations Xbox de connexion et de renouvellement, vérifie le droit de jouer et récupère le profil Java. Le mot de passe se saisit chez Microsoft. Le QR est calculé localement.
 
-Dans **Paramètres → Comptes**, la ligne **Mémorisation** permet de vérifier et de changer la durée même après connexion. Pour vérifier le résultat, quitte le lanceur puis rouvre-le. Le nom du profil Java doit apparaître dans **Comptes** si tu as demandé la mémorisation. Si tu es repassé sur **Profil local**, le compte reste disponible sans être actif.
+Dans **Paramètres → Comptes**, la ligne **Mémorisation** permet de vérifier et de changer la durée même après connexion. À la réouverture, un compte mémorisé affiche son pseudo Java. Le lanceur vérifie sa session au lancement du jeu. Si tu es repassé sur **Profil local**, le compte reste disponible sans être actif.
 
 - **Cette fois** est le choix initial. La session reste en mémoire pour cette ouverture du lanceur et la partie lancée.
 - **Jusqu’au redémarrage** conserve la connexion dans un fichier privé sous `/run/minecraft-couchcraft-<uid>/`. Les anciens réglages temporaires conservent cette durée.

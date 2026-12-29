@@ -117,6 +117,10 @@ class ComptesUI(unittest.TestCase):
                 with patch.object(ui.threading, "Thread", lambda target, daemon: Mock(start=target)):
                     self.step("activate")
                 self.assertEqual(panel.backend.login.call_args.args[2], remember)
+                self.assertEqual(panel.form.page, "success")
+                self.assertEqual(panel.form.field, "continue")
+                self.assertEqual(panel.form.remember, remember)
+                self.step("down", "activate")
                 self.assertEqual(panel.form.field, "microsoft")
                 self.assertIsNone(panel.pending)
 
@@ -256,10 +260,94 @@ class ComptesUI(unittest.TestCase):
         panel.backend.login.side_effect = error
         with patch.object(ui.threading, "Thread", lambda target, daemon: Mock(start=target)):
             self.step("account:microsoft", "activate")
-        panel.render.assert_called_with(ui.comptes.message(panel.t, "denied"))
+        self.assertEqual(panel.form.page, "failure")
+        self.assertEqual(panel.failure, ui.comptes.message(panel.t, "service"))
         self.assertNotIn("sensitive", str(panel.render.call_args_list))
         self.assertFalse(panel.form.status["microsoft"])
         self.assertIsNone(panel.pending)
+
+    def test_failure_after_consent_survives_start_and_navigation_until_retry(self):
+        panel = self.panel
+        panel.GLib.idle_add.side_effect = lambda fn, *args: fn(*args)
+        def refuse(show, cancel, remember, progress):
+            progress("xbox")
+            progress("xsts")
+            progress("minecraft")
+            progress("rights")
+            raise ui.comptes.auth.AuthError("service", 503)
+        panel.backend.login.side_effect = refuse
+        panel._clear, panel._panes, panel._footer = Mock(), Mock(return_value=(Mock(), Mock())), Mock()
+        panel._row, panel._label = Mock(), Mock()
+        panel.render = ui.Panel.render.__get__(panel)
+        with patch.object(ui.threading, "Thread", lambda target, daemon: Mock(start=target)):
+            self.step("account:microsoft", "play")
+        self.assertEqual(panel.form.page, "failure")
+        self.assertEqual(panel.stage, "rights")
+        text = ui.comptes.message(panel.t, "service") + "  (HTTP 503)"
+        panel._label.reset_mock()
+        self.step("play", "down", "left", "up")
+        panel._label.assert_any_call(panel.tr("approved"), "accent", 2)
+        panel._label.assert_any_call(panel.tr("rights"), "name", 2)
+        panel._label.assert_any_call(text, "warning", 7)
+        self.assertEqual(panel.backend.login.call_count, 1)
+        with patch.object(ui.threading, "Thread"):
+            self.step("activate")
+        self.assertEqual(panel.failure, "")
+        self.assertEqual(panel.stage, "microsoft")
+        self.assertIsNotNone(panel.pending)
+
+    def test_account_summary_distinguishes_verified_from_saved_in_every_language(self):
+        panel = self.panel
+        panel._clear, panel._panes, panel._footer = Mock(), Mock(return_value=(Mock(), Mock())), Mock()
+        panel._row, panel._label, panel.Gtk = Mock(), Mock(), Mock()
+        panel.render = ui.Panel.render.__get__(panel)
+        for locale, language in enumerate(langues.LANGUAGES):
+            for verified in (True, False):
+                with self.subTest(language=language, verified=verified):
+                    panel.locale, panel.t = locale, langues.Text(language)
+                    panel.backend.status.return_value = status(name="Joueur", microsoft=True,
+                                                               verified=verified, remembered="device")
+                    panel.open()
+                    panel._label.reset_mock()
+                    self.step("activate")
+                    self.assertEqual(panel.form.page, "success")
+                    panel._label.assert_any_call("Joueur", "title", 1)
+                    panel._label.assert_any_call(panel.tr("connected" if verified else "saved"), "accent", 2)
+                    panel._label.assert_any_call(panel.tr("valid" if verified else "next_launch"), "name", 3)
+                    panel._label.assert_any_call(panel.tr("remember") + "   ·   " + panel.tr("device"), "", 2)
+                    self.assertEqual(panel.command("play"), "return")
+                    panel.backend.login.assert_not_called()
+
+    def test_session_without_renewal_never_appears_saved(self):
+        panel = self.panel
+        panel._label, panel.Gtk = Mock(), Mock()
+        for verified in (True, False):
+            panel._label.reset_mock()
+            panel.form = ui.Selection(status(name="Joueur", microsoft=True, renewable=False, verified=verified))
+            panel._summary(Mock(), "")
+            labels = [call.args[0] for call in panel._label.call_args_list]
+            self.assertNotIn(panel.tr("saved"), labels)
+            self.assertNotIn(panel.tr("next_launch"), labels)
+            self.assertIn(panel.tr("connected" if verified else "expired"), labels)
+            self.assertIn(ui.comptes.message(panel.t, "no_refresh" if verified else "reauth"), labels)
+
+    def test_consent_retires_qr_and_ignores_stale_progress(self):
+        panel = self.panel
+        self.step("account:microsoft")
+        cancel = panel.pending = threading.Event()
+        panel.timer, panel.counter = 72, Mock()
+        panel._advance(cancel, "xbox")
+        panel.GLib.source_remove.assert_called_once_with(72)
+        self.assertIsNone(panel.counter)
+        panel._clear = Mock()
+        panel._challenge(cancel, "", "EXPIRED", 0)
+        panel._clear.assert_not_called()
+        panel._advance(threading.Event(), "profile")
+        self.assertEqual(panel.stage, "xbox")
+        panel._complete(cancel, "denied", 400)
+        self.assertEqual(panel.failure, ui.comptes.message(panel.t, "denied") + "  (HTTP 400)")
+        self.step("back")
+        self.assertEqual(panel.form.page, "login")
 
     def test_completed_login_is_visible_even_when_back_precedes_callback(self):
         panel = self.panel
@@ -267,8 +355,8 @@ class ComptesUI(unittest.TestCase):
         cancel = panel.pending = threading.Event()
         panel.backend.status.return_value = status(name="Joueur", microsoft=True)
         self.step("back")
-        self.assertEqual(panel.form.page, "choose")
-        self.assertEqual(panel.form.field, "microsoft")
+        self.assertEqual(panel.form.page, "success")
+        self.assertEqual(panel.form.field, "continue")
         panel.render.reset_mock()
         panel._complete(cancel, None)
         panel.render.assert_not_called()
@@ -287,11 +375,14 @@ class ComptesUI(unittest.TestCase):
             interval, tick = panel.GLib.timeout_add.call_args.args
             self.assertEqual(interval, 1000)
             self.assertFalse(tick())
-        self.assertTrue(cancel.is_set())
-        self.assertIsNone(panel.pending)
+        self.assertFalse(cancel.is_set())
+        self.assertIs(panel.pending, cancel)
         self.assertIsNone(panel.counter)
         self.assertIsNone(panel.timer)
-        panel.render.assert_called_with(ui.comptes.message(panel.t, "expired"))
+        panel._complete(cancel, "expired")
+        self.assertIsNone(panel.pending)
+        self.assertEqual(panel.form.page, "failure")
+        self.assertEqual(panel.failure, ui.comptes.message(panel.t, "expired"))
 
 
 if __name__ == "__main__":
