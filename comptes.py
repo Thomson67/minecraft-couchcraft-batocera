@@ -12,9 +12,9 @@ from uuid import UUID
 import langues
 import microsoft_auth as auth
 
-# Identifiant PUBLIC de cette application après inscription et approbation.
-# Aucun secret client dans une application distribuée.
-CLIENT_ID = ""
+# Identifiant public Entra du port. L’accès aux services Minecraft est contrôlé
+# à la connexion. Un fichier local reste prioritaire, même s'il est invalide.
+CLIENT_ID = "716322cf-f4e7-48ec-809d-b7557c9d3c71"
 CONFIG = "microsoft-client-id.txt"
 CACHE = "compte.json"
 
@@ -31,9 +31,11 @@ def _guid(text):
 def client_id(root):
     path = root / CONFIG
     try:
-        if not os.path.lexists(path):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
             return _guid(CLIENT_ID)
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > 80:
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 80:
             return ""
         return _guid(path.read_text(encoding="ascii").strip())
     except (OSError, ValueError):
@@ -172,14 +174,26 @@ class Accounts:
 
 
 ERRORS = {
-    "unconfigured": ("Connexion Microsoft en attente de validation par Mojang. Le profil local reste disponible.",
-                     "Microsoft sign-in is awaiting approval from Mojang. You can still use a local profile.",
-                     "Die Microsoft-Anmeldung wartet auf die Freigabe durch Mojang. Das lokale Profil bleibt verfügbar.",
-                     "El inicio de sesión con Microsoft está pendiente de aprobación por Mojang. El perfil local sigue disponible.",
-                     "L’accesso con Microsoft è in attesa di approvazione da parte di Mojang. Il profilo locale resta disponibile."),
-    "client": ("L’application doit être autorisée par Microsoft et Minecraft.",
-               "Microsoft and Minecraft must approve this app.", "Microsoft und Minecraft müssen die App freigeben.",
-               "Microsoft y Minecraft deben autorizar la aplicación.", "Microsoft e Minecraft devono autorizzare l’app."),
+    "unconfigured": ("Identifiant Microsoft invalide. Vérifie microsoft-client-id.txt ou utilise le profil local.",
+                     "Invalid Microsoft app ID. Check microsoft-client-id.txt or use a local profile.",
+                     "Ungültige Microsoft-App-ID. Prüfe microsoft-client-id.txt oder nutze das lokale Profil.",
+                     "ID de aplicación de Microsoft no válido. Revisa microsoft-client-id.txt o usa el perfil local.",
+                     "ID app Microsoft non valido. Controlla microsoft-client-id.txt o usa il profilo locale."),
+    "client": ("Microsoft refuse la configuration de l’application. Vérifie son inscription dans Entra.",
+               "Microsoft rejected the app configuration. Check its Entra registration.",
+               "Microsoft lehnt die App-Konfiguration ab. Prüfe die Registrierung in Entra.",
+               "Microsoft rechazó la configuración de la aplicación. Revisa su registro en Entra.",
+               "Microsoft ha rifiutato la configurazione dell’app. Verifica la registrazione in Entra."),
+    "registration": ("Minecraft refuse actuellement l’identifiant de cette application. Le profil local reste disponible.",
+                     "Minecraft currently rejects this app ID. You can still use a local profile.",
+                     "Minecraft lehnt diese App-ID derzeit ab. Das lokale Profil bleibt verfügbar.",
+                     "Minecraft rechaza actualmente este ID de aplicación. Puedes seguir usando el perfil local.",
+                     "Minecraft al momento rifiuta questo ID app. Puoi ancora usare il profilo locale."),
+    "minecraft_denied": ("Minecraft a refusé la connexion (403). Réessaie plus tard.",
+                         "Minecraft denied sign-in (403). Try again later.",
+                         "Minecraft hat die Anmeldung abgelehnt (403). Versuche es später erneut.",
+                         "Minecraft denegó el acceso (403). Inténtalo más tarde.",
+                         "Minecraft ha negato l’accesso (403). Riprova più tardi."),
     "network": ("Connexion impossible. Vérifie Internet et l’heure de Batocera.",
                 "Check your Internet connection and Batocera clock.", "Prüfe Internetverbindung und Batocera-Uhrzeit.",
                 "Comprueba Internet y la hora de Batocera.", "Verifica Internet e l’ora di Batocera."),
@@ -194,9 +208,11 @@ ERRORS = {
              "Prüfe dein Xbox-Profil auf xbox.com.", "Comprueba tu perfil Xbox en xbox.com.", "Verifica il profilo Xbox su xbox.com."),
     "family": ("Vérifie les autorisations du groupe familial Xbox.", "Check your Xbox family permissions.",
                "Prüfe die Xbox-Familienfreigaben.", "Comprueba los permisos familiares de Xbox.", "Verifica le autorizzazioni della famiglia Xbox."),
-    "license": ("Ce compte ne donne pas accès à Minecraft Java Edition.", "This account has no access to Minecraft Java Edition.",
-                "Dieses Konto hat keinen Zugriff auf Minecraft Java Edition.", "Esta cuenta no tiene acceso a Minecraft Java Edition.",
-                "Questo account non ha accesso a Minecraft Java Edition."),
+    "license": ("Connexion Minecraft réussie. Ce compte ne donne pas accès à Minecraft Java Edition.",
+                "Minecraft sign-in succeeded. This account has no access to Minecraft Java Edition.",
+                "Minecraft-Anmeldung erfolgreich. Dieses Konto hat keinen Zugriff auf Minecraft Java Edition.",
+                "Has iniciado sesión en Minecraft. Esta cuenta no tiene acceso a Minecraft Java Edition.",
+                "Accesso a Minecraft riuscito. Questo account non ha accesso a Minecraft Java Edition."),
     "profile": ("Crée ton profil Java sur minecraft.net puis reconnecte-toi.", "Create your Java profile on minecraft.net and sign in again.",
                 "Erstelle dein Java-Profil auf minecraft.net und melde dich erneut an.",
                 "Crea tu perfil de Java en minecraft.net y vuelve a iniciar sesión.", "Crea il tuo profilo Java su minecraft.net e accedi di nuovo."),

@@ -26,12 +26,24 @@ import voxlink_fabric
 
 BRIDGE = Path(__file__).with_name("couchcraft-online.jar")
 BRIDGE_SHA = "9b22aaee0028c47270fb903bf033d5867873f560c8bf11b29dfb4e3b76664bbc"
+SERVERS = Path(__file__).with_name("couchcraft-servers.jar")
+SERVERS_SHA = "e8849b85cc8f33ccc973ab721ee2621e50485eaae4774d6171fc4889f7363ba7"
 CODE = re.compile(r"[A-HJ-NP-Z2-9]{6}")
 NAME = re.compile(r"[A-Za-z0-9 _-]{1,11}")
 OLD_NAME = re.compile(r"[A-Za-z0-9 _-]{1,16}")
 
 # Le chat et les erreurs réseau ne reçoivent jamais le texte libre d'un pair ni la réponse brute du service.
 TEXT = {
+    "servers": ("Vérification du profil Java et ouverture du multijoueur…",
+                "Checking your Java profile and opening multiplayer…",
+                "Java-Profil wird geprüft und Mehrspieler geöffnet…",
+                "Verificando el perfil de Java y abriendo el multijugador…",
+                "Verifica del profilo Java e apertura del multigiocatore…"),
+    "bridge": ("Vérifie les mods du profil et réinstalle le lanceur si couchcraft-servers.jar est absent ou modifié.",
+               "Check the profile’s mods and reinstall the launcher if couchcraft-servers.jar is missing or modified.",
+               "Prüfe die Profil-Mods. Installiere den Launcher bei fehlender oder geänderter couchcraft-servers.jar neu.",
+               "Revisa los mods del perfil y reinstala el lanzador si falta couchcraft-servers.jar o se ha modificado.",
+               "Controlla le mod del profilo e reinstalla il launcher se couchcraft-servers.jar manca o è stato modificato."),
     "prepare": ("Préparation du profil et de VoxLink Fabric…", "Preparing profile and VoxLink Fabric…",
                 "Profil und VoxLink Fabric werden vorbereitet…", "Preparando el perfil y VoxLink Fabric…", "Preparazione del profilo e di VoxLink Fabric…"),
     "profile": ("Lance ce mode une fois avec JOUER et Play dans CLauncher, puis réessaie.",
@@ -52,11 +64,11 @@ TEXT = {
                  "VoxLink nicht verfügbar oder Datei unbekannt. Prüfe die Verbindung und installiere erneut.",
                  "VoxLink no disponible o archivo desconocido. Comprueba la conexión y reinstala.",
                  "VoxLink non disponibile o file non riconosciuto. Verifica la connessione e reinstalla."),
-    "conflict": ("Une copie de VoxLink est déjà active. Retire le JAR ajouté à la main dans mods.",
-                 "VoxLink is already active. Remove the manually installed JAR from mods.",
-                 "VoxLink ist bereits aktiv. Entferne die manuell installierte JAR aus mods.",
-                 "VoxLink ya está activo. Retira el JAR instalado manualmente de mods.",
-                 "VoxLink è già attivo. Rimuovi il JAR installato manualmente da mods."),
+    "conflict": ("Retire la copie de VoxLink ou du module Online ajoutée manuellement dans mods.",
+                 "Remove the manually installed VoxLink or Online bridge JAR from mods.",
+                 "Entferne die manuell installierte VoxLink- oder Online-JAR aus mods.",
+                 "Retira de mods el JAR de VoxLink o del módulo Online instalado manualmente.",
+                 "Rimuovi da mods il JAR di VoxLink o del modulo Online installato manualmente."),
     "config": ("Configuration VoxLink illisible. Vérifie config/voxlink.json dans ce profil.",
                "Check this profile’s config/voxlink.json. VoxLink settings cannot be read.",
                "Prüfe config/voxlink.json im Profil. Die VoxLink-Einstellungen sind nicht lesbar.",
@@ -208,7 +220,7 @@ class Rooms:
             account = comptes.backend(self.manager).session(self.client.cancelled)
         except microsoft_auth.AuthError as error:
             raise ValueError(comptes.message(self.t, error.code)) from None
-        if role == "play" and account is None:
+        if role in ("play", "servers") and account is None:
             raise ValueError(comptes.message(self.t, "reauth"))
         guest_name = None
         if not account and role in ("join", "lan"):
@@ -224,6 +236,20 @@ class Rooms:
             raise ValueError(message(self.t, "profile")) from None
         if role in ("lan", "play"):
             return Game(self, env, command, account)
+        if role == "servers":
+            # La session vérifiée reste distincte des salons. Aucun relais,
+            # pseudo invité ou paramètre de partage pour le navigateur Java.
+            try:
+                voxlink_fabric.check_session(self.manager, self.key, env)
+                if SERVERS.is_symlink() or not SERVERS.is_file() or catalogue.checksum(SERVERS) != SERVERS_SHA:
+                    raise ValueError
+            except voxlink_fabric.Conflict:
+                raise ValueError(message(self.t, "conflict")) from None
+            except (OSError, ValueError):
+                raise ValueError(message(self.t, "bridge")) from None
+            game = Game(self, env, command, account)
+            voice.add_mods(game.env, SERVERS)
+            return game
         if not isinstance(password, str) or not re.fullmatch(r"[ -~]{0,32}", password):
             raise ValueError(message(self.t, "invalid"))
         password = password.strip()

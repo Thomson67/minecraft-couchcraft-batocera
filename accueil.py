@@ -210,11 +210,12 @@ class Panel:
             except (GLib.Error, ValueError, ZeroDivisionError):
                 return None
 
-        def icon(key):
+        def icon(key, scale=1.48):
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24">'
                    f'<path fill="white" fill-rule="evenodd" d="{ICONS[key]}"/></svg>')
-            return image(svg.encode(), "svg", int(unit * 1.48))
+            return image(svg.encode(), "svg", int(unit * scale))
 
+        self.icon = icon
         self.column = column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.unit = unit
         column.set_halign(Gtk.Align.START)

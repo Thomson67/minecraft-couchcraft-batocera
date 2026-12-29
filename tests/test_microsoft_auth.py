@@ -171,11 +171,24 @@ class Authentication(TestCase):
         with self.assertRaisesRegex(auth.AuthError, "license"):
             auth.refresh(CLIENT, "private-old", self.clock)
 
-    def test_xbox_restrictions_and_app_approval(self):
+    def test_xbox_restrictions(self):
         for xerr, code in ((2148916238, "family"), ("2148916233", "xbox")):
             self.fails([*success()[:3], (401, {"XErr": xerr, "Redirect": "https://example.com"})], code)
-        self.fails([*success()[:4], (403, b"private")], "client")
         self.fails([*success()[:3], {"Token": "private", "DisplayClaims": {"xui": []}}], "service")
+
+    def test_minecraft_app_registration_requires_an_explicit_response(self):
+        denial = {"errorMessage": "Invalid app registration, see private"}
+        for body in (denial, {"errorMessage": " invalid APP registration"}):
+            self.fails([*success()[:4], (403, body)], "registration")
+            self.assertEqual(self.traffic[-1][2], "/authentication/login_with_xbox")
+        for body in (b"private", {}, {"errorMessage": None}, {"errorMessage": "private"}):
+            self.fails([*success()[:4], (403, body)], "minecraft_denied")
+        self.fails([*success()[:4], (400, denial)], "service")
+        self.fails([*success()[:5], (403, denial)], "service")
+        self.fails([(400, dict(denial, error="invalid_client"))], "client")
+        self.replies = [*success()[1:4], (403, denial)]
+        with self.assertRaisesRegex(auth.AuthError, "registration"):
+            auth.refresh(CLIENT, "private-old", self.clock)
 
     def test_empty_purchase_list_requires_an_explicit_java_license(self):
         profile = self.login([*success()[:5], {"items": []}, {"items": [{"name": "product_minecraft"}]}, PROFILE])

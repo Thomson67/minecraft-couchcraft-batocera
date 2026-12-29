@@ -46,8 +46,8 @@ def basics(base):
              ("MODE DE JEU", "Parcours les fiches avec Haut et Bas. Si la fiche indique « À installer », appuie sur A / croix "
               "ou Entrée et attends la fin de l’installation. Sur une fiche prête, A / croix ou Entrée sélectionne le mode "
               "et te ramène sur JOUER. Start / Options lance la fiche directement. B / rond ou Échap garde le mode précédent."),
-             ("ONLINE", "Partage un monde en LAN via Internet ou rejoins un salon par code. "
-              "Prépare le même mode sur chaque PC. Pour commencer, consulte Online avec VoxLink."),
+             ("ONLINE", "Choisis Online Microsoft pour rejoindre un serveur Minecraft Java ou Online VoxLink pour partager "
+              "un monde entre amis. X / carré ouvre les comptes. Le profil local reste disponible pour les salons qui l’acceptent."),
              ("PARAMÈTRES", "Dans Comptes, choisis Profil local ou Compte Microsoft. Choisis la langue du menu et du jeu. "
               "Ouvre Lancement et graphismes pour régler le démarrage et le rendu de tous les modes. "
               "Dans Skins, choisis une tenue par pseudo pour tous les modes. Ouvre Réseau pour héberger ou rejoindre une partie en LAN."),
@@ -66,11 +66,10 @@ def basics(base):
              ("Retour et sortie", "B / rond ou Échap remonte d’un écran. À l’accueil, cette commande quitte le lanceur.")),
         page("accounts", "Comptes", "Premiers pas",
              ("Quel profil choisir ?", "Dans Paramètres → Comptes, Profil local utilise par défaut ton pseudo CLauncher. "
-              "Pour rejoindre un salon qui vérifie les sessions, choisis Compte Microsoft. Il te faut un compte avec accès "
-              "à Minecraft Java Edition et un profil Java."),
-             ("Si la connexion est indisponible", "Cette version est fournie sans identifiant d’application Microsoft. "
-              "Tant que le responsable de l’installation ne l’a pas configuré, le profil local reste disponible. "
-              "Les instructions sont dans COMPTES.md sur le dépôt du lanceur."),
+              "Pour Online Microsoft ou un salon VoxLink qui vérifie les sessions, choisis Compte Microsoft. "
+              "Il te faut un compte avec accès à Minecraft Java Edition et un profil Java."),
+             ("Si la connexion est indisponible", "Vérifie la connexion Internet et l’heure de Batocera. Si ton compte ne donne pas accès à Minecraft Java, "
+              "choisis un autre compte ou reviens au profil local pour jouer sur ce PC, en LAN ou dans un salon VoxLink qui l’accepte."),
              ("1   Prépare chaque mode une fois", "Avec Profil local, sélectionne le mode voulu puis JOUER. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric. Une fois au menu de Minecraft, quitte le jeu. "
               "Rouvre le lanceur et vérifie le mode affiché à l’accueil."),
@@ -78,13 +77,13 @@ def basics(base):
               "puis valide Connexion par QR code. Scanne le QR code ou ouvre l’adresse affichée. Sur la page Microsoft, "
               "saisis le code affiché à côté et confirme. Utilise seulement un code demandé par toi sur ce PC. Garde-le secret."),
              ("3   Vérifie ton nom", "Quand ton nom Minecraft Java apparaît, choisis JOUER ou ONLINE. "
-              "Ce nom remplace aussi le pseudo invité en LAN et dans Online. Changer de profil peut changer ton inventaire "
+              "Ce nom remplace aussi le pseudo invité en LAN et dans VoxLink. Changer de profil peut changer ton inventaire "
               "dans le même monde, même si les noms se ressemblent. Reprends le profil initial pour le retrouver."),
              ("Sur un PC partagé", "Laisse Mémoriser jusqu’au redémarrage sur Non pour cette ouverture du lanceur et la partie lancée. "
               "Avec Oui, les autres utilisateurs pourront jouer avec ton compte jusqu’au redémarrage de Batocera. "
               "Revenir au profil local garde la connexion. Dans Comptes, valide Déconnecter et oublier puis confirme pour la supprimer."),
              ("Qui peut rejoindre mon salon ?", "Ton choix de compte ne change pas les règles du salon. L’hôte choisit à chaque création "
-              "si les invités doivent avoir une session vérifiée. Consulte Online avec VoxLink.")),
+              "si les invités doivent avoir une session vérifiée. Consulte Online VoxLink.")),
         page("language", "Changer de langue", "Premiers pas",
              ("Choisir la langue", "À l’accueil, ouvre Paramètres → Langue avec A / croix ou Entrée. "
               "Avec Haut et Bas, choisis le français (par défaut), l’anglais, l’allemand, l’espagnol ou l’italien. "
@@ -166,9 +165,9 @@ def basics(base):
               "Sur Port LAN, utilise Gauche ou Droite pour choisir Auto ou Fixe. "
               "En mode Fixe, garde le port proposé (25565) ou appuie sur A / croix pour saisir un numéro de 1024 à 65535. "
               "Enregistre avec Start / Options ou F8. Choisis JOUER puis ouvre ton monde dans Solo. En mode Auto, lis le port dans le chat."),
-             ("3   Sur le PC invité", "Avec Profil local, choisis un pseudo différent de celui des autres joueurs. Online reprend le même pseudo invité. "
+             ("3   Sur le PC invité", "Avec Profil local, choisis un pseudo différent de celui des autres joueurs. VoxLink reprend le même pseudo invité. "
               "Avec Compte Microsoft, le jeu utilise ton nom Minecraft Java. Valide Lancer en invité LAN pour ouvrir le mode actif sans VoxLink. "
-              "Dans Minecraft, choisis Multijoueur puis le monde de l’hôte."),
+              "Dans Minecraft, choisis Rejoindre LAN avec Omega ou Multijoueur avec Couchcraft classique, puis le monde de l’hôte."),
              ("Si le monde reste invisible", "Dans Multijoueur, choisis Connexion directe. Saisis l’IP du PC hôte et son port, "
               "par exemple 192.168.1.20:25565. Remplace ces deux valeurs par celles de l’hôte. Le monde reste sur son PC."),
              ("Désactiver le partage automatique", "Au départ, le lanceur reprend l’état du mod LAN installé. "
@@ -176,16 +175,27 @@ def basics(base):
               "Ce choix vaut pour tous les modes, sans renommer de fichier. Tu peux toujours rejoindre une partie. "
               "Pour héberger avec VoxLink, réactive cette option sur le PC hôte."),
              ("Réglages réseau", f"{FILES}/catalogue/reseau.json")),
-        page("online", "Online avec VoxLink", "Jouer à plusieurs",
+        page("servers", "Online Microsoft", "Jouer à plusieurs",
+             ("1   Connecte ton profil Java", "Commence avec Minecraft classique. Si tu n’as jamais lancé ce mode, suis la rubrique Comptes. "
+              "Ouvre ONLINE → Online Microsoft et connecte-toi par QR code si nécessaire. Vérifie ton nom Java, puis valide le lancement."),
+             ("2   Choisis ton serveur", "Minecraft ouvre la liste des serveurs sans passer par VoxLink. Si tu restes sur l’écran titre, "
+              "choisis Jouer online avec Omega ou Multijoueur avec Couchcraft classique. Sélectionne un serveur ou ajoute son adresse."),
+             ("Trouver un serveur avec Omega", "Dans Serveurs publics, filtre par langue ou par pays. L’étoile ajoute un serveur aux Favoris. "
+              "Dans Historique, retrouve les derniers serveurs rejoints. Les serveurs consultés peuvent voir ton adresse IP."),
+             ("Un joueur par PC", "Seul J1 peut rejoindre un serveur Internet. Pour jouer à plusieurs sur le même écran, "
+              "reviens à JOUER puis ouvre un monde dans Solo."),
+             ("Si tu ne peux pas rejoindre", f"Vérifie que ton compte autorise le multijoueur et que le serveur accepte Minecraft Java {MC} "
+              "et tes mods. Chaque serveur fixe ses propres règles.")),
+        page("online", "Online VoxLink", "Jouer à plusieurs",
              ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A / croix ou Entrée. Pour Survie à la carte, "
               "coche les mêmes activités. Lance une fois JOUER sur chaque PC. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
-             ("2   Vérifie le mode de jeu", "À la réouverture, vérifie que tous les PC affichent le même mode, puis choisis ONLINE. "
-              f"Le lanceur installe VoxLink Fabric 1.2.4 pour Minecraft {MC} uniquement dans Online. "
+             ("2   Vérifie le mode de jeu", "À la réouverture, vérifie que tous les PC affichent le même mode, puis choisis ONLINE → Online VoxLink. "
+              f"Le lanceur charge VoxLink Fabric 1.2.4 pour Minecraft {MC} uniquement pour les salons. "
               "Vérifie que les versions des mods correspondent. VoxLink ne publie pas la liste des mods de l’hôte "
               "et ne vérifie pas les mods requis chez l’invité."),
              ("3   Héberge une partie", "Sur le PC hôte, active Ouverture LAN automatique dans Paramètres → Réseau. "
-              "Enregistre avec Start / Options ou F8, puis choisis Online → Créer un salon. "
+              "Enregistre avec Start / Options ou F8, puis choisis ONLINE → Online VoxLink → Créer un salon. "
               "Privilégie un salon privé avec mot de passe sur un réseau local de confiance. Pour un salon public, choisis Public et laisse le mot de passe vide."),
              ("Profils locaux VoxLink", "Laisse Non pour demander une session vérifiée aux invités. Pour accepter aussi les profils locaux, choisis Oui à chaque création. "
               "Lis l’avertissement et confirme avec Autoriser et jouer en privé ou Publier et jouer en public. "
@@ -193,7 +203,7 @@ def basics(base):
              ("À qui faire confiance ?", "L’option s’applique uniquement à ce monde pendant le salon, y compris aux connexions LAN directes. "
               "Le mot de passe protège seulement l’entrée par VoxLink. Les pseudos locaux ne sont pas vérifiés. "
               "Un autre joueur peut reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus."),
-             ("4   Rejoins un ami", "Dans Online, choisis Rejoindre par code. Saisis le code de l’hôte et le mot de passe éventuel. "
+             ("4   Rejoins un ami", "Dans ONLINE → Online VoxLink, choisis Rejoindre par code. Saisis le code de l’hôte et le mot de passe éventuel. "
               "Vérifie ton nom de joueur puis valide Rejoindre. La connexion démarre automatiquement. "
               f"Dans le lanceur, Salons publics affiche uniquement les parties du même mode sous Minecraft {MC} avec Fabric."),
              ("« Session non valide »", "Si l’hôte exige une session vérifiée, utilise Compte Microsoft dans Paramètres → Comptes. "
@@ -205,7 +215,7 @@ def basics(base):
               "A / croix ouvre le clavier, X / carré efface un caractère et Start / Options valide. Utilise 1 à 16 caractères parmi A–Z, a–z, 0–9 et _. "
               "Ce PC mémorise ton pseudo invité pour tous les modes. Ton pseudo local et celui de l’hôte restent inchangés."),
              ("« Ce nom est déjà pris »", "Avec Microsoft, chaque PC doit utiliser un profil Java distinct. Avec Profil local, "
-              "reviens dans Online et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
+              "reviens dans Online VoxLink et choisis un pseudo différent de celui de l’hôte et des autres joueurs. "
               "Pour retrouver ton inventaire dans un monde, reprends exactement ton ancien pseudo, majuscules comprises. "
               "Une fois le pseudo mémorisé, choisis sa tenue dans Paramètres → Skins."),
              ("PC et joueurs", "VoxLink compte les PC. L’écran partagé est réservé au PC hôte. Compte une personne par PC invité. "

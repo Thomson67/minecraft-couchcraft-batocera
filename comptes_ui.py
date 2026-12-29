@@ -132,6 +132,8 @@ class Selection:
 class Panel(online_ui.Panel):
     """Le QR et le code utilisateur ne sont présents que sur la page d’attente."""
     pending = timer = None
+    on_selected = None
+    direct_login = False
 
     def __init__(self, Gtk, GLib, Pango, unit, pads, t, dispatch, backend):
         self.backend = backend
@@ -153,12 +155,32 @@ class Panel(online_ui.Panel):
 
     def reset(self):
         self._cancel()
+        self.on_selected = None
+        self.direct_login = False
         super().reset()
 
-    def open(self):
+    def open(self, *, sign_in=False, on_selected=None):
         self.reset()
         self.form = Selection(self.backend.status())
+        self.on_selected = on_selected
+        if sign_in:
+            self.form.index = self.form.rows.index("microsoft")
+            # Un compte déjà connu doit être sélectionné explicitement.
+            if self.form.status["configured"] and not self.form.status["name"]:
+                self.form.command("activate")
+                self.direct_login = True
         self.render()
+
+    def _selected(self):
+        # Depuis Online, revenir au choix du service avec le nom du profil.
+        # Aucune ouverture de serveur à la seule validation du QR.
+        if self.on_selected:
+            callback = self.on_selected
+            self.reset()
+            callback()
+        else:
+            self.form = Selection(self.backend.status())
+            self.render()
 
     def _complete(self, cancel, error):
         if self.pending is not cancel:
@@ -168,8 +190,8 @@ class Panel(online_ui.Panel):
         # pendant que le callback attend encore le fil GTK.
         status = self.backend.status()
         if status["microsoft"]:
-            self.form = Selection(status)
-            error = ""
+            self._selected()
+            return
         self.render(comptes.message(self.t, error) if error else "")
 
     def command(self, key):
@@ -181,6 +203,9 @@ class Panel(online_ui.Panel):
                 return
             if key != "exit":
                 return
+        if key == "back" and self.direct_login and self.form.page == "login":
+            self.reset()
+            return "return"
         action = self.form.command(key)
         if action in ("return", "exit"):
             self.reset()
@@ -196,12 +221,15 @@ class Panel(online_ui.Panel):
                 self.backend.forget()
             elif action in ("local", "microsoft"):
                 self.backend.select(action == "microsoft")
-            if action:
-                self.form = Selection(self.backend.status())
         except Exception as error:
             self.render(comptes.message(self.t, getattr(error, "code", "storage")))
             return
-        self.render()
+        if action in ("local", "microsoft"):
+            self._selected()
+        else:
+            if action == "forget":
+                self.form = Selection(self.backend.status())
+            self.render()
 
     def _login(self):
         self._cancel()

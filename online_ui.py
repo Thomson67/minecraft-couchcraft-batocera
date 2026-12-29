@@ -1,4 +1,4 @@
-"""Salons VoxLink. Les formulaires et le clavier restent locaux jusqu'à validation."""
+"""Serveurs Java et salons VoxLink. Le choix du service ne lance aucune requête."""
 import string
 import threading
 
@@ -7,6 +7,30 @@ from langues import LANGUAGES
 
 # Même ordre que la liste des langues du lanceur.
 LABELS = {
+    "local": ("Profil local", "Local profile", "Lokales Profil", "Perfil local", "Profilo locale"),
+    "java": ("Serveurs Minecraft Java", "Minecraft Java servers", "Minecraft-Java-Server",
+             "Servidores de Minecraft Java", "Server Minecraft Java"),
+    "java_help": ("Trouve un serveur ou ajoute son adresse. Il doit accepter ta version du jeu et tes mods.",
+                  "Find a server or add its address. It must support your game version and mods.",
+                  "Suche einen Server oder gib seine Adresse ein. Spielversion und Mods müssen zum Server passen.",
+                  "Busca un servidor o añade su dirección. Debe admitir tu versión del juego y tus mods.",
+                  "Cerca un server o aggiungi il suo indirizzo. Deve accettare la tua versione del gioco e le tue mod."),
+    "one_player": ("J1 uniquement · Accès Java requis", "P1 only · Java access required",
+                   "Nur Spieler 1 · Java-Zugang nötig", "Solo J1 · Requiere acceso a Java",
+                   "Solo G1 · Richiede l’accesso a Java"),
+    "sign_in": ("Se connecter", "Sign in", "Anmelden", "Iniciar sesión", "Accedi"),
+    "browse_java": ("Voir les serveurs", "Browse servers", "Server anzeigen", "Ver servidores", "Sfoglia server"),
+    "rooms": ("Salons publics et privés", "Public and private rooms", "Öffentliche und private Räume",
+              "Salas públicas y privadas", "Stanze pubbliche e private"),
+    "rooms_help": ("Partage ton monde ou rejoins celui d’un ami par code. Choisissez le même mode de jeu sur chaque PC.",
+                   "Share your world or join a friend with a code. Choose the same game mode on each PC.",
+                   "Teile deine Welt oder tritt per Code bei. Wählt auf jedem PC denselben Spielmodus.",
+                   "Comparte tu mundo o únete al de un amigo con un código. Elegid el mismo modo en cada PC.",
+                   "Condividi il tuo mondo o entra con un codice. Scegliete la stessa modalità su ogni PC."),
+    "room_identity": ("Profil local si l’hôte l’autorise", "Local profile if allowed by the host",
+                      "Lokales Profil mit Erlaubnis des Hosts", "Perfil local si lo permite el anfitrión",
+                      "Profilo locale se l’host lo consente"),
+    "browse_rooms": ("Voir les salons", "Browse rooms", "Räume anzeigen", "Ver salas", "Sfoglia stanze"),
     "host": ("Créer un salon", "Create a room", "Raum erstellen", "Crear una sala", "Crea stanza"),
     "join": ("Rejoindre par code", "Join by code", "Mit Code beitreten", "Unirse con código", "Entra con codice"),
     "lobby": ("Salons publics", "Public rooms", "Öffentliche Räume", "Salas públicas", "Stanze pubbliche"),
@@ -50,11 +74,11 @@ LABELS = {
                     "Keine passenden Räume. Neue Suche in 10 s.",
                     "No hay salas compatibles. Nueva búsqueda en 10 s.",
                     "Nessuna stanza compatibile. Nuova ricerca tra 10 s."),
-    "empty_lobby": ("Vérifie que l’hôte a choisi Public et que vous avez le même mode de jeu. Dès que l’hôte voit le code, tu peux aussi choisir Online → Rejoindre par code.",
-                    "Check that the host chose Public and that you both selected the same game mode. Once the host sees the code, you can also use Online → Join by code.",
-                    "Prüfe, ob der Raum öffentlich ist und ihr denselben Spielmodus nutzt. Sobald der Gastgeber den Code sieht, kannst du auch Online → Mit Code beitreten wählen.",
-                    "Comprueba que la sala sea pública y que ambos uséis el mismo modo de juego. Cuando el anfitrión vea el código, también puedes usar Online → Unirse con código.",
-                    "Verifica che la stanza sia pubblica e che abbiate scelto la stessa modalità. Appena l’host vede il codice, puoi anche usare Online → Entra con codice."),
+    "empty_lobby": ("Vérifie que l’hôte a choisi Public et que vous avez le même mode de jeu. Dès que l’hôte voit le code, tu peux aussi choisir Online VoxLink → Rejoindre par code.",
+                    "Check that the host chose Public and that you both selected the same game mode. Once the host sees the code, you can also use Online VoxLink → Join by code.",
+                    "Prüfe, ob der Raum öffentlich ist und ihr denselben Spielmodus nutzt. Sobald der Gastgeber den Code sieht, kannst du auch Online VoxLink → Mit Code beitreten wählen.",
+                    "Comprueba que la sala sea pública y que ambos uséis el mismo modo de juego. Cuando el anfitrión vea el código, también puedes usar Online VoxLink → Unirse con código.",
+                    "Verifica che la stanza sia pubblica e che abbiate scelto la stessa modalità. Appena l’host vede il codice, puoi anche usare Online VoxLink → Entra con codice."),
     "wait": ("Recherche…", "Searching…", "Suche läuft…", "Buscando…", "Ricerca…"),
     "invalid": ("Saisis un code de 6 caractères.", "Enter a 6-character code.", "Gib einen 6-stelligen Code ein.",
                 "Introduce un código de 6 caracteres.", "Inserisci un codice di 6 caratteri."),
@@ -67,11 +91,11 @@ LABELS = {
                 "Ponle nombre a la sala.", "Dai un nome alla stanza."),
     "failure": ("Salons indisponibles. Réessaie.", "Rooms unavailable. Try again.", "Räume nicht verfügbar. Versuche es erneut.",
                 "Salas no disponibles. Vuelve a intentarlo.", "Stanze non disponibili. Riprova."),
-    "first": ("Sur chaque PC, lance une fois le même mode avec JOUER. Utilisez des profils différents. Online charge VoxLink pour cette partie.",
-              "Use PLAY to start the same mode once on each PC. Use separate player profiles. Online loads VoxLink for this session.",
-              "Startet auf jedem PC einmal denselben Modus mit SPIELEN. Nutzt verschiedene Spielerprofile. Online lädt VoxLink für diese Partie.",
-              "Usad JUGAR para iniciar el mismo modo una vez en cada PC. Usad perfiles distintos. Online carga VoxLink para esta partida.",
-              "Avviate la stessa modalità una volta su ogni PC con GIOCA. Usate profili distinti. Online carica VoxLink per questa partita."),
+    "first": ("Sur chaque PC, lance une fois le même mode avec JOUER. Utilisez des profils différents.",
+              "Use PLAY to start the same mode once on each PC. Use separate player profiles.",
+              "Startet auf jedem PC einmal denselben Modus mit SPIELEN. Nutzt verschiedene Spielerprofile.",
+              "Usad JUGAR para iniciar el mismo modo una vez en cada PC. Usad perfiles distintos.",
+              "Avviate la stessa modalità una volta su ogni PC con GIOCA. Usate profili distinti."),
     "invite": ("Ouvre ton monde dans Solo. Attends que VoxLink affiche le code de 6 caractères dans le chat, puis donne-le à tes invités.",
                "Open your world in Singleplayer. Wait for VoxLink to show the 6-character code in chat, then share it with your guests.",
                "Öffne deine Welt im Einzelspieler. Warte, bis VoxLink den sechsstelligen Code im Chat anzeigt, und gib ihn deinen Gästen.",
@@ -152,8 +176,9 @@ LABELS = {
                "I codici salvati su questo PC possono scadere, anche nei preferiti. Chiedi il nuovo codice all’host."),
 }
 
+SERVICES = ("Online Microsoft", "Online VoxLink")
 MENU = ("host", "join", "lobby", "history")
-FIELDS = {"menu": MENU, "host": ("name", "visibility", "password", "local_profiles", "limit", "host"),
+FIELDS = {"services": SERVICES, "menu": MENU, "host": ("name", "visibility", "password", "local_profiles", "limit", "host"),
           "join": ("code", "password", "nickname", "connect"), "confirm": ("cancel", "publish")}
 CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 # Le catalogue réserve 9 des 20 caractères du nom VoxLink à l’identifiant du profil.
@@ -213,13 +238,14 @@ class Keyboard:
 
 
 class Selection:
-    def __init__(self, item, guest_name="", microsoft_name=""):
+    def __init__(self, item, guest_name="", microsoft_name="", *, service=None):
         self.item = item
         self.microsoft_name = microsoft_name
         self.guest_name = microsoft_name or guest_name
         self.maximum = 8 if item["id"] in ("classic", "rulezero") else item["fiche"].maximum
         self.minimum = 2  # La limite du salon compte les PC. La carte compte tous les joueurs.
-        self.page, self.index = "menu", 0
+        self.from_services = service is not None
+        self.page, self.index = ("services", service) if self.from_services else ("menu", 0)
         self.rooms, self.draft = [], {}
         self.local_confirmed = False
         self.source = self.keyboard = None
@@ -243,7 +269,12 @@ class Selection:
 
     def back(self):
         self.local_confirmed = False
+        if self.page == "services":
+            return "return"
         if self.page == "menu":
+            if self.from_services:
+                self.page, self.index = "services", 1
+                return
             return "return"
         if self.page == "confirm":
             self.page, self.index = "host", len(FIELDS["host"]) - 1
@@ -281,6 +312,16 @@ class Selection:
         if key.startswith("online:"):
             self.index = int(key[7:])
             key = "activate"
+        if self.page == "services":
+            if key in ("up", "down", "left", "right"):
+                self.index = 1 - self.index
+            elif key == "update":
+                return "accounts"
+            elif key in ("activate", "play"):
+                if self.index == 0:
+                    return "launch" if self.microsoft_name else "sign_in"
+                self.page, self.index = "menu", 0
+            return
         if key in ("up", "down"):
             count = len(FIELDS[self.page]) if self.page in FIELDS else max(1, len(self.rooms))
             self.index = (self.index + (1 if key == "down" else -1)) % count
@@ -407,6 +448,8 @@ class Panel:
 
     @property
     def values(self):
+        if isinstance(self.form, Selection) and self.form.page == "services":
+            return dict(role="servers")
         values = dict(self.form.draft)
         if values.get("local_profiles") and self.form.local_confirmed:
             values["local_confirmed"] = True
@@ -422,9 +465,9 @@ class Panel:
             child.destroy()
         self.widget.set_sensitive(True)
 
-    def open(self, item, guest_name=""):
+    def open(self, item, guest_name="", *, service=None):
         self.reset()
-        self.form = Selection(item, guest_name, self.microsoft_name)
+        self.form = Selection(item, guest_name, self.microsoft_name, service=service)
         self.render()
 
     def busy(self, text):
@@ -499,7 +542,7 @@ class Panel:
         elif result in ("exit", "return"):
             self.reset()
             return result
-        elif result == "launch":
+        elif result in ("launch", "accounts", "sign_in"):
             return result
         else:
             self.render()
@@ -648,6 +691,49 @@ class Panel:
         if form.item["id"] == "recipes" and page in ("host", "join"):
             panel.add(self._label(self.t(form.item["fiche"].preuve), "muted", 4))
 
+    def _services(self, message):
+        form, tr = self.form, self.tr
+        header = self._box()
+        header.add(self._label("Online", "heading"))
+        header.pack_start(self._label(self.t(form.item["title"]), "name", 1), True, True, 0)
+        header.add(self._label("Microsoft  ·  " + form.microsoft_name if form.microsoft_name
+                               else tr("local"), "accent"))
+        self.root.add(header)
+        cards = self._box()
+        cards.set_homogeneous(True)
+        cards.set_valign(self.Gtk.Align.CENTER)
+        cards.set_sensitive(not self.locked)
+        self.root.pack_start(cards, True, True, 0)
+        for i, (icon, caption, help_text, limit) in enumerate((
+                ("online", "java", "java_help", "one_player"),
+                ("network", "rooms", "rooms_help", "room_identity"))):
+            button = self._button(f"online:{i}", form.index == i)
+            box = self._box(True)
+            box.set_border_width(self.unit)
+            title = self._box()
+            image = self.icon(icon, 2.2)
+            if image:
+                title.add(image)
+            title.pack_start(self._label(SERVICES[i], "title", 1), True, True, 0)
+            box.add(title)
+            box.add(self._label(tr(caption), "name", 1))
+            box.add(self.Gtk.Separator())
+            box.pack_start(self._label(tr(help_text), "", 5), True, True, 0)
+            box.pack_end(self._label(tr(limit), "muted", 2), False, False, 0)
+            button.add(box)
+            cards.pack_start(button, True, True, 0)
+        if message:
+            self.root.add(self._label(message, "warning", 3))
+        footer = self._box()
+        footer.pack_end(self.pads.button("B", self.t("Retour"), "back", "leave", "Esc"), False, False, 0)
+        if not self.locked:
+            action = "browse_rooms" if form.index else "browse_java" if form.microsoft_name else "sign_in"
+            footer.add(self.pads.hint("LR", self.t("Choisir")))
+            footer.add(self.pads.button("A", tr(action), "activate", "primary", "Enter"))
+            footer.add(self.pads.button("X", self.t("Comptes"), "update", shortcut="F5"))
+        self.root.add(footer)
+        self.widget.show_all()
+
     def render(self, message=""):
         form, tr = self.form, self.tr
         if form.keyboard:
@@ -658,9 +744,11 @@ class Panel:
         self.buttons = []
         for child in self.root.get_children():
             child.destroy()
+        if form.page == "services":
+            self._services(message)
+            return
         header = self._box()
-        header.add(self._label("Online", "heading"))
-        header.add(self._label("VoxLink Fabric", "muted"))
+        header.add(self._label("Online VoxLink", "heading"))
         header.pack_start(self._label(self.t(form.item["title"]), "name", 1), True, True, 0)
         if form.page in ("lobby", "history") and len(form.rooms) > PAGE:
             header.add(self.pads.button("LEFT", "", "left"))

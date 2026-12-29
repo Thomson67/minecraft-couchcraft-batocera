@@ -1,10 +1,18 @@
 # Activer la connexion Microsoft sur Batocera
 
-Le port démarre en **Profil local**. L’application du projet est enregistrée dans Microsoft Entra. La demande d’accès aux services Minecraft Java a été envoyée à Mojang et reste en attente de réponse. La v0.4.0 est distribuée sans identifiant d’application. Sans configuration locale, le lanceur ne demande aucun code de connexion. Les joueurs n’ont aucune démarche d’inscription à faire pour le projet.
+Le port démarre en **Profil local**. Sur `test/catalogue`, l’identifiant public de l’application est inclus. L’authentification de l’application auprès de Minecraft a réussi lors du test du mainteneur. Chaque joueur doit encore disposer d’un accès à Minecraft Java Edition et d’un profil Java pour jouer sur un serveur avec Microsoft.
 
-La personne qui publie le lanceur inscrit l’application une seule fois. Les joueurs ont ensuite besoin d’un compte Microsoft personnel qui donne accès à Minecraft Java Edition et d’un profil Java. La connexion Microsoft ne fournit aucune licence. Chaque PC qui rejoint une partie avec un compte vérifié doit utiliser un profil Java distinct.
+## Choisir sa connexion
 
-## Inscription à faire une fois pour le projet
+1. Prépare le mode voulu sur chaque PC avec **Profil local → JOUER**, puis **Play** dans CLauncher. Si tu l’as déjà lancé sur ce PC, passe à la suite.
+2. Ouvre **ONLINE → Online Microsoft → Connexion par QR code** ou **Paramètres → Comptes → Compte Microsoft**. Scanne le QR code avec ton téléphone. Saisis sur le site Microsoft le code indiqué sur ta TV. Vérifie le nom de l’application et le compte avant de confirmer. Ne communique ce code à personne.
+3. Dans **Online Microsoft**, vérifie ton nom Java et valide **Voir les serveurs**. Le compte concerne uniquement J1. Le jeu reste maître des autorisations de connexion et du choix du serveur.
+4. Avec **Online VoxLink**, l’hôte peut demander des sessions vérifiées en laissant **Profils locaux VoxLink → Non**. Dans ce cas, utilise un compte Java différent pour chaque PC. Pour accepter des invités locaux, l’hôte doit confirmer ce choix à la création du salon.
+5. Pour reprendre ton profil local, appuie sur **X / carré / F5** sur l’écran de choix Online puis sélectionne **Profil local**. Pour effacer la connexion sur ce PC, choisis **Déconnecter et oublier**. Les mondes sont conservés. Une autre identité peut changer l’inventaire visible.
+
+**Diagnostic.** Un refus de l’application au niveau de Minecraft, un refus générique du service et l’absence de licence ont des messages distincts. Un QR code affiché confirme seulement le début de la connexion. Si le profil est incomplet, lance le mode une fois avec CLauncher avant de réessayer.
+
+## Pour les mainteneurs d’une autre distribution
 
 1. Dans le [centre d’administration Microsoft Entra](https://entra.microsoft.com/), ouvre **Entra ID → Inscriptions d’applications → Nouvelle inscription** avec un compte qui peut enregistrer une application. Utilise par exemple **Couchcraft Batocera par Thomson**. Choisis **Comptes personnels uniquement** pour les profils Xbox, laisse le champ **URI de redirection** vide et valide avec **S’inscrire**. Si tu n’as pas accès aux inscriptions, vérifie que tu es dans un annuaire Entra où tu as au moins le rôle de développeur d’applications ou une permission équivalente. Un achat de Minecraft ne donne pas cette permission.
 2. Dans **Authentification → Paramètres avancés**, règle **Autoriser les flux de clients publics** sur **Oui** puis enregistre. L’application utilise le [flux par code d’appareil](https://learn.microsoft.com/fr-fr/entra/identity-platform/v2-oauth2-device-code) avec un navigateur sur le téléphone. Elle ne demande ni serveur de redirection ni secret client. Voir aussi les [réglages des applications de bureau](https://learn.microsoft.com/fr-fr/entra/identity-platform/scenario-desktop-app-registration).
@@ -21,9 +29,9 @@ Adapte le texte au nom déclaré et aux questions du formulaire. Utilise [le dé
 
 Si le formulaire demande les détails techniques, le code utilise le point de terminaison Microsoft `consumers`, les étendues `XboxLive.SignIn XboxLive.offline_access`, Xbox Live, XSTS, puis les services Minecraft pour la connexion, la vérification des droits et le profil. Le client est dans [microsoft_auth.py](microsoft_auth.py). Ne joins aucun code de connexion ni jeton.
 
-## Activer le compte sur une machine de test
+## Remplacer l’identifiant d’application sur une machine de test
 
-Après approbation, ferme le jeu et le lanceur. Sur Batocera, exécute ce bloc en SSH et saisis uniquement l’identifiant public de l’application quand il est demandé.
+Cette étape ne concerne que les mainteneurs qui testent une autre application approuvée. Ferme le jeu et le lanceur. Sur Batocera, exécute ce bloc en SSH et saisis uniquement l’identifiant public de l’application quand il est demandé.
 
 ```bash
 cd /userdata/system/minecraft-couchcraft && python3 -c '
@@ -50,14 +58,6 @@ Le fichier `/userdata/system/minecraft-couchcraft/microsoft-client-id.txt` est c
 
 Pour une diffusion générale, le mainteneur peut renseigner `CLIENT_ID` dans [comptes.py](comptes.py) avec l’identifiant public approuvé puis republier. Les joueurs n’auront pas à créer un fichier sur chaque PC. Ne publie jamais un mot de passe, un secret d’application, un code temporaire ou un jeton.
 
-## Vérifier la connexion
-
-1. Prépare le mode voulu sur chaque PC avec **Profil local → JOUER**, puis **Play** dans CLauncher. Si ce mode arrive déjà au menu Minecraft sur cette machine, passe à la suite.
-2. Rouvre le port et choisis **Paramètres → Comptes → Compte Microsoft → Connexion par QR code**. Le QR contient uniquement une adresse officielle Microsoft. Saisis sur ce site le code affiché sur la TV. Vérifie le nom de l’application et le compte avant de confirmer. N’entre jamais un code reçu d’une autre personne.
-3. Vérifie ton nom Java sur **JOUER** puis ouvre le jeu. Le profil Microsoft utilise le lancement direct Fabric. Les pseudos locaux restent disponibles lorsque tu reviens au profil local. Le choix du compte concerne le joueur principal du PC, sans connecter d’autres comptes Microsoft pour les manettes supplémentaires.
-4. Pour tester une connexion vérifiée sur deux PC, utilise deux comptes Java distincts et le même mode. Sur l’hôte, crée un salon privé et garde **Profils locaux VoxLink → Non**. Dans **Solo**, ouvre un monde de test. Sur l’autre PC, rejoins le salon avec son code. Vérifie le nom de l’invité, puis sauvegarde et quitte.
-5. Pour changer de compte, choisis **Déconnecter et oublier** et confirme. Cette action efface la connexion de ce lanceur sur ce PC. Elle ne supprime ni les mondes, ni le compte Microsoft. Un changement d’identité ou de règle d’accès du salon peut changer l’inventaire visible. Conserve une copie de tes mondes importants avant les essais.
-
 ## Données de connexion
 
 Le lanceur contacte les services Microsoft, Xbox et Minecraft en HTTPS lors de la connexion ou du renouvellement. Il demande les autorisations Xbox de connexion et de renouvellement, vérifie le droit de jouer et récupère le profil Java. Le mot de passe se saisit chez Microsoft. Le QR est calculé localement.
@@ -75,6 +75,7 @@ Les tests simulent les services distants. Ils ne remplacent pas un essai sur deu
 ```bash
 python3 -m unittest discover -s tests
 python3 bridge/session/check.py
+python3 bridge/servers/check.py
 ```
 
 La deuxième commande utilise un JDK 21 sous Linux et compare le JAR recompilé à celui du dépôt. Pour vérifier le démarrage avec Java 25, ajoute en argument le chemin de son exécutable `java`.

@@ -50,7 +50,7 @@ def _has_api(folder):
         meta = _metadata(path)
         aliases = meta.get("provides", [])
         ids = [meta.get("id"), *aliases] if isinstance(aliases, list) else [meta.get("id")]
-        if "voxlink" in ids or "couchcraft_online" in ids:
+        if any(name in ids for name in ("voxlink", "couchcraft_online", "couchcraft_servers")):
             raise Conflict(f"Mod Online déjà présent · {path.name}")
         if "fabric-api" in ids:
             found = True
@@ -82,8 +82,8 @@ def _cached(folder, spec):
     return target
 
 
-def mods(manager, key, env, *, local_profiles=False):
-    """Préparer les JAR à joindre au vocal, sans écrire dans les dossiers mods du joueur."""
+def check_session(manager, key, env):
+    """Contrôler le dossier actif sans charger de mod ni modifier la configuration."""
     if key == "classic":
         game = manager.storage
         session = manager.render_root / ".session/mods"
@@ -93,7 +93,12 @@ def mods(manager, key, env, *, local_profiles=False):
     else:
         game = manager.profile(key)
         active = game / ".session/mods"
-    has_api = _has_api(active)
+    return game, _has_api(active)
+
+
+def mods(manager, key, env, *, local_profiles=False):
+    """Préparer les JAR à joindre au vocal, sans écrire dans les dossiers mods du joueur."""
+    game, has_api = check_session(manager, key, env)
     paths = [_cached(manager.base.ROOT / "voxlink", SPEC)]
     if not has_api:
         paths.append(_cached(manager.render_root / "cache", manager.files["fabric-api"]))

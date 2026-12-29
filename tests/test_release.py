@@ -1,9 +1,8 @@
-"""L'archive, les deux commandes SSH et le paquet autonome installent la même stable."""
+"""Canal de test en SSH, paquet autonome et migration vers la stable."""
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import re
 import runpy
 import subprocess
 import tempfile
@@ -44,23 +43,18 @@ class Release(unittest.TestCase):
 
     def test_ssh_entrypoint_and_archive(self):
         root = catalogue_port.SOURCE
-        tag = catalogue_port.RELEASE
         self.assertIn("/main/install.sh", guide.INSTALL)
-        self.assertTrue(mise_a_jour.TAG.fullmatch(tag))
-        self.assertTrue((root / "releases" / (tag + ".md")).is_file())
-        content = (root / "install.sh").read_text()
-        self.assertEqual((root / "install-catalogue.sh").read_text(), content)
-        self.assertNotIn("test/catalogue", content)
-        commit = re.search(r"^    revision=([0-9a-f]{40})$", content, re.M)[1]
+        self.assertTrue(mise_a_jour.TAG.fullmatch(catalogue_port.RELEASE))
+        self.assertTrue((root / "releases" / (catalogue_port.RELEASE + ".md")).is_file())
         with tempfile.TemporaryDirectory() as work:
             tmp = Path(work)
             fixture = tmp / "package.tar.gz"
             app = tmp / "stable"
             app.mkdir()
-            (app / "catalogue_port.py").write_text(f"""
+            (app / "catalogue_port.py").write_text("""
 import sys
 from pathlib import Path
-assert sys.argv[1:] == ["installer", "--canal", "stable", "--revision", "{tag}"]
+assert sys.argv[1:] == ["installer", "--canal", "test/catalogue", "--revision", "f"*40]
 assert Path(__file__).with_name("comptes.py").is_file()
 print("CATALOGUE OK")
 """)
@@ -71,19 +65,25 @@ print("CATALOGUE OK")
 set -eu
 while [ "$#" -gt 0 ]; do
     case "$1" in
-      https://*) [ "$1" = "$EXPECTED" ] && found=1 ;;
+      https://api.github.com/repos/Thomson67/minecraft-couchcraft-batocera/git/ref/heads/test/catalogue) action=ref ;;
+      https://codeload.github.com/Thomson67/minecraft-couchcraft-batocera/tar.gz/ffffffffffffffffffffffffffffffffffffffff) action=archive ;;
       -o) shift; dest=$1 ;;
     esac
     shift
 done
-[ "$found" = 1 ]
-cp "$FIXTURE" "$dest"
+if [ "$action" = ref ]; then
+    echo '{"object":{"type":"commit","sha":"ffffffffffffffffffffffffffffffffffffffff"}}' > "$dest"
+else
+    cp "$FIXTURE" "$dest"
+fi
 """)
             curl.chmod(0o755)
-            url = f"https://codeload.github.com/{mise_a_jour.REPO}/tar.gz/{commit}"
-            env = dict(os.environ, PATH=str(tmp) + os.pathsep + os.environ["PATH"], FIXTURE=str(fixture), EXPECTED=url)
-            for shell in ("bash", "sh"):
-                result = subprocess.run([shell], input=content.encode(), env=env, cwd=tmp,
+            env = dict(os.environ, PATH=str(tmp) + os.pathsep + os.environ["PATH"], FIXTURE=str(fixture))
+            for script in ("install.sh", "install-catalogue.sh"):
+                content = (root / script).read_bytes()
+                self.assertNotIn(b"refs/heads/", content)
+                self.assertIn(b"test/catalogue", content)
+                result = subprocess.run(["bash"], input=content, env=env, cwd=tmp,
                                         capture_output=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(b"CATALOGUE OK", result.stdout)

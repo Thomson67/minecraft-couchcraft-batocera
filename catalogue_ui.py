@@ -534,6 +534,7 @@ def _window(manager, helper_path, prepare, nav, player):
     pending = None
 
     online_panel = online_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key))
+    online_panel.icon = home.icon
     pages.add_named(online_panel.widget, "online")
     audio = voice_ui.Panel(Gtk, GLib, Pango, unit, pads, t, lambda key: dispatch(key), manager)
     pages.add_named(audio.widget, "voice")
@@ -547,6 +548,12 @@ def _window(manager, helper_path, prepare, nav, player):
         nonlocal rooms
         rooms = online.Rooms(manager, menu.item, t)
         online_panel.query = rooms.query
+
+    def open_services(index=0):
+        new_request()
+        online_panel.microsoft_name = accounts.active_name()
+        online_panel.open(menu.item, rooms.guest_name(), service=index)
+        pages.set_visible_child_name("online")
 
     landscape = box(True, 0)
     landscape.get_style_context().add_class("landscape")
@@ -1148,16 +1155,25 @@ def _window(manager, helper_path, prepare, nav, player):
                 refresh()
             elif action == "exit":
                 close_menu(None)
+            elif action in ("accounts", "sign_in"):
+                rooms = None
+                account_panel.open(sign_in=action == "sign_in",
+                                   on_selected=lambda: open_services(online_panel.form.index))
+                pages.set_visible_child_name("accounts")
             elif action == "launch":
                 new_request()
                 pending = threading.Event()
-                online_panel.busy(online.message(t, "prepare"))
-                threading.Thread(target=connect, args=(rooms, online_panel.values)).start()
+                values = online_panel.values
+                online_panel.busy(online.message(t, "servers" if values["role"] == "servers" else "prepare"))
+                threading.Thread(target=connect, args=(rooms, values)).start()
             return
         if account_panel.form is not None:
             action = account_panel.command(key)
             if action == "return":
-                refresh()
+                if online_panel.form is not None:
+                    open_services(online_panel.form.index)
+                else:
+                    refresh()
             elif action == "exit":
                 close_menu(None)
             return
@@ -1315,10 +1331,7 @@ def _window(manager, helper_path, prepare, nav, player):
             network.open(menu.item, values, reseau.local_addresses())
             pages.set_visible_child_name("network")
         elif action == "online":
-            new_request()
-            online_panel.microsoft_name = accounts.active_name()
-            online_panel.open(menu.item, rooms.guest_name())
-            pages.set_visible_child_name("online")
+            open_services()
         elif action == "compose":
             composing = survie.Selection()
             begin_form("Survie à la carte")
@@ -1350,7 +1363,7 @@ def _window(manager, helper_path, prepare, nav, player):
             return True
         name = Gdk.keyval_name(event.keyval)
         key = KEYS.get(name)
-        if name == "F8" and (dressing or account_panel.form is not None or audio.form is not None
+        if name == "F8" and (dressing or rooms is not None or account_panel.form is not None or audio.form is not None
                              or network.form is not None or event.type == Gdk.EventType.KEY_RELEASE):
             key = "play"
         if not key:
@@ -1385,6 +1398,7 @@ def _window(manager, helper_path, prepare, nav, player):
         audio.reset()
         network.reset()
         account_panel.reset()
+        online_panel.reset()
         menu.cancel_wait()
         if timer is not None:
             GLib.source_remove(timer)

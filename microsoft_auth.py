@@ -215,8 +215,15 @@ def _session(client_id, data, cancel, previous=None):
         raise AuthError("service") from None
     status, auth = _request(cancel, _MC, "/authentication/login_with_xbox",
                             {"identityToken": f"XBL3.0 x={uhs};{ticket}"})
+    if status == 403:
+        # Le statut seul ne permet pas de conclure à un refus de l’application.
+        # Ne jamais reprendre le texte de la réponse dans une erreur ou un journal.
+        detail = auth.get("errorMessage")
+        if isinstance(detail, str) and re.match(r"\s*Invalid app registration\b", detail, re.I):
+            raise AuthError("registration")
+        raise AuthError("minecraft_denied")
     if status != 200:
-        raise AuthError("client" if status == 403 else "service")
+        raise AuthError("service")
     token = _secret(auth.get("access_token"))
     # Même format de jeton Bearer et même taille maximale que le pont Java.
     if len(token) > 16384 or not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):

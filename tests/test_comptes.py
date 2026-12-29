@@ -45,6 +45,36 @@ class Accounts(unittest.TestCase):
             a.login(None, self.cancel, remember)
         return a
 
+    def test_bundled_client_never_signs_in_implicitly(self):
+        self.config.unlink()
+        with patch.object(auth, "_request") as network:
+            a = self.open()
+            self.assertEqual(a.client, "716322cf-f4e7-48ec-809d-b7557c9d3c71")
+            self.assertEqual(a.status(), dict(configured=True, microsoft=False, name="", remembered=False))
+            self.assertIsNone(a.session(self.cancel))
+            network.assert_not_called()
+        user = replace(self.user, client_id=a.client)
+        with patch.object(auth, "login", return_value=user) as login:
+            a.login(None, self.cancel)
+            login.assert_called_once_with(a.client, None, self.cancel)
+        self.assertEqual(a.session(self.cancel), user)
+        self.assertFalse(self.config.exists())
+        self.assertFalse(self.open().active_name())
+
+    def test_custom_registration_takes_priority_even_when_invalid(self):
+        self.assertEqual(self.open().client, self.user.client_id)
+        self.config.write_text("invalid")
+        with patch.object(auth, "_request") as network:
+            a = self.open()
+            self.assertFalse(a.status()["configured"])
+            self.assertIsNone(a.session(self.cancel))
+            with self.assertRaisesRegex(auth.AuthError, "unconfigured"):
+                a.login(self.fail, self.cancel)
+            network.assert_not_called()
+        self.config.unlink()
+        self.config.symlink_to(self.root / "missing")
+        self.assertFalse(self.open().status()["configured"])
+
     def test_no_registration_no_network_or_qr(self):
         self.config.unlink()
         for value in (None, " ", "0" * 36, "0" * 8 + "-0000-0000-0000-" + "0" * 12,
@@ -156,6 +186,10 @@ class Accounts(unittest.TestCase):
         for key in comptes.ERRORS:
             for language in langues.LANGUAGES:
                 self.assertTrue(comptes.message(langues.Text(language), key))
+        stages = ("unconfigured", "client", "registration", "minecraft_denied", "license")
+        for language in langues.LANGUAGES:
+            t = langues.Text(language)
+            self.assertEqual(len({comptes.message(t, code) for code in stages}), len(stages))
 
 
 class Launch(unittest.TestCase):

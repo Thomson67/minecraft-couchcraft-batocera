@@ -10,7 +10,7 @@ from catalogue_port import FILES, load_base
 from catalogue_ui import KEYS, Selection
 from guide import Guide, INSTALL, basics
 from guide_contenus import DETAILS
-from langues import LANGUAGES
+from langues import LANGUAGES, Text
 
 
 class GuideTests(unittest.TestCase):
@@ -109,6 +109,23 @@ class GuideTests(unittest.TestCase):
                 self.assertEqual(set(translations), labels)
                 self.assertTrue(all(isinstance(value, str) and value.strip() for value in translations.values()))
                 self.assertEqual(translations[INSTALL], INSTALL)
+
+    def test_online_help_separates_java_servers_and_voxlink_rooms(self):
+        menu = dict(self.open("menu").item["sections"])["ONLINE"]
+        servers = self.open("servers").item
+        rooms = self.open("online").item
+        self.assertIn("Seul J1", str(servers))
+        self.assertIn("Profils locaux VoxLink", str(rooms))
+        self.assertNotIn("sans identifiant d’application", str(self.open("accounts").item))
+        for language, button in zip(LANGUAGES, ("Jouer online", "Play online", "Online spielen",
+                                               "Jugar online", "Gioca online"), strict=True):
+            with self.subTest(language=language):
+                t = Text(language)
+                for page in servers, rooms:
+                    name = t(page["title"])
+                    self.assertIn(name, t(menu))
+                    self.assertIn("ONLINE → " + name, " ".join(t(body) for _, body in page["sections"]))
+                self.assertIn(button, " ".join(t(body) for _, body in servers["sections"]))
 
     def test_navigation_wraps_and_install_command_matches_readme(self):
         guide = self.open("classic")
