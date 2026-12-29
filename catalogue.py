@@ -435,7 +435,7 @@ class Catalogue:
         """Un cache commun, jamais chargé directement par le jeu."""
         names = []
         omega = values["engine"] == "omega" or realisme.active(values)
-        player = [] if models else graphismes.player_mods(values)
+        player = graphismes.player_mods(values, models=models)
         if omega or player or models:
             names.append("fabric-api")
         if omega:
@@ -539,7 +539,7 @@ class Catalogue:
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
             for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic,
-                                                   player=graphismes.player_mods(values), models=models):
+                                                   player=graphismes.player_mods(values, models=models), models=models):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
@@ -584,6 +584,8 @@ class Catalogue:
             validate_file(bridge, {"file": name, "sha256": digest})
             shutil.copyfile(bridge, helper)
 
+        if any(values[field] not in ("on", "off") for field in graphismes.PLAYER_EFFECTS):
+            add_helper(graphismes.EFFECTS_MOD, graphismes.EFFECTS_HASH)
         if graphismes.PLAYER_ANIMATIONS in assets:
             add_helper(graphismes.ANIMATIONS_MOD, graphismes.ANIMATIONS_HASH)
             # SPA remplace le rendu des vêtements, quel que soit le fournisseur du skin.

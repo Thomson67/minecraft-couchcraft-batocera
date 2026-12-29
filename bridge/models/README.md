@@ -37,3 +37,11 @@ grep -F '[Couchcraft 3D]' "$log" | tail -24
 ```
 
 Le nombre `views` indique combien de représentations ont été associées en mémoire au moment du message. Il peut atteindre 16. Il ne prouve pas qu’elles sont toutes effectivement visibles.
+
+## Vue subjective par place
+
+Le masque `COUCHCRAFT_BODY_MASK` décrit les places J1 à J4. Par exemple, `1010` autorise le corps pour J1 et J3. Le [filtre des effets](../effects/README.md) distingue les caméras pour First-person Model et les avatars pour 3D Skin Layers. Le modèle YSM possède déjà sa géométrie. Le relief de la couche externe du PNG reste disponible pour les places classiques. Le lanceur garde les animations YSM et suspend SPA tant que le vestiaire contient un modèle actif.
+
+La passerelle vérifie que l’état de rendu vient de la caméra de [First-person Model 2.8.0](https://github.com/tr7zw/FirstPersonModel/tree/5b736bfa64463317f2ba70d8a2ff9bfb28f722e2) et correspond à l’avatar local chargé dans cette vue. Les aperçus et la miniature sont exclus. Entre la fin du calcul de l’animation et la copie des matrices par BPM, elle masque temporairement le groupe de tête et, à la demande du mod, les bras déjà dessinés séparément. Elle évite aussi de soumettre deux fois les objets tenus. La fin de la soumission restaure les échelles animées, y compris si BPM interrompt le rendu. Le mod de vue subjective est facultatif.
+
+Pour tester sur Batocera, attribue un modèle YSM à J1 et J3, un PNG avec une veste à J2 et J4. Active le corps pour J1 et J2 et le relief uniquement pour J2. Compare les manches depuis les quatre vues, équipe un objet dans chaque main et passe de la vue subjective à la troisième personne avec F5. Vérifie que le visage de J1 est visible depuis les autres vues, en troisième personne et dans la miniature. Teste aussi une déconnexion et le retour de J2. Les créations qui utilisent des groupes personnalisés en dehors de `AllHead`, `Head`, `LeftArm` ou `RightArm` peuvent laisser un accessoire devant la caméra.

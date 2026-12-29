@@ -11,6 +11,7 @@ import accueil
 import aide_graphismes
 import apercus
 import captures
+import graphismes
 import langues
 import legendes
 import musique
@@ -70,6 +71,8 @@ CUSTOM_FIELDS = ("engine", "shader", "quality", "distance", "backend")
 DIRECT_HELP = ("Oui permet de passer l’écran de version de CLauncher pour tous les profils. "
                "Si le profil n’est pas encore prêt, CLauncher s’ouvre pour terminer l’installation. "
                "Choisis Non pour retrouver l’écran de version.")
+PLAYER_HELP = ("Choisis les joueurs pour cet effet. Valider te ramène aux réglages. "
+               "Annuler rétablit cette ligne. Appliquer enregistre tous les réglages.")
 
 
 class GraphicsEdit:
@@ -78,13 +81,18 @@ class GraphicsEdit:
         self.saved_direct = self.direct = manager.direct_launch()
         self.reset_requested = False
         self.terms = False
+        self.effect_player = None
+        self.effect_original = None
         self._options = {name: dict(options) for name, options in manager.graphics_choices("classic").items()}
         self._options["direct"] = {False: "Non", True: "Oui"}
         self.defaults = manager.default_graphics("classic")
         try:
             self.saved = manager.graphics("classic")
-            if any(self.saved[name] not in self._options[name] for name in self.defaults):
-                raise ValueError("Choix indisponible")
+            for name in self.defaults:
+                if name in graphismes.PLAYER_EFFECTS:
+                    graphismes.effect_mask(self.saved[name])
+                elif self.saved[name] not in self._options[name]:
+                    raise ValueError("Choix indisponible")
         except (OSError, ValueError, TypeError, KeyError):
             self.saved = None
         self.values = (self.saved or self.defaults).copy()
@@ -105,6 +113,16 @@ class GraphicsEdit:
 
     def value(self, field):
         return self.direct if field == "direct" else self.values[self.option_key(field)]
+
+    def option_label(self, field, t):
+        value = self.value(field)
+        if field == "animations" and value == "classic" and t.code != "fr":
+            # « Classiques » désigne aussi une collection du vestiaire.
+            return t("Animations classiques")
+        if field in graphismes.PLAYER_EFFECTS and value not in ("on", "off"):
+            return " · ".join(f'{t("J")}{i}' for i, bit in enumerate(graphismes.effect_mask(value), 1)
+                              if bit == "1")
+        return t(self._options[self.option_key(field)][value])
 
     def visible(self, field):
         if field == "night":
@@ -135,6 +153,9 @@ class GraphicsEdit:
         values = tuple(self.choices[field])
         if len(values) < 2:
             return
+        if field in graphismes.PLAYER_EFFECTS and self.value(field) not in values:
+            self.values[field] = "on" if delta > 0 else "off"
+            return
         index = values.index(self.value(field))
         value = values[(index + delta) % len(values)]
         self._set_option(self.values, field, value)
@@ -159,7 +180,33 @@ class GraphicsEdit:
             self._set_option(values, self.field, self.preview)
         return captures.request(self.field, values)
 
+    def _effect_command(self, key):
+        # Annuler rétablit uniquement cette ligne telle qu'elle était à l'ouverture.
+        if self.effect_player is None:
+            self.effect_original = self.value(self.field)
+            self.effect_player = 0
+            if key in ("pack", "uninstall"):
+                return
+        if key in ("back", "graphics", "pack", "uninstall", "activate"):
+            if key in ("back", "graphics"):
+                self.values[self.field] = self.effect_original
+            self.effect_player = self.effect_original = None
+        elif key in ("up", "down"):
+            self.effect_player = (self.effect_player + (1 if key == "down" else -1)) % 4
+        elif key in ("left", "right") or key.startswith("effect:"):
+            if key.startswith("effect:"):
+                self.effect_player = int(key.split(":")[1])
+            mask = list(graphismes.effect_mask(self.value(self.field)))
+            i = self.effect_player
+            mask[i] = "0" if mask[i] == "1" else "1"
+            self.values[self.field] = graphismes.effect_value("".join(mask))
+
     def command(self, key):
+        if key.startswith("option:"):
+            if self.effect_player is not None or self.terms or self.preview is not None:
+                return
+            _, index, key = key.split(":")
+            self.index = int(index)
         if self.preview is not None:
             if key == "exit":
                 return key
@@ -175,6 +222,11 @@ class GraphicsEdit:
                 return key
             self.terms = False
             return
+        if (self.field in graphismes.PLAYER_EFFECTS and key != "exit" and
+                (self.effect_player is not None or key in ("pack", "uninstall") or key.startswith("effect:"))):
+            self._effect_command(key)
+            if key != "activate":
+                return
         if key in ("pack", "uninstall"):
             # F2 ou Y / triangle, sans toucher aux options en cours d’édition.
             if self.preview_request() is not None:
@@ -643,7 +695,8 @@ def _window(manager, helper_path, prepare, nav, player):
         caption = label(name)
         arrow_left = pads.button("LEFT", "", f"option:{index}:left", "arrow")
         arrow_right = pads.button("RIGHT", "", f"option:{index}:right", "arrow")
-        value = button("", f"option:{index}:right", "option")
+        command = "pack" if field in graphismes.PLAYER_EFFECTS else "right"
+        value = button("", f"option:{index}:{command}", "option")
         value.set_size_request(int(screen.width * .22), -1)
         row.pack_start(caption, True, True, unit // 2)
         for control in (arrow_left, value, arrow_right):
@@ -668,6 +721,11 @@ def _window(manager, helper_path, prepare, nav, player):
                        "Le rendu à quatre reste à tester.", "warning", True)
     for widget in (field_title, field_help, experiment):
         summary.pack_start(widget, False, False, 0)
+    effect_picker = box(True, unit // 4)
+    effect_rows = [button("", f"effect:{i}", "filter") for i in range(4)]
+    for row in effect_rows:
+        effect_picker.pack_start(row, False, False, 0)
+    summary.pack_start(effect_picker, False, False, unit // 3)
     summary.pack_start(gallery.thumbnail, True, True, 0)
     apply_graphics = pads.button("A", t("Appliquer"), "activate", "primary", "Enter")
     reset_graphics = pads.button("X", t("Réinitialiser le rendu"), "update", shortcut="F5")
@@ -922,14 +980,9 @@ def _window(manager, helper_path, prepare, nav, player):
 
     def refresh_graphics(retry=False):
         choices = edit.choices
-
-        def option_label(name):
-            value = edit.value(name)
-            if name == "animations" and value == "classic" and t.code != "fr":
-                # « Classiques » désigne aussi une collection du vestiaire.
-                return t("Animations classiques")
-            return t(choices[name][value])
-
+        field = edit.field
+        effect = field in graphismes.PLAYER_EFFECTS and not edit.terms
+        picking = edit.effect_player is not None
         preset = edit.values["preset"]
         request = edit.preview_request()
         title = t(choices[edit.field][request.value]) if request else ""
@@ -938,14 +991,25 @@ def _window(manager, helper_path, prepare, nav, player):
             pages.set_visible_child_name("preview")
             return
         pages.set_visible_child_name("details")
-        enlarge.set_visible(request is not None)
+        enlarge.set_visible(request is not None or effect)
+        caption = ("Valider" if picking else "Par joueur") if effect else "Aperçu"
+        pads.change(enlarge, t(caption) + "  ·  F2")
+        effect_picker.set_visible(effect)
+        if effect:
+            mask = graphismes.effect_mask(edit.value(field))
+            for i, row in enumerate(effect_rows):
+                active = mask[i] == "1"
+                row.set_label(("✓" if active else "○") + f'   {t("Joueur")} {i+1}   ·   ' +
+                              t("Oui" if active else "Non"))
+                style = row.get_style_context()
+                (style.add_class if i == edit.effect_player else style.remove_class)("selected")
         gallery.thumbnail.set_visible(request is not None)
         # Laisser la place aux réglages de personnage et au résumé du profil en 720p.
         controls.set_spacing(unit // 12 if preset == "custom" else 0)
         recipe_details.set_visible(preset != "custom")
         if preset != "custom":
             ultra = preset == "ultra_realistic"
-            recipe_title.set_text(option_label("texture") + "  ·  Derivative 26.5  ·  OpenGL")
+            recipe_title.set_text(edit.option_label("texture", t) + "  ·  Derivative 26.5  ·  OpenGL")
             recipe_distance.set_text(t("{solo} chunks en solo, {split} en écran partagé").format(
                 solo=32 if ultra else 16, split=16 if ultra else 12))
             recipe_mods.set_text("Couchcraft Omega Iris  ·  EMF  ·  ETF  ·  Continuity  ·  Lithium"
@@ -955,23 +1019,22 @@ def _window(manager, helper_path, prepare, nav, player):
             options_list = choices[name]
             style = row.get_style_context()
             (style.add_class if name == edit.field else style.remove_class)("selected")
-            value.set_label(option_label(name))
+            value.set_label(edit.option_label(name, t))
             # Un clic sur la valeur fixe affiche tout de même la raison du verrouillage.
             for control in (previous, following):
                 control.set_sensitive(len(options_list) > 1)
-        field = edit.field
         title = t(SETTINGS[field])
         if field == "direct":
             field_help.set_text(t(DIRECT_HELP))
         else:
-            title += "  ·  " + option_label(field)
-            field_help.set_text(aide_graphismes.explication(field, edit.values, t.code))
+            title += "  ·  " + edit.option_label(field, t)
+            field_help.set_text(t(PLAYER_HELP) if picking else aide_graphismes.explication(field, edit.values, t.code))
         if edit.terms:
             field_help.set_text(t("Usage personnel uniquement. En confirmant, tu acceptes les conditions de rotrBLOCKS.")
                                 + "\n\nhttps://illystray.com/terms/")
         field_title.set_text(title)
-        controls.set_sensitive(not edit.terms)
-        reset_graphics.set_visible(not edit.terms)
+        controls.set_sensitive(not edit.terms and not picking)
+        reset_graphics.set_visible(not edit.terms and not picking)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
         experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "night", "dof",
                                                               "animations", "firstperson", "skinlayers3d", "model_hud")
@@ -980,8 +1043,12 @@ def _window(manager, helper_path, prepare, nav, player):
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))
         if edit.terms:
             legends(("A", "Confirmer"))
+        elif picking:
+            legends(("UD", "Joueur"), ("LR", "Modifier"), ("Y", "Valider"), ("A", "Appliquer"))
         elif edit.saved is None:
             feedback("Graphismes illisibles. Vérifie les valeurs proposées puis applique-les.")
+        elif effect:
+            legends(("UD", "Choisir"), ("LR", "Tous"), ("Y", "Par joueur"), ("A", "Appliquer"))
         else:
             legends(("UD", "Choisir"), ("LR", "Modifier"), ("A", "Appliquer"), ("X", "Rendu par défaut"))
 
@@ -1299,9 +1366,6 @@ def _window(manager, helper_path, prepare, nav, player):
                     feedback("Choisis au moins une activité.")
             return
         if edit:
-            if key.startswith("option:"):
-                _, index, key = key.split(":")
-                edit.index = int(index)
             action = edit.command(key)
             if action in ("return", "activate"):
                 gallery.select(None, "")

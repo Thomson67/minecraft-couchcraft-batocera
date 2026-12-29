@@ -101,6 +101,17 @@ class ModelsProbe {
                 assert states.size() == n * n;
             }
         }
+        if ("0000".equals(System.getenv("COUCHCRAFT_BODY_MASK"))) {
+            // JAR First-person Model absent de ce chemin de classes.
+            var cap = Models.lookup(copies[0][0]).orElseThrow();
+            net.minecraft.client.Minecraft.getInstance().player = (LocalPlayer) copies[0][0];
+            BodyPass.begin(cap, new net.minecraft.client.renderer.entity.state.AvatarRenderState());
+            BodyPass.mask(cap);
+            assert !BodyPass.active();
+            BodyPass.end(cap);
+        } else {
+            BodyProbe.run(copies);
+        }
         var remote = new AbstractClientPlayer();
         remote.uuid = UUID.randomUUID();
         remote.level = copies[0][0].level;

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 BUILTINS = {"chevalier": "Chevalier", "rodeuse": "Rôdeuse", "mage": "Mage", "explorateur": "Explorateur"}
 MEMBERS = ("ysm.json", "models/main.json", "models/arm.json", "textures/default.png")
 BRIDGE = "couchcraft-models.jar"
-BRIDGE_SHA = "e0de2f9f92d974580d504173074c1f2745325f8fb70d97d96b57ebf22cc742d8"
+BRIDGE_SHA = "bad8e25ae47e221ff31565bfafacd697edda9c1e9bdf769a19b8b21cb584a9f7"
 FILES = ("modeles_3d.py", "bpm_install.py", "wine_fox.py", "wine_fox_preview.py", "ysm_portraits.py", BRIDGE,
          *(f"modeles-3d/{key}.png" for key in BUILTINS),
          *(f"modeles-3d/{key}/{member}" for key in BUILTINS for member in MEMBERS)) + ysm_collection.FILES

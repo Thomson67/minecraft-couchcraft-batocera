@@ -44,7 +44,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "twilightforest.py", "plages_github.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
-         graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD,
+         graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD, graphismes.EFFECTS_MOD,
          "vestiaire.py", "vestiaire_ui.py", "skin_java_ui.py", "anciens_mondes.py", "lancement.py",
          "preparation_jeu.py", "telechargements_jeu.py", "twilightforest-fr.json",
          "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
@@ -179,6 +179,11 @@ def prepare_launch(base, manager, key):
     base.check_java25(runtime / "current/bin/java")
     base.check_updates(root, runtime)
     values = manager.graphics(key)
+    env.pop("COUCHCRAFT_BODY_MASK", None)
+    env.pop("COUCHCRAFT_LAYERS_MASK", None)
+    if any(values[field] != "off" for field in graphismes.PLAYER_EFFECTS):
+        env["COUCHCRAFT_BODY_MASK"] = graphismes.effect_mask(values["firstperson"])
+        env["COUCHCRAFT_LAYERS_MASK"] = graphismes.effect_mask(values["skinlayers3d"])
     omega = values["engine"] == "omega" or realisme.active(values)
     if realisme.active(values):
         env["COUCHCRAFT_RENDER_PRESET"] = values["preset"]

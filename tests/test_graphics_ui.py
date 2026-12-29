@@ -5,8 +5,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from catalogue_ui import GraphicsEdit, KEYS, PAD, SETTINGS, Selection, configure_pad, pad_actions
+from catalogue_ui import GraphicsEdit, KEYS, PAD, PLAYER_HELP, SETTINGS, Selection, configure_pad, pad_actions
 import accueil
+import aide_graphismes
 import apercus
 import captures
 import graphismes
@@ -235,6 +236,94 @@ class GraphicsMenuTests(unittest.TestCase):
         self.assertEqual(form.command(PAD["a"]), "return")
         self.manager.set_graphics.assert_not_called()
 
+    def test_player_effects_draft_cancel_and_confirm(self):
+        form = GraphicsEdit(self.manager)
+        form.change("direct", 1)
+        form.change("preset", 1)
+        form.change("fps", 1)
+        before = form.values.copy()
+        self.navigate(form, "firstperson")
+        for open_key in (PAD["x"], KEYS["F2"]):
+            form.command(open_key)
+            self.assertEqual(form.effect_player, 0)
+            form.command("right")
+            form.command("up")
+            self.assertEqual(form.effect_player, 3)
+            form.command("left")
+            self.assertEqual(form.value("firstperson"), "1001")
+            self.assertEqual(form.option_label("firstperson", langues.Text("fr")), "J1 · J4")
+            form.command(KEYS["F5"])
+            self.assertEqual(form.field, "firstperson")
+            self.assertIsNone(form.command(PAD["a"]))
+            self.assertIsNone(form.effect_player)
+            self.assertEqual(form.values, before)
+            self.assertTrue(form.direct)
+        form.command(PAD["x"])
+        form.command("down")
+        form.command("right")
+        form.command(KEYS["F2"])
+        self.assertIsNone(form.effect_player)
+        self.assertEqual(form.value("firstperson"), "0100")
+        form.command("down")
+        self.assertEqual(form.field, "skinlayers3d")
+        form.command(KEYS["F2"])
+        form.command("left")
+        self.assertEqual(form.command(PAD["b"]), "activate")
+        self.assertIsNone(form.effect_player)
+        expected = dict(before, firstperson="0100", skinlayers3d="1000")
+        self.assertEqual(form.values, expected)
+        self.manager.set_graphics.assert_not_called()
+        form.apply(self.manager, None)
+        self.manager.set_graphics.assert_called_once_with("classic", expected, None)
+        self.manager.set_direct_launch.assert_called_once_with(True)
+
+    def test_effect_mouse_controls_and_uniform_values(self):
+        form = GraphicsEdit(self.manager)
+        for field in graphismes.PLAYER_EFFECTS:
+            i = tuple(SETTINGS).index(field)
+            form.command(f"option:{i}:pack")
+            self.assertEqual(form.effect_player, 0)
+            for slot in range(4):
+                form.command(f"effect:{slot}")
+            self.assertEqual(form.value(field), "on")
+            form.command("pack")
+            form.command("effect:1")
+            self.assertEqual(form.value(field), "1011")
+            form.command("back")
+            self.assertEqual(form.value(field), "on")
+            for key, result in (("left", "off"), ("right", "on")):
+                form.command("effect:3")
+                form.command(PAD["x"])
+                form.command(f"option:{i}:{key}")
+                self.assertEqual(form.value(field), result)
+            form.command("effect:2")
+            self.assertEqual(form.value(field), "1101")
+            form.command("pack")
+        form.command(KEYS["F5"])
+        self.assertEqual(form.values, form.defaults)
+
+    def test_player_effects_reload_all_combinations_and_labels(self):
+        for number in range(16):
+            mask = f"{number:04b}"
+            value = ("off" if not number else "on" if number == 15 else mask)
+            settings = dict(graphismes.defaults("classic"), firstperson=value, skinlayers3d=value)
+            self.manager.graphics.side_effect = [settings]
+            form = GraphicsEdit(self.manager)
+            self.assertEqual(form.saved, settings)
+            for code in langues.LANGUAGES:
+                t = langues.Text(code)
+                if code != "fr":
+                    self.assertIn("Par joueur", t.lookup)
+                    self.assertIn(PLAYER_HELP, t.lookup)
+                for field in graphismes.PLAYER_EFFECTS:
+                    summary = form.option_label(field, t)
+                    if number in (0, 15):
+                        self.assertEqual(summary, t("Oui" if number else "Non"))
+                    else:
+                        self.assertEqual(summary.split(" · "),
+                                         [t("J") + str(i+1) for i in range(4) if mask[i] == "1"])
+                    self.assertTrue(aide_graphismes.explication(field, form.values, code))
+
     def test_special_modes_do_not_change_the_global_form(self):
         form = GraphicsEdit(self.manager)
         for field in form.choices:
@@ -411,6 +500,12 @@ class GraphicsMenuTests(unittest.TestCase):
             form.index = tuple(SETTINGS).index(field)
             saved = form.values.copy()
             form.command(KEYS["F2"])
+            if field in graphismes.PLAYER_EFFECTS:
+                self.assertEqual(form.effect_player, 0)
+                self.assertIsNone(form.preview_request())
+                form.command("back")
+                self.assertEqual(form.values, saved)
+                continue
             if field not in ("shader", "texture", "quality", "distance", "preset"):
                 self.assertIsNone(form.preview)
                 self.assertIsNone(form.preview_request())

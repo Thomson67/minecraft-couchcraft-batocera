@@ -1841,11 +1841,23 @@
     "Desactivar 3D para todos",
     "Disattiva 3D per tutti"
   ],
-  "Un modèle 3D suspend les animations fluides, le corps en vue subjective et les skins en relief pour tous les joueurs.": [
-    "Using a 3D model pauses smooth animations, the first-person body and 3D skin layers for all players.",
-    "Ein 3D-Modell deaktiviert für alle Spieler flüssige Animationen, den Körper in der Egoansicht und 3D-Skin-Ebenen.",
-    "Usar un modelo 3D desactiva las animaciones fluidas, el cuerpo en primera persona y las capas 3D de la skin para todos.",
-    "Usare un modello 3D disattiva le animazioni fluide, il corpo in prima persona e i livelli 3D delle skin per tutti."
+  "Par joueur": [
+    "Per player",
+    "Pro Spieler",
+    "Por jugador",
+    "Per giocatore"
+  ],
+  "Choisis les joueurs pour cet effet. Valider te ramène aux réglages. Annuler rétablit cette ligne. Appliquer enregistre tous les réglages.": [
+    "Choose players for this effect. Confirm returns to settings. Cancel restores this row. Apply saves all settings.",
+    "Wähle die Spieler für diesen Effekt. Bestätigen führt zu den Einstellungen zurück. Abbrechen setzt diese Zeile zurück. Anwenden speichert alle Einstellungen.",
+    "Elige los jugadores para este efecto. Aceptar vuelve a los ajustes. Cancelar restaura esta fila. Aplicar guarda todos los ajustes.",
+    "Scegli i giocatori per questo effetto. Conferma torna alle impostazioni. Annulla ripristina questa riga. Applica salva tutte le impostazioni."
+  ],
+  "Les modèles 3D ont leur propre relief et leurs animations. En équiper un suspend les animations Fluides pour tous.": [
+    "3D models have their own shape and animations. Equipping one pauses Smooth animations for everyone.",
+    "3D-Modelle haben eigene Formen und Animationen. Sobald jemand eines trägt, pausieren die flüssigen Animationen für alle.",
+    "Los modelos 3D tienen su propio relieve y animaciones. Equipar uno pausa las animaciones fluidas para todos.",
+    "I modelli 3D hanno forme e animazioni proprie. Se ne usi uno, le animazioni fluide sono sospese per tutti."
   ],
   "3D expérimentale · Locale": [
     "Experimental 3D · Local",

@@ -274,6 +274,7 @@ Le port prépare Minecraft et Fabric avant d’ouvrir CLauncher si tu as gardé 
 | Ouvrir la confirmation d’envoi depuis la ligne Microsoft, hors de la grille | X / carré | F5 |
 | Ouvrir Lancement et graphismes depuis l’accueil ou Paramètres | Clic sur L3 ou R3 | F6 |
 | Agrandir l’aperçu du réglage graphique sélectionné | Y / triangle | F2 |
+| Régler le corps en vue subjective ou le relief par joueur | Y / triangle | F2 |
 | Comparer les valeurs dans l’aperçu sans les appliquer | Gauche ou droite | ← ou → |
 | Enregistrer les réglages de Réseau ou de Chat vocal | Start / Options | F8 |
 | Réinitialiser uniquement le rendu dans Lancement et graphismes | X / carré puis A / croix | F5 puis Entrée |
@@ -365,7 +366,7 @@ Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.c
 4. Enregistre avec **Start / Options** ou **F8**. La première activation prépare le mod et Fabric API. Lance ensuite un monde et regarde le personnage à la troisième personne avec **F5**. Le chargement du modèle peut prendre quelques secondes.
 5. Pour retrouver les skins et les effets d’origine, retourne dans la grille 3D, choisis **X / carré** ou **F5**, puis enregistre. Tu peux aussi choisir **Skin classique** pour une seule place.
 
-**Compatibilité.** Tant qu’une place a un modèle 3D, le lanceur suspend les animations fluides, le corps en vue subjective et les skins en relief pour toutes les vues. Les préférences sont conservées. Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
+**Compatibilité.** Chaque modèle YSM a son propre volume et ses animations. Tant qu’un modèle 3D est sélectionné, le lanceur suspend **Smooth Player Animations (SPA)** pour tous les joueurs, y compris ceux qui utilisent un skin PNG. Pour retrouver tes préférences, retire tous les modèles avec **X / carré** ou **F5** dans la grille 3D et enregistre avec **Start** ou **F8**. Tu peux régler le corps en vue subjective et le relief par joueur dans **Paramètres → Lancement et graphismes**. Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
 
 **Miniature du joueur en jeu.** Better Player Model peut afficher une petite copie du personnage en haut à gauche. Le lanceur la masque par défaut. Pour la retrouver, va dans **Paramètres → Lancement et graphismes → Miniature du joueur**, choisis **Oui** puis applique. Ce choix vaut pour tous les modes avec un modèle 3D. Il se réapplique au démarrage du jeu. Les FPS, la vue à la troisième personne et les portraits du vestiaire se règlent indépendamment.
 
@@ -385,7 +386,7 @@ Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.c
 
 ### Graphismes communs à tous les modes
 
-Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Le lanceur applique tes choix à tous les modes et à toutes les vues sur ce PC. La limite de joueurs de chaque aventure reste valable.
+Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Les choix s’appliquent à tous les modes de ce PC. Les vues partagent le même profil graphique. Tu peux régler **Corps en vue subjective** et **Skins en relief** séparément pour J1 à J4. La limite de joueurs de chaque aventure reste valable.
 
 La deuxième ligne **Profil graphique** propose trois choix. Valide avec **A / croix** ou **Entrée**. Tu peux conserver ton réglage de FPS et de VSync pour tous les profils.
 
@@ -410,17 +411,24 @@ Derivative conserve les cartes de normales pour les détails de surface. Les car
 
 **Animations du joueur.** Ouvre **Paramètres → Lancement et graphismes → Animations du joueur**, choisis **Fluides**, puis valide **Appliquer** avec **A / croix** ou **Entrée**. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** et déplace-toi pour voir ton personnage en mouvement. Pour désactiver le mod, reviens à **Classiques** (valeur par défaut) et applique ce choix.
 
-Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https://modrinth.com/mod/smoothplayeranimations/version/F86g7aQe) (`spa_packs`) et Fabric API si nécessaire. Le port ne distribue pas ces JAR. Le réglage agit côté client pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix.
+Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https://modrinth.com/mod/smoothplayeranimations/version/F86g7aQe) (`spa_packs`) et Fabric API si nécessaire. Le port ne distribue pas ces JAR. En l’absence de modèle 3D dans le vestiaire, le réglage agit côté client pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix.
 
 Avec **Fluides**, le lanceur charge aussi [Couchcraft Animations](bridge/animations/SharedViews.java). Ce correctif conserve les mouvements de chaque vue quand Couchcraft passe d’un joueur à l’autre. Si tu avais déjà choisi **Fluides**, il suffit de mettre à jour le lanceur. Pour vérifier le résultat, fais courir J1 puis J2 et observe les mains et les pieds dans les deux vues. Le rendu en écran partagé reste à confirmer sur Batocera.
 
 Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets de côté les anciens JAR concernés en les déplaçant hors de `/userdata/saves/minecraft/mods/`. Les identifiants à rechercher sont `smoothplayeranimations`, `smoothplayeranimations_lv2` et `mc_motion_matching`. Relance ensuite le jeu.
 
-**Corps en vue subjective et skins en relief.** Dans **Paramètres → Lancement et graphismes**, passe l’un ou les deux réglages sur **Oui**, puis valide **Appliquer**. Les deux sont sur **Non** par défaut. Chaque choix vaut pour tous les modes et toutes les vues de ce PC.
+**Corps en vue subjective et skins en relief.** Les deux effets sont indépendants et sur **Non** par défaut. Dans **Paramètres → Lancement et graphismes**, **Gauche / Droite** sur l’une de ces lignes change son réglage pour tous les joueurs. Pour personnaliser un effet par place, suis ces étapes.
 
-**Skins en relief** donne du volume aux détails dessinés sur la seconde couche du skin. Appuie sur **Haut de la croix directionnelle** ou **F5** et regarde ton personnage de près, de trois quarts. Dans **Jeux vidéo**, compare par exemple la tunique de Link à la salopette de Mario. La tunique couvre une plus grande partie du torse. Un skin sans seconde couche reste plat.
+1. Sélectionne la ligne de l’effet et ouvre **Par joueur** avec **Y / triangle** ou **F2**.
+2. Choisis la place de **J1** à **J4** avec **Haut / Bas**. Change sa valeur avec **Gauche / Droite**. À la souris, clique sur la place voulue.
+3. Reviens à la liste avec **Y / triangle** ou **F2** pour régler l’autre effet. Dans le panneau, **B / rond** ou **Échap** annule les changements de la ligne.
+4. Appuie sur **A / croix** ou **Entrée** pour appliquer tes choix à tous les modes. Par exemple, tu peux activer le corps pour J1 et J2 et réserver le relief à J2.
 
-Sur Fabric 26.3, CustomSkinLoader 15.2 fournit déjà une texture lisible par 3D Skin Layers 1.12.0. Quand **Skins en relief** et **Animations du joueur → Fluides** sont activés ensemble, le lanceur ajoute automatiquement [Couchcraft Relief](bridge/relief/AnimatedLayers.java) pour que les reliefs suivent les mouvements. Il fonctionne côté client, sans modifier les PNG ni les mods d’origine. Pour comparer le rendu, garde le même skin et passe uniquement les animations sur **Classiques**. Le rendu en jeu reste à confirmer sur Batocera.
+**Corps en vue subjective** permet de voir ton personnage en regardant vers le bas. Avec un modèle YSM, cet effet est expérimental. Il masque ta tête uniquement dans ta propre vue subjective. Les autres joueurs continuent de voir ton personnage en entier. Si un accessoire te gêne, désactive l’effet pour ta place. Le rendu à quatre reste à confirmer sur Batocera.
+
+**Skins en relief** donne du volume aux détails dessinés sur la couche externe d’un skin PNG. Les modèles YSM gardent leur volume d’origine quel que soit ce réglage. Appuie sur **Haut de la croix directionnelle** ou **F5** et regarde ton personnage de près, de trois quarts. Dans **Jeux vidéo**, compare par exemple la tunique de Link à la salopette de Mario. La tunique couvre une plus grande partie du torse. Un skin sans seconde couche reste plat.
+
+Sur Fabric 26.3, CustomSkinLoader 15.2 fournit déjà une texture lisible par 3D Skin Layers 1.12.0. Si aucune place n’utilise un modèle 3D et que **Skins en relief** et **Animations du joueur → Fluides** sont activés ensemble, le lanceur ajoute automatiquement [Couchcraft Relief](bridge/relief/AnimatedLayers.java) pour que les reliefs suivent les mouvements. Il fonctionne côté client, sans modifier les PNG ni les mods d’origine. Pour comparer le rendu, garde le même skin et passe uniquement les animations sur **Classiques**. Le rendu en jeu reste à confirmer sur Batocera.
 
 **Comparer les aperçus.** Dans **Lancement et graphismes**, sélectionne **Profil graphique**, **Shaders Complementary**, **Textures**, **Distance de rendu** ou **Qualité des shaders** si un shader est actif. Appuie sur **Y / triangle** ou **F2** pour agrandir l’aperçu de la ligne. Dans cette vue, **Gauche / Droite** parcourt les valeurs de ce seul réglage sans les appliquer. **B / rond** ou **Échap** revient au formulaire.
 
@@ -454,9 +462,9 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Profondeur de champ | Uniquement avec **Réaliste** et **Ultra réaliste**. **Premier plan net** (par défaut) mesure la distance en neuf points par vue. Le personnage et les cinq premiers blocs restent dans la zone nette. La mise au point suit le décor en douceur et le flou lointain est limité. **Cinématique** fait le point sur ta cible et floute ce qui se trouve devant et derrière. **Légère** conserve cette mise au point avec 20 % de l’intensité du flou. **Désactivée** coupe cet effet. |
 | Textures | Vanilla, Faithful 32x et 64x, Stay True Updated, Optimum Realism 64x, rotrBLOCKS 128x en 2D ou 3D et ModernArch 128x. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
-| Animations du joueur | **Classiques** conserve les mouvements du jeu. **Fluides** active Smooth Player Animations indépendamment du profil graphique choisi. |
-| Corps en vue subjective | [First-person Model 2.8.0](https://modrinth.com/mod/first-person-model/version/habJ03jb) avec Not Enough Animations 1.12.8 et Fabric API. Regarde vers le bas pour voir ton corps. **F6** affiche ou masque le corps en jeu. |
-| Skins en relief | [3D Skin Layers 1.12.0](https://modrinth.com/mod/3dskinlayers/version/Dt9uLOmM) donne du volume aux détails de la seconde couche du skin, si elle existe. Appuie sur **F5** pour observer ton personnage de près. |
+| Animations du joueur | **Classiques** conserve les mouvements du jeu. **Fluides** active Smooth Player Animations tant qu’aucune place n’utilise un modèle 3D. |
+| Corps en vue subjective | [First-person Model 2.8.0](https://modrinth.com/mod/first-person-model/version/habJ03jb) avec Not Enough Animations 1.12.8 et Fabric API. **Y / triangle** ou **F2** pour choisir les joueurs. En jeu, **F6** agit sur toutes les vues activées. Prise en charge expérimentale des modèles YSM. |
+| Skins en relief | [3D Skin Layers 1.12.0](https://modrinth.com/mod/3dskinlayers/version/Dt9uLOmM) donne du volume à la couche externe des skins PNG. **Y / triangle** ou **F2** pour choisir les joueurs. Les modèles YSM ont déjà leur propre volume. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
 | VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |

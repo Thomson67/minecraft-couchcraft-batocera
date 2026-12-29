@@ -5,6 +5,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import bpm_install
+import captures
+import graphismes
 import catalogue_port
 import catalogue
 import modeles_3d as m
@@ -97,8 +99,10 @@ class ModelSessions(unittest.TestCase):
         mods = mod_ids(models.parent / "mods")
         self.assertEqual(mods.count("better_player_model"), 1)
         self.assertTrue({"couchcraft_omega","sodium","iris","fabric-api"} <= set(mods))
-        self.assertFalse({"firstperson","notenoughanimations","skinlayers3d","couchcraft_animations",
-                          "couchcraft_relief","spa_packs"} & set(mods))
+        for name in ("firstperson", "notenoughanimations", "skinlayers3d"):
+            self.assertEqual(mods.count(name), 1)
+        self.assertFalse({"couchcraft_effects","couchcraft_animations","couchcraft_relief","spa_packs"} & set(mods))
+        self.assertEqual((env["COUCHCRAFT_BODY_MASK"], env["COUCHCRAFT_LAYERS_MASK"]), ("1111","1111"))
         self.assertEqual(original, self.c.graphics())
         for mod in ("firstperson", "skinlayers3d", "spa_packs", "better_player_model"):
             (self.f.mod.parent / (mod + ".jar")).unlink()
@@ -107,6 +111,67 @@ class ModelSessions(unittest.TestCase):
         self.assertNotIn("COUCHCRAFT_MODELS_ROOT", env)
         self.assertTrue({"firstperson","skinlayers3d","spa_packs"} <= set(mod_ids(models.parent / "mods")))
         self.assertEqual(original, self.c.graphics())
+
+    def test_individual_effects_follow_slots_across_modes_and_model_removal(self):
+        self.choose("custom", firstperson="1100", skinlayers3d="0101", animations="smooth")
+        self.save(["bonus-wukong", "", "mage", ""])
+        self.c.install("anaglyph", silent)
+        for key in ("classic", "anaglyph"):
+            env = self.f.launch_env(key)
+            self.assertEqual((env["COUCHCRAFT_BODY_MASK"], env["COUCHCRAFT_LAYERS_MASK"]), ("1100","0101"))
+            root = Path(env["COUCHCRAFT_MODELS_ROOT"])
+            self.assertEqual([bool(x) for x in (root / "slots.txt").read_text().splitlines()],
+                             [True, False, True, False])
+            mods = mod_ids(root.parent / "mods")
+            for name in ("couchcraft_models", "better_player_model", "couchcraft_effects", "firstperson",
+                         "notenoughanimations", "skinlayers3d"):
+                self.assertEqual(mods.count(name), 1)
+            self.assertNotIn("spa_packs", mods)
+        self.save(list(m.EMPTY))
+        env = self.f.launch_env("classic")
+        self.assertNotIn("COUCHCRAFT_MODELS_ROOT", env)
+        self.assertEqual(env["COUCHCRAFT_LAYERS_MASK"], "0101")
+        mods = mod_ids(self.c.render_root / ".session/mods")
+        self.assertTrue({"couchcraft_effects", "couchcraft_relief", "spa_packs", "couchcraft_animations",
+                         "skinlayers3d", "firstperson"} <= set(mods))
+
+    def test_individual_effects_optional_and_installation_atomic(self):
+        self.save(["mage", "", "", ""])
+        self.assertIn(graphismes.EFFECTS_MOD, catalogue_port.FILES)
+        custom = self.f.mod.parent / "duplicate.jar"
+        custom.write_bytes(archive({"fabric.mod.json":{"id":"couchcraft_effects"}}))
+        for body, layers in (("1000", "off"), ("off", "0010"), ("off", "off")):
+            self.choose("custom", firstperson=body, skinlayers3d=layers)
+            env = self.f.launch_env("classic")
+            folder = Path(env["COUCHCRAFT_MODELS_ROOT"]).parent / "mods"
+            ids = mod_ids(folder)
+            self.assertEqual("firstperson" in ids, body != "off")
+            self.assertEqual("skinlayers3d" in ids, layers != "off")
+            self.assertEqual(ids.count("couchcraft_effects"), int("1" in body + layers))
+            self.assertTrue(custom.is_file())
+            if "1" in body + layers:
+                previous = folder.resolve()
+                with patch.object(graphismes, "EFFECTS_HASH", "0" * 64), self.assertRaisesRegex(ValueError, "Empreinte"):
+                    self.f.launch_env("classic")
+                self.assertEqual(folder.resolve(), previous)
+
+    def test_partial_values_and_capture_separation(self):
+        for preset in ("custom", "realistic", "ultra_realistic"):
+            slots = set()
+            for i in range(256):
+                bits = f"{i:08b}"
+                values = dict(graphismes.defaults("classic"), preset=preset, night="very_bright",
+                              firstperson=graphismes.effect_value(bits[:4]),
+                              skinlayers3d=graphismes.effect_value(bits[4:]))
+                graphismes.validate("classic", values)
+                slot = captures._slot(values)
+                self.assertTrue(captures._valid_slot(slot), slot)
+                slots.add(slot)
+            self.assertEqual(len(slots), 256)
+        for field in graphismes.PLAYER_EFFECTS:
+            for bad in (None, {}, False, "0000", "1111", "111", "10_1", "1020", "0101\n"):
+                with self.assertRaises(ValueError):
+                    graphismes.validate("classic", {**graphismes.defaults("classic"), field:bad})
 
     def test_imports_are_local_and_verified_before_switch(self):
         folder = self.c.storage / "skins/mes-modeles-3d"

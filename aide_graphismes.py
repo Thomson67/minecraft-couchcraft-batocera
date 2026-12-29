@@ -1,5 +1,6 @@
 """Aide affichée au fil des choix, avant leur enregistrement."""
 
+import graphismes
 import realisme
 
 # Les cinq textes de chaque choix suivent l’ordre français, anglais, allemand, espagnol, italien.
@@ -20,46 +21,46 @@ _AIDE = {
         "Mantieni le creature del pacchetto scelto o di Minecraft. Scegli Sì per aggiungere quelle di Patrix in entrambi i profili realistici.",
     ),
     ("animations", "classic"): (
-        "Mouvements habituels de Minecraft. Choisis Fluides pour articuler les bras, les jambes et le dos, quel que soit ton skin ou ton profil graphique.",
-        "Standard Minecraft movement. Choose Smooth for bending arms, legs and backs with any skin or graphics preset.",
-        "Normale Minecraft-Bewegungen. Mit Flüssig bewegen sich Arme, Beine und Rücken gelenkiger, unabhängig von Skin und Grafikprofil.",
-        "Movimientos normales de Minecraft. Elige Fluidas para articular brazos, piernas y espalda con cualquier skin o perfil gráfico.",
-        "Movimenti normali di Minecraft. Scegli Fluide per articolare braccia, gambe e schiena con qualsiasi skin o profilo grafico.",
+        "Les skins classiques gardent les mouvements de Minecraft. Les personnages 3D utilisent les animations de leur modèle.",
+        "Classic skins keep Minecraft’s movements. 3D characters use their model’s animations.",
+        "Klassische Skins bewegen sich wie in Minecraft üblich. 3D-Figuren nutzen die Animationen ihres Modells.",
+        "Las skins clásicas conservan los movimientos de Minecraft. Los personajes 3D usan las animaciones de su modelo.",
+        "Le skin classiche mantengono i movimenti di Minecraft. I personaggi 3D usano le animazioni del proprio modello.",
     ),
     ("animations", "smooth"): (
-        "Smooth Player Animations anime la marche, la course et les sauts. En jeu, appuie sur Haut de la croix ou F5 pour te voir. À quatre, la compatibilité reste à tester.",
-        "Smooth Player Animations changes walking, running and jumping. Press D-pad Up or F5 in game to see yourself. Four-player support still needs testing.",
-        "Smooth Player Animations ändert Gehen, Rennen und Springen. Drücke im Spiel Steuerkreuz oben oder F5, um dich zu sehen. Noch nicht mit vier Spielern getestet.",
-        "Smooth Player Animations cambia la forma de caminar, correr y saltar. Pulsa arriba en la cruceta o F5 para verte. Falta probarlo con cuatro jugadores.",
-        "Smooth Player Animations cambia camminata, corsa e salti. Premi Su sulla croce direzionale o F5 per vederti. Da provare in quattro.",
+        "Smooth Player Animations anime la marche, la course et les sauts. F5 montre ton personnage. Si un joueur équipe un modèle 3D, cet effet est suspendu pour tous.",
+        "Smooth Player Animations changes walking, running and jumping. Press F5 to see yourself. Equipping a 3D model pauses this effect for all players.",
+        "Smooth Player Animations verändert Gehen, Rennen und Springen. Mit F5 siehst du deine Figur. Sobald jemand ein 3D-Modell nutzt, pausiert der Effekt für alle.",
+        "Smooth Player Animations cambia la forma de caminar, correr y saltar. Pulsa F5 para verte. Si alguien usa un modelo 3D, el efecto se pausa para todos.",
+        "Smooth Player Animations cambia camminata, corsa e salti. Premi F5 per vederti. Se un giocatore usa un modello 3D, l’effetto è sospeso per tutti.",
     ),
     ("firstperson", "off"): (
-        "Garde la vue habituelle de Minecraft. Choisis Oui pour voir ton corps en baissant les yeux, même avec les animations classiques.",
-        "Keep the usual Minecraft view. Choose Yes to see your body when you look down, even with Classic animations.",
-        "Behält die normale Minecraft-Ansicht. Wähle Ja, um beim Blick nach unten deinen Körper zu sehen, auch mit klassischen Animationen.",
-        "Mantén la vista habitual de Minecraft. Elige Sí para ver tu cuerpo al mirar hacia abajo, incluso con animaciones clásicas.",
-        "Mantieni la visuale standard di Minecraft. Scegli Sì per vedere il corpo guardando in basso, anche con le animazioni classiche.",
+        "Vue habituelle pour tous. Pour voir ton corps en baissant les yeux, active cette option pour tous ou choisis les joueurs avec F2. Le rendu des modèles 3D est expérimental.",
+        "Standard view for everyone. To see your body when you look down, turn this on for all or select players with F2. Support for 3D models is experimental.",
+        "Normale Ansicht für alle. Aktiviere die Körperansicht für alle oder wähle mit F2 einzelne Spieler aus. Die Ansicht für 3D-Modelle ist experimentell.",
+        "Vista habitual para todos. Para ver tu cuerpo al mirar hacia abajo, activa esta opción para todos o elige jugadores con F2. La vista con modelos 3D es experimental.",
+        "Visuale standard per tutti. Per vedere il corpo guardando in basso, attiva questa opzione per tutti o scegli i giocatori con F2. La visuale con modelli 3D è sperimentale.",
     ),
     ("firstperson", "on"): (
-        "First-person Model affiche ton corps en vue subjective. F6 masque ou réaffiche le corps en jeu. Le lanceur installe aussi Not Enough Animations.",
-        "First-person Model shows your body in first person. Press F6 in game to hide or show it. The launcher also installs Not Enough Animations.",
-        "First-person Model zeigt deinen Körper in der Ego-Sicht. F6 blendet ihn im Spiel ein oder aus. Der Launcher installiert auch Not Enough Animations.",
-        "First-person Model muestra tu cuerpo en primera persona. Pulsa F6 en el juego para ocultarlo o mostrarlo. El lanzador también instala Not Enough Animations.",
-        "First-person Model mostra il corpo in prima persona. Premi F6 in gioco per nasconderlo o mostrarlo. Il launcher installa anche Not Enough Animations.",
+        "Les joueurs sélectionnés voient leur corps en baissant les yeux. Avec un modèle 3D, le résultat est expérimental. Si un accessoire gêne la vue, désactive l’effet pour ce joueur.",
+        "Selected players can see their body when looking down. Support for 3D models is experimental. If an accessory blocks the view, turn the effect off for that player.",
+        "Die gewählten Spieler sehen beim Blick nach unten ihren Körper. Bei 3D-Modellen ist das experimentell. Verdeckt Zubehör die Sicht, deaktiviere den Effekt für diesen Spieler.",
+        "Los jugadores elegidos ven su cuerpo al mirar hacia abajo. Con modelos 3D el resultado es experimental. Si un accesorio tapa la vista, desactiva el efecto para ese jugador.",
+        "I giocatori scelti vedono il corpo guardando in basso. Con i modelli 3D la visuale è sperimentale. Se un accessorio copre la vista, disattiva l’effetto per quel giocatore.",
     ),
     ("skinlayers3d", "off"): (
-        "Les détails du skin restent plats. Choisis Oui pour donner du relief aux vêtements et aux cheveux dessinés sur la couche extérieure. Tu gardes tes skins actuels.",
-        "Skin details stay flat. Choose Yes to give clothes and hair on the outer layer more depth. Your selected skins stay the same.",
-        "Skin-Details bleiben flach. Wähle Ja für mehr Tiefe bei Kleidung und Haaren auf der äußeren Ebene. Deine Skins bleiben ausgewählt.",
-        "Los detalles de la skin se ven planos. Elige Sí para dar volumen a la ropa y al pelo de la capa exterior. Se conservan tus skins.",
-        "I dettagli della skin restano piatti. Scegli Sì per dare volume ai vestiti e ai capelli sullo strato esterno. Le skin scelte non cambiano.",
+        "Les détails des skins classiques restent plats. Pour donner du relief à leur seconde couche, active cette option pour tous ou choisis les joueurs avec F2. Les modèles 3D gardent leur volume.",
+        "Classic skins stay flat. Turn this on for everyone or select players with F2 to add depth to the outer layer. 3D models keep their own shape.",
+        "Klassische Skins bleiben flach. Aktiviere die äußere 3D-Schicht für alle oder wähle mit F2 einzelne Spieler aus. 3D-Modelle behalten ihre Form.",
+        "Las skins clásicas se ven planas. Activa el relieve de la capa exterior para todos o elige jugadores con F2. Los modelos 3D conservan su volumen.",
+        "Le skin classiche restano piatte. Attiva il rilievo dello strato esterno per tutti o scegli i giocatori con F2. I modelli 3D mantengono il proprio volume.",
     ),
     ("skinlayers3d", "on"): (
-        "3D Skin Layers donne du relief à la seconde couche du skin. Vérifie de près avec F5. Avec les animations Fluides, Couchcraft Relief s’active automatiquement.",
-        "3D Skin Layers gives the outer skin layer depth. Check up close with F5. With Smooth animations, Couchcraft Relief turns on automatically.",
-        "3D Skin Layers gibt der äußeren Skin-Ebene Tiefe. Prüfe den Effekt mit F5 aus der Nähe. Bei flüssigen Animationen wird Couchcraft Relief automatisch aktiviert.",
-        "3D Skin Layers da volumen a la capa exterior de la skin. Compruébalo de cerca con F5. Con las animaciones Fluidas, Couchcraft Relief se activa automáticamente.",
-        "3D Skin Layers dà volume allo strato esterno della skin. Provalo da vicino con F5. Con le animazioni Fluide, Couchcraft Relief si attiva automaticamente.",
+        "3D Skin Layers donne du relief à la seconde couche du skin classique des joueurs sélectionnés. Vérifie de près avec F5. Les modèles 3D gardent leur propre volume.",
+        "3D Skin Layers adds depth to the outer layer of selected players’ classic skins. Check up close with F5. 3D models keep their own shape.",
+        "3D Skin Layers gibt der äußeren Schicht klassischer Skins der gewählten Spieler Tiefe. Sieh dir das mit F5 an. 3D-Modelle behalten ihre Form.",
+        "3D Skin Layers da volumen a la capa exterior de las skins clásicas de los jugadores elegidos. Compruébalo de cerca con F5. Los modelos 3D conservan su propio volumen.",
+        "3D Skin Layers dà volume allo strato esterno delle skin classiche dei giocatori scelti. Guarda da vicino con F5. I modelli 3D mantengono il proprio volume.",
     ),
     ("model_hud", "off"): (
         "Masque la miniature en haut à gauche quand un personnage 3D est équipé. Ton personnage reste visible dans le monde et le compteur de FPS garde son réglage.",
@@ -462,7 +463,10 @@ def explication(champ, valeurs, code="fr"):
     if champ == "texture":
         champ = realisme.texture_field(valeurs)
     pack_realiste = champ in realisme.TEXTURE_FIELDS.values()
-    textes = _AIDE.get(("texture" if pack_realiste else champ, valeurs.get(champ)))
+    valeur = valeurs.get(champ)
+    if champ in graphismes.PLAYER_EFFECTS and valeur is not None:
+        valeur = "on" if "1" in graphismes.effect_mask(valeur) else "off"
+    textes = _AIDE.get(("texture" if pack_realiste else champ, valeur))
     if not textes:
         return ""
     index = _LANGUES.index(code) if code in _LANGUES else 0

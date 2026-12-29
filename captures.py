@@ -86,10 +86,17 @@ def _slot(values):
     smooth = values["animations"] == "smooth"
     effects = ("-body" if values.get("firstperson") == "on" else "") + (
         "-3d" if values.get("skinlayers3d") == "on" else "")
+    mixed = any(values.get(field, "off") not in ("off", "on") for field in graphismes.PLAYER_EFFECTS)
+    if mixed:
+        effects = ""
     if preset != "custom" or values["shader"] != "off":
         effects += _night_suffix(values.get("night", "natural"))
     if preset != "custom":
         effects += _dof_suffix(values.get("dof", graphismes.DEFAULT_DOF))
+    if mixed:
+        effects += "-views-" + "".join(graphismes.effect_mask(values.get(field, "off"))
+                                       for field in graphismes.PLAYER_EFFECTS)
+    if preset != "custom":
         return _realistic_slot(preset, realisme.texture(values), realisme.separate_mobs(values), smooth) + effects
     # Les FPS, la VSync et une qualité désactivée ne changent pas la scène.
     recipe = [values[k] for k in ("engine", "texture", "shader", "distance", "backend")]
@@ -145,6 +152,8 @@ def _image(path):
 
 
 def _valid_slot(name):
+    if isinstance(name, str) and (match := re.fullmatch(r"(.+)-views-[01]{8}", name)):
+        return match[1] in _REALISTIC_SLOTS
     return isinstance(name, str) and (name == "custom" or name in _REALISTIC_SLOTS
                                       or _CUSTOM.fullmatch(name) is not None)
 

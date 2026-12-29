@@ -326,7 +326,9 @@ def basics(base):
              ("Wine Fox & Friends",
               "Dans Personnages 3D, valide Wine Fox & Friends en bas à droite de la première page. Le lanceur prépare 22 portraits. Choisis chaque personnage avec A / croix ou Entrée, puis enregistre avec Start ou F8. Les animations et bruitages sont inclus. Les musiques nécessitent le JAR complet local."),
              ("Retrouver les skins et les animations",
-              "Un modèle 3D suspend le relief, les animations fluides et le corps en vue subjective pour tous. Dans la grille 3D, X / carré ou F5 retire tous les modèles. Enregistre avec Start ou F8 pour retrouver tes réglages."),
+              "Chaque modèle YSM a son propre volume et ses animations. Dès qu’un modèle 3D est sélectionné, Smooth Player "
+              "Animations (SPA) est suspendu pour tous, même avec un skin PNG. Pour retrouver ton réglage, retire tous les "
+              "modèles avec X / carré ou F5 dans la grille 3D et enregistre avec Start ou F8."),
              ("Importer un personnage 3D",
               "Dépose ton .ysm (16 Mio maximum) dans /userdata/saves/minecraft/skins/mes-modeles-3d/ avec un PNG du même nom pour son aperçu. Rouvre le vestiaire. Le mod est installé au premier enregistrement d’un choix 3D."),
              ("Skins et compte Microsoft", "Avec ton compte actif, choisis la ligne Microsoft de J1 avec ton pseudo Java. "
@@ -376,23 +378,22 @@ def basics(base):
              TEXTURES_HD,
              PATRIX_MOBS,
              ROTRBLOCKS,
-             ("Animations du joueur", "Dans Paramètres → Lancement et graphismes → Animations du joueur, choisis Fluides puis valide Appliquer avec A / croix ou Entrée. "
-              "En jeu, appuie sur Haut de la croix directionnelle ou F5 pour voir ton personnage bouger. "
-              "Ce choix vaut pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix. La compatibilité à quatre reste à vérifier. "
-              "Pour désactiver le mod, choisis Classiques (par défaut) et applique."),
+             ("Animations du joueur", "Choisis Fluides puis applique avec A / croix ou Entrée. Dans le monde, appuie sur Haut de la croix ou F5 pour "
+              "voir ton personnage bouger. Classiques est le choix par défaut. Si un modèle 3D est sélectionné, il garde ses "
+              "animations et le lanceur suspend Fluides pour tous les joueurs."),
              ("Conflit d’animations", "Le lanceur télécharge Smooth Player Animations et Fabric API si nécessaire. "
               "Si Minecraft classique signale un conflit, ferme le jeu et déplace les anciens JAR concernés hors de mods/. "
               "Cherche les identifiants smoothplayeranimations, smoothplayeranimations_lv2 ou mc_motion_matching."),
-             ("Corps en vue subjective", "Dans Paramètres → Lancement et graphismes, choisis Oui puis Appliquer. Le lanceur installe "
-              "First-person Model avec Not Enough Animations et Fabric API. Regarde vers le bas pour voir ton "
-              "corps. F6 l’affiche ou le masque en jeu."),
-             ("Skins en relief", "Choisis Oui puis Appliquer. Appuie sur Haut de la croix ou F5 pour regarder ton personnage de près. "
-              "3D Skin Layers donne du volume aux détails de la seconde couche du skin. Si elle est vide, le skin reste plat. "
-              "Avec les animations Fluides, le lanceur active automatiquement Couchcraft Relief."),
-             ("Réglages et compatibilité des deux effets", "Les deux options sont indépendantes et sur Non par défaut. Elles valent pour tous les modes et "
-              "toutes les vues de ce PC. Les effets restent à tester à quatre en écran partagé et avec les "
-              "animations fluides. En cas de souci, essaie Animations du joueur → Classiques ou désactive l’effet "
-              "concerné."),
+             ("Corps en vue subjective", "Avec First-person Model, regarde vers le bas pour voir ton corps. F6 agit sur toutes les vues activées. Avec "
+              "YSM, cet effet expérimental masque ta tête uniquement dans ta propre vue subjective. Les autres te voient en "
+              "entier. Si un accessoire gêne, désactive cet effet pour ta place."),
+             ("Skins en relief", "3D Skin Layers donne du volume aux détails de la couche externe des skins PNG. Si cette couche est vide, le "
+              "skin reste plat. Les modèles YSM ont déjà leur propre volume. Pour voir la différence de près, appuie sur Haut "
+              "de la croix ou F5."),
+             ("Effets par joueur", "Les deux effets sont sur Non par défaut. Sur chaque ligne, Gauche / Droite change le choix pour tous. Pour "
+              "régler une seule place, ouvre Par joueur avec Y / triangle ou F2. Haut / Bas choisit J1 à J4, Gauche / Droite "
+              "change son réglage. Y / triangle ou F2 revient à la liste. B / rond ou Échap annule la modification de la "
+              "ligne. Applique avec A / croix ou Entrée pour tous les modes."),
              ("Aperçu du réglage sélectionné", "Sur le profil, les shaders, les textures, la distance ou la qualité (shader actif), appuie sur Y / triangle ou F2. "
               "Gauche / Droite compare les valeurs sans les appliquer. B / rond ou Échap revient aux réglages. "
               "Les exemples des auteurs et de Darknior peuvent différer du rendu sur ton PC. La distance et la qualité ont des schémas indicatifs. Les autres réglages restent sans aperçu."),
@@ -420,11 +421,11 @@ def basics(base):
               "Le choix active Couchcraft Omega Iris. Essaie d’abord la qualité moyenne, 12 chunks et OpenGL. "
               "A / croix ou Entrée télécharge et vérifie les fichiers. Choisis ensuite JOUER à l’accueil. "
               "Si CLauncher s’ouvre, garde Fabric et 26.3 puis appuie sur Start / Options. Une fois J1 dans le monde, les invités appuient chacun sur Start / Options."),
-             ("Limites", "Les quatre vues partagent les mêmes réglages. La limite de joueurs de la fiche reste valable. "
-              "Le lanceur désactive les shaders pour Rule Zero et rétablit ton choix sur les autres modes. "
-              "Anaglyph, Tales of Silta, Rule Zero et City of the Dead conservent leurs propres textures. "
-              "Le rendu Omega est expérimental. Les mods personnels du jeu classique "
-              "peuvent aussi changer le résultat. Évite d’ajouter toi-même Iris, Sodium ou une deuxième version de Couchcraft."),
+             ("Limites", "Les quatre vues partagent le même profil graphique. La limite de joueurs de la fiche reste valable. Le lanceur "
+              "désactive les shaders pour Rule Zero et rétablit ton choix sur les autres modes. Anaglyph, Tales of Silta, "
+              "Rule Zero et City of the Dead conservent leurs propres textures. Le rendu Omega est expérimental. Les mods "
+              "personnels du jeu classique peuvent aussi changer le résultat. Évite d’ajouter toi-même Iris, Sodium ou une "
+              "deuxième version de Couchcraft."),
              ("En cas de ralentissements", "Essaie 8 chunks et la qualité faible, puis désactive les shaders si nécessaire. "
               "Vulkan est une préférence qui active Omega. Le pilote et le jeu déterminent le rendu disponible. "
               "Sur un autre PC du LAN, règle les graphismes séparément."),

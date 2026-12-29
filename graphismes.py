@@ -26,6 +26,8 @@ ANIMATIONS_MOD = "couchcraft-animations.jar"
 ANIMATIONS_HASH = "94fa7656cb739bfc2d7373f99d452c1aaf50683a7af542eb806b7208dbc19b45"
 RELIEF_MOD = "couchcraft-relief.jar"
 RELIEF_HASH = "6bbe05f6e7cc5aed47d460b56431ddcfae55748546df194f47d829e6b0cac88e"
+EFFECTS_MOD = "couchcraft-effects.jar"
+EFFECTS_HASH = "1c375a70c2733cdfa9a7817cba4c79f6b5afc27d2bd2f12e45d75c3fbe1d6c28"
 PLAYER_EFFECTS = {
     "firstperson": ("firstperson", "notenoughanimations"),
     "skinlayers3d": ("skinlayers3d",),
@@ -101,11 +103,29 @@ def for_mode(key, settings):
     return values
 
 
+def effect_mask(value):
+    """Les réglages historiques s'appliquent aux quatre places, de J1 à J4."""
+    if value == "on":
+        return "1111"
+    if value == "off":
+        return "0000"
+    if not isinstance(value, str) or not re.fullmatch("[01]{4}", value):
+        raise ValueError("Réglage par joueur invalide.")
+    return value
+
+
+def effect_value(mask):
+    mask = effect_mask(mask)
+    return {"1111": "on", "0000": "off"}.get(mask, mask)
+
+
 def validate(key, values):
     fields = choices(key)
     if not isinstance(values, dict) or values.keys() != fields.keys():
         raise ValueError("Réglages incomplets. Ouvre Paramètres → Lancement et graphismes puis utilise F5.")
     for name, pairs in fields.items():
+        if name in PLAYER_EFFECTS and values[name] == effect_value(values[name]):
+            continue
         if not isinstance(values[name], str) or values[name] not in dict(pairs):
             raise ValueError(f"Choix graphique incompatible · {name}")
     rendu_options.options(values)
@@ -131,22 +151,21 @@ def check_asset(name, path, spec):
                 raise ValueError(f"Version ou identifiant inattendu · {name}")
 
 
-def player_mods(values):
-    mods = [PLAYER_ANIMATIONS] if values["animations"] == "smooth" else []
+def player_mods(values, *, models=False):
+    mods = [PLAYER_ANIMATIONS] if not models and values["animations"] == "smooth" else []
     for field, names in PLAYER_EFFECTS.items():
-        if values[field] == "on":
+        if "1" in effect_mask(values[field]):
             mods.extend(names)
     return mods
 
 
 def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=(), models=False):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
-    managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS, *player}
+    managed = {"couchcraft", "couchcraft_lan_auto", "couchcraft_effects", *RENDER_MODS, *player}
     if models:
         managed.update({PLAYER_ANIMATIONS, "firstperson", "notenoughanimations", "skinlayers3d",
                         "couchcraft_animations", "couchcraft_relief", "better_player_model",
                         "couchcraft_models", "yes_steve_model", *ANIMATION_CONFLICTS})
-        player = ()
     if omega or player or models:
         managed.add("fabric-api")
     if PLAYER_ANIMATIONS in player:
