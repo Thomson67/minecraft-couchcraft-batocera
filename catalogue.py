@@ -76,6 +76,9 @@ CARDS = {
             M+"mod/betterend/version/bJL5FcNQ", "betterend"),
     "silta": ("Tales of Silta", "Magie", "Magie, sorts et combats de boss. Installation automatique du datapack et des visuels sans les musiques du pack.",
               M+"datapack/tales-of-silta/version/ToS-2.2-for26.3", "tales-of-silta"),
+    "twilightforest": ("The Twilight Forest", "Exploration",
+                       "Ouvre un portail vers la forêt du crépuscule. Explore les donjons et bats les boss pour débloquer de nouvelles régions.",
+                       "https://github.com/Lonmo0208/Twilightforest-Re26/releases/tag/Fabric-26.3-4.8.4219", "twilightforest"),
 }
 
 
@@ -266,7 +269,7 @@ class Catalogue:
 
     def _candidates(self, spec):
         # Le partage SMB peut ajouter un suffixe au nom. Ne jamais charger directement
-        # un JAR trouvé ici. La taille sert de préfiltre, puis on exige le SHA-512.
+        # un JAR trouvé ici. La taille sert de préfiltre, puis on exige l’empreinte du catalogue.
         for folder in (self.imports, self.storage / "mods"):
             if folder.is_symlink() or not folder.is_dir():
                 continue
@@ -346,6 +349,8 @@ class Catalogue:
                         hint = "Dans Solo, ouvre RULE ZERO. Les shaders sont désactivés automatiquement dans ce mode. Attends tout le monde avant de sonner la cloche."
                     if key == "city":
                         hint = "Dans Solo, ouvre « Ultimate Warrior [1.1.5] ». Les invités rejoignent avec Start. Choisis la campagne coop."
+                    if key == "twilightforest":
+                        hint = "Dans Solo, crée un monde en survie. Entoure un bassin de 2 × 2 de fleurs et jette un diamant dans l’eau."
                     if key in CAMPAIGNS:
                         hint = "Crée un monde en survie. " + CAMPAIGNS[key]["hint"]
             except (OSError, ValueError, KeyError) as error:
@@ -604,6 +609,23 @@ class Catalogue:
                     self.base.write_atomic(shader, data)
         elif values["texture"] == "vanilla":
             packs = []
+        if key == "twilightforest":
+            # Cette session est privée au mode. Le complément ne fournit que la
+            # langue fr_fr et reste prioritaire si un pack graphique est actif.
+            name = "Couchcraft-Twilight-FR"
+            pack = session / "resourcepacks" / name
+            lang = pack / "assets/twilightforest/lang"
+            lang.mkdir(parents=True)
+            (pack / "pack.mcmeta").write_bytes(json_bytes({"pack": {
+                "description": "La Forêt du Crépuscule · Complément français",
+                "min_format": [97, 1], "max_format": [97, 1]}}))
+            (pack / "CREDITS.txt").write_text(
+                "Traduction et corrections françaises pour Batocera.\n"
+                "Textes de TeamTwilight et des contributeurs de Re26.\n"
+                "https://github.com/Lonmo0208/Twilightforest-Re26/tree/Fabric-26.3-4.8.4219\n"
+                "CC BY-NC-SA 4.0 · https://creativecommons.org/licenses/by-nc-sa/4.0/\n", encoding="utf-8")
+            shutil.copyfile(LOCK.with_name("twilightforest-fr.json"), lang / "fr_fr.json")
+            packs.append(name)
         if dressed:
             self.wardrobe.equip(key, game, session / "mods")
         if not omega and session:

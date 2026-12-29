@@ -1064,7 +1064,7 @@ def _window(manager, helper_path, prepare, nav, player):
                 GLib.idle_add(show_graphics, GraphicsEdit(manager))
                 return
             if action == "play":
-                prepare(selected)
+                prepare(selected, progress=progress)
                 GLib.idle_add(close_menu, selected)
                 return
             if action == "save_skins":
@@ -1126,7 +1126,8 @@ def _window(manager, helper_path, prepare, nav, player):
             if guest:
                 # Aucun salon ou service VoxLink pour cette session locale.
                 request = online.Rooms(manager, item, t)
-                game = prepare(item["id"], request, dict(role="lan", nickname=values["nickname"]))
+                game = prepare(item["id"], request, dict(role="lan", nickname=values["nickname"]),
+                               progress=lambda text: GLib.idle_add(network.busy, text))
         except Exception as error:
             GLib.idle_add(network.error, t(str(error)))
         else:
@@ -1140,10 +1141,14 @@ def _window(manager, helper_path, prepare, nav, player):
             close_menu(game)
 
     def connect(request, values):
+        def progress(text):
+            if request is rooms and pending is not None and not pending.is_set():
+                online_panel.busy(text)
+
         try:
-            game = prepare(request.key, request, values)
+            game = prepare(request.key, request, values, progress=lambda text: GLib.idle_add(progress, text))
         except Exception as error:
-            GLib.idle_add(connected, None, t(str(error)))
+            GLib.idle_add(connected, None, online.launch_error(t, error))
         else:
             GLib.idle_add(connected, game, "")
 
@@ -1151,11 +1156,11 @@ def _window(manager, helper_path, prepare, nav, player):
         nonlocal pending
         cancelled = pending.is_set()
         pending = None
-        if cancelled or error:
+        if cancelled or error or game is None:
             if game:
                 game.close()
             new_request()
-            online_panel.error("" if cancelled else error)
+            online_panel.error("" if cancelled else error or online.message(t, "failed"))
             return
         online_panel.reset()
         close_menu(game)

@@ -189,6 +189,21 @@
         "wunderlib"
       ]
     },
+    "twilightforest": {
+      "kind": "fabric",
+      "project": "Lonmo0208/Twilightforest-Re26",
+      "version_id": "Fabric-26.3-4.8.4219",
+      "version": "4.8.4219",
+      "license": "LGPL-2.1-only / CC-BY-NC-SA-4.0",
+      "file": "twilightforest.re26-26.3-4.8.4219-fabric.jar",
+      "size": 24055874,
+      "sha256": "e29ff075fd66dc6b9a1dfe4e7db91691dda02832eada026183b89d9ded460f1d",
+      "mod_id": "twilightforest",
+      "local": true,
+      "requires": [
+        "fabric-api"
+      ]
+    },
     "customskinloader": {
       "kind": "fabric",
       "project": "idMHQ4n2",

@@ -4,7 +4,7 @@ Le port démarre en **Profil local**. Sur `test/catalogue`, l’identifiant publ
 
 ## Choisir sa connexion
 
-1. Prépare le mode voulu sur chaque PC avec **Profil local → JOUER**, puis **Play** dans CLauncher. Si tu l’as déjà lancé sur ce PC, passe à la suite.
+1. Dans **MODE DE JEU**, sélectionne la fiche voulue sur chaque PC. Tu peux te connecter dès la première partie. Le lanceur prépare Minecraft 26.3 et Fabric avec le profil choisi. Prévois Internet pour les fichiers manquants.
 2. Ouvre **ONLINE → Online Microsoft** ou **Paramètres → Comptes → Compte Microsoft**. Sur ton PC personnel, tu peux choisir **Mémorisation → Sur ce PC** et confirmer. Valide **Connexion par QR code**. Scanne le QR code avec ton téléphone. Saisis sur le site Microsoft le code indiqué sur ta TV. Vérifie le nom de l’application et le compte avant de confirmer.
 3. Reviens à la TV et laisse le lanceur ouvert. Dès qu’il reçoit l’accord de Microsoft, il remplace le QR code par les vérifications Xbox, Minecraft, accès Java et profil. Vérifie ton **pseudo Java**, l’**état** de la connexion et la **durée** retenue dans le récapitulatif. Choisis **Continuer** pour revenir au menu d’origine. Depuis **Online Microsoft**, valide ensuite **Voir les serveurs**. Seul J1 rejoint le serveur avec ce compte.
 4. Avec **Online VoxLink**, l’hôte peut demander des sessions vérifiées en laissant **Profils locaux VoxLink → Non**. Dans ce cas, utilise un compte Java différent pour chaque PC. Pour accepter des invités locaux, l’hôte doit confirmer ce choix à la création du salon.
@@ -27,7 +27,7 @@ L’écran garde l’étape et le motif de l’échec. Choisis **Réessayer** po
 
 - **Accès Java non confirmé ou profil absent**. Ouvre le lanceur officiel Minecraft avec le même compte. Vérifie que tu peux lancer **Minecraft Java Edition** et que le pseudo Java est celui attendu. Reviens ensuite sur Batocera et réessaie.
 - **Échec réseau**. Vérifie la connexion Internet et l’heure de Batocera.
-- **Mode à préparer**. Si la connexion a réussi mais que les fichiers du mode manquent, lance ce mode une fois avec CLauncher en profil local, puis sélectionne de nouveau ton compte Microsoft.
+- Si la préparation du jeu échoue après la connexion, garde le même compte. Vérifie Internet et l’espace libre, puis réessaie. Le lanceur réutilise les fichiers compatibles des autres modes et vérifie les téléchargements de Mojang et de Fabric sans leur transmettre tes identifiants.
 
 ## Pour les mainteneurs d’une autre distribution
 
@@ -40,7 +40,7 @@ L’écran garde l’étape et le motif de l’échec. Choisis **Réessayer** po
 
 Adapte le texte au nom déclaré et aux questions du formulaire. Utilise [le dépôt public](https://github.com/Thomson67/minecraft-couchcraft-batocera) pour le lien du projet. Renseigne toi-même tes coordonnées dans le formulaire.
 
-> Couchcraft Batocera is an independent launcher with publicly available source code for Minecraft Java Edition on Batocera Linux. It uses CLauncher to prepare the game files, Fabric and Couchcraft for local split-screen play, and optional VoxLink rooms for multiplayer. The launcher supports local profiles and lets hosts explicitly allow unverified profiles for individual sessions. We are requesting Minecraft Java API access to add verified sign-in for players who have access to Java Edition.
+> Couchcraft Batocera is an independent launcher with publicly available source code for Minecraft Java Edition on Batocera Linux. It reuses compatible Minecraft and Fabric files or downloads missing files from Mojang and Fabric. The CLauncher screen is optional for local play. Couchcraft provides local split-screen play and VoxLink supports multiplayer rooms. The launcher supports local profiles and lets hosts explicitly allow unverified profiles for individual sessions. We are requesting Minecraft Java API access to add verified sign-in for players who have access to Java Edition.
 >
 > Our public desktop client uses the Microsoft device code flow. The QR code opens the Microsoft verification page. Players enter the displayed code there. The launcher does not collect Microsoft passwords. It requests Xbox sign-in and renewal, exchanges Xbox credentials for a Minecraft session, checks Java entitlements and reads the player's Java profile. By default the session stays in memory. Players can opt to keep a refresh token until reboot or explicitly allow encrypted local storage across reboots on their personal device. They can remove the saved account at any time.
 

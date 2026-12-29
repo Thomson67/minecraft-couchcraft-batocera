@@ -24,6 +24,7 @@ import realisme
 import anciens_mondes
 import comptes
 import lancement
+import preparation_jeu
 import online
 import reseau
 import sortie
@@ -43,6 +44,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
          graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD,
          "vestiaire.py", "vestiaire_ui.py", "skin_java_ui.py", "anciens_mondes.py", "lancement.py",
+         "preparation_jeu.py", "telechargements_jeu.py", "twilightforest-fr.json",
          "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
          "compte_memoire.py", "couchcraft-memory.jar",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
@@ -143,7 +145,7 @@ def profile_home(base, manager, key, values=None):
     nickname = config.get("nickname") or "Joueur1"
     config["nickname"] = nickname
     parameters = json.loads(profile.read_text()) if profile.exists() else {"memory_mb": 4096}
-    # Après le premier Play, CLauncher a mémorisé la version exacte du chargeur.
+    # Conserver la version résolue par le catalogue ou par CLauncher.
     if not lancement.fabric_version(parameters.get("version_id"), base.VERSION):
         parameters["version_id"] = base.VERSION
     parameters.update(name=base.INSTANCE, mc_version=base.VERSION, mod_loader="fabric",
@@ -311,10 +313,12 @@ def main():
         accounts = comptes.backend(manager)
         ready = {}
 
-        def prepare(selected, rooms=None, values=None):
+        def prepare(selected, rooms=None, values=None, progress=None):
             if accounts.requires_selection():
                 raise ValueError(comptes.message(langues.Text(langues.preference(manager)), "device_storage"))
             app, env = prepare_launch(base, manager, selected)
+            preparation_jeu.ensure(manager, selected, env, progress,
+                                   rooms.client.cancelled if rooms is not None else None)
             if rooms is not None:
                 return rooms.prepare(env, values)
             if accounts.active_name():

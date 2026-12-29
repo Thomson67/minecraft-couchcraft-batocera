@@ -187,5 +187,12 @@
   "3 joueurs": "3 giocatori",
   "4 joueurs": "4 giocatori",
   "Campagnes à 4": "Campagne per 4",
-  "Imports": "Importa"
+  "Imports": "Importa",
+  "Dépose le JAR de l’auteur dans saves/minecraft/catalogue/imports/.\ntwilightforest.re26-26.3-4.8.4219-fabric.jar": "Copia il JAR dell’autore in saves/minecraft/catalogue/imports/.\ntwilightforest.re26-26.3-4.8.4219-fabric.jar",
+  "The Twilight Forest": "The Twilight Forest",
+  "Ouvre un portail vers la forêt du crépuscule. Explore les donjons et bats les boss pour débloquer de nouvelles régions.": "Apri un portale per la Foresta del Crepuscolo. Esplora i sotterranei e sconfiggi i boss per sbloccare nuove regioni.",
+  "Dans Solo, crée un monde en survie. Entoure un bassin de 2 × 2 de fleurs et jette un diamant dans l’eau.": "In Giocatore singolo crea un mondo in Sopravvivenza. Circonda di fiori una pozza di 2 × 2 e getta un diamante nell’acqua.",
+  "FR · carnet et objectifs": "FR · diario e obiettivi",
+  "Portage non officiel Re26 · Fabric 26.3": "Port non ufficiale Re26 · Fabric 26.3",
+  "Installe le même JAR sur chaque PC. Écran partagé, LAN et VoxLink restent à tester sur Batocera.": "Installa lo stesso JAR su ogni PC. Lo schermo condiviso, la LAN e VoxLink sono ancora da provare su Batocera."
 }

@@ -62,12 +62,13 @@ class Library(TestCase):
 
     def test_player_counts_hide_incompatible_cards(self):
         self.assertEqual(filter_cards(self.rows, "all"), [r for r in self.rows if r["status"] != "waiting"])
-        self.assertEqual({row["id"] for row in filter_cards(self.rows, "imports")}, {"rulezero", "end"})
+        imports = {"rulezero", "end", "twilightforest"}
+        self.assertEqual({row["id"] for row in filter_cards(self.rows, "imports")}, imports)
         for count in range(1, 5):
             keys = {row["id"] for row in filter_cards(self.rows, str(count))}
             self.assertTrue({"classic", "survie", "last-adventure", "silta", "phare", "town", "city"} <= keys)
             self.assertTrue(keys <= set(catalogue.CARDS) | {"survie"})
-            self.assertTrue(keys.isdisjoint({"rulezero", "end"}))
+            self.assertTrue(keys.isdisjoint(imports))
             self.assertEqual("anaglyph" in keys, count == 2)
             for name in ("boussole", "minuit"):
                 self.assertEqual(name in keys, count == 4)

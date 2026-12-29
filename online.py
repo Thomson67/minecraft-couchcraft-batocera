@@ -46,10 +46,35 @@ TEXT = {
                "Controlla le mod del profilo e reinstalla il launcher se couchcraft-servers.jar manca o è stato modificato."),
     "prepare": ("Préparation du profil et de VoxLink Fabric…", "Preparing profile and VoxLink Fabric…",
                 "Profil und VoxLink Fabric werden vorbereitet…", "Preparando el perfil y VoxLink Fabric…", "Preparazione del profilo e di VoxLink Fabric…"),
-    "profile": ("Lance ce mode une fois avec JOUER et Play dans CLauncher, puis réessaie.",
-                "Start this mode once with PLAY and Play in CLauncher, then try again.",
-                "Starte diesen Modus zuerst mit SPIELEN und Play in CLauncher.",
-                "Inicia este modo una vez con JUGAR y Play en CLauncher.", "Avvia la modalità una volta con GIOCA e Play in CLauncher."),
+    "metadata": ("Vérification de Minecraft et Fabric…", "Checking Minecraft and Fabric…",
+                 "Minecraft und Fabric werden geprüft…", "Verificando Minecraft y Fabric…", "Verifica di Minecraft e Fabric…"),
+    "libraries": ("Préparation de Minecraft et Fabric…", "Preparing Minecraft and Fabric…",
+                  "Minecraft und Fabric werden vorbereitet…", "Preparando Minecraft y Fabric…", "Preparazione di Minecraft e Fabric…"),
+    "assets": ("Ressources du jeu…", "Game resources…", "Spielressourcen…", "Recursos del juego…", "Risorse del gioco…"),
+    "space": ("Espace insuffisant. Libère de la place puis réessaie.", "Not enough space. Free some space and try again.",
+              "Speicherplatz fehlt. Schaffe Platz und versuche es erneut.", "Falta espacio. Libera espacio y vuelve a intentarlo.",
+              "Spazio insufficiente. Libera spazio e riprova."),
+    "files": ("Préparation de Minecraft et Fabric impossible. Vérifie la connexion et les fichiers du jeu, puis réessaie.",
+              "Could not prepare Minecraft and Fabric. Check your connection and game files, then retry.",
+              "Minecraft und Fabric konnten nicht vorbereitet werden. Prüfe Verbindung und Spieldateien und versuche es erneut.",
+              "No se pudo preparar Minecraft y Fabric. Revisa la conexión y los archivos del juego e inténtalo de nuevo.",
+              "Impossibile preparare Minecraft e Fabric. Controlla la connessione e i file del gioco e riprova."),
+    "cancelled": ("Préparation annulée.", "Setup cancelled.", "Vorbereitung abgebrochen.", "Preparación cancelada.", "Preparazione annullata."),
+    "snapshot": ("Copie de secours impossible. Vérifie l’espace libre avant de publier le salon.",
+                 "Backup failed. Check free space before publishing the room.",
+                 "Sicherung fehlgeschlagen. Prüfe den freien Speicherplatz vor der Veröffentlichung.",
+                 "La copia falló. Comprueba el espacio libre antes de publicar la sala.",
+                 "Backup non riuscito. Controlla lo spazio prima di pubblicare la stanza."),
+    "failed": ("Préparation interrompue. Vérifie les fichiers et les mods de ce mode, puis réessaie.",
+               "Setup interrupted. Check the files and mods for this mode, then try again.",
+               "Vorbereitung unterbrochen. Prüfe Dateien und Mods für diesen Modus und versuche es erneut.",
+               "Preparación interrumpida. Revisa los archivos y mods del modo e inténtalo de nuevo.",
+               "Preparazione interrotta. Verifica file e mod di questa modalità e riprova."),
+    "profile": ("Profil Fabric incomplet. Vérifie le mode et réessaie avec JOUER.",
+                "Incomplete Fabric profile. Check the mode and retry with PLAY.",
+                "Fabric-Profil unvollständig. Prüfe den Modus und versuche es mit SPIELEN erneut.",
+                "Perfil Fabric incompleto. Revisa el modo y vuelve a probar con JUGAR.",
+                "Profilo Fabric incompleto. Controlla la modalità e riprova con GIOCA."),
     "mismatch": ("Profil différent. Dans Mode de jeu, choisis la même sélection et les mêmes mods que l’hôte.",
                  "Profile mismatch. Select the host’s game mode and mods.",
                  "Profil stimmt nicht überein. Wähle denselben Spielmodus und dieselben Mods wie der Gastgeber.",
@@ -104,6 +129,16 @@ TEXT = {
 
 def message(t, key):
     return TEXT[key][list(langues.LANGUAGES).index(t.code)]
+
+
+def launch_error(t, error):
+    """N’afficher que des erreurs connues, jamais de réponse externe ou de données de session."""
+    reason = str(error)
+    for table in (TEXT, comptes.ERRORS):
+        for labels in table.values():
+            if reason in labels:
+                return labels[list(langues.LANGUAGES).index(t.code)]
+    return message(t, "failed")
 
 
 def voice_tag(tag):
@@ -288,7 +323,10 @@ class Rooms:
         if self.client.cancelled.is_set():
             raise ValueError(message(self.t, "network"))
         if public:
-            snapshot(self.manager, self.key)
+            try:
+                snapshot(self.manager, self.key)
+            except (OSError, ValueError):
+                raise OSError(message(self.t, "snapshot")) from None
         if role == "join" and not account:
             try:
                 reseau.save_guest_name(self.manager, guest_name)

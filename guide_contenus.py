@@ -103,4 +103,12 @@ DETAILS = {
         "Le pack visuel est requis. Le lanceur l’installe avec le datapack, sans les musiques. "
         "Pour utiliser ton ZIP original, dépose-le à l’emplacement indiqué puis actualise le profil.",
     ),
+    "twilightforest": (
+        "Dans Solo, crée un monde en survie. Creuse un bassin de 2 × 2 sur un bloc de profondeur et remplis-le d’eau. "
+        "Plante une fleur sur chacun des 12 blocs de terre du bord, coins compris. Jette un diamant dans l’eau. "
+        "Après l’éclair, entre dans le portail. Cherche le Nâga dans sa cour et suis les objectifs dans Progrès.",
+        "Le mod ajoute une dimension à ton monde. Aucune carte préfabriquée n’est fournie. Dans Mode de jeu → Imports, "
+        "choisis Attendre le fichier et copie le JAR Re26 indiqué ci-dessous. Le lanceur prépare automatiquement "
+        "Fabric Loader 0.20.0 ou supérieur et Fabric API. Forge Config API Port est déjà inclus dans le JAR.",
+    ),
 }

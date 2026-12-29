@@ -50,5 +50,7 @@
   "Version du contenu": "Inhaltsversion",
   "Fichiers et dépendances": "Dateien und Abhängigkeiten",
   "Mondes de ce profil": "Welten in diesem Profil",
-  "Page du projet": "Projektseite"
+  "Page du projet": "Projektseite",
+  "Dans Solo, crée un monde en survie. Creuse un bassin de 2 × 2 sur un bloc de profondeur et remplis-le d’eau. Plante une fleur sur chacun des 12 blocs de terre du bord, coins compris. Jette un diamant dans l’eau. Après l’éclair, entre dans le portail. Cherche le Nâga dans sa cour et suis les objectifs dans Progrès.": "Erstelle im Einzelspieler eine Überlebenswelt. Grabe ein 2 × 2 großes, einen Block tiefes Becken und fülle es mit Wasser. Pflanze auf jedem der 12 Erdblöcke am Rand eine Blume, auch an den Ecken. Wirf einen Diamanten ins Wasser. Betritt nach dem Blitz das Portal. Suche die Naga in ihrem Hof und folge den Zielen unter Fortschritte.",
+  "Le mod ajoute une dimension à ton monde. Aucune carte préfabriquée n’est fournie. Dans Mode de jeu → Imports, choisis Attendre le fichier et copie le JAR Re26 indiqué ci-dessous. Le lanceur prépare automatiquement Fabric Loader 0.20.0 ou supérieur et Fabric API. Forge Config API Port est déjà inclus dans le JAR.": "Die Mod fügt deiner Welt eine Dimension hinzu. Eine fertige Karte ist nicht enthalten. Wähle unter Spielmodus → Importe „Auf Datei warten“ und kopiere die unten genannte Re26-JAR. Der Launcher richtet Fabric Loader ab Version 0.20.0 und Fabric API automatisch ein. Forge Config API Port ist bereits in der JAR enthalten."
 }

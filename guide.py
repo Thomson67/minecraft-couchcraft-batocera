@@ -32,10 +32,9 @@ def basics(base):
              ("1   Ouvre le jeu classique",
               "Ouvre Ports → Minecraft. Au premier lancement, le mode actif est Minecraft classique. "
               "Pour commencer, reviens à l’accueil avec B / rond ou Échap, puis valide JOUER avec A / croix ou Entrée."),
-             ("2   Lance le premier téléchargement",
-              f"Connecte Batocera à Internet. Dans CLauncher, garde Minecraft Java {MC} et Fabric. "
-              "Choisis ton pseudo, puis appuie sur Start / Options ou clique sur Play une seule fois. "
-              "Laisse le téléchargement de Minecraft et de Fabric se terminer. Le port fournit Java 25."),
+             ("2   Laisse le lanceur préparer le jeu",
+              f"Prévois Internet pour l’installation. Le port fournit Java 25 et prépare Minecraft Java {MC} et Fabric "
+              "avec le profil choisi. Si CLauncher s’ouvre, garde ces versions puis appuie sur Start / Options ou Play."),
              ("3   Commence une partie",
               "Choisis Solo, puis crée un monde. Pour jouer à deux, attends de voir ton personnage dans le monde "
               "avant d’appuyer sur Start / Options avec la seconde manette. Pour une aventure guidée à deux, essaie Anaglyph."),
@@ -68,9 +67,9 @@ def basics(base):
              ("Quel profil choisir ?", "Dans Paramètres → Comptes, Profil local utilise par défaut ton pseudo CLauncher. "
               "Pour Online Microsoft ou un salon VoxLink qui vérifie les sessions, choisis Compte Microsoft. "
               "Il te faut un compte avec accès à Minecraft Java Edition et un profil Java."),
-             ("1   Prépare chaque mode une fois", "Avec Profil local, sélectionne le mode voulu puis JOUER. "
-              f"Dans CLauncher, garde Minecraft {MC} et Fabric. Une fois au menu de Minecraft, quitte le jeu. "
-              "Rouvre le lanceur et vérifie le mode affiché à l’accueil."),
+             ("1   Choisis ton mode",
+              "Dans MODE DE JEU, installe la fiche si nécessaire et sélectionne-la. Tu peux te connecter à Microsoft "
+              "dès la première partie."),
              ("2   Choisis la durée de connexion", "Dans Paramètres → Comptes, choisis Compte Microsoft puis Mémorisation avant de demander le QR code. "
               "Valide une durée avec A / croix ou Entrée. Après connexion, change ce choix dans Paramètres → Comptes → Mémorisation."),
              ("Cette fois", "C’est le choix par défaut. La connexion vaut pour cette ouverture du lanceur et la partie lancée. "
@@ -105,11 +104,13 @@ def basics(base):
              ("Passer l’écran de version", "À l’accueil, ouvre Paramètres → Lancement et graphismes ou utilise L3, R3 ou F6. "
               "Sur la première ligne, choisis Lancement direct → Oui avec Droite. Valide avec A / croix ou Entrée. "
               "Choisis ensuite JOUER à l’accueil. Le menu principal reste accessible à chaque démarrage."),
-             ("Première partie sur une fiche", f"Si CLauncher s’ouvre, garde Minecraft {MC} et Fabric, vérifie ton pseudo "
-              "et appuie sur Start / Options ou Play. Le prochain lancement réutilisera ce profil. "
-              "Si des fichiers manquent ou si le démarrage échoue, CLauncher te permet de réessayer."),
-             ("Changer ton pseudo local ou la mémoire", "Règle Lancement direct sur Non et valide avec A / croix. Ce choix vaut pour "
-              "tous les modes. Chaque mode garde ses mondes. Dans Lancement et graphismes, X / F5 réinitialise uniquement le rendu."),
+             ("Première partie sur une fiche",
+              "Le lanceur réutilise les fichiers compatibles de Minecraft classique ou d’un autre mode. Il télécharge "
+              f"et vérifie les fichiers manquants de Minecraft {MC} et de Fabric. Prévois Internet pour cette étape."),
+             ("Changer ton pseudo local ou la mémoire",
+              "Pour ouvrir CLauncher avec JOUER en profil local, règle Lancement direct sur Non et valide avec "
+              "A / croix. Ce choix vaut pour tous les modes. Avec Microsoft, en invité LAN et dans ONLINE, le lancement "
+              "reste direct."),
              ("Revenir dans Ports", "Sauvegarde et quitte le monde pour revenir au menu de Minecraft. Choisis ensuite "
               "Quitter le jeu. CLauncher se ferme automatiquement après la sortie normale du jeu. "
               "Hotkey + Start / Options reste disponible pour fermer la session."),
@@ -133,7 +134,7 @@ def basics(base):
         page("filtres", "Combien de joueurs ?", "Premiers pas",
              ("Filtrer les fiches", "Dans Mode de jeu, utilise F4, Tab ou Hotkey + Select pour changer de filtre. "
               "Si Select est la Hotkey, utilise Hotkey + R1. Tu peux aussi cliquer directement sur un filtre. "
-              "Tous montre les fiches prêtes à jouer ou à installer. Imports regroupe BetterEnd et Rule Zero si tu as les fichiers des auteurs."),
+              "Tous montre les fiches prêtes à jouer ou à installer. Imports regroupe BetterEnd, Rule Zero et The Twilight Forest."),
              ("Campagnes à 4", "Ce filtre affiche les récits prévus ou envisagés pour quatre joueurs locaux. "
               "Les lettres de minuit et La boussole des brumes attendent quatre participants. "
               "Le phare de Brume et La fête du moulin proposent des objectifs individuels à réaliser ensemble."),
@@ -169,9 +170,9 @@ def basics(base):
              ("Ce qui est partagé", "Les joueurs locaux utilisent le même monde, les mêmes mods et le même pack de textures. "
               "Pas de deuxième lancement à effectuer. Le rendu de certaines interfaces reste à vérifier en écran partagé.")),
         page("lan", "Réseau local", "Jouer à plusieurs",
-             ("1   Prépare les deux PC", "Sur le même réseau, choisis le même mode de jeu avec les mêmes versions et les mêmes mods. "
-              "Sur chaque PC, lance ce mode une fois avec JOUER, attends le menu de Minecraft puis quitte. "
-              "À la réouverture, vérifie le mode affiché et ouvre Paramètres → Réseau."),
+             ("1   Prépare les deux PC",
+              "Sur chaque PC du réseau, choisis la même fiche et les mêmes versions des mods, puis ouvre "
+              "Paramètres → Réseau. Prévois Internet pour les fichiers manquants."),
              ("2   Sur le PC hôte", "Active Ouverture LAN automatique. Repère l’adresse IP locale de l’hôte sur le réseau partagé. "
               "Sur Port LAN, utilise Gauche ou Droite pour choisir Auto ou Fixe. "
               "En mode Fixe, garde le port proposé (25565) ou appuie sur A / croix pour saisir un numéro de 1024 à 65535. "
@@ -187,9 +188,9 @@ def basics(base):
               "Pour héberger avec VoxLink, réactive cette option sur le PC hôte."),
              ("Réglages réseau", f"{FILES}/catalogue/reseau.json")),
         page("servers", "Online Microsoft", "Jouer à plusieurs",
-             ("1   Connecte ton profil Java", "Commence avec Minecraft classique. Si tu n’as jamais lancé ce mode, suis la rubrique Comptes. "
-              "Ouvre ONLINE → Online Microsoft et connecte-toi par QR code si nécessaire. Dans le récapitulatif, vérifie ton pseudo Java et valide Continuer. "
-              "De retour dans Online Microsoft, choisis Voir les serveurs."),
+             ("1   Connecte ton profil Java",
+              "Ouvre ONLINE → Online Microsoft et connecte-toi par QR code si nécessaire. Dans le récapitulatif, "
+              "vérifie ton pseudo Java et valide Continuer. De retour dans Online Microsoft, choisis Voir les serveurs."),
              ("2   Choisis ton serveur", "Minecraft ouvre la liste des serveurs sans passer par VoxLink. Si tu restes sur l’écran titre, "
               "choisis Jouer online avec Omega ou Multijoueur avec Couchcraft classique. Sélectionne un serveur ou ajoute son adresse."),
              ("Trouver un serveur avec Omega", "Dans Serveurs publics, filtre par langue ou par pays. L’étoile ajoute un serveur aux Favoris. "
@@ -199,19 +200,22 @@ def basics(base):
              ("Si tu ne peux pas rejoindre", f"Vérifie que ton compte autorise le multijoueur et que le serveur accepte Minecraft Java {MC} "
               "et tes mods. Chaque serveur fixe ses propres règles.")),
         page("online", "Online VoxLink", "Jouer à plusieurs",
-             ("1   Prépare chaque PC", "Dans MODE DE JEU, valide la même fiche avec A / croix ou Entrée. Pour Survie à la carte, "
-              "coche les mêmes activités. Lance une fois JOUER sur chaque PC. "
-              f"Dans CLauncher, garde Minecraft {MC} et Fabric, attends le menu de Minecraft puis quitte le jeu."),
-             ("2   Vérifie le mode de jeu", "À la réouverture, vérifie que tous les PC affichent le même mode, puis choisis ONLINE → Online VoxLink. "
-              f"Le lanceur charge VoxLink Fabric 1.2.4 pour Minecraft {MC} uniquement pour les salons. "
-              "Vérifie que les versions des mods correspondent. VoxLink ne publie pas la liste des mods de l’hôte "
-              "et ne vérifie pas les mods requis chez l’invité."),
+             ("1   Prépare chaque PC",
+              "Dans MODE DE JEU, sélectionne la même fiche sur chaque PC. Pour Survie à la carte, coche les mêmes "
+              "activités. Le lanceur prépare Minecraft et Fabric automatiquement avec le profil choisi."),
+             ("2   Vérifie le mode de jeu",
+              "Vérifie que tous les PC affichent le même mode, puis choisis ONLINE → Online VoxLink. Le lanceur charge "
+              f"VoxLink Fabric 1.2.4 pour Minecraft {MC} uniquement pour les salons. Vérifie que les versions des mods "
+              "correspondent. VoxLink ne publie pas la liste des mods de l’hôte et ne vérifie pas les mods requis chez "
+              "l’invité."),
              ("3   Héberge une partie", "Sur le PC hôte, active Ouverture LAN automatique dans Paramètres → Réseau. "
               "Enregistre avec Start / Options ou F8, puis choisis ONLINE → Online VoxLink → Créer un salon. "
               "Privilégie un salon privé avec mot de passe sur un réseau local de confiance. Pour un salon public, choisis Public et laisse le mot de passe vide."),
-             ("Profils locaux VoxLink", "Laisse Non pour demander une session vérifiée aux invités. Pour accepter aussi les profils locaux, choisis Oui à chaque création. "
-              "Lis l’avertissement et confirme avec Autoriser et jouer en privé ou Publier et jouer en public. "
-              "Dans Solo, ouvre le monde à partager et donne le code affiché dans le chat à tes invités."),
+             ("Profils locaux VoxLink",
+              "Laisse Non pour exiger une session vérifiée des invités. Pour accepter aussi les profils locaux, choisis "
+              "Oui à chaque création. Si une confirmation s’affiche, lis l’avertissement, descends sur Autoriser et "
+              "jouer ou Publier et jouer, puis valide. Dans Solo, ouvre le monde à partager ou la sauvegarde de la "
+              "campagne. Transmets le code du chat aux invités."),
              ("À qui faire confiance ?", "L’option s’applique uniquement à ce monde pendant le salon, y compris aux connexions LAN directes. "
               "Le mot de passe protège seulement l’entrée par VoxLink. Les pseudos locaux ne sont pas vérifiés. "
               "Un autre joueur peut reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus."),
@@ -269,16 +273,17 @@ def basics(base):
              ("Choisir ses mods", "Mode de jeu → Survie à la carte réunit jusqu’à quatre activités dans une même partie. "
               "Les autres aventures ont leurs propres mondes. Une carte apporte un monde prêt à ouvrir. "
               "Un datapack ajoute des règles ou des objectifs. Un pack de textures seul ne fournit pas de campagne."),
-             ("Versions à conserver", f"Utilise Minecraft Java {MC}, Fabric Loader 0.19.5 ou supérieur et Couchcraft 0.2.x. "
-              "Garde Fabric dans CLauncher. Décoche Performance Mods pour éviter des téléchargements inutiles. "
-              "Couchcraft classique désactive Sodium et Iris. Pour les shaders, choisis Omega dans Paramètres → Lancement et graphismes. "
-              "Évite un second gestionnaire de manettes."),
+             ("Versions à conserver",
+              f"Utilise Minecraft Java {MC}, Fabric Loader 0.19.5 ou supérieur et Couchcraft 0.2.x. Si tu utilises "
+              "CLauncher, garde Fabric et décoche Performance Mods pour éviter des téléchargements inutiles. Couchcraft "
+              "classique désactive Sodium et Iris. Pour les shaders, choisis Omega dans Paramètres → Lancement et "
+              "graphismes. Évite un second gestionnaire de manettes."),
              ("Avant de modifier un monde", "Pour les nouveaux biomes, dimensions et structures, commence de préférence un monde neuf. "
               "Ne recharge pas un monde avec des mods essentiels manquants. Fais une copie du dossier du monde avant de changer de version."),
              ("Pour chaque mod", "Les rubriques qui suivent les conseils généraux indiquent les fichiers prévus, "
               "les dépendances, les options et les limites de chaque profil.")),
         page("imports", "Fichiers des auteurs", "Contenus",
-             ("Où copier les fichiers", "Ouvre Mode de jeu → Imports pour trouver BetterEnd et Rule Zero. "
+             ("Où copier les fichiers", "Ouvre Mode de jeu → Imports pour trouver BetterEnd, Rule Zero et The Twilight Forest. "
               "Utilise le partage Batocera, puis saves → minecraft → catalogue → imports. "
               f"Le chemin local est {FILES}/catalogue/imports/. Garde les ZIP et JAR intacts."),
              ("Rule Zero", "Utilise le ZIP de la page de l’auteur et le nom indiqué. Sélectionne Attendre le fichier avant de copier, "
@@ -289,6 +294,9 @@ def basics(base):
              ("BetterEnd", "Sur sa fiche, choisis A / croix pour attendre le JAR, puis copie l’original indiqué dans le guide. "
               "Le lanceur vérifie le fichier et installe les dépendances. B / rond ou Échap annule l’attente. "
               "Si le fichier est déjà reconnu, choisis directement Installer."),
+             ("The Twilight Forest", "Utilise le portage non officiel Re26 pour Fabric 26.3, version 4.8.4219. "
+              "Le lanceur vérifie la taille et l’empreinte SHA-256 de ton JAR. En français, le complément traduit le carnet, "
+              "les objectifs, les menus, les noms et les sous-titres du mod. Consulte la fiche pour ouvrir le portail."),
              ("Tales of Silta", "Le lanceur récupère les visuels sur Modrinth sans télécharger les musiques du pack. "
               "Le datapack de Silta est aussi installé. Si le serveur refuse le téléchargement partiel, "
               "réessaie plus tard ou utilise ton ZIP original de la version indiquée."),
@@ -448,13 +456,14 @@ def basics(base):
               f"Sortie du jeu · {SYSTEM}/diagnostic-sortie.log\n"
               f"Manette · {SYSTEM}/manette-clauncher.log\nClavier · {SYSTEM}/clavier-virtuel.log")),
         page("port", "Installer le port", "Installation sur un autre PC",
-             ("Avant de commencer", "Le port autonome cible Batocera x86-64. Il installe CLauncher, Java 25 et Couchcraft. "
-              "Prévois Internet pour l’installation et le premier Play. PartyDeck est facultatif. "
-              "Garde cette commande sur un autre appareil, puis ferme Minecraft et le launcher avant de l’exécuter via SSH."),
+             ("Avant de commencer",
+              "Le port autonome cible Batocera x86-64. Il installe CLauncher, Java 25 et Couchcraft. Prévois Internet "
+              "pour l’installation et le téléchargement des fichiers manquants. PartyDeck est facultatif. Garde cette "
+              "commande sur un autre appareil, puis ferme Minecraft et le launcher avant de l’exécuter via SSH."),
              ("Commande SSH de la version stable", INSTALL),
-             ("Après l’installation", "Actualise la liste des jeux dans EmulationStation. Ouvre Ports → Minecraft "
-              "et choisis JOUER. Au premier lancement de chaque mode, garde 26.3 et Fabric dans CLauncher "
-              "puis sélectionne Play.")),
+             ("Après l’installation",
+              "Actualise la liste des jeux dans EmulationStation. Ouvre Ports → Minecraft et choisis JOUER. Le lanceur "
+              "prépare Minecraft et Fabric automatiquement.")),
     ]
 
 

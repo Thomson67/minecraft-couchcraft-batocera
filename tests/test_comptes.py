@@ -229,7 +229,7 @@ class Launch(unittest.TestCase):
         self.accounts = accounts
 
     def test_setup_and_failed_refresh_cannot_fallback(self):
-        with self.assertRaisesRegex(ValueError, "profil local"):
+        with self.assertRaisesRegex(ValueError, "Fabric"):
             self.f.rooms.prepare(self.f.env, {"role": "play"})
         self.f.s.prepare_files(self.f.s.data)
         self.accounts._created -= 901

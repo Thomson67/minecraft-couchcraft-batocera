@@ -91,11 +91,18 @@ LABELS = {
                 "Ponle nombre a la sala.", "Dai un nome alla stanza."),
     "failure": ("Salons indisponibles. Réessaie.", "Rooms unavailable. Try again.", "Räume nicht verfügbar. Versuche es erneut.",
                 "Salas no disponibles. Vuelve a intentarlo.", "Stanze non disponibili. Riprova."),
-    "first": ("Sur chaque PC, lance une fois le même mode avec JOUER. Utilisez des profils différents.",
-              "Use PLAY to start the same mode once on each PC. Use separate player profiles.",
-              "Startet auf jedem PC einmal denselben Modus mit SPIELEN. Nutzt verschiedene Spielerprofile.",
-              "Usad JUGAR para iniciar el mismo modo una vez en cada PC. Usad perfiles distintos.",
-              "Avviate la stessa modalità una volta su ogni PC con GIOCA. Usate profili distinti."),
+    "launch_failed": ("Lancement impossible", "Could not start Minecraft", "Start fehlgeschlagen",
+                      "No se pudo iniciar Minecraft", "Avvio non riuscito"),
+    "first": ("Choisissez la même fiche et des profils différents. Le lanceur prépare Minecraft et Fabric automatiquement. "
+              "L’hôte ouvre le monde de la campagne dans Solo.",
+              "Choose the same mode and use different profiles. The launcher prepares Minecraft and Fabric automatically. "
+              "The host opens the campaign world in Singleplayer.",
+              "Wählt denselben Modus und verschiedene Profile. Der Launcher bereitet Minecraft und Fabric automatisch vor. "
+              "Der Gastgeber öffnet die Kampagnenwelt im Einzelspieler.",
+              "Elegid el mismo modo y perfiles distintos. El lanzador prepara Minecraft y Fabric automáticamente. "
+              "El anfitrión abre el mundo de la campaña en Un jugador.",
+              "Scegliete la stessa modalità e profili diversi. Il launcher prepara Minecraft e Fabric in automatico. "
+              "Chi ospita apre il mondo della campagna in Giocatore singolo."),
     "invite": ("Ouvre ton monde dans Solo. Attends que VoxLink affiche le code de 6 caractères dans le chat, puis donne-le à tes invités.",
                "Open your world in Singleplayer. Wait for VoxLink to show the 6-character code in chat, then share it with your guests.",
                "Öffne deine Welt im Einzelspieler. Warte, bis VoxLink den sechsstelligen Code im Chat anzeigt, und gib ihn deinen Gästen.",
@@ -250,6 +257,7 @@ class Selection:
         self.local_confirmed = False
         self.source = self.keyboard = None
         self.notice = ""
+        self.launch_error = ""
 
     @property
     def field(self):
@@ -472,6 +480,7 @@ class Panel:
 
     def busy(self, text):
         self.locked = True
+        self.form.launch_error = ""
         self.render(text)
 
     def error(self, text):
@@ -480,7 +489,12 @@ class Panel:
         if self.form:
             if self.form.page == "confirm":
                 self.form.back()
-            self.render(text)
+            if self.form.page in ("host", "join"):
+                # Laisser les commandes de correction et de relance dans le pied de page.
+                self.form.launch_error = text
+                self.render()
+            else:
+                self.render(text)
 
     def _stop_refresh(self):
         if self.refresh_timer is not None:
@@ -534,7 +548,11 @@ class Panel:
             if key not in ("back", "exit"):
                 return
             self.request = None
+        # Une direction répétée ou une saisie annulée ne doit pas effacer le motif.
+        before = (self.form.page, self.form.draft.copy()) if self.form.launch_error else None
         result = self.form.command(key)
+        if before and (result == "launch" or before != (self.form.page, self.form.draft)):
+            self.form.launch_error = ""
         if self.form.page != "lobby":
             self._stop_refresh()
         if result in ("lobby", "history", "favorite"):
@@ -647,7 +665,11 @@ class Panel:
         title = "connect" if page == "join" and form.source else page
         if page == "confirm" and form.draft["local_profiles"]:
             title = "confirm_local_public" if form.draft["public"] else "confirm_local"
-        panel.add(self._label(tr(title), "title", 2))
+        if form.launch_error:
+            panel.add(self._label(tr("launch_failed"), "title", 2))
+            panel.add(self._label(form.launch_error, "warning", 9))
+        else:
+            panel.add(self._label(tr(title), "title", 2))
         if form.microsoft_name and form.page in ("menu", "host"):
             panel.add(self._label(tr("microsoft_name") + "   " + form.microsoft_name, "accent", 2))
         if form.page == "menu":
@@ -687,7 +709,7 @@ class Panel:
         panel.add(self.Gtk.Separator())
         for note in notes:
             warning = note in ("privacy", "public_tip", "local_risk", "local_lan", "ip") or note == form.notice
-            panel.add(self._label(tr(note), "warning" if warning else "", 7 if note == "local_risk" else 5))
+            panel.add(self._label(tr(note), "warning" if warning else "", 8 if note in ("local_risk", "first") else 5))
         if form.item["id"] == "recipes" and page in ("host", "join"):
             panel.add(self._label(self.t(form.item["fiche"].preuve), "muted", 4))
 

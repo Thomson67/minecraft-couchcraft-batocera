@@ -45,20 +45,31 @@ def read_object(path):
 def java_parameters(instance, shared, version, loader, mc):
     # CLauncher a déjà résolu les dépendances et leur ordre pour cette machine.
     # Ne jamais donner le fichier brut à Java (agents, commandes JVM, autre classe…).
-    args = shlex.split((instance / "java-args.argfile").read_text(encoding="utf-8"))
+    argfile = instance / "java-args.argfile"
+    if argfile.is_symlink() or argfile.stat().st_size > 1024 * 1024:
+        raise ValueError("Fichier de lancement Fabric inattendu.")
+    args = shlex.split(argfile.read_text(encoding="utf-8"))
+    root = shared.resolve(strict=True)
     natives = shared / "versions" / version / "natives"
-    if (len(args) < 3 or args[-2] != "-cp" or not natives.is_dir()
-            or f"-Djava.library.path={natives}" not in args[:-2]):
+    # Dans une campagne, shared est un lien. CLauncher peut avoir écrit son chemin réel.
+    native_paths = [Path(arg.split("=", 1)[1]) for arg in args[:-2] if arg.startswith("-Djava.library.path=")]
+    if not natives.exists():
+        raise FileNotFoundError("Dossier des bibliothèques natives manquant.")
+    if (len(args) < 3 or args[-2] != "-cp" or not natives.is_dir() or len(native_paths) != 1
+            or not natives.resolve(strict=True).is_relative_to(root)
+            or native_paths[0] not in (natives, natives.resolve(strict=True))):
         raise ValueError("Arguments de la session Fabric à régénérer.")
     jars = [Path(name) for name in args[-1].split(os.pathsep)]
-    root = shared.resolve(strict=True)
-    if (jars[-1] != shared / "versions" / mc / (mc + ".jar")
+    client = shared / "versions" / mc / (mc + ".jar")
+    if (jars[-1] not in (client, client.resolve())
             or not any(p.name == f"fabric-loader-{loader}.jar" for p in jars)):
         raise ValueError("Version de Minecraft ou de Fabric à vérifier.")
     for jar in jars:
-        if (not jar.is_absolute() or jar.suffix != ".jar" or not jar.is_file()
+        if (not jar.is_absolute() or jar.suffix != ".jar"
                 or not jar.resolve().is_relative_to(root)):
             raise ValueError(f"Bibliothèque à vérifier · {jar.name}")
+        if not jar.is_file():
+            raise FileNotFoundError("Bibliothèque manquante.")
     tuning = [arg for arg in args[:-2] if arg in TUNING or
               re.fullmatch(r"-XX:ParallelGCThreads=[1-9][0-9]{0,2}", arg)]
     return tuning, args[-1]
@@ -68,8 +79,8 @@ def valid_guest_name(name):
     return isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_]{1,16}", name) is not None
 
 
-def direct_command(base, data, *, guest_name=None, account=None):
-    """Réutilise exclusivement l'instance Couchcraft déjà préparée pour ce HOME."""
+def fabric_runtime(base, data):
+    """Valide les fichiers du jeu sans lire ni créer de session de joueur."""
     instances = data / "instances"
     instance = instances / base.INSTANCE
     if any(p != instance and (p / "instance.json").is_file() for p in instances.iterdir()):
@@ -80,10 +91,14 @@ def direct_command(base, data, *, guest_name=None, account=None):
     version = profile["version_id"]
     loader = fabric_version(version, mc)
     game = instance / ".minecraft"
-    if (not loader or profile["mc_version"] != mc or profile["mod_loader"] != "fabric"
+    if (profile["mc_version"] != mc or profile["mod_loader"] != "fabric"
             or config["selected_version"] != mc or config["mod_loader"] != 1
             or not game.is_dir()):
         raise ValueError(f"Prépare le profil avec Minecraft {mc} et Fabric.")
+    if version == mc and not os.path.lexists(instance / "java-args.argfile"):
+        raise FileNotFoundError("Instance Fabric à préparer.")
+    if not loader:
+        raise ValueError("Profil Fabric incompatible.")
     memory = profile["memory_mb"]
     if type(memory) is not int or not 512 <= memory <= 4096:
         raise ValueError("Confirme ton pseudo et la mémoire dans CLauncher.")
@@ -97,10 +112,20 @@ def direct_command(base, data, *, guest_name=None, account=None):
         raise ValueError("Profil Fabric incompatible.")
     assets = shared / "assets"
     index = fabric.get("assetIndex", vanilla.get("assetIndex"))
-    if (not isinstance(index, dict) or not re.fullmatch(r"[a-zA-Z0-9_.-]+", str(index.get("id", "")))
-            or not (assets / "indexes" / (str(index["id"]) + ".json")).is_file()):
+    if not isinstance(index, dict) or not re.fullmatch(r"[a-zA-Z0-9_.-]+", str(index.get("id", ""))):
         raise ValueError("Index des ressources à vérifier.")
+    if not (assets / "indexes" / (str(index["id"]) + ".json")).is_file():
+        raise FileNotFoundError("Index des ressources manquant.")
     tuning, cp = java_parameters(instance, shared, version, loader, mc)
+    return config, profile, version, index, tuning, cp
+
+
+def direct_command(base, data, *, guest_name=None, account=None):
+    """L'identité, le monde et la mémoire appartiennent toujours à l'instance sélectionnée."""
+    config, profile, version, index, tuning, cp = fabric_runtime(base, data)
+    game = data / "instances" / base.INSTANCE / ".minecraft"
+    memory = profile["memory_mb"]
+    versions, assets = data / "shared/versions", data / "shared/assets"
     if account is not None:
         # L'authentification fournit le nom et l'UUID. Aucune réécriture du profil local.
         if (guest_name is not None or not valid_guest_name(account.name)
