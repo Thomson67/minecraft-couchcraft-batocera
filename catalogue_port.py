@@ -32,7 +32,7 @@ import langues
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
-RELEASE = "v0.4.0"
+RELEASE = "v0.5.0"
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 RECONNECT = SOURCE / "couchcraft-reconnect.jar"

@@ -1,6 +1,6 @@
 # Activer la connexion Microsoft sur Batocera
 
-Le port démarre en **Profil local**. Sur `test/catalogue`, l’identifiant public de l’application est inclus. L’authentification de l’application auprès de Minecraft a réussi lors du test du mainteneur. Chaque joueur doit encore disposer d’un accès à Minecraft Java Edition et d’un profil Java pour jouer sur un serveur avec Microsoft.
+Le port démarre en **Profil local**. Depuis la **v0.5.0**, le lanceur inclut l’identifiant public de l’application. Tu peux te connecter par QR code sans créer d’application dans Microsoft Entra. Pour utiliser **Online Microsoft**, il te faut un compte avec accès à Minecraft Java Edition, un profil Java et l’autorisation de jouer en multijoueur.
 
 ## Choisir sa connexion
 
@@ -68,7 +68,7 @@ Pour une diffusion générale, le mainteneur peut renseigner `CLIENT_ID` dans [c
 
 Le lanceur contacte les services Microsoft, Xbox et Minecraft en HTTPS lors de la connexion ou du renouvellement. Il demande les autorisations Xbox de connexion et de renouvellement, vérifie le droit de jouer et récupère le profil Java. Le mot de passe se saisit chez Microsoft. Le QR est calculé localement.
 
-Dans **Paramètres → Comptes**, la ligne **Mémorisation** permet de vérifier et de changer la durée même après connexion. À la réouverture, un compte mémorisé affiche son pseudo Java. Le lanceur vérifie sa session au lancement du jeu. Si tu es repassé sur **Profil local**, le compte reste disponible sans être actif.
+Dans **Paramètres → Comptes**, la ligne **Mémorisation** permet de vérifier et de changer la durée même après connexion. Si Microsoft n’autorise pas le renouvellement, le récapitulatif affiche **Cette fois** et précise pourquoi. À la réouverture, un compte mémorisé affiche son pseudo Java. Le lanceur vérifie sa session au lancement du jeu. Si tu es repassé sur **Profil local**, le compte reste disponible sans être actif.
 
 - **Cette fois** est le choix initial. La session reste en mémoire pour cette ouverture du lanceur et la partie lancée.
 - **Jusqu’au redémarrage** conserve la connexion dans un fichier privé sous `/run/minecraft-couchcraft-<uid>/`. Les anciens réglages temporaires conservent cette durée.

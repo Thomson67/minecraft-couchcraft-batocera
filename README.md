@@ -1,18 +1,8 @@
 # Minecraft Couchcraft pour Batocera
 
-Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.4.0](releases/v0.4.0.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
+Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.5.0](releases/v0.5.0.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
 
-## Essayer Online Microsoft et Online VoxLink
-
-Cette branche de test inclut la connexion Microsoft par QR code. **Profil local** reste le choix initial. Le menu **ONLINE** donne accès aux [serveurs Java](#online-microsoft) et aux [salons VoxLink](#online-avec-voxlink). La release stable v0.4.0 conserve son ancien menu.
-
-Ferme Minecraft, CLauncher et le lanceur. Sur chaque Batocera concerné, exécute en SSH la commande suivante.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash
-```
-
-Le canal de mise à jour suit alors `test/catalogue`. Les sauvegardes, réglages et profils restent en place.
+Depuis la **v0.5.0**, ouvre **ONLINE → [Online Microsoft](#online-microsoft)** pour te connecter par QR code et rejoindre un serveur Java. Pour héberger ton monde ou rejoindre celui d’un ami, choisis **ONLINE → [Online VoxLink](#online-avec-voxlink)**. Le **profil local** reste le choix initial.
 
 ## Installation ou mise à jour de la version stable
 
@@ -22,7 +12,7 @@ Ferme Minecraft, CLauncher et le menu du port. Dans le terminal SSH de chaque Ba
 curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/main/install.sh | bash
 ```
 
-**Depuis la v0.3.0 ou la branche de test**, utilise cette même commande une fois pour passer sur le canal stable. Tes mondes, profils, skins et réglages restent en place. Tu peux conserver le profil graphique déjà choisi. Si le script de base ou l’entrée Ports a été personnalisé, l’installation s’arrête pour préserver tes modifications.
+**Depuis `test/catalogue`**, exécute cette commande une fois pour passer sur le canal stable. La mise à jour automatique conserve le canal actuel. **Depuis la v0.4.0 stable**, tu peux aussi attendre la prochaine vérification automatique. Tes mondes, profils, comptes mémorisés, skins et réglages restent en place. Si tu as personnalisé le script de base ou l’entrée Ports, l’installation s’arrête pour préserver tes modifications.
 
 Internet est nécessaire pour l’installation et le premier lancement de chaque mode. Le catalogue réutilise le moteur du port v0.2.0 ou l’installe s’il est absent. Actualise la liste des jeux dans EmulationStation, ouvre **Ports → Minecraft** puis choisis **JOUER**. Au premier lancement d’un mode, conserve **26.3** et **Fabric** dans CLauncher puis appuie sur **Start / Options** ou clique sur **Play**.
 
@@ -36,6 +26,14 @@ Pour vérifier immédiatement, ferme le jeu et le lanceur puis exécute en SSH, 
 
 ```bash
 python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py mettre-a-jour
+```
+
+### Installer la branche de test
+
+Ce canal facultatif suit les nouveaux commits de `test/catalogue`. Les deux modes Online sont déjà inclus dans la [version stable](#installation-ou-mise-à-jour-de-la-version-stable). Pour essayer les prochaines nouveautés, ferme le jeu et le lanceur puis exécute cette commande.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash
 ```
 
 ## Catalogue et écran partagé
@@ -121,7 +119,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/diagnostic_sortie.py 
 
 Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il reprend ton pseudo CLauncher pour **JOUER** et les parties que tu héberges. Pour rejoindre une partie, tu peux choisir un pseudo invité commun au LAN et à Online.
 
-La branche de test inclut l’identifiant public de l’application. **Tu peux te connecter directement par QR code.** Le lanceur vérifie l’accès à Minecraft Java Edition et le profil Java du compte. Le fichier facultatif `microsoft-client-id.txt` reste prioritaire s’il existe. Consulte [COMPTES.md](COMPTES.md) pour les détails.
+**Tu peux te connecter directement par QR code.** Le lanceur inclut l’identifiant public de l’application et vérifie l’accès à Minecraft Java Edition ainsi que le profil Java du compte. Le fichier facultatif `microsoft-client-id.txt` reste prioritaire s’il existe. Consulte [COMPTES.md](COMPTES.md) pour les détails.
 
 1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et vérifie le mode affiché à l’accueil. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
 2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur ton PC personnel, choisis **Mémorisation → Sur ce PC** et confirme si tu veux retrouver ton compte au prochain démarrage. Sur un PC partagé, laisse **Cette fois**. Valide **Connexion par QR code**.
@@ -138,7 +136,7 @@ La branche de test inclut l’identifiant public de l’application. **Tu peux t
 | Jusqu’au redémarrage | Compte conservé | Nouvelle connexion |
 | Sur ce PC (avec confirmation) | Compte conservé | Compte conservé |
 
-Après un redémarrage, le lanceur indique que le compte est mémorisé. Il vérifie et renouvelle la session au lancement du jeu. Si Microsoft demande une nouvelle connexion, utilise **Déconnecter et oublier** puis refais la connexion par QR code. Toute personne qui lance Minecraft sur ce PC peut utiliser un compte mémorisé. Vérifie la durée affichée dans le récapitulatif, notamment si le stockage protégé est indisponible. Consulte [les conditions de stockage](COMPTES.md#données-de-connexion).
+Avec **Sur ce PC**, le lanceur affiche **Compte mémorisé** après un redémarrage. Il vérifie et renouvelle la session au lancement du jeu. Si Microsoft demande une nouvelle connexion, utilise **Déconnecter et oublier** puis refais la connexion par QR code. Toute personne qui lance Minecraft sur ce PC peut utiliser un compte mémorisé. Vérifie la durée affichée dans le récapitulatif. Si Microsoft n’autorise pas le renouvellement, le lanceur indique **Cette fois**. Consulte [les conditions de stockage](COMPTES.md#données-de-connexion).
 
 **Quitter ou changer de compte.** Repasser sur **Profil local** garde le compte Microsoft avec sa durée. Sélectionne de nouveau **Compte Microsoft** pour le réutiliser. Pour l’effacer de ce PC, choisis **Déconnecter et oublier** et confirme. Tes mondes sont conservés. Tu peux ensuite connecter un autre compte.
 
