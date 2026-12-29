@@ -31,6 +31,26 @@ class ModelSessions(unittest.TestCase):
     def save(self, rows):
         self.wardrobe.save("classic", dict(enabled=False, choices={}, modeles_3d=rows), silent)
 
+    def test_preview_preference_survives_relaunch_and_only_affects_3d_sessions(self):
+        self.choose("custom", fps="on")
+        # Le réglage par défaut est absent des anciens fichiers global.json.
+        path = self.c.render_root / "global.json"
+        self.assertNotIn("model_hud", path.read_text())
+        self.assertNotIn("COUCHCRAFT_MODEL_HUD", self.f.launch_env("classic"))
+        self.save(["", "bonus-wukong", "", ""])
+        self.assertEqual(self.f.launch_env("classic")["COUCHCRAFT_MODEL_HUD"], "off")
+        self.c.install("anaglyph", silent)
+        for value in ("on", "off"):
+            self.choose("custom", model_hud=value)
+            for mode in ("classic", "anaglyph"):
+                env = self.f.launch_env(mode)
+                self.assertEqual(env["COUCHCRAFT_MODEL_HUD"], value)
+                self.assertEqual(self.c.graphics(mode)["fps"], "on")
+        self.choose("custom", model_hud="on")
+        self.save(list(m.EMPTY))
+        self.assertNotIn("COUCHCRAFT_MODEL_HUD", self.f.launch_env("classic"))
+        self.assertEqual(self.c.graphics()["model_hud"], "on")
+
     def test_four_for_classic_and_campaign(self):
         self.assertNotIn("COUCHCRAFT_MODELS_ROOT", self.f.launch_env("classic"))
         self.save(self.rows)

@@ -20,6 +20,8 @@ Les doubles Fabric et Couchcraft représentent quatre mondes clients, chacun ave
 
 Les fichiers de modèle restent à côté des mods dans la session temporaire. Le complément appelle l’import local de BPM une fois par modèle demandé et par session de synchronisation. Il ne demande ni envoi ni changement de modèle au serveur.
 
+Le lanceur transmet `COUCHCRAFT_MODEL_HUD=off` (par défaut) ou `on` aux sessions 3D. Dès que la configuration du mod est chargée, le complément règle une seule fois `DISABLE_PLAYER_RENDER` qui commande la miniature en haut à gauche. Sans instruction, BPM conserve son choix. Le menu du mod reste utilisable pendant la partie.
+
 * Dans `PlayerCapability.get(Player)`, retrouver la place par l’UUID du joueur local puis isoler les animations par objet. Le cache d’origine, partagé par UUID, libérait la copie d’une autre vue en la remplaçant.
 * Dans `AnimatableEntity.isDebugMode()`, garder les animations gérées tant que leur monde appartient à une vue active. Cette méthode décide notamment si le cache abandonne une autre vue.
 * Si la place utilise un PNG ou si le modèle n’est pas encore chargé, conserver le rendu ordinaire. Les joueurs hors de Couchcraft restent gérés par BPM.

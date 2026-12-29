@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent
 BUILTINS = {"chevalier": "Chevalier", "rodeuse": "Rôdeuse", "mage": "Mage", "explorateur": "Explorateur"}
 MEMBERS = ("ysm.json", "models/main.json", "models/arm.json", "textures/default.png")
 BRIDGE = "couchcraft-models.jar"
-BRIDGE_SHA = "bb2cfd3128f81420e7ea9de38d8fc5abedabc93e4ee488a902173d7613c8c56d"
-FILES = ("modeles_3d.py", "bpm_install.py", "wine_fox.py", "wine_fox_preview.py", BRIDGE,
+BRIDGE_SHA = "e0de2f9f92d974580d504173074c1f2745325f8fb70d97d96b57ebf22cc742d8"
+FILES = ("modeles_3d.py", "bpm_install.py", "wine_fox.py", "wine_fox_preview.py", "ysm_portraits.py", BRIDGE,
          *(f"modeles-3d/{key}.png" for key in BUILTINS),
          *(f"modeles-3d/{key}/{member}" for key in BUILTINS for member in MEMBERS)) + ysm_collection.FILES
 LIMIT = 16 * 1024**2
@@ -56,7 +56,7 @@ def panel(manager, manifest):
         preview = path.with_suffix(".png")
         items.append(dict(id=key, name=path.stem[:48],
                           preview=preview if not preview.is_symlink() and preview.is_file() else None))
-    return dict(items=items, selected=rows)
+    return dict(items=items, selected=rows, portrait_root=manager.folder)
 
 
 def save(manager, manifest, bundle, rows, progress):

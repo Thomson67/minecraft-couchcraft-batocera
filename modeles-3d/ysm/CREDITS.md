@@ -16,6 +16,8 @@ Les quatre fichiers `.ysm` sont des copies intactes renommées. Leurs métadonn�
 
 Les trois fichiers BY-NC-SA sont fournis pour un usage non commercial. Conservez les crédits et la licence. Une adaptation partagée doit signaler les modifications et conserver la même licence.
 
+Les vues de face de [Changli](https://ysm.9minecraft.net/model/changli-wuthering-waves/), [Escanor](https://ysm.9minecraft.net/model/escanor-the-seven-deadly-sins/), [Sun Wukong](https://ysm.9minecraft.net/model/sun-wukong-black-myth-wukong/) et [Tokai Teio Classic 256px](https://ysm.9minecraft.net/model/tokai-teio-umamusume-pretty-derby/) sont affichées depuis 9Minecraft YSM. Ces images restent en cache sur la machine du joueur. Elles ne sont pas incluses dans le dépôt.
+
 ## Autres modèles avec sources publiées
 
 Les fichiers utiles au jeu sont regroupés dans un ZIP par modèle. Les vignettes PNG sont des projections statiques adaptées pour la grille. Les animations, les géométries et les textures des modèles sont conservées.

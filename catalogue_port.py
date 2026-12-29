@@ -193,9 +193,11 @@ def prepare_launch(base, manager, key):
     game = manager.storage if key == "classic" else manager.profile(key)
     data = base.data_dir(root) if key == "classic" else Path(env["HOME"]) / ".clauncher"
     env.pop("COUCHCRAFT_MODELS_ROOT", None)
+    env.pop("COUCHCRAFT_MODEL_HUD", None)
     if any(modeles_3d.selected(manager.wardrobe.current(key))):
         root_3d = manager.render_root if key == "classic" else game
         env["COUCHCRAFT_MODELS_ROOT"] = str(root_3d / ".session/personnages")
+        env["COUCHCRAFT_MODEL_HUD"] = values["model_hud"]
     langues.apply(manager, game, data)
     if omega:
         # Retirer seulement le paramètre que notre port vient d'ajouter.

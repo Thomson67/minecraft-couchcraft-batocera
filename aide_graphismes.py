@@ -61,6 +61,20 @@ _AIDE = {
         "3D Skin Layers da volumen a la capa exterior de la skin. Compruébalo de cerca con F5. Con las animaciones Fluidas, Couchcraft Relief se activa automáticamente.",
         "3D Skin Layers dà volume allo strato esterno della skin. Provalo da vicino con F5. Con le animazioni Fluide, Couchcraft Relief si attiva automaticamente.",
     ),
+    ("model_hud", "off"): (
+        "Masque la miniature en haut à gauche quand un personnage 3D est équipé. Ton personnage reste visible dans le monde et le compteur de FPS garde son réglage.",
+        "Hide the top-left preview when a 3D character is equipped. Your character stays visible in the world and the FPS counter keeps its own setting.",
+        "Blendet die Vorschau oben links bei aktiver 3D-Figur aus. Deine Figur bleibt in der Welt sichtbar. Die FPS-Anzeige behält ihre eigene Einstellung.",
+        "Oculta la miniatura de la esquina superior izquierda al equipar un personaje 3D. Tu personaje sigue visible en el mundo y el contador de FPS conserva su ajuste.",
+        "Nasconde la miniatura in alto a sinistra quando usi un personaggio 3D. Il personaggio resta visibile nel mondo e il contatore FPS mantiene la sua impostazione.",
+    ),
+    ("model_hud", "on"): (
+        "Affiche la miniature de Better Player Model en haut à gauche au lancement du jeu. Ce choix s’applique à tous les modes avec au moins un personnage 3D du vestiaire.",
+        "Show the Better Player Model preview at the top left when the game starts. This applies to every mode with at least one 3D character from the wardrobe.",
+        "Zeigt die Vorschau von Better Player Model beim Spielstart oben links an. Gilt in allen Modi mit mindestens einer 3D-Figur aus der Garderobe.",
+        "Muestra la miniatura de Better Player Model arriba a la izquierda al iniciar el juego. Se aplica a todos los modos con al menos un personaje 3D del vestuario.",
+        "Mostra la miniatura di Better Player Model in alto a sinistra all’avvio del gioco. Vale per tutte le modalità con almeno un personaggio 3D del guardaroba.",
+    ),
     ("preset", "custom"): (
         "Choisis le moteur, les textures et les shaders séparément. Passe à un profil réaliste pour les régler ensemble. Tes choix personnels restent en mémoire.",
         "Choose the engine, textures and shaders separately. Switch to a realistic preset to set them together. Your custom choices are kept.",

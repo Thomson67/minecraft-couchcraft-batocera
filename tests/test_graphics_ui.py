@@ -273,7 +273,7 @@ class GraphicsMenuTests(unittest.TestCase):
             form.command("right")
             self.assertEqual(form.values["animations"], "smooth")
             form.command("left")
-            for field in ("firstperson", "skinlayers3d"):
+            for field in ("firstperson", "skinlayers3d", "model_hud"):
                 form.command("down")
                 self.assertEqual(form.field, field)
                 self.assertEqual(form.value(field), "off")
@@ -283,7 +283,7 @@ class GraphicsMenuTests(unittest.TestCase):
                 form.command("left")
             form.command("down")
             self.assertEqual(form.field, "fps")
-            for field in ("skinlayers3d", "firstperson", "animations", "texture", "dof", "night"):
+            for field in ("model_hud", "skinlayers3d", "firstperson", "animations", "texture", "dof", "night"):
                 form.command("up")
                 self.assertEqual(form.field, field)
             form.command("up")

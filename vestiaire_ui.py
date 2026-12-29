@@ -2,10 +2,12 @@
 
 from pathlib import Path
 import struct
+import threading
 
 import skin_java_ui
 import wine_fox
 import ysm_collection
+import ysm_portraits
 
 
 class SkinGrid:
@@ -66,6 +68,8 @@ class ModelGrid(SkinGrid):
         self.selected = [key if key in self.items and key != wine_fox.ACTION else "" for key in data["selected"]]
         self.player = 0
         self.ysm = {k: v for k, v in self.items.items() if k in ysm_collection.MODELS}
+        self.portrait_root = data.get("portrait_root")
+        self.requested = set()
         self.ysm_only = False
         super().__init__(self.items, self.selected[0])
 
@@ -287,7 +291,7 @@ class Selection:
                 self._choose(name, models[(pos + (1 if key == "right" else -1)) % len(models)])
 
 
-# Repères de navigation pour les quatre modèles sans portrait fourni. Seuls
+# Repères de navigation pendant le chargement ou en l'absence de réseau. Seuls
 # ces tracés intégrés à l'interface sont confiés au lecteur SVG.
 _EMBLEMS = {
     "bonus-escanor": ("#ffd36b", "M32 22a10 10 0 1 1 0 20a10 10 0 1 1 0-20M32 11v5m0 32v5"
@@ -711,6 +715,28 @@ class Panel:
             style = tile.get_style_context()
             (style.add_class if slot == grid.cursor % grid.PAGE else style.remove_class)("selected")
 
+    def _request_portrait(self, grid, key):
+        if (key not in ysm_portraits.FRONTS or not grid.portrait_root or
+                key in grid.requested or grid.items[key]["preview"]):
+            return
+        grid.requested.add(key)
+
+        def display(path):
+            # La case a pu changer de personnage, de page ou de joueur.
+            if self.form.avatars is not grid or not self.widget.get_visible():
+                return False
+            grid.items[key]["preview"] = path
+            if self.form.on_avatars and key in grid.visible:
+                self._refresh_models()
+            return False
+
+        def fetch():
+            path = ysm_portraits.load(grid.portrait_root, key)
+            if path:
+                self.idle_add(display, path)
+
+        threading.Thread(target=fetch, daemon=True).start()
+
     def _model_picture(self, widget, item, size):
         path = item["preview"]
         if path or item["id"] in _EMBLEMS:
@@ -766,6 +792,7 @@ class Panel:
                 text += " · " + t("Tenue actuelle")
             tile.set_tooltip_text(text)
             tile.get_accessible().set_name(text)
+            self._request_portrait(grid, key)
             self._model_picture(picture, item, 6 * self.unit)
         item = grid.items[selected]
         self.player.set_text(f'{t("Joueur")} {grid.player + 1}')
@@ -784,8 +811,11 @@ class Panel:
         self.pads.change(self.choose, t("Choisir"))
         self.apply.show()
         self.pads.change(self.apply, t("Appliquer en local"))
-        if selected in grid.ysm and not item["preview"]:
-            self.tip.set_text(t("Modèle YSM sans portrait. À vérifier en jeu avec F5. Si le format est incompatible, le skin habituel reste visible."))
+        if selected in ysm_portraits.FRONTS:
+            if item["preview"]:
+                self.pack.set_text(item["pack"] + " · 9Minecraft")
+            else:
+                self.tip.set_text(t("L’emblème reste visible en attendant l’aperçu de 9Minecraft. Tu peux déjà choisir ce personnage."))
         if selected == wine_fox.ACTION:
             self.pack.set_text(f"{len(wine_fox.MODELS)} " + t("modèles 3D"))
             self.tip.set_text(t("Parcours les personnages Wine Fox et choisis une tenue par joueur."

@@ -59,6 +59,7 @@ SETTINGS = {
     "animations": "Animations du joueur",
     "firstperson": "Corps en vue subjective",
     "skinlayers3d": "Skins en relief",
+    "model_hud": "Miniature du joueur",
     "distance": "Distance de rendu",
     "backend": "API graphique",
     "fps": "Afficher les FPS",
@@ -939,8 +940,8 @@ def _window(manager, helper_path, prepare, nav, player):
         pages.set_visible_child_name("details")
         enlarge.set_visible(request is not None)
         gallery.thumbnail.set_visible(request is not None)
-        # Laisser la place à la ligne de profondeur de champ et au résumé du profil en 720p.
-        controls.set_spacing(unit // 7 if preset == "custom" else 0)
+        # Laisser la place aux réglages de personnage et au résumé du profil en 720p.
+        controls.set_spacing(unit // 12 if preset == "custom" else 0)
         recipe_details.set_visible(preset != "custom")
         if preset != "custom":
             ultra = preset == "ultra_realistic"
@@ -973,7 +974,7 @@ def _window(manager, helper_path, prepare, nav, player):
         reset_graphics.set_visible(not edit.terms)
         pads.change(apply_graphics, t("Accepter et télécharger" if edit.terms else "Appliquer"))
         experiment.set_visible(not edit.terms and field not in ("direct", "fps", "vsync", "fps_limit", "night", "dof",
-                                                              "animations", "firstperson", "skinlayers3d")
+                                                              "animations", "firstperson", "skinlayers3d", "model_hud")
                                and (edit.values["engine"] == "omega" or preset != "custom"))
         changed = edit.direct != edit.saved_direct or edit.values != edit.saved
         counter.set_text(t("Non appliqué" if changed else "Réglages actuels"))

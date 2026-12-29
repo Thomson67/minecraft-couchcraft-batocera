@@ -2,6 +2,7 @@ package fr.couchcraft.models;
 
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.client.ClientModelManager;
+import com.elfmcys.yesstevemodel.config.ExtraPlayerRenderConfig;
 import dev.couchcraft.context.Couch;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,6 +21,7 @@ public final class Models implements ClientModInitializer {
     static final String[] files = new String[4];
     static Path folder;
     static int generation = -1;
+    private static Boolean pendingHidePreview;
     private static final Map<String, CompletableFuture<byte[]>> reading = new HashMap<>();
     private static final Set<String> attempted = new HashSet<>();
 
@@ -38,6 +40,8 @@ public final class Models implements ClientModInitializer {
                     !row.matches("cc_[a-f0-9]{64}\\.(zip|ysm)"))) throw new IOException();
             rows.toArray(files);
             folder = root;
+            String hud = System.getenv("COUCHCRAFT_MODEL_HUD");
+            if ("off".equals(hud) || "on".equals(hud)) pendingHidePreview = "off".equals(hud);
             ClientTickEvents.END_CLIENT_TICK.register(mc -> tick());
         } catch (IOException | RuntimeException error) {
             System.err.println("[Couchcraft 3D] Invalid selection, keeping skins");
@@ -73,7 +77,24 @@ public final class Models implements ClientModInitializer {
         }
     }
 
+    // ExtraPlayerOverlay lit cette valeur à chaque image. Laisser le menu
+    // du mod la changer en jeu, sans imposer de sauvegarde TOML au démarrage.
+    private static void applyPreview() {
+        try {
+            var disabled = ExtraPlayerRenderConfig.DISABLE_PLAYER_RENDER;
+            if (disabled == null) return;
+            if (disabled.getAsBoolean() != pendingHidePreview) disabled.set(pendingHidePreview);
+        } catch (IllegalStateException loading) {
+            // Forge Config API Port peut avoir construit la définition sans charger le fichier.
+            return;
+        } catch (RuntimeException | LinkageError error) {
+            System.err.println("[Couchcraft 3D] Preview setting unavailable, keeping mod default");
+        }
+        pendingHidePreview = null;
+    }
+
     static void tick() {
+        if (pendingHidePreview != null) applyPreview();
         int now = ClientModelManager.getCurrentSyncSessionId();
         if (now != generation) {
             generation = now;

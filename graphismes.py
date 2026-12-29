@@ -60,6 +60,7 @@ def choices(key):
         "patrix_mobs": [("on", "Oui"), ("off", "Non")],
         "animations": [("classic", "Classiques"), ("smooth", "Fluides")],
         **{field: [("off", "Non"), ("on", "Oui")] for field in PLAYER_EFFECTS},
+        "model_hud": [("off", "Non"), ("on", "Oui")],
         "distance": [("default", "Réglage du jeu")] + [(str(d), f"{d} chunks") for d in (8, 12, 16, 24, 32)],
         "backend": [("default", "Réglage du jeu"), ("opengl", "OpenGL"), ("vulkan", "Vulkan")],
         "fps": [("default", "Réglage du jeu"), ("on", "Toujours"), ("overlay", "Avec F3")],
@@ -84,6 +85,7 @@ def for_mode(key, settings):
     if isinstance(settings, dict):
         values = {**dict.fromkeys(realisme.TEXTURE_FIELDS.values(), "patrix"), **dict.fromkeys(PLAYER_EFFECTS, "off"),
                   "patrix_mobs": realisme.DEFAULT_MOBS, "preset": "custom", "animations": "classic", "fps": "default",
+                  "model_hud": "off",
                   "vsync": "default", "fps_limit": "default", "night": "natural", "dof": DEFAULT_DOF, **settings}
     validate("classic", values)
     if key in FIXED_TEXTURES:

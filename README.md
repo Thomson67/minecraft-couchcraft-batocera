@@ -367,10 +367,12 @@ Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.c
 
 **Compatibilité.** Tant qu’une place a un modèle 3D, le lanceur suspend les animations fluides, le corps en vue subjective et les skins en relief pour toutes les vues. Les préférences sont conservées. Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
 
+**Miniature du joueur en jeu.** Better Player Model peut afficher une petite copie du personnage en haut à gauche. Le lanceur la masque par défaut. Pour la retrouver, va dans **Paramètres → Lancement et graphismes → Miniature du joueur**, choisis **Oui** puis applique. Ce choix vaut pour tous les modes avec un modèle 3D. Il se réapplique au démarrage du jeu. Les FPS, la vue à la troisième personne et les portraits du vestiaire se règlent indépendamment.
+
 **Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les neuf modèles inclus, sans import ni compte supplémentaire. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
 
 - **Super chevalier, NaytoTime, Reme, Mamehinata et Bloc animé** ont un portrait calculé à partir du modèle et de sa texture initiale.
-- **Escanor, Changli, Sun Wukong et Tokai Teio** ont un emblème. Le mod lit directement leurs fichiers `.ysm`. Leur rendu reste à vérifier dans Minecraft. En cas d’incompatibilité, choisis un autre personnage ou reviens au skin classique.
+- **Escanor, Changli, Sun Wukong et Tokai Teio** utilisent les vues de face de 9Minecraft. Le vestiaire les charge à l’affichage des cases et les conserve dans `/userdata/saves/minecraft/catalogue/vestiaire/cache/ysm/`. Sans connexion ni portrait en cache, un emblème garde la case identifiable. Le personnage reste sélectionnable. Rouvre le vestiaire pour réessayer.
 - [Crédits, sources et licences par modèle](modeles-3d/ysm/CREDITS.md). Changli, Sun Wukong et Tokai Teio sont proposés pour un usage non commercial (CC BY-NC-SA 4.0).
 
 **Importer un modèle personnel.** Dépose un fichier `.ysm` de confiance de 16 Mio maximum dans `/userdata/saves/minecraft/skins/mes-modeles-3d/`. Pour l’aperçu, ajoute un PNG du même nom. Ferme et rouvre le vestiaire. Le mod lit le fichier au démarrage de la partie. Un format non reconnu laisse le skin habituel.

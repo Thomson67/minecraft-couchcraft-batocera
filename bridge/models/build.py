@@ -53,6 +53,23 @@ STUBS = {
         public static final java.util.List<PlayerContext> views = new java.util.ArrayList<>();
         public static java.util.List<PlayerContext> contexts(){return views;}
     }""",
+    "net.neoforged.neoforge.common.ModConfigSpec": """class ModConfigSpec {
+        public static class ConfigValue<T> {
+            public boolean loaded;
+            public T value;
+            public int changes;
+            public void set(T selected) {assert loaded; value = selected; changes++;}
+        }
+        public static class BooleanValue extends ConfigValue<Boolean> {
+            public boolean getAsBoolean() {
+                if (!loaded) throw new IllegalStateException("Loading");
+                return value;
+            }
+        }
+    }""",
+    BPM+"config.ExtraPlayerRenderConfig": """class ExtraPlayerRenderConfig {
+        public static net.neoforged.neoforge.common.ModConfigSpec.BooleanValue DISABLE_PLAYER_RENDER;
+    }""",
     BPM+"client.model.ModelAssembly": "class ModelAssembly {}",
     BPM+"client.ClientModelManager": """class ClientModelManager {
         public static int generation, imports;
@@ -88,7 +105,7 @@ STUBS = {
 
 
 def build(dest=DEST):
-    meta = {"schemaVersion": 1, "id": "couchcraft_models", "version": "1.0.0+26.3", "environment": "client",
+    meta = {"schemaVersion": 1, "id": "couchcraft_models", "version": "1.0.1+26.3", "environment": "client",
             "name": "Couchcraft 3D", "mixins": [CONFIG], "entrypoints": {"client": [PACKAGE + ".Models"]},
             "depends": {"fabricloader": ">=0.19.5", "minecraft": "26.3", "java": ">=25",
                         "fabric-api": "*", "better_player_model": "=1.1.6"}}

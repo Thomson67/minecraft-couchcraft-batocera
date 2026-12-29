@@ -517,7 +517,7 @@ class Catalogue:
             saved.pop("night")
         if saved["dof"] == graphismes.DEFAULT_DOF:
             saved.pop("dof")
-        for field in graphismes.PLAYER_EFFECTS:
+        for field in (*graphismes.PLAYER_EFFECTS, "model_hud"):
             if saved[field] == "off":
                 saved.pop(field)
         if not realisme.active(values):

@@ -2,12 +2,14 @@ package fr.couchcraft.models;
 
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.client.ClientModelManager;
+import com.elfmcys.yesstevemodel.config.ExtraPlayerRenderConfig;
 import dev.couchcraft.context.*;
 import java.nio.file.*;
 import java.util.*;
 import net.minecraft.client.player.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 class ModelsProbe {
@@ -57,6 +59,24 @@ class ModelsProbe {
             };
         new Models().onInitializeClient();
         assert Models.lookup(new Player()) == null;
+        // D'abord sans définition, puis sans valeurs chargées.
+        Models.tick();
+        var disabled = new ModConfigSpec.BooleanValue();
+        ExtraPlayerRenderConfig.DISABLE_PLAYER_RENDER = disabled;
+        Models.tick();
+        assert disabled.changes == 0;
+        String hud = System.getenv("COUCHCRAFT_MODEL_HUD");
+        boolean controlled = "off".equals(hud) || "on".equals(hud);
+        disabled.value = !"off".equals(hud);
+        disabled.loaded = true;
+        Models.tick();
+        assert disabled.changes == (controlled ? 1 : 0);
+        assert disabled.value == !"on".equals(hud);
+        // Le choix fait dans le menu du mod reste ensuite prioritaire.
+        disabled.set(!disabled.value);
+        Models.tick();
+        assert disabled.value == "on".equals(hud);
+        if (args.length > 0) return;
         var mix = Class.forName("fr.couchcraft.models.mixin.PerView").getDeclaredMethod(
                 "couchcraft$local", Player.class, CallbackInfoReturnable.class);
         mix.setAccessible(true);
@@ -113,6 +133,7 @@ class ModelsProbe {
         assert !Models.lookup(copies[0][0]).orElseThrow().isModelActive();
         Couch.views.clear(); Models.tick();
         assert !Models.retained(oldCap);
+        assert disabled.value == "on".equals(hud);
         System.out.println("OK — 1 à 4 vues, 16 copies, départ et retour, rechargement, PNG et modèles communs.");
     }
 }
