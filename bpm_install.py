@@ -14,9 +14,9 @@ FILENAME = "better-player-model-couchcraft-1.1.6-26.3.jar"
 SIZE = 24_313_398
 SHA256 = "4aff779ed9330934ceb6779c960b5d9c6b00fd236eadfebc860783a30047219e"
 
-_PATH = "/Zhop0rez/BetterPlayerModel/releases/download/v1.1.6/" + SOURCE_NAME
+SOURCE_PATH = "/Zhop0rez/BetterPlayerModel/releases/download/v1.1.6/" + SOURCE_NAME
 _EXCLUDED = "assets/better_player_model/builtin/wine_fox/"
-# Les 699 entrées du lot musical sont contiguës, en-têtes et descripteurs inclus.
+# Les 699 entrées de la collection optionnelle sont traitées à part dans wine_fox.
 # Seules ces deux plages immuables sont demandées, avec fin exclue. La seconde
 # conserve l'index ZIP, nécessaire pour contrôler la position de chaque entrée.
 _RANGES = (
@@ -50,7 +50,7 @@ def _download(target, progress):
         for i, portion in enumerate(_RANGES, 1):
             progress(f"Better Player Model · GitHub {i}/{len(_RANGES)}")
             try:
-                _portion(*portion, source, chemin=_PATH, taille=SOURCE_SIZE)
+                _portion(*portion, source, chemin=SOURCE_PATH, taille=SOURCE_SIZE)
             except (HTTPException, OSError, ValueError):
                 # Les exceptions HTTP peuvent contenir une URL temporaire signée.
                 raise ValueError("Better Player Model · téléchargement partiel impossible. "

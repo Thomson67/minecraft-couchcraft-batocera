@@ -8,6 +8,7 @@ import bpm_install
 import catalogue_port
 import catalogue
 import modeles_3d as m
+import wine_fox
 import test_realisme
 from test_catalogue import archive, silent
 from test_player_animations import mod_ids
@@ -96,7 +97,7 @@ class ModelSessions(unittest.TestCase):
         with (folder / "grand.ysm").open("wb") as f:
             f.truncate(m.LIMIT + 1)
         items = m.panel(self.c, {})["items"]
-        self.assertEqual(len(items), 5)
+        self.assertEqual([item["id"] for item in items[:-1]], [*m.BUILTINS, wine_fox.ACTION])
         self.assertIsNone(items[-1]["preview"])
         name = items[-1]["id"]
         self.save(["",name,"",""])
@@ -114,6 +115,33 @@ class ModelSessions(unittest.TestCase):
             self.save(self.rows)
         self.assertEqual(self.wardrobe.current("classic"), before)
         self.save(list(m.EMPTY))
+
+    def test_fox_mixed_with_skin_and_original_and_repeated_in_a_campaign(self):
+        fox = self.f.root / wine_fox.CACHE
+        fox.write_bytes(archive({wine_fox.PREFIX + key + "/ysm.json": dict(name=key)
+                                 for key in wine_fox.MODELS}))
+        rows = ["14_momo", "", "chevalier", "14_momo"]
+        with patch("wine_fox.prepare", return_value=fox) as prepare:
+            self.save(rows)
+            self.c.install("anaglyph", silent)
+            for game in ["classic", "anaglyph"]:
+                folder = Path(self.f.launch_env(game)["COUCHCRAFT_MODELS_ROOT"])
+                self.assertEqual(prepare.call_args.args[1:], (None, self.jar))
+                slots = (folder / "slots.txt").read_text().splitlines()
+                self.assertEqual(len(slots), 4)
+                self.assertEqual(slots[0], slots[-1])
+                self.assertEqual(slots[1], "")
+                self.assertEqual(len(list(folder.glob("*.zip"))), 2)
+                with ZipFile(folder / slots[0]) as z:
+                    self.assertIn(b"14_momo", z.read("ysm.json"))
+                with ZipFile(folder / slots[2]) as z:
+                    self.assertIn(b"Chevalier", z.read("ysm.json"))
+            prepare.side_effect = ValueError("indisponible")
+            with self.assertRaisesRegex(ValueError, "indisponible"):
+                self.save(["22_elf"] * 4)
+            self.assertEqual(self.wardrobe.current("classic")["modeles_3d"], rows)
+            self.save(list(m.EMPTY))
+            self.assertNotIn("COUCHCRAFT_MODELS_ROOT", self.f.launch_env("classic"))
 
     def test_manifest_and_bridge(self):
         self.assertTrue(set(m.FILES) <= set(catalogue_port.FILES))

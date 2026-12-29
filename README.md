@@ -353,22 +353,25 @@ Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disp
 
 ### Personnages 3D
 
-Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Les quatre personnages sont des créations originales du projet. Les aperçus montrent leur géométrie et leur texture, sans les effets du shader du jeu.
+Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose les quatre créations du projet et les 22 personnages de **Wine Fox & Friends**. Les aperçus sont fixes et ne montrent pas les effets des shaders.
 
 | Chevalier | Rôdeuse | Mage | Explorateur |
 | --- | --- | --- | --- |
 | ![Chevalier](modeles-3d/chevalier.png) | ![Rôdeuse](modeles-3d/rodeuse.png) | ![Mage](modeles-3d/mage.png) | ![Explorateur](modeles-3d/explorateur.png) |
 
 1. Dans **Paramètres → Skins**, ouvre **Personnages 3D** avec **Y / triangle** ou **F7**.
-2. Choisis la place J1 à J4 avec **LB / RB**, **L1 / R1** ou **F1 / F2**. Déplace le cadre, puis valide la figurine avec **A / croix** ou **Entrée**. Tu peux conserver le skin habituel sur certaines places. Le modèle suit la place dans Couchcraft, même avec un compte Microsoft.
-3. Enregistre avec **Start / Options** ou **F8**. La première activation prépare le mod et Fabric API. Lance ensuite un monde et regarde le personnage à la troisième personne avec **F5**. Le chargement du modèle peut prendre quelques secondes.
-4. Pour retrouver les skins et les effets d’origine, retourne dans la grille 3D, choisis **X / carré** ou **F5**, puis enregistre. Tu peux aussi choisir **Skin classique** pour une seule place.
+2. Pour ajouter les personnages bonus, choisis **Wine Fox & Friends** en bas à droite de la première page et valide avec **A / croix** ou **Entrée**. Le lanceur récupère la collection une seule fois (environ 10 Mio), crée les portraits sur ce PC puis ouvre leur première page. La même case permet d’y revenir.
+3. Choisis la place J1 à J4 avec **LB / RB**, **L1 / R1** ou **F1 / F2**. Parcours les pages avec la croix directionnelle, puis valide le personnage avec **A / croix** ou **Entrée**. Tu peux garder le skin habituel sur certaines places. Le modèle suit la place dans Couchcraft, même avec un compte Microsoft.
+4. Enregistre avec **Start / Options** ou **F8**. La première activation prépare le mod et Fabric API. Lance ensuite un monde et regarde le personnage à la troisième personne avec **F5**. Le chargement du modèle peut prendre quelques secondes.
+5. Pour retrouver les skins et les effets d’origine, retourne dans la grille 3D, choisis **X / carré** ou **F5**, puis enregistre. Tu peux aussi choisir **Skin classique** pour une seule place.
 
 **Compatibilité.** Tant qu’une place a un modèle 3D, le lanceur suspend les animations fluides, le corps en vue subjective et les skins en relief pour toutes les vues. Les préférences sont conservées. Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
 
 **Importer un modèle personnel.** Dépose un fichier `.ysm` de confiance de 16 Mio maximum dans `/userdata/saves/minecraft/skins/mes-modeles-3d/`. Pour l’aperçu, ajoute un PNG du même nom. Ferme et rouvre le vestiaire. Le mod lit le fichier au démarrage de la partie. Un format non reconnu laisse le skin habituel.
 
-**JAR complet en option.** Par défaut, le lanceur lit deux portions vérifiées de la version Pure Java sur GitHub et exclut le lot bonus musical Wine Fox. Si tu as déjà le fichier complet, copie-le dans `/userdata/saves/minecraft/catalogue/imports/better-player-model-pure-java-1.1.6-26.3.jar`. Le lanceur contrôle son SHA-256 et le charge intact en priorité, même si la variante automatique est déjà en cache. Les musiques font partie du lot bonus du mod. Les quatre figurines du vestiaire n’en utilisent aucune.
+**Wine Fox & Friends.** Les personnages viennent de la version Pure Java du mod. Les fichiers de la collection restent sur le PC. Le lanceur vérifie chaque portion avant de constituer le cache. Il conserve les modèles, textures, animations, 28 bruitages, crédits et licences des auteurs. Les 26 fichiers musicaux sont exclus du téléchargement et l’appel à un disque du jeu dans une animation de MoMo est désactivé. Les danses restent présentes. Les effets sonores dépendent de la tenue et de l’action. Seuls les personnages choisis sont préparés pour la session.
+
+**JAR complet en option.** Si tu as déjà le fichier complet, copie-le dans `/userdata/saves/minecraft/catalogue/imports/better-player-model-pure-java-1.1.6-26.3.jar`. Le lanceur contrôle son SHA-256 et le charge intact en priorité, même si la variante automatique est en cache. Les personnages sont alors accessibles directement, avec les sons du fichier local.
 
 **Test sur Batocera.** Commence par un monde classique, assigne les quatre modèles différents et fais entrer chaque manette avec Start. Place les joueurs côte à côte, passe en vue extérieure, puis fais marcher et sauter chaque joueur. Vérifie les trois autres vues, puis fais partir et revenir un invité. Recommence avec Omega Iris si tu l’utilises. Le test simulé de quatre vues vérifie les attributions et la conservation des animations. Le rendu et les performances sur machine restent à confirmer.
 

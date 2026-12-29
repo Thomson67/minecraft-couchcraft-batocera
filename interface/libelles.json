@@ -1882,5 +1882,143 @@
     "Magier",
     "Mago",
     "Mago"
+  ],
+  "Nouvel An": [
+    "New Year",
+    "Neujahr",
+    "Año Nuevo",
+    "Capodanno"
+  ],
+  "Astronaute": [
+    "Astronaut",
+    "Astronautin",
+    "Astronauta",
+    "Astronauta"
+  ],
+  "Magicienne": [
+    "Sorceress",
+    "Zauberin",
+    "Hechicera",
+    "Maga"
+  ],
+  "Uniforme scolaire": [
+    "School uniform",
+    "Schuluniform",
+    "Uniforme escolar",
+    "Divisa scolastica"
+  ],
+  "Vendeuse": [
+    "Shop assistant",
+    "Verkäuferin",
+    "Dependienta",
+    "Commessa"
+  ],
+  "Petite Wine Fox": [
+    "Little Wine Fox",
+    "Kleine Wine Fox",
+    "Pequeña Wine Fox",
+    "Piccola Wine Fox"
+  ],
+  "Grande Wine Fox": [
+    "Tall Wine Fox",
+    "Große Wine Fox",
+    "Wine Fox alta",
+    "Wine Fox alta"
+  ],
+  "Tenue tactique": [
+    "Tactical gear",
+    "Taktische Ausrüstung",
+    "Equipo táctico",
+    "Tenuta tattica"
+  ],
+  "Wine Fox mini": [
+    "Mini Wine Fox",
+    "Mini Wine Fox",
+    "Wine Fox mini",
+    "Wine Fox mini"
+  ],
+  "Mariée Sakura": [
+    "Sakura Bride",
+    "Sakura-Braut",
+    "Novia Sakura",
+    "Sposa Sakura"
+  ],
+  "Neuf queues": [
+    "Nine tails",
+    "Neun Schweife",
+    "Nueve colas",
+    "Nove code"
+  ],
+  "Survivante": [
+    "Survivor",
+    "Überlebende",
+    "Superviviente",
+    "Sopravvissuta"
+  ],
+  "Sainte": [
+    "Saint",
+    "Heilige",
+    "Santa",
+    "Santa"
+  ],
+  "Elfe": [
+    "Elf",
+    "Elfe",
+    "Elfa",
+    "Elfa"
+  ],
+  "Parcours les personnages Wine Fox et choisis une tenue par joueur.": [
+    "Browse Wine Fox characters and choose an outfit for each player.",
+    "Sieh dir die Wine-Fox-Figuren an und wähle für jeden Spieler ein Outfit.",
+    "Explora los personajes de Wine Fox y elige un traje por jugador.",
+    "Sfoglia i personaggi di Wine Fox e scegli un abito per ogni giocatore."
+  ],
+  "Installe les 22 personnages avec leurs animations et bruitages, sans les musiques.": [
+    "Install all 22 characters with their animations and sound effects, without music.",
+    "Installiere alle 22 Figuren mit Animationen und Geräuschen, ohne Musik.",
+    "Instala los 22 personajes con sus animaciones y efectos de sonido, sin música.",
+    "Installa i 22 personaggi con animazioni ed effetti sonori, senza musica."
+  ],
+  "Téléchargement interrompu. Réessaie depuis le vestiaire.": [
+    "Download interrupted. Try again in the wardrobe.",
+    "Download unterbrochen. Versuche es in der Garderobe erneut.",
+    "Descarga interrumpida. Inténtalo de nuevo en el vestuario.",
+    "Download interrotto. Riprova nel guardaroba."
+  ],
+  "Valide tes choix dans le vestiaire pour réparer le cache.": [
+    "Apply your wardrobe choices to repair the cache.",
+    "Bestätige deine Auswahl in der Garderobe, um den Cache zu reparieren.",
+    "Confirma tus opciones en el vestuario para reparar la caché.",
+    "Conferma le scelte nel guardaroba per riparare la cache."
+  ],
+  "Aperçus": [
+    "Previews",
+    "Vorschau",
+    "Vistas previas",
+    "Anteprime"
+  ],
+  "index ZIP inattendu.": [
+    "unexpected ZIP index.",
+    "unerwarteter ZIP-Index.",
+    "índice ZIP inesperado.",
+    "indice ZIP inatteso."
+  ],
+  "lien inattendu dans le cache.": [
+    "unexpected link in the cache.",
+    "unerwarteter Link im Cache.",
+    "enlace inesperado en la caché.",
+    "collegamento imprevisto nella cache."
+  ],
+  "Modèle inconnu.": [
+    "Unknown model.",
+    "Unbekanntes Modell.",
+    "Modelo desconocido.",
+    "Modello sconosciuto."
+  ],
+  "Modèle absent.": [
+    "Missing model.",
+    "Modell fehlt.",
+    "Falta el modelo.",
+    "Modello mancante."
   ]
 }

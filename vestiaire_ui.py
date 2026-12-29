@@ -4,6 +4,7 @@ from pathlib import Path
 import struct
 
 import skin_java_ui
+import wine_fox
 
 
 class SkinGrid:
@@ -61,13 +62,30 @@ class ModelGrid(SkinGrid):
     def __init__(self, data):
         self.items = {"": dict(id="", name="Skin classique", preview=None)}
         self.items.update((m["id"], m) for m in data["items"] if m["id"])
-        self.selected = [key if key in self.items else "" for key in data["selected"]]
+        self.selected = [key if key in self.items and key != wine_fox.ACTION else "" for key in data["selected"]]
         self.player = 0
         super().__init__(self.items, self.selected[0])
 
     def switch(self, player):
         self.player = player % len(self.selected)
         self.cursor = self.keys.index(self.selected[self.player])
+
+    @property
+    def count(self):
+        return len(self.items) - 1 - int(wine_fox.ACTION in self.items)
+
+    @property
+    def has_fox(self):
+        return next(iter(wine_fox.MODELS)) in self.items
+
+    def add_fox(self, items):
+        """Insérer la collection après sa tuile sans perdre les choix en cours."""
+        entries = list(self.items.items())
+        at = self.keys.index(wine_fox.ACTION)
+        entries[at] = wine_fox.ACTION, dict(self.items[wine_fox.ACTION], preview=items[0]["preview"])
+        entries[at+1:at+1] = [(item["id"], item) for item in items]
+        self.items = dict(entries)
+        super().__init__(self.items, items[0]["id"])
 
     def command(self, key):
         if key.startswith("player:"):
@@ -83,7 +101,13 @@ class ModelGrid(SkinGrid):
                 if not 0 <= slot < len(self.visible):
                     return
                 self.cursor = self.page * self.PAGE + slot
-            self.selected[self.player] = self.keys[self.cursor]
+            key = self.keys[self.cursor]
+            if key == wine_fox.ACTION:
+                if not self.has_fox:
+                    return "wine_fox"
+                self.cursor = self.keys.index(next(iter(wine_fox.MODELS)))
+                return
+            self.selected[self.player] = key
         else:
             self.move(key)
 
@@ -173,7 +197,7 @@ class Selection:
             elif key == "play":
                 return "apply"
             else:
-                self.avatars.command(key)
+                return self.avatars.command(key)
             return
         if self.grid is not None:
             grid = self.grid
@@ -641,8 +665,8 @@ class Panel:
             if self.cache[key]:
                 widget.set_from_pixbuf(self.cache[key])
                 return
-        widget.set_from_icon_name("avatar-default" if not item["id"] else "package-x-generic",
-                                  self.icon_size.DIALOG)
+        icon = {wine_fox.ACTION: "folder-download", "": "avatar-default"}.get(item["id"], "package-x-generic")
+        widget.set_from_icon_name(icon, self.icon_size.DIALOG)
         widget.set_pixel_size(size // 2)
 
     def _refresh_models(self):
@@ -691,7 +715,7 @@ class Panel:
         self._model_picture(self.figure, item, 12 * self.unit)
         self.title.set_text(t(item["name"]))
         self.title.set_tooltip_text(t(item["name"]))
-        self.pack.set_text(t("3D expérimentale · Locale") if selected else t("Skins"))
+        self.pack.set_text(item.get("pack") or (t("3D expérimentale · Locale") if selected else t("Skins")))
         self.worn.set_visible(True)
         self.worn.set_text(t("Tenue actuelle") if active == selected else "")
         self.tip.set_visible(True)
@@ -703,6 +727,16 @@ class Panel:
         self.pads.change(self.choose, t("Choisir"))
         self.apply.show()
         self.pads.change(self.apply, t("Appliquer en local"))
+        if selected == wine_fox.ACTION:
+            self.pack.set_text(f"{len(wine_fox.MODELS)} " + t("modèles 3D"))
+            self.tip.set_text(t("Parcours les personnages Wine Fox et choisis une tenue par joueur."
+                                if grid.has_fox else
+                                "Installe les 22 personnages avec leurs animations et bruitages, sans les musiques."))
+            self.pads.change(self.choose, t("Parcourir" if grid.has_fox else "Installer"))
+
+    def add_fox(self, items):
+        self.form.avatars.add_fox(items)
+        self._refresh()
 
     def _refresh(self):
         unit, form = self.unit, self.form

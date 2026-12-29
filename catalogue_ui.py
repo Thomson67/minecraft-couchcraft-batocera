@@ -27,6 +27,7 @@ import voice
 import voice_ui
 import survie
 import vestiaire_ui
+import wine_fox
 from guide import Guide
 from fiches import FILTRES, filter_cards
 
@@ -857,7 +858,7 @@ def _window(manager, helper_path, prepare, nav, player):
         form = wardrobe.form
         masthead.set_text(t("Personnages 3D" if form.on_avatars else "Choisir mes skins"))
         if form.on_avatars:
-            counter.set_text(f"{len(form.avatars.items) - 1} " + t("modèles 3D"))
+            counter.set_text(f"{form.avatars.count} " + t("modèles 3D"))
             return
         models = form.models[form.names[max(0, form.index - 1)]] if form.names else ()
         count = sum(key is not None for key in models)
@@ -870,6 +871,26 @@ def _window(manager, helper_path, prepare, nav, player):
         wardrobe.show(data)
         wardrobe_count()
         wardrobe_hints()
+
+    def fox_ready(items, error):
+        menu.busy = False
+        wardrobe.widget.set_sensitive(True)
+        back.set_sensitive(True)
+        if items:
+            wardrobe.add_fox(items)
+            wardrobe_count()
+            wardrobe_hints()
+        else:
+            feedback(error)
+
+    def install_fox():
+        # Le formulaire reste ouvert. Une erreur laisse aussi les quatre brouillons intacts.
+        try:
+            items = wine_fox.install(manager, lambda message: GLib.idle_add(feedback, message))
+        except Exception as error:
+            GLib.idle_add(fox_ready, None, f"Opération interrompue · {error}")
+        else:
+            GLib.idle_add(fox_ready, items, "")
 
     def refresh_survival():
         selected = composing.selected
@@ -1240,6 +1261,12 @@ def _window(manager, helper_path, prepare, nav, player):
             action = wardrobe.command(key)
             if action == "exit":
                 close_menu(None)
+            elif action == "wine_fox":
+                menu.busy = True
+                wardrobe.widget.set_sensitive(False)
+                back.set_sensitive(False)
+                feedback("Wine Fox & Friends…")
+                threading.Thread(target=install_fox).start()
             elif action in ("return", "apply"):
                 dressing = False
                 if action == "apply":
