@@ -30,7 +30,7 @@ class Assets3DTests(unittest.TestCase):
                 self.assertEqual({p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()},
                                  {"ysm.json", *player["model"].values(), *player["texture"]})
                 self.assert_png(folder / "textures/default.png", 128, 128)
-                self.assert_png(ROOT / (slug+".png"), 288, 360)
+                self.assert_png(ROOT / (slug+".png"), 320, 320)
         self.assertEqual(len(names), 4)
 
     def test_rig_animation_targets_and_uv_bounds(self):

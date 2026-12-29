@@ -354,7 +354,7 @@ Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disp
 
 ### Personnages 3D
 
-Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose **13 modèles dès l’installation** (les quatre créations du projet et neuf personnages YSM), puis 22 personnages supplémentaires avec **Wine Fox & Friends**. Les aperçus sont fixes et ne montrent pas les effets des shaders.
+Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose **36 modèles dès l’installation** (quatre créations du projet et 32 choix YSM) et **22 personnages supplémentaires** dans **Wine Fox & Friends**. La grille et le grand aperçu montrent chaque personnage en entier dans une pose fixe, sans les effets des shaders.
 
 | Chevalier | Rôdeuse | Mage | Explorateur |
 | --- | --- | --- | --- |
@@ -370,11 +370,12 @@ Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.c
 
 **Miniature du joueur en jeu.** Better Player Model peut afficher une petite copie du personnage en haut à gauche. Le lanceur la masque par défaut. Pour la retrouver, va dans **Paramètres → Lancement et graphismes → Miniature du joueur**, choisis **Oui** puis applique. Ce choix vaut pour tous les modes avec un modèle 3D. Il se réapplique au démarrage du jeu. Les FPS, la vue à la troisième personne et les portraits du vestiaire se règlent indépendamment.
 
-**Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les neuf modèles inclus, sans import ni compte supplémentaire. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
+**Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les 32 modèles YSM sur six pages. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
 
-- **Super chevalier, NaytoTime, Reme, Mamehinata et Bloc animé** ont un portrait calculé à partir du modèle et de sa texture initiale.
-- **Escanor, Changli, Sun Wukong et Tokai Teio** utilisent les vues de face de 9Minecraft. Le vestiaire les charge à l’affichage des cases et les conserve dans `/userdata/saves/minecraft/catalogue/vestiaire/cache/ysm/`. Sans connexion ni portrait en cache, un emblème garde la case identifiable. Le personnage reste sélectionnable. Rouvre le vestiaire pour réessayer.
-- [Crédits, sources et licences par modèle](modeles-3d/ysm/CREDITS.md). Changli, Sun Wukong et Tokai Teio sont proposés pour un usage non commercial (CC BY-NC-SA 4.0).
+- **Pour essayer à quatre**, sélectionne Mili, AnAn, Vivi et Gemini Glace. Pour différencier deux joueurs, essaie les renards noir et blanc. Gemini Glace utilise une texture de 256 px et Gemini Étoiles une texture de 1 024 px.
+- **Star Bai (Sta)** se trouve dans Wine Fox & Friends, hors du filtre YSM. Si la collection est déjà installée, les 22 vues en pied sont recréées localement à la première ouverture sans télécharger de nouveau les modèles.
+- **Hors connexion**, tous les aperçus fournis sont disponibles dès l’installation. Si une ancienne installation a perdu la vignette de Changli, Escanor, Sun Wukong ou Tokai Teio, une vue de secours de 9Minecraft peut être chargée puis conservée sur ce PC.
+- [Les 30 fiches examinées et les aperçus](modeles-3d/SELECTION.md) · [Crédits et conditions de redistribution](modeles-3d/ysm/CREDITS.md). Plusieurs modèles sont réservés aux usages non commerciaux.
 
 **Importer un modèle personnel.** Dépose un fichier `.ysm` de confiance de 16 Mio maximum dans `/userdata/saves/minecraft/skins/mes-modeles-3d/`. Pour l’aperçu, ajoute un PNG du même nom. Ferme et rouvre le vestiaire. Le mod lit le fichier au démarrage de la partie. Un format non reconnu laisse le skin habituel.
 

@@ -811,7 +811,7 @@ class Panel:
         self.pads.change(self.choose, t("Choisir"))
         self.apply.show()
         self.pads.change(self.apply, t("Appliquer en local"))
-        if selected in ysm_portraits.FRONTS:
+        if selected in ysm_portraits.FRONTS and selected in grid.requested:
             if item["preview"]:
                 self.pack.set_text(item["pack"] + " · 9Minecraft")
             else:

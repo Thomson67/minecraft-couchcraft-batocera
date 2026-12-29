@@ -15,9 +15,18 @@ class Portraits(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
 
-    def test_only_the_four_matching_variants(self):
+    def test_four_legacy_fallbacks_and_no_download_for_installed_portraits(self):
         self.assertIn("ysm_portraits.py", catalogue_port.FILES)
-        self.assertEqual(set(portraits.FRONTS), {m["id"] for m in ysm_collection.panel() if not m["preview"]})
+        grid = ui.ModelGrid(dict(items=list(ysm_collection.panel()), portrait_root=self.root,
+                                 selected=["bonus-wukong", "", "", ""]))
+        self.assertTrue(set(portraits.FRONTS) <= set(grid.items))
+        panel = ui.Panel.__new__(ui.Panel)
+        with patch.object(ui.threading, "Thread") as thread:
+            for model in ysm_collection.MODELS:
+                self.assertTrue(grid.items[model]["preview"].is_file())
+                panel._request_portrait(grid, model)
+            thread.assert_not_called()
+        self.assertFalse(grid.requested)
         self.assertEqual(set(portraits.FRONTS), set(ui._EMBLEMS))
         with patch.object(portraits, "HTTPSConnection") as https:
             conn = https.return_value
@@ -49,7 +58,11 @@ class Portraits(unittest.TestCase):
         callbacks = []
         panel.idle_add = lambda *args: callbacks.append(args)
         def new_grid():
-            return ui.ModelGrid(dict(items=list(ysm_collection.panel()), portrait_root=self.root,
+            items = list(ysm_collection.panel())
+            for item in items:
+                if item["id"] in portraits.FRONTS:
+                    item["preview"] = None  # Installation ancienne ou incomplète.
+            return ui.ModelGrid(dict(items=items, portrait_root=self.root,
                                      selected=["bonus-wukong", "", "", ""]))
         grid = new_grid()
         panel.form = Mock(avatars=grid, on_avatars=True)

@@ -136,6 +136,32 @@ class WineFox(unittest.TestCase):
             fox.prepare(self.manager, self.progress)
         self.net.assert_not_called()
 
+    def test_full_body_upgrade_reuses_local_pack_and_keeps_saved_sta(self):
+        self.original.write_bytes(self.fixture())
+        old = self.cache.parent / "wine-fox-1.1.6-portraits"
+        old.mkdir(parents=True)
+        for key in fox.MODELS:
+            (old / (key + ".png")).write_bytes(b"old")
+        rows = ["08_sta", "01_taisho_maid", "", "22_elf"]
+        with patch("wine_fox.render", side_effect=lambda jar, path, out: out.write_bytes(b"new")) as draw:
+            items = fox.panel(self.manager, rows)
+            self.assertEqual(draw.call_count, 22)
+            self.assertEqual(items[0]["preview"], items[1]["preview"])
+            sta = next(item for item in items if item["id"] == rows[0])
+            self.assertEqual(sta["name"], "Star Bai (Sta)")
+            self.assertEqual(sta["preview"].read_bytes(), b"new")
+            self.assertEqual((old / "08_sta.png").read_bytes(), b"old")
+            draw.reset_mock()
+            with patch("wine_fox.ZipFile") as archive:
+                self.assertEqual(fox.panel(self.manager, rows), items)
+                archive.assert_not_called()
+                draw.assert_not_called()
+            sta["preview"].unlink()
+            self.assertEqual(fox.panel(self.manager, rows), items)
+            self.assertEqual(draw.call_count, 1)
+            self.assertEqual(draw.call_args.args[1], fox.PREFIX + "08_sta/")
+        self.net.assert_not_called()
+
     def test_four_players_install_keeps_pending_slots_and_personal_imports(self):
         initial = models.panel(self.manager, {})
         (self.manager.storage / "skins/mes-modeles-3d/perso.ysm").write_bytes(b"personal")

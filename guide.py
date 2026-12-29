@@ -320,7 +320,7 @@ def basics(base):
              ("Personnages 3D dans le vestiaire",
               "Depuis la liste des pseudos, appuie sur Y / triangle ou F7. L1 / R1 ou F1 / F2 choisit J1 à J4. Choisis avec A / croix ou Entrée, puis enregistre avec Start ou F8. Ces modèles restent sur ce PC. Ton profil Java ne change pas."),
              ("Collection YSM incluse",
-              "Dans Personnages 3D, appuie sur R3 / RS ou F6 pour voir les neuf modèles. Quatre portraits viennent de 9Minecraft et restent sur ce PC après le premier affichage. Retour rétablit la grille complète. Start ou F8 enregistre tes choix pour J1 à J4."),
+              "Dans Personnages 3D, appuie sur R3 / RS ou F6 pour afficher la collection YSM. Les aperçus montrent les personnages en entier, même hors connexion. Retour rétablit la grille complète. Start ou F8 enregistre tes choix pour J1 à J4."),
              ("Miniature du joueur en jeu",
               "Avec un modèle 3D, la miniature en haut à gauche est masquée par défaut. Pour la retrouver, va dans Paramètres → Lancement et graphismes → Miniature du joueur, choisis Oui puis applique. Les portraits du vestiaire et les FPS restent indépendants."),
              ("Wine Fox & Friends",

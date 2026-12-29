@@ -21,7 +21,7 @@ import ysm_collection as ysm
 class Collection(unittest.TestCase):
     def test_installed_files_credits_previews_and_content(self):
         self.assertTrue(set(ysm.FILES) <= set(catalogue_port.FILES))
-        self.assertEqual(len(ysm.MODELS), 9)
+        self.assertEqual(len(ysm.MODELS), 32)
         self.assertEqual(len({m.digest for m in ysm.MODELS.values()}), len(ysm.MODELS))
         credits = (ysm.ROOT / "CREDITS.md").read_text()
         self.assertEqual({p.name for p in ysm.ROOT.iterdir()}, {Path(f).name for f in ysm.FILES[1:]})
@@ -32,14 +32,15 @@ class Collection(unittest.TestCase):
             suffix, data = ysm.pack(key)
             self.assertLessEqual(len(data), models.LIMIT)
             self.assertEqual(sha256(data).hexdigest(), spec.digest)
+            self.assertEqual(item["preview"], (ysm.ROOT / spec.file).with_suffix(".png"))
+            self.assertTrue(item["preview"].read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
             if suffix == ".ysm":
-                self.assertIsNone(item["preview"])
-                self.assertIn(key, ui._EMBLEMS)
                 self.assertTrue(data.startswith(b"\xef\xbb\xbfYSGP"))
-                self.assertIn(b"<license> " + spec.license.replace("CC0", "CC 0").encode(), data[:2048])
+                license_name = "CC4.0 BY-NC-SA" if key == "bonus-mubai" else spec.license.replace("CC0", "CC 0")
+                self.assertIn(b"<license> " + license_name.encode(), data[:2048])
+                self.assertIn(b"<arm-model>", data[:8192])
                 continue
             self.assertEqual(suffix, ".zip")
-            self.assertTrue(item["preview"].read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
             with ZipFile(BytesIO(data)) as archive:
                 self.assertIsNone(archive.testzip())
                 doc = json.loads(archive.read("ysm.json"))
@@ -49,9 +50,44 @@ class Collection(unittest.TestCase):
                 textures = [t if isinstance(t, str) else t["uv"] for t in player["texture"]]
                 self.assertIn(doc["properties"]["default_texture"], {Path(t).stem for t in textures})
                 self.assertTrue(set(paths + textures) <= set(archive.namelist()))
-                self.assertTrue(all(Path(n).suffix in (".json",".png",".jpg",".molang")
-                                    and not n.startswith("/") and ".." not in n.split("/")
+                notices = {"ATTRIBUTION.md", "CREDITS.md", "RESOURCE_NOTES.md", "NOTICE.txt",
+                           "LICENSE", "LICENSE-CC-BY-NC-SA-4.0.txt", "licenses/THIRD-PARTY.txt",
+                           "licenses/YSM-Utils-Plugins/LICENSE"}
+                self.assertTrue(all((Path(n).suffix in (".json", ".png", ".jpg", ".molang") or n in notices)
+                                    and not n.startswith("/") and ".." not in n.split("/") and "\\" not in n
                                     for n in archive.namelist()))
+                self.assertNotIn("sounds", doc["files"])
+                self.assertIn("arm", player["model"])
+                if key == "bonus-anan":
+                    self.assertIn("licenses/THIRD-PARTY.txt", archive.namelist())
+                    self.assertIn("licenses/YSM-Utils-Plugins/LICENSE", archive.namelist())
+                if key in ("bonus-fox-white", "bonus-fox-black"):
+                    self.assertIn("TAISHO_FLIGHT_CREDITS.json", archive.namelist())
+                    self.assertIn("CREDITS.md", archive.namelist())
+
+    def test_full_body_images_are_centered_with_transparent_margins(self):
+        try:
+            import gi
+            gi.require_version("GdkPixbuf", "2.0")
+        except (ValueError, ImportError):
+            self.skipTest("GdkPixbuf absent")
+        images = [item["preview"] for item in ysm.panel()]
+        images += [ysm.ROOT.parent / (key + ".png") for key in models.BUILTINS]
+        self.assertEqual(len(set(sha256(p.read_bytes()).digest() for p in images)), len(images))
+        for path in images:
+            with self.subTest(path=path.name):
+                pix = ui._read_model(path, 320)
+                self.assertEqual((pix.get_width(), pix.get_height()), (320, 320))
+                self.assertTrue(pix.get_has_alpha())
+                alpha = pix.get_pixels()[3::4]
+                indexes = [i for i, a in enumerate(alpha) if a > 128]
+                self.assertGreater(len(indexes), 1000)
+                axes = ([i % 320 for i in indexes], [i // 320 for i in indexes])
+                for coords in axes:
+                    self.assertGreaterEqual(min(coords), 8)
+                    self.assertLess(max(coords), 312)
+                    self.assertLess(abs(min(coords) + max(coords) - 319), 12)
+                self.assertGreater(max(max(c)-min(c) for c in axes), 280)
 
     def test_images_without_a_display(self):
         try:
@@ -78,13 +114,19 @@ class Collection(unittest.TestCase):
             form.command("avatars")
             count = grid.count
             form.command(catalogue_ui.PAD["r3"])
-            self.assertEqual((grid.keys,grid.pages,grid.count), (tuple(ysm.MODELS),2,9))
+            self.assertEqual((grid.keys, grid.pages, grid.count), (tuple(ysm.MODELS), 6, 32))
+            for _ in range(grid.pages - 1):
+                grid.move("page_down")
+            self.assertEqual(grid.visible, tuple(ysm.MODELS)[-2:])
+            form.command("tile:5")  # La dernière page est incomplète.
+            self.assertEqual(grid.selected, panel["selected"])
+            grid.move("page_down")
+            self.assertEqual(grid.cursor, 0)
             self.assertEqual(grid.selected[0], "m1")
             form.command("activate")
             form.command("pack")
             self.assertEqual(grid.keys[grid.cursor], "bonus-wukong")
             self.assertEqual(grid.page, 1)
-            form.command("tile:5")  # Case vide
             self.assertEqual(grid.selected[1], "bonus-wukong")
             form.command("tile:2")
             form.command("pack")
@@ -109,11 +151,12 @@ class Sessions(unittest.TestCase):
         self.base.setUp()
         self.addCleanup(self.base.doCleanups)
 
-    def test_nine_models_four_views_classic_and_campaign(self):
+    def test_all_models_four_views_classic_and_campaign(self):
         base = self.base
         base.c.install("anaglyph", lambda msg: None)
         keys = list(ysm.MODELS)
-        rows = [keys[:4], keys[4:8], keys[8:] + [keys[0], keys[8], keys[3]]]
+        rows = [(keys + keys[:3])[i:i+4] for i in range(0, len(keys), 4)]
+        rows.append([keys[-1], keys[0], keys[-1], keys[3]])
         for slots in rows:
             base.save(slots)
             for mode in ("classic", "anaglyph"):

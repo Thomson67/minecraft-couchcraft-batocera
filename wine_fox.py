@@ -20,7 +20,7 @@ MODELS = {
     "05_magical": "Magicienne",
     "06_hanfu": "Hanfu",
     "07_jk": "Uniforme scolaire",
-    "08_sta": "Sta",
+    "08_sta": "Star Bai (Sta)",
     "09_hailuo": "Hailuo",
     "10_zhiban": "Zhiban",
     "11_salesperson": "Vendeuse",
@@ -38,6 +38,8 @@ MODELS = {
 }
 # Le cache du mod de base reste inchangé pour les quatre créations et les imports.
 CACHE = "wine-fox-1.1.6.zip"
+# Changer le cadrage sans invalider les modèles, ni réutiliser les anciens bustes.
+PREVIEWS = "wine-fox-1.1.6-pied-v1"
 SIZE = 49_342_019
 SHA256 = "d8de25487539df14d3d76ea6e76008b17bb48662c9bbd76c2f816c4c4f97bf85"
 EFFECTS = frozenset(name + ".ogg" for name in (
@@ -150,19 +152,24 @@ def _items(folder=None):
 
 
 def install(manager, progress=None):
-    """Générer les portraits localement une seule fois, hors du fil GTK."""
+    """Le worker du vestiaire génère les vues en pied absentes, hors du fil GTK."""
     from catalogue import directory
     source = prepare(manager, progress)
     cache = directory(directory(manager.folder / "vestiaire") / "cache")
-    folder = directory(cache / "wine-fox-1.1.6-portraits")
+    folder = directory(cache / PREVIEWS)
     items = _items(folder)
+    missing = []
+    for item in items:
+        preview = item["preview"]
+        if preview.is_symlink() or not preview.is_file() or not preview.stat().st_size:
+            missing.append(item)
+    if not missing:
+        return items
     with ZipFile(source) as jar, TemporaryDirectory(dir=folder) as tmp:
-        for i, item in enumerate(items, 1):
+        for i, item in enumerate(missing, 1):
             preview = item["preview"]
-            if not preview.is_symlink() and preview.is_file() and preview.stat().st_size:
-                continue
             if progress:
-                progress(f"Wine Fox · Aperçus · {i}/{len(items)}")
+                progress(f"Wine Fox · Aperçus · {i}/{len(missing)}")
             try:
                 staged = Path(tmp) / preview.name
                 render(jar, PREFIX + item["id"] + "/", staged)

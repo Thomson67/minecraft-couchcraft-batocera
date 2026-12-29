@@ -1,4 +1,4 @@
-"""Construit les quatre avatars originaux du vestiaire et leurs vues de trois quarts.
+"""Construit les quatre avatars originaux du vestiaire et leurs vues en pied.
 
 Développement seulement (NumPy, Pillow). Les fichiers générés sont livrés au
 lanceur. Aucune dépendance de rendu ni connexion n'est requise sur Batocera.
@@ -325,10 +325,22 @@ def rotation(angles):
 def preview(bones, texture):
     """Projection orthographique des faces texturées avec tampon de profondeur."""
     scale = 3
-    w, h = 288*scale, 360*scale
+    w = h = 320*scale
     image = np.zeros((h, w, 4), dtype=np.uint8)
     depth = np.full((h, w), np.inf)
-    camera = rotation((10, 21, 0))
+    camera = rotation((3, 10, 0))
+    # Même cadre carré et même marge que les autres personnages en pied.
+    corners = np.indices((2, 2, 2)).reshape(3, -1).T
+    bounds = []
+    for bone in bones.values():
+        for cube in bone.get("cubes", []):
+            pivot = np.array(cube.get("pivot", (0, 0, 0)))
+            matrix = rotation(cube.get("rotation", (0, 0, 0)))
+            xyz = corners*cube["size"] + cube["origin"]
+            bounds.extend(((xyz-pivot) @ matrix.T + pivot) @ camera.T)
+    lo, hi = np.min(bounds, axis=0), np.max(bounds, axis=0)
+    center = (hi + lo) / 2
+    zoom = w*.92 / max((hi-lo)[:2])
     # Origine, orientation U, orientation V de chaque face dans le cube unité.
     faces = [((0, 1, 0), (1, 0, 0), (0, -1, 0)), ((1, 1, 1), (-1, 0, 0), (0, -1, 0)),
              ((1, 1, 0), (0, 0, 1), (0, -1, 0)), ((0, 1, 1), (0, 0, -1), (0, -1, 0)),
@@ -344,8 +356,8 @@ def preview(bones, texture):
                 vertices = np.array([corner, np.add(corner, du), np.add(corner, dv)])
                 world = vertices*cube["size"] + cube["origin"]
                 world = (world-pivot) @ matrix.T + pivot
-                screen = (world-[0, 24.5, 0]) @ camera.T
-                screen *= [scale*6.86, -scale*6.86, 1]
+                screen = world @ camera.T - center
+                screen *= [zoom, -zoom, 1]
                 screen += [w/2, h/2, 0]
                 origin, right, bottom = screen
                 quad = np.vstack((screen, right+bottom-origin))
@@ -368,7 +380,7 @@ def preview(bones, texture):
                 image[yi, xi, :3] = np.clip(rgb*light, 0, 255)
                 image[yi, xi, 3] = 255
                 depth[yi, xi] = z[visible]
-    return Image.fromarray(image).resize((288, 360), Image.Resampling.LANCZOS)
+    return Image.fromarray(image).resize((320, 320), Image.Resampling.LANCZOS)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Portraits locaux des modèles Wine Fox, sans fenêtre GTK ni chargement de code du modèle.
+"""Vues en pied des modèles Wine Fox, sans fenêtre GTK ni chargement de code du modèle.
 
 Ne reçoit que le JAR ou le cache vérifié de Wine Fox. On lit la géométrie
 statique, jamais les animations ou expressions Molang des personnages.
@@ -8,6 +8,7 @@ from math import cos, radians, sin
 
 
 _SIZE = 168
+_MARGIN = 6
 # Sommets du cube codés x + 2y + 4z. Origine, extrémités des axes u et v.
 _FACES = {"north": (2, 3, 0), "east": (3, 7, 1), "south": (7, 6, 5),
           "west": (6, 2, 4), "up": (6, 7, 2), "down": (0, 1, 4)}
@@ -15,8 +16,10 @@ _FACES = {"north": (2, 3, 0), "east": (3, 7, 1), "south": (7, 6, 5),
 # dans la pose de construction (armes, parapluie, effets magiques, etc.).
 _HIDE = {"Expression", "Mask", "bq", "BQ", "emoji", "face_emoji", "eyeemoji2",
          "Eyelid4", "Eyelid5", "ku_ku_yan", "biyan", "ysmGlowmofazhen14",
-         "LeftForeArm", "RightForeArm", "gun", "Elytra", "UmbrellaArm",
-         "dress", "ysmGlowEnd_rod"}
+         "gun", "Elytra", "UmbrellaArm", "witchcap3", "SMAllfox",
+         "ysmGlowmofazhenL", "ysmGlowmofazhenR", "mofazhang3", "ak",
+         "gan_tan_hao", "wen_hao", "ysmGlowHalo", "HaloRoot",
+         "bag", "qunziY", "dress", "ysmGlowEnd_rod"}
 
 
 def _uv(cube):
@@ -54,24 +57,32 @@ def _rotate(part, parent):
 
 
 def _faces(bones):
-    # Vue de trois quarts, centrée sur la tête, même pour les petites variantes.
-    hx, hy, hz = next(b["pivot"] for b in bones if b["name"] == "Head")
-    scale = _SIZE / 21
+    # AllBody exclut les décors et la transformation du personnage en renard.
+    # Les objets accrochés aux mains sont tous déployés dans la pose de construction.
+    names = {b["name"] for b in bones}
+    root = "AllBody" if "AllBody" in names else "UpperBody"
     # La variante à neuf queues a la même tenue que la servante.
     # Montrer son éventail de l'autre côté pour les distinguer dans la grille.
-    turn = -.28 if any(b["name"] == "WeiBa" for b in bones) else .28
+    turn = -.20 if "WeiBa" in names else .28
+    front = (1-turn*turn)**.5
 
     def project(x, y, z):
-        x, y, z = x-hx, y-hy, z-hz
-        x, z = .96*x+turn*z, .96*z-turn*x
-        return _SIZE/2 + scale*x, _SIZE*.655 - scale*(y+.075*z), z-.075*y
+        x, z = front*x+turn*z, front*z-turn*x
+        return x, -y-.075*z, z-.075*y
 
     active = {}
     for bone in bones:
         name, parent = bone["name"], bone.get("parent")
+        if name != root and parent not in active:
+            continue
+        if name == "bone3" and "ak" in names:
+            continue  # L'arme de rechange de la Survivante traverse la tête.
         if name == "WeiBa":
             bone = dict(bone, rotation=[24, 0, 0])
-        elif name != "UpperBody" and parent not in active:
+        elif name in ("ysmGlowrightwing", "ysmGlowleftwing"):
+            # Replier légèrement les ailes pour garder la même échelle que les autres tenues.
+            bone = dict(bone, rotation=[0, 55 if name == "ysmGlowrightwing" else -55, 0])
+        if parent in ("LeftHand", "RightHand"):
             continue
         if name in _HIDE or name.startswith("Expression_"):
             continue
@@ -89,6 +100,28 @@ def _faces(bones):
                 yield points[a], points[b], points[c], tile
 
 
+def _frame(bones):
+    """Cadrer les faces visibles après rotation, du bout des oreilles aux pieds."""
+    faces = []
+    xmin = ymin = float("inf")
+    xmax = ymax = -float("inf")
+    for (x, y, z), (x1, y1, z1), (x2, y2, z2), tile in _faces(bones):
+        ax, ay = x1-x, y1-y
+        bx, by = x2-x, y2-y
+        if ax*by-ay*bx <= 0 or not (tile[2] and tile[3]):
+            continue
+        # Le quatrième sommet du parallélogramme peut déborder des trois autres.
+        xmin, xmax = min(xmin, x, x1, x2, x1+bx), max(xmax, x, x1, x2, x1+bx)
+        ymin, ymax = min(ymin, y, y1, y2, y1+by), max(ymax, y, y1, y2, y1+by)
+        faces.append((x, y, z, ax, ay, z1-z, bx, by, z2-z, tile))
+    if not faces:
+        raise ValueError("Aucune face Wine Fox à afficher.")
+    scale = (_SIZE-2*_MARGIN) / max(xmax-xmin, ymax-ymin)
+    dx, dy = (_SIZE-(xmin+xmax)*scale)/2, (_SIZE-(ymin+ymax)*scale)/2
+    for x, y, z, ax, ay, az, bx, by, bz, tile in faces:
+        yield x*scale+dx, y*scale+dy, z, ax*scale, ay*scale, az, bx*scale, by*scale, bz, tile
+
+
 def _paint(geometry, texture):
     """Projection orthographique des faces avec tampon de profondeur par pixel."""
     rgba = texture.get_pixels()
@@ -100,11 +133,10 @@ def _paint(geometry, texture):
     depth = [float("inf")] * (_SIZE**2)
     result = bytearray(len(depth)*4)
     output = memoryview(result).cast("I")
-    for (x, y, z), (x1, y1, z1), (x2, y2, z2), (tx, ty, du, dv) in _faces(geometry["bones"]):
-        ax, ay, az = x1-x, y1-y, z1-z
-        bx, by, bz = x2-x, y2-y, z2-z
+    for x, y, z, ax, ay, az, bx, by, bz, (tx, ty, du, dv) in _frame(geometry["bones"]):
+        x1, y1, x2, y2 = x+ax, y+ay, x+bx, y+by
         det = ax*by-ay*bx
-        if det <= .001 or not (du and dv):
+        if det <= .001:
             continue
         left = max(0, round(min(x, x1, x2, x1+bx)))
         right = min(_SIZE, round(max(x, x1, x2, x1+bx)))

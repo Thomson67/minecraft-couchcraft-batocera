@@ -28,6 +28,42 @@ def center(rgba):
 
 
 class WineFoxPreview(unittest.TestCase):
+    def test_entire_rotated_body_fits_even_with_prop_and_background(self):
+        red, green, blue = bytes.fromhex("ff0000ff"), bytes.fromhex("00ff00ff"), bytes.fromhex("0000ffff")
+        texture = Mock()
+        texture.get_width.return_value = 3
+        texture.get_height.return_value = 1
+        texture.get_rowstride.return_value = 12
+        texture.get_pixels.return_value = red + green + blue
+        for height in (18, 30, 48):
+            with self.subTest(height=height):
+                shape = geometry([dict(cube(-1, 0), origin=[-4, height, -1])])
+                head = shape["bones"][1]
+                head["pivot"] = [0, height, 0]
+                head["rotation"] = [0, 0, 20]
+                shape["bones"][0]["parent"] = "AllBody"
+                shape["bones"].insert(0, {"name": "AllBody"})
+                shape["bones"].extend([
+                    {"name": "DownBody", "parent": "AllBody", "cubes": [cube(-1, 1)]},
+                    {"name": "RightForeArm", "parent": "UpperBody",
+                     "cubes": [dict(cube(-1, 2), origin=[-10, 9, -1])]},
+                    {"name": "RightHand", "parent": "RightForeArm"},
+                    {"name": "Weapon", "parent": "RightHand",
+                     "cubes": [dict(cube(-1, 2), origin=[200, 200, -1])]},
+                    {"name": "Background", "cubes": [dict(cube(-1, 0), origin=[-100, 0, -1])]},
+                ])
+                pixels = preview._paint(shape, texture)
+                size = preview._SIZE
+                visible = [(i % size, i // size) for i in range(size**2) if pixels[4*i+3]]
+                xs, ys = zip(*visible)
+                for axis in (xs, ys):
+                    self.assertGreaterEqual(min(axis), preview._MARGIN)
+                    self.assertLess(max(axis), size-preview._MARGIN)
+                    self.assertAlmostEqual(min(axis)+max(axis)+1, size, delta=2)
+                self.assertGreaterEqual(max(ys)-min(ys)+1, size-2*preview._MARGIN-2)
+                self.assertEqual({pixels[i:i+4] for i in range(0, len(pixels), 4)},
+                                 {red, green, blue, bytes(4)})
+
     def test_depth_and_transparent_overlay(self):
         red, green, clear = bytes.fromhex("ff0000ff"), bytes.fromhex("00ff00ff"), bytes(4)
         texture = Mock()
