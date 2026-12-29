@@ -8,6 +8,7 @@ from zipfile import ZipFile, ZipInfo
 
 import bpm_install
 import wine_fox
+import ysm_collection
 
 ROOT = Path(__file__).resolve().parent
 BUILTINS = {"chevalier": "Chevalier", "rodeuse": "Rôdeuse", "mage": "Mage", "explorateur": "Explorateur"}
@@ -16,7 +17,7 @@ BRIDGE = "couchcraft-models.jar"
 BRIDGE_SHA = "bb2cfd3128f81420e7ea9de38d8fc5abedabc93e4ee488a902173d7613c8c56d"
 FILES = ("modeles_3d.py", "bpm_install.py", "wine_fox.py", "wine_fox_preview.py", BRIDGE,
          *(f"modeles-3d/{key}.png" for key in BUILTINS),
-         *(f"modeles-3d/{key}/{member}" for key in BUILTINS for member in MEMBERS))
+         *(f"modeles-3d/{key}/{member}" for key in BUILTINS for member in MEMBERS)) + ysm_collection.FILES
 LIMIT = 16 * 1024**2
 EMPTY = ("",) * 4
 IMPORT = re.compile(r"ysm-[a-f0-9]{64}")
@@ -26,7 +27,7 @@ def selected(manifest):
     rows = (manifest or {}).get("modeles_3d", list(EMPTY))
     if (not isinstance(rows, list) or len(rows) != 4 or
             not all(isinstance(item, str) and (not item or item in BUILTINS or item in wine_fox.MODELS
-                                              or IMPORT.fullmatch(item))
+                                              or item in ysm_collection.MODELS or IMPORT.fullmatch(item))
                     for item in rows)):
         raise ValueError("Sélection 3D invalide. Rouvre le vestiaire.")
     return rows
@@ -50,6 +51,7 @@ def panel(manager, manifest):
     items = [dict(id=key, name=name, preview=ROOT / "modeles-3d" / (key + ".png"))
              for key, name in BUILTINS.items()]
     items.extend(wine_fox.panel(manager, rows))
+    items.extend(ysm_collection.panel())
     for key, path in _imports(manager):
         preview = path.with_suffix(".png")
         items.append(dict(id=key, name=path.stem[:48],
@@ -64,6 +66,9 @@ def save(manager, manifest, bundle, rows, progress):
         return
     imports = dict(_imports(manager))
     for key in set(rows) - set(BUILTINS) - set(wine_fox.MODELS) - {""}:
+        if key in ysm_collection.MODELS:
+            ysm_collection.pack(key)  # Contrôler avant la bascule du vestiaire.
+            continue
         if key not in imports:
             raise ValueError("Modèle absent. Rouvre le vestiaire.")
         target = directory(bundle / "modeles") / (key + ".ysm")
@@ -78,6 +83,8 @@ def save(manager, manifest, bundle, rows, progress):
 
 
 def _pack(key, bundle):
+    if key in ysm_collection.MODELS:
+        return ysm_collection.pack(key)
     if key in BUILTINS:
         data = BytesIO()
         with ZipFile(data, "w") as archive:

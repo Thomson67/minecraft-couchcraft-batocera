@@ -9,6 +9,7 @@ import catalogue_port
 import catalogue
 import modeles_3d as m
 import wine_fox
+import ysm_collection
 import test_realisme
 from test_catalogue import archive, silent
 from test_player_animations import mod_ids
@@ -97,7 +98,7 @@ class ModelSessions(unittest.TestCase):
         with (folder / "grand.ysm").open("wb") as f:
             f.truncate(m.LIMIT + 1)
         items = m.panel(self.c, {})["items"]
-        self.assertEqual([item["id"] for item in items[:-1]], [*m.BUILTINS, wine_fox.ACTION])
+        self.assertEqual([item["id"] for item in items[:-1]], [*m.BUILTINS, wine_fox.ACTION, *ysm_collection.MODELS])
         self.assertIsNone(items[-1]["preview"])
         name = items[-1]["id"]
         self.save(["",name,"",""])

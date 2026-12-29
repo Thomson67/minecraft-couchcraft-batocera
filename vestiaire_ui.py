@@ -5,6 +5,7 @@ import struct
 
 import skin_java_ui
 import wine_fox
+import ysm_collection
 
 
 class SkinGrid:
@@ -64,14 +65,27 @@ class ModelGrid(SkinGrid):
         self.items.update((m["id"], m) for m in data["items"] if m["id"])
         self.selected = [key if key in self.items and key != wine_fox.ACTION else "" for key in data["selected"]]
         self.player = 0
+        self.ysm = {k: v for k, v in self.items.items() if k in ysm_collection.MODELS}
+        self.ysm_only = False
         super().__init__(self.items, self.selected[0])
 
     def switch(self, player):
         self.player = player % len(self.selected)
-        self.cursor = self.keys.index(self.selected[self.player])
+        selected = self.selected[self.player]
+        self.cursor = self.keys.index(selected) if selected in self.keys else 0
+
+    def toggle_ysm(self):
+        if not self.ysm:
+            return
+        self.ysm_only = not self.ysm_only
+        choices = self.ysm if self.ysm_only else self.items
+        current = self.selected[self.player]
+        super().__init__(choices, current if current in choices else next(iter(choices)))
 
     @property
     def count(self):
+        if self.ysm_only:
+            return len(self.ysm)
         return len(self.items) - 1 - int(wine_fox.ACTION in self.items)
 
     @property
@@ -92,8 +106,12 @@ class ModelGrid(SkinGrid):
             self.switch(int(key.split(":")[1]))
         elif key in ("skins", "pack"):
             self.switch(self.player + (1 if key == "pack" else -1))
+        elif key in ("graphics", "filter"):
+            self.toggle_ysm()
         elif key == "update":
             self.selected[:] = [""] * len(self.selected)
+            if self.ysm_only:
+                self.toggle_ysm()
             self.cursor = 0
         elif key.startswith("tile:") or key == "activate":
             if key != "activate":
@@ -193,7 +211,10 @@ class Selection:
             return
         if self.on_avatars:
             if key == "back":
-                self.on_avatars = False
+                if self.avatars.ysm_only:
+                    self.avatars.toggle_ysm()
+                else:
+                    self.on_avatars = False
             elif key == "play":
                 return "apply"
             else:
@@ -264,6 +285,38 @@ class Selection:
             if models:
                 pos = models.index(self.choice(name))
                 self._choose(name, models[(pos + (1 if key == "right" else -1)) % len(models)])
+
+
+# Repères de navigation pour les quatre modèles sans portrait fourni. Seuls
+# ces tracés intégrés à l'interface sont confiés au lecteur SVG.
+_EMBLEMS = {
+    "bonus-escanor": ("#ffd36b", "M32 22a10 10 0 1 1 0 20a10 10 0 1 1 0-20M32 11v5m0 32v5"
+                      "M11 32h5m32 0h5M17 17l4 4m22 22 4 4M17 47l4-4m22-22 4-4"),
+    "bonus-changli": ("#ff8e86", "M31 51C9 46 20 24 20 24S21 32 26 33C30 26 28 20 26 13"
+                      "Q39 19 40 33L44 25Q55 44 35 51Q41 44 32 36Q24 45 31 51Z"),
+    "bonus-wukong": ("#ffb568", "M14 45 45 14 50 19 19 50ZM20 39 25 44M39 20 44 25"
+                     "M19 15V25M14 20H24M45 37V47M40 42H50"),
+    "bonus-teio": ("#d5a2ff", "M22 48C9 27 22 15 32 15S55 27 42 48H34V42C46 25 31 17 26 29"
+                   "Q23 34 30 42V48ZM19 32h1m24 0h1M24 22h1m14 0h1"),
+}
+
+
+def _emblem(key, size):
+    from gi.repository import GdkPixbuf as Pix, GLib
+    color, path = _EMBLEMS[key]
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
+           '<path d="M32 2L58 17V47L32 62L6 47V17Z" fill="#192b3a" '
+           f'stroke="{color}" stroke-opacity=".5"/>'
+           f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2.6" '
+           'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    try:
+        loader = Pix.PixbufLoader.new_with_type("svg")
+        loader.set_size(size, size)
+        loader.write(svg.encode())
+        loader.close()
+        return loader.get_pixbuf()
+    except GLib.Error:
+        return None
 
 
 def _read_model(path, size):
@@ -503,7 +556,9 @@ class Panel:
         toolbar = box(spacing=unit // 3)
         models.pack_end(toolbar, False, False, 0)
         toolbar.pack_start(pads.button("Y", t("Skins"), "avatars", "filter", "F7"), False, False, 0)
-        self.reset = pads.button("X", t("Désactiver la 3D pour tous"), "update", "filter", "F5")
+        self.ysm_button = pads.button("R3", "YSM", "graphics", "filter", "F6")
+        toolbar.pack_start(self.ysm_button, False, False, 0)
+        self.reset = pads.button("X", t("Retirer pour tous"), "update", "filter", "F5")
         toolbar.pack_start(self.reset, False, False, 0)
         self.model_pages = box(spacing=unit // 3)
         toolbar.pack_end(self.model_pages, False, False, 0)
@@ -658,10 +713,10 @@ class Panel:
 
     def _model_picture(self, widget, item, size):
         path = item["preview"]
-        if path:
-            key = path, size
+        if path or item["id"] in _EMBLEMS:
+            key = path or item["id"], size
             if key not in self.cache:
-                self.cache[key] = _read_model(path, size)
+                self.cache[key] = _read_model(path, size) if path else _emblem(item["id"], size)
             if self.cache[key]:
                 widget.set_from_pixbuf(self.cache[key])
                 return
@@ -682,12 +737,14 @@ class Panel:
             (style.add_class if index == grid.player else style.remove_class)("selected")
         self.model_pages.set_visible(grid.pages > 1)
         self.page_number.set_text(f"{grid.page + 1} / {grid.pages}")
+        self.ysm_button.set_visible(bool(grid.ysm))
+        self.pads.change(self.ysm_button, t("Tous") if grid.ysm_only else "YSM")
         self.reset.set_sensitive(any(grid.selected))
         self.notice.set_text(t("Un modèle 3D suspend les animations fluides, le corps en vue subjective "
                                "et les skins en relief pour tous les joueurs."))
         active = grid.selected[grid.player]
         selected = grid.keys[grid.cursor]
-        self.extra.set_visible_child_name("tile" if len(grid.visible) == grid.PAGE else "import")
+        self.extra.set_visible_child_name("tile" if grid.ysm_only or len(grid.visible) == grid.PAGE else "import")
         for slot, (tile, picture, caption) in enumerate(self.model_tiles):
             visible = slot < len(grid.visible)
             tile.set_sensitive(visible)
@@ -727,6 +784,8 @@ class Panel:
         self.pads.change(self.choose, t("Choisir"))
         self.apply.show()
         self.pads.change(self.apply, t("Appliquer en local"))
+        if selected in grid.ysm and not item["preview"]:
+            self.tip.set_text(t("Modèle YSM sans portrait. À vérifier en jeu avec F5. Si le format est incompatible, le skin habituel reste visible."))
         if selected == wine_fox.ACTION:
             self.pack.set_text(f"{len(wine_fox.MODELS)} " + t("modèles 3D"))
             self.tip.set_text(t("Parcours les personnages Wine Fox et choisis une tenue par joueur."

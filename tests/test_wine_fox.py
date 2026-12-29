@@ -13,6 +13,7 @@ import catalogue_port
 import modeles_3d as models
 import vestiaire_ui as ui
 import wine_fox as fox
+import ysm_collection
 from test_bpm_install import Reply
 from test_vestiaire_3d_ui import wardrobe
 
@@ -144,17 +145,17 @@ class WineFox(unittest.TestCase):
         form = ui.Selection(data)
         form.command("avatars")
         grid = form.avatars
-        self.assertEqual(grid.count, 5)
+        self.assertEqual(grid.count, 5 + len(ysm_collection.MODELS))
         form.command("tile:2")
         form.command("pack")
-        form.command("page_down")
+        form.command("left")  # Dernière case, modèle personnel.
         form.command("activate")
         form.command("pack")
         self.assertEqual(form.command("tile:5"), "wine_fox")
         self.assertEqual(form.values["modeles_3d"], ["rodeuse", personal, "", ""])
         self.assertNotIn(fox.ACTION, grid.selected)
         grid.add_fox(fox._items())
-        self.assertEqual(grid.count, 27)
+        self.assertEqual(grid.count, 27 + len(ysm_collection.MODELS))
         self.assertEqual((grid.player, grid.page, grid.cursor), (2, 1, 6))
         form.command("activate")
         form.command("pack")
@@ -168,7 +169,7 @@ class WineFox(unittest.TestCase):
         self.assertEqual(form.command("play"), "apply")
         self.assertEqual(models.selected(form.values), expected)
         self.assertEqual(grid.keys[-1], personal)
-        self.assertEqual(len(initial["items"]), 5)
+        self.assertEqual(len(initial["items"]), 5 + len(ysm_collection.MODELS))
         self.assertTrue({"wine_fox.py", "wine_fox_preview.py"} <= set(catalogue_port.FILES))
         with self.assertRaises(ValueError):
             models.selected(dict(modeles_3d=[fox.ACTION]*4))

@@ -1274,7 +1274,7 @@ def _window(manager, helper_path, prepare, nav, player):
                 else:
                     refresh()
             else:
-                if index != wardrobe.form.index or before[0] != wardrobe.form.on_avatars:
+                if wardrobe.form.on_avatars or index != wardrobe.form.index or before[0] != wardrobe.form.on_avatars:
                     wardrobe_count()
                 if before != wardrobe_hint_state():
                     wardrobe_hints()

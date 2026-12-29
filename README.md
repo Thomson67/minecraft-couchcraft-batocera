@@ -353,7 +353,7 @@ Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disp
 
 ### Personnages 3D
 
-Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose les quatre créations du projet et les 22 personnages de **Wine Fox & Friends**. Les aperçus sont fixes et ne montrent pas les effets des shaders.
+Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose **13 modèles dès l’installation** (les quatre créations du projet et neuf personnages YSM), puis 22 personnages supplémentaires avec **Wine Fox & Friends**. Les aperçus sont fixes et ne montrent pas les effets des shaders.
 
 | Chevalier | Rôdeuse | Mage | Explorateur |
 | --- | --- | --- | --- |
@@ -366,6 +366,12 @@ Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.c
 5. Pour retrouver les skins et les effets d’origine, retourne dans la grille 3D, choisis **X / carré** ou **F5**, puis enregistre. Tu peux aussi choisir **Skin classique** pour une seule place.
 
 **Compatibilité.** Tant qu’une place a un modèle 3D, le lanceur suspend les animations fluides, le corps en vue subjective et les skins en relief pour toutes les vues. Les préférences sont conservées. Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
+
+**Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les neuf modèles inclus, sans import ni compte supplémentaire. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
+
+- **Super chevalier, NaytoTime, Reme, Mamehinata et Bloc animé** ont un portrait calculé à partir du modèle et de sa texture initiale.
+- **Escanor, Changli, Sun Wukong et Tokai Teio** ont un emblème. Le mod lit directement leurs fichiers `.ysm`. Leur rendu reste à vérifier dans Minecraft. En cas d’incompatibilité, choisis un autre personnage ou reviens au skin classique.
+- [Crédits, sources et licences par modèle](modeles-3d/ysm/CREDITS.md). Changli, Sun Wukong et Tokai Teio sont proposés pour un usage non commercial (CC BY-NC-SA 4.0).
 
 **Importer un modèle personnel.** Dépose un fichier `.ysm` de confiance de 16 Mio maximum dans `/userdata/saves/minecraft/skins/mes-modeles-3d/`. Pour l’aperçu, ajoute un PNG du même nom. Ferme et rouvre le vestiaire. Le mod lit le fichier au démarrage de la partie. Un format non reconnu laisse le skin habituel.
 

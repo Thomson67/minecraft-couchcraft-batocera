@@ -40,15 +40,17 @@ class ModelsProbe {
 
     public static void main(String[] args) throws Exception {
         var root = Path.of(System.getenv("COUCHCRAFT_MODELS_ROOT"));
+        String[] files = new String[4];
         for (int j = 0; j < 4; j++) {
             byte[] data = {(byte) j};
             names[j] = "cc_" + HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(data));
-            Files.write(root.resolve(names[j]+".zip"), data);
+            files[j] = names[j] + (j % 2 == 0 ? ".zip" : ".ysm");
+            Files.write(root.resolve(files[j]), data);
         }
         Files.writeString(root.resolve("slots.txt"), "../wrong\n\n\n\n");
         new Models().onInitializeClient();
         assert Models.folder == null;
-        Files.writeString(root.resolve("slots.txt"), String.join(".zip\n", names)+".zip\n");
+        Files.writeString(root.resolve("slots.txt"), String.join("\n", files)+"\n");
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK =
             new net.fabricmc.fabric.api.event.Event<>() {
                 public void register(net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick listener) {}

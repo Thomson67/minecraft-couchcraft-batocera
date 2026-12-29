@@ -2020,5 +2020,29 @@
     "Modell fehlt.",
     "Falta el modelo.",
     "Modello mancante."
+  ],
+  "Retirer pour tous": [
+    "Clear for all",
+    "Für alle entfernen",
+    "Quitar para todos",
+    "Rimuovi per tutti"
+  ],
+  "Super chevalier": [
+    "Super Knight",
+    "Superritter",
+    "Supercaballero",
+    "Super cavaliere"
+  ],
+  "Bloc animé": [
+    "Animated Block",
+    "Animierter Block",
+    "Bloque animado",
+    "Blocco animato"
+  ],
+  "Modèle YSM sans portrait. À vérifier en jeu avec F5. Si le format est incompatible, le skin habituel reste visible.": [
+    "YSM model without a portrait. Check it in game with F5. If unsupported, your usual skin stays visible.",
+    "YSM-Modell ohne Porträt. Prüfe es im Spiel mit F5. Bei einem inkompatiblen Format bleibt dein gewohnter Skin sichtbar.",
+    "Modelo YSM sin retrato. Compruébalo en el juego con F5. Si el formato es incompatible, se verá tu skin habitual.",
+    "Modello YSM senza ritratto. Verificalo in gioco con F5. Se il formato non è compatibile, vedrai la tua skin abituale."
   ]
 }
