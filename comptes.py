@@ -148,6 +148,24 @@ class Accounts:
         status = self.status()
         return status["name"] if status["microsoft"] else ""
 
+    def skin_identity(self):
+        """Lier le vestiaire au profil actif sans exposer la session au menu."""
+        with self._lock:
+            if self._active and self._profile:
+                return self._profile["name"], self._profile["uuid"]
+            return None
+
+    def upload_skin(self, identity, png, variant, cancel):
+        # Le nom et le compte doivent toujours être ceux de la confirmation,
+        # même si la session mémorisée vient d'être renouvelée.
+        if not identity or self.skin_identity() != identity:
+            raise auth.AuthError("skin_account")
+        session = self.session(cancel)
+        if (not session or (session.name, session.uuid) != identity
+                or self.skin_identity() != identity):
+            raise auth.AuthError("skin_account")
+        auth.upload_skin(session, png, variant, cancel)
+
     def _accept(self, session, remember, cancel, generation, expected=None):
         with self._lock:
             if generation != self._generation or cancel.is_set():

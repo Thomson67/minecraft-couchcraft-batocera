@@ -95,6 +95,31 @@ def _directory(path):
     return path
 
 
+def _configure(path, atomic):
+    # GameProfile lit les textures déjà fournies par Minecraft. Contrairement
+    # à MojangAPI, il n'interroge aucun annuaire avec les pseudos locaux.
+    site = {"name": "LocalSkin", "type": "Legacy", "skin": "LocalSkin/skins/{USERNAME}.png",
+            "model": "auto", "checkPNG": True}
+    settings = {"version": "15.2", "loadlist": [site], "forceLoadAllTextures": False, "enableCape": False}
+    if os.path.lexists(path):
+        # CSL réécrit le fichier en ajoutant ses réglages et ses chemins par
+        # défaut. Ne compléter que l'ancienne liste locale du port.
+        try:
+            current = json.loads(_read(path, 256 * 1024) or b"null")
+        except (ValueError, RecursionError):
+            return
+        if (not isinstance(current, dict) or current.get("version") != settings["version"]
+                or current.get("forceLoadAllTextures") is not False or current.get("enableCape") is not False):
+            return
+        sites = current.get("loadlist")
+        expanded = dict(site, cape="LocalSkin/capes/{USERNAME}.png", elytra="LocalSkin/elytras/{USERNAME}.png")
+        if sites not in ([site], [expanded]):
+            return
+        settings = current
+    settings["loadlist"].append({"name": "GameProfile", "type": "GameProfile"})
+    atomic(path, (json.dumps(settings, indent=2) + "\n").encode())
+
+
 def connect(game, storage, target, atomic, *, previous=()):
     config = _directory(game / "CustomSkinLoader")
     link = _directory(config / "LocalSkin") / "skins"
@@ -107,12 +132,7 @@ def connect(game, storage, target, atomic, *, previous=()):
             staged = Path(tmp) / "skins"
             staged.symlink_to(target, target_is_directory=True)
             staged.replace(link)
-    path = config / "CustomSkinLoader.json"
-    if not os.path.lexists(path):
-        site = {"name": "LocalSkin", "type": "Legacy", "skin": "LocalSkin/skins/{USERNAME}.png",
-                "model": "auto", "checkPNG": True}
-        settings = {"version": "15.2", "loadlist": [site], "forceLoadAllTextures": False, "enableCape": False}
-        atomic(path, (json.dumps(settings, indent=2) + "\n").encode())
+    _configure(config / "CustomSkinLoader.json", atomic)
 
 
 def apply(game, bundle, nickname, storage, atomic):

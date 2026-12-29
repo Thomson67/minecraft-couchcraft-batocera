@@ -3,6 +3,8 @@
 from pathlib import Path
 import struct
 
+import skin_java_ui
+
 
 class SkinGrid:
     """Le curseur ne modifie pas la tenue du joueur avant validation."""
@@ -76,6 +78,44 @@ class Selection:
                 default = "custom" if "custom" in models else list(models)[i % len(models)]
                 choices[name] = saved if saved in models else default
         self.values = {"enabled": bool(data["enabled"]), "choices": choices}
+        self.java = None
+        account = data.get("java")
+        if account:
+            # La ligne Microsoft et le pseudo local homonyme sont indépendants.
+            self.java = "Microsoft · " + account["name"]
+            self.names.insert(0, self.java)
+            models = {None: dict(id=None, label="Skin du compte", path=None, pack="Minecraft Java")}
+            models.update((s["id"], s) for s in data["skins"])
+            if account.get("custom"):
+                models["custom"] = dict(id="custom", label="PNG personnel", pack="Mes skins",
+                                        path=account["custom"])
+            saved = account.get("choice")
+            if saved and saved not in models and account.get("restored"):
+                models[saved] = dict(id=saved, label="Tenue enregistrée", pack="Mes skins",
+                                     path=account["restored"])
+            self.models[self.java] = models
+            self.values["java"] = dict(name=account["name"], choice=saved if saved in models else None)
+
+    def choice(self, name):
+        if name == self.java:
+            return self.values["java"]["choice"]
+        return self.values["choices"][name]
+
+    def _choose(self, name, key):
+        if name == self.java:
+            self.values["java"]["choice"] = key
+        else:
+            self.values["choices"][name] = key
+        if key is not None:
+            self.values["enabled"] = True
+
+    @property
+    def on_java(self):
+        return bool(self.java and self.index == 1)
+
+    @property
+    def can_upload(self):
+        return self.on_java and self.grid is None and self.choice(self.java) is not None
 
     @property
     def page(self):
@@ -97,8 +137,7 @@ class Selection:
                 key = "activate"
             if key == "activate":
                 name = self.names[self.index - 1]
-                self.values["choices"][name] = grid.keys[grid.cursor]
-                self.values["enabled"] = True
+                self._choose(name, grid.keys[grid.cursor])
                 self.grid = None
             else:
                 grid.move(key)
@@ -107,6 +146,8 @@ class Selection:
             return "return"
         if key == "play":
             return "apply"
+        if key == "update" and self.can_upload:
+            return "review_upload"
         if key.startswith("skin:"):
             _, row, key = key.split(":")
             if row == "page":
@@ -123,7 +164,7 @@ class Selection:
                 return "apply"
             name = self.names[self.index - 1]
             if self.models[name]:
-                self.grid = SkinGrid(self.models[name], self.values["choices"][name])
+                self.grid = SkinGrid(self.models[name], self.choice(name))
             return
         if key == "pack" and self.names:
             # R1 / F2 change de collection uniquement dans le vestiaire.
@@ -134,10 +175,8 @@ class Selection:
             for model in models.values():
                 first.setdefault(model.get("pack"), model["id"])
             if len(first) > 1:
-                choices = self.values["choices"]
-                position = list(first).index(models[choices[name]].get("pack"))
-                choices[name] = list(first.values())[(position + 1) % len(first)]
-                self.values["enabled"] = True
+                position = list(first).index(models[self.choice(name)].get("pack"))
+                self._choose(name, list(first.values())[(position + 1) % len(first)])
             return
         if key in ("up", "down"):
             self.index = (self.index + (1 if key == "down" else -1)) % (len(self.names) + 1)
@@ -148,14 +187,11 @@ class Selection:
             name = self.names[self.index - 1]
             models = list(self.models[name])
             if models:
-                choices = self.values["choices"]
-                pos = models.index(choices[name])
-                choices[name] = models[(pos + (1 if key == "right" else -1)) % len(models)]
-                self.values["enabled"] = True
+                pos = models.index(self.choice(name))
+                self._choose(name, models[(pos + (1 if key == "right" else -1)) % len(models)])
 
 
-def _front(path):
-    """Assembler les faces du PNG Java. Les anciens formats partagent leurs membres."""
+def _read_skin(path):
     from gi.repository import GdkPixbuf as Pix, GLib
 
     try:
@@ -177,6 +213,17 @@ def _front(path):
         return None
     if not src or src.get_width() != 64 or src.get_height() not in (32, 64):
         return None
+    return src
+
+
+def _front(path):
+    src = _read_skin(path)
+    return _avatar(src) if src else None
+
+
+def _avatar(src, variant=None):
+    """Assembler les faces du PNG Java. Les anciens formats partagent leurs membres."""
+    from gi.repository import GdkPixbuf as Pix
     avatar = Pix.Pixbuf.new(Pix.Colorspace.RGB, True, 8, 16, 32)
     avatar.fill(0)
 
@@ -197,7 +244,7 @@ def _front(path):
     # Un vieux PNG intégralement opaque dans cette zone n'a pas de chapeau.
     if not legacy or any(transparent(x, y) for x in range(32, 64) for y in range(32)):
         paste(40, 8, 8, 8, 4, 0)
-    width = 3 if not legacy and transparent(54, 20) and transparent(55, 20) else 4
+    width = 3 if (variant or skin_java_ui.model(src)) == "slim" else 4
     paste(20, 20, 8, 12, 4, 8)
     paste(44, 20, width, 12, 4 - width, 8)
     paste(4, 20, 4, 12, 4, 20)
@@ -216,9 +263,12 @@ def _front(path):
 
 
 class Panel:
-    def __init__(self, Gtk, root, unit, button, label, box, dispatch, pads, t):
+    def __init__(self, Gtk, root, unit, button, label, box, dispatch, pads, t, accounts, changed):
         self.t = t
-        from gi.repository import GdkPixbuf, Pango
+        from gi.repository import GdkPixbuf, Pango, GLib
+
+        self.accounts, self.idle_add, self.changed = accounts, GLib.idle_add, changed
+        self.review = None
 
         self.nearest = GdkPixbuf.InterpType.NEAREST
         self.icon_size = Gtk.IconSize
@@ -230,6 +280,8 @@ class Panel:
         self.stack.set_homogeneous(False)
         controls, preview = box(True, unit // 2), box(True, unit // 4)
         self.stack.add_named(controls, "players")
+        self.confirmation = skin_java_ui.Confirmation(box, label, button, pads, t, unit)
+        self.stack.add_named(self.confirmation.widget, "upload")
         for part in (self.stack, preview):
             part.get_style_context().add_class("panel")
             self.widget.pack_start(part, part is preview, True, 0)
@@ -319,8 +371,10 @@ class Panel:
                     child.set_max_width_chars(28)
             preview.pack_start(child, child is self.figure, True, 0)
         self.apply = pads.button("START", t("Appliquer"), "play", shortcut="F8")
+        self.upload = pads.button("X", t("Profil Java"), "update", shortcut="F5")
         self.choose = pads.button("A", t("Grille des skins"), "activate", "primary", "Enter")
         preview.pack_end(self.apply, False, False, 0)
+        preview.pack_end(self.upload, False, False, 0)
         preview.pack_end(self.choose, False, False, 0)
         self.widget.show_all()
         self.widget.hide()
@@ -328,6 +382,10 @@ class Panel:
 
     def show(self, data):
         self.form = Selection(data)
+        self.review = None
+        self.identity = self.accounts.skin_identity() if self.form.java else None
+        if self.identity and self.identity[0] != self.form.values["java"]["name"]:
+            self.identity = None
         # Le premier joueur peut ouvrir la grille dès son arrivée dans le vestiaire.
         self.form.index = 1 if self.form.names else 0
         self.values = self.form.values
@@ -338,17 +396,41 @@ class Panel:
 
     def hide(self):
         self.widget.hide()
+        self.review = self.identity = None
         self.cache = {}
         self.drawn = None
 
     def command(self, key):
+        if self.review:
+            action = self.review.command(key)
+            if action == "exit":
+                return action
+            if action == "close":
+                self.review = None
+            self._refresh()
+            if action == "send":
+                self.review.start(self.accounts, self.idle_add, self._sent)
+            return
         action = self.form.command(key)
+        if action == "review_upload":
+            name = self.form.java
+            skin = self.form.models[name][self.form.choice(name)]
+            self.review = skin_java_ui.Review(self.identity, skin, _read_skin(skin["path"]))
+            action = None
         if not action:
             self._refresh()
         return action
 
+    def _sent(self, review, result, status):
+        if review is self.review:
+            review.state, review.status = result, status
+            self._refresh()
+            self.changed()
+
     def _image(self, skin):
         path = skin["path"]
+        if path is None:
+            return None
         if path not in self.cache:
             self.cache[path] = _front(path)
         return self.cache[path]
@@ -360,8 +442,12 @@ class Panel:
         self.pack.set_text(f'{self.t(skin["pack"])}    ·    {index + 1} / {total}')
         self.figure.clear()
         if image:
-            scale = max(1, self.unit // 2)
+            # La ligne Microsoft affiche aussi le bouton Profil Java sous l'aperçu.
+            compact = self.form.can_upload and not self.review
+            scale = max(1, 3 * self.unit // 8 if compact else self.unit // 2)
             self.figure.set_from_pixbuf(image.scale_simple(16 * scale, 32 * scale, self.nearest))
+        elif skin["path"] is None:
+            self.figure.set_from_icon_name("avatar-default", self.icon_size.DIALOG)
         else:
             self.figure.set_from_icon_name("image-missing", self.icon_size.DIALOG)
             self.pack.set_text(self.t("Aperçu indisponible"))
@@ -371,7 +457,7 @@ class Panel:
         grid = form.grid
         name = form.names[form.index - 1]
         models = form.models[name]
-        active = form.values["choices"][name]
+        active = form.choice(name)
         selected = grid.keys[grid.cursor]
         self.worn.set_text(self.t("Tenue actuelle") if active == selected else "")
         self._preview(name, models[selected], self._image(models[selected]), grid.cursor, len(grid.keys))
@@ -403,6 +489,8 @@ class Panel:
                 image = self._image(skin)
                 if image:
                     picture.set_from_pixbuf(image.scale_simple(16 * scale, 32 * scale, self.nearest))
+                elif skin["path"] is None:
+                    picture.set_from_icon_name("avatar-default", self.icon_size.LARGE_TOOLBAR)
                 else:
                     picture.set_from_icon_name("image-missing", self.icon_size.LARGE_TOOLBAR)
             self.drawn = (name, grid.page, active)
@@ -414,13 +502,31 @@ class Panel:
         unit, form = self.unit, self.form
         enabled = form.values["enabled"]
         browsing = form.grid is not None
+        self.upload.set_visible(form.can_upload and not self.review)
+        if self.review:
+            self.stack.set_visible_child_name("upload")
+            for widget in (self.apply, self.choose, self.worn, self.tip, self.enable_hint):
+                widget.hide()
+            review = self.review
+            self.confirmation.show(review, form.values["java"]["name"])
+            image = _avatar(review.src, review.variant) if review.src else None
+            self._preview(form.java, review.skin, image, 0, 1)
+            self.pack.set_text(self.t("Bras fins" if review.variant == "slim" else "Bras classiques"))
+            return
         self.stack.set_visible_child_name("grid" if browsing else "players")
         self.apply.set_visible(not browsing)
+        self.pads.change(self.apply, self.t("Appliquer en local" if form.java else "Appliquer"))
         self.choose.set_visible(bool(form.index))
         self.choose.set_sensitive(bool(form.index and form.models[form.names[form.index - 1]]))
         self.pads.change(self.choose, self.t("Choisir" if browsing else "Grille des skins"))
         self.worn.set_visible(browsing)
         self.tip.set_visible(not browsing and (enabled or bool(form.index)))
+        if form.on_java:
+            tip = ("Sur cette Batocera uniquement. Profil Java permet de changer le skin en ligne."
+                   if form.can_upload else "Choisis une tenue dans la grille ou garde ton skin Minecraft.")
+        else:
+            tip = "Le skin suit le pseudo choisi en rejoignant la partie."
+        self.tip.set_text(self.t(tip))
         self.enable_hint.set_visible(not browsing and not enabled and not form.index)
         if browsing:
             self._refresh_grid()
@@ -452,7 +558,7 @@ class Panel:
             if not models:
                 value.set_label(self.t("Aucun skin"))
                 continue
-            key = form.values["choices"][name]
+            key = form.choice(name)
             skin = models[key]
             value.set_label(self.t(skin["label"])[:17])
             value.set_tooltip_text(self.t(skin["label"]))
@@ -460,5 +566,7 @@ class Panel:
             if image:
                 head = image.new_subpixbuf(4, 0, 8, 8)
                 face.set_from_pixbuf(head.scale_simple(unit * 3, unit * 3, self.nearest))
+            elif skin["path"] is None:
+                face.set_from_icon_name("avatar-default", self.icon_size.LARGE_TOOLBAR)
             if index == max(form.index, 1):
                 self._preview(name, skin, image, list(models).index(key), len(models))

@@ -1,6 +1,8 @@
 # Minecraft Couchcraft pour Batocera
 
-Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.5.0](releases/v0.5.0.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
+Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.5.1](releases/v0.5.1.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
+
+**Nouveau en v0.5.1** · Avec ton compte Microsoft actif, ouvre **[Paramètres → Skins](#choisir-mes-skins)**. J1 peut porter une tenue sur cette Batocera ou l’envoyer à son profil Java. Chaque envoi demande une confirmation.
 
 Depuis la **v0.5.0**, ouvre **ONLINE → [Online Microsoft](#online-microsoft)** pour te connecter par QR code et rejoindre un serveur Java. Pour héberger ton monde ou rejoindre celui d’un ami, choisis **ONLINE → [Online VoxLink](#online-avec-voxlink)**. Le **profil local** reste le choix initial.
 
@@ -30,7 +32,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py met
 
 ### Installer la branche de test
 
-Ce canal facultatif suit les nouveaux commits de `test/catalogue`. Les deux modes Online sont déjà inclus dans la [version stable](#installation-ou-mise-à-jour-de-la-version-stable). Pour essayer les prochaines nouveautés, ferme le jeu et le lanceur puis exécute cette commande.
+Ce canal facultatif suit les nouveaux commits de `test/catalogue`. Les deux modes Online et le vestiaire Microsoft sont déjà inclus dans la [version stable](#installation-ou-mise-à-jour-de-la-version-stable). Pour essayer les prochaines nouveautés, ferme le jeu et le lanceur puis exécute cette commande.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash
@@ -262,7 +264,8 @@ Sur une fiche qui n’a pas encore servi, CLauncher s’ouvre pour préparer le 
 | Changer de page dans la grille des skins | LB et RB / L1 et R1 | F1 et F2 |
 | Aller au pack suivant dans la grille | X / carré | F5 |
 | Aller au pack suivant dans la liste des pseudos | RB / R1 | F2 |
-| Enregistrer toutes les tenues depuis la liste des pseudos | Start / Options | F8 |
+| Enregistrer les tenues sur ce PC depuis la liste des pseudos | Start / Options | F8 |
+| Ouvrir la confirmation d’envoi depuis la ligne Microsoft, hors de la grille | X / carré | F5 |
 | Ouvrir Lancement et graphismes depuis l’accueil ou Paramètres | Clic sur L3 ou R3 | F6 |
 | Agrandir l’aperçu du réglage graphique sélectionné | Y / triangle | F2 |
 | Comparer les valeurs dans l’aperçu sans les appliquer | Gauche ou droite | ← ou → |
@@ -297,14 +300,25 @@ Fabric charge les mods au lancement. Retirer un mod qui ajoute des blocs ou chan
 
 ### Choisir mes skins
 
-Le vestiaire utilise les pseudos locaux de CLauncher. Si l’un d’eux correspond à ton nom Minecraft Java, sa tenue peut s’afficher sur ce PC avec ton compte Microsoft. Le lanceur n’envoie aucun skin à ton compte.
+**Avec un compte Microsoft actif**, va dans **Paramètres → Skins**. Sur la ligne **Microsoft** de J1, vérifie ton pseudo Java, ouvre la grille avec **A / croix** ou **Entrée** et choisis une tenue. Les autres profils gardent leurs propres choix, même si ton pseudo CLauncher est identique.
+
+| Où veux-tu porter ce skin ? | De retour sur la ligne Microsoft de J1 |
+| --- | --- |
+| Sur cette Batocera seulement | Valide **Appliquer en local** avec **Start / Options** ou **F8**. Les joueurs en écran partagé voient ta tenue. Ton profil Java reste inchangé. |
+| Sur tous tes appareils et les serveurs qui affichent les skins officiels | Appuie sur **X / carré** ou **F5** pour ouvrir **Profil Java**. Vérifie l’aperçu et le pseudo. Choisis les bras avec **Gauche / Droite**. **Annuler** est présélectionné. Sélectionne **Envoyer** avec **Haut / Bas**, puis valide avec **A / croix** ou **Entrée**. |
+
+Garde le PNG de ton ancien skin si tu veux le remettre plus tard. **Envoyer** modifie le profil Java et laisse les réglages locaux tels quels. Le changement peut prendre un peu de temps à apparaître. [Détails sur l’envoi](COMPTES.md#changer-le-skin-de-j1)
+
+**Pour afficher le skin officiel sur cette Batocera**, ouvre la grille de J1, choisis la première case **Skin du compte** puis **Appliquer en local**. C’est le choix par défaut. Si tu avais choisi une tenue locale, elle peut masquer ton nouveau skin tant que tu ne reviens pas à cette case.
+
+#### Choisir les tenues locales des joueurs
 
 Un skin change l’apparence de ton personnage. Les textures changent l’aspect du monde. **Un pseudo garde sa tenue dans tous les modes** sur ce PC. Après la mise à jour, le lanceur reprend le vestiaire de Minecraft classique. Si tu n’en avais pas, il utilise le plus récent parmi les modes installés. Les anciens fichiers restent en place.
 
 1. Ouvre **PARAMÈTRES → Skins** ou appuie sur **LB / L1** ou **F1** à l’accueil ou dans **PARAMÈTRES**. Le premier pseudo est déjà sélectionné. Choisis le joueur avec **Haut / Bas**, puis ouvre la grille avec **A / croix** ou **Entrée**.
 2. Parcours les **24 aperçus par page** (8 colonnes × 3 lignes) avec la croix directionnelle ou les flèches du clavier. Change de page avec **LB / RB** sur Xbox, **L1 / R1** sur PlayStation ou **F1 / F2** au clavier. **X / carré** ou **F5** passe au pack suivant.
 3. Appuie sur **A / croix** ou **Entrée** pour choisir la tenue, activer les skins et revenir à la liste. **B / rond** ou **Échap** ferme la grille sans changer la tenue. Répète l’opération pour les autres joueurs.
-4. Dans la liste des pseudos, appuie sur **Start / Options** ou **F8** pour enregistrer les choix de tous les joueurs. À cette étape, **B / rond** ou **Échap** annule toutes les modifications. La première activation télécharge CustomSkinLoader.
+4. Dans la liste des pseudos, appuie sur **Start / Options** ou **F8** pour enregistrer les choix locaux de tous les joueurs. **B / rond** ou **Échap** abandonne les choix locaux non enregistrés. La première activation télécharge CustomSkinLoader.
 5. Choisis **JOUER** à l’accueil, puis appuie sur **Start** si CLauncher s’ouvre. Chaque invité doit choisir le bon pseudo en rejoignant la partie. Dans le monde, appuie sur **Haut de la croix directionnelle** ou **F5** pour voir ton personnage de dos, puis de face. Un troisième appui rétablit la vue habituelle.
 
 **Choix rapide sans ouvrir la grille** — Sur un pseudo, **Gauche / Droite** change la tenue et **RB / R1** ou **F2** passe au pack suivant. Sur la ligne au-dessus du premier pseudo, **Gauche / Droite** active ou désactive les skins pour tous les joueurs.

@@ -10,6 +10,17 @@ Le port démarre en **Profil local**. Depuis la **v0.5.0**, le lanceur inclut l�
 4. Avec **Online VoxLink**, l’hôte peut demander des sessions vérifiées en laissant **Profils locaux VoxLink → Non**. Dans ce cas, utilise un compte Java différent pour chaque PC. Pour accepter des invités locaux, l’hôte doit confirmer ce choix à la création du salon.
 5. Pour reprendre ton profil local, appuie sur **X / carré / F5** sur l’écran de choix Online puis sélectionne **Profil local**. Pour effacer la connexion sur ce PC, choisis **Déconnecter et oublier**. Les mondes sont conservés. Une autre identité peut changer l’inventaire visible.
 
+## Changer le skin de J1
+
+Avec **Compte Microsoft** actif, ouvre **Paramètres → Skins** et choisis la ligne **Microsoft** avec ton pseudo Java. **Skin du compte** est le choix initial. Tu peux aussi sélectionner une tenue du vestiaire pour J1 sans modifier les tenues des autres joueurs.
+
+- **Appliquer en local** avec **Start / Options** ou **F8** enregistre uniquement les tenues de cette Batocera. Les joueurs en écran partagé les voient sur leur écran. Le lanceur n’envoie aucune tenue à Minecraft avec cette commande.
+- **Profil Java** avec **X / carré** ou **F5** ouvre une confirmation après le choix d’une tenue, une fois revenu à la liste. Vérifie le compte et l’aperçu, puis choisis le modèle de bras avec **Gauche / Droite**. Les PNG 64 × 64 acceptent les bras classiques ou fins. Les anciens PNG 64 × 32 utilisent les bras classiques.
+
+**Annuler** est présélectionné à chaque fois. Si tu choisis **Envoyer** avec **Haut / Bas** puis confirmes avec **A / croix** ou **Entrée**, le lanceur transmet le PNG choisi et le modèle de bras aux services Minecraft. Le skin de ce profil Java change sur tous tes appareils et sur les serveurs qui affichent les skins officiels. Conserve le PNG précédent pour pouvoir le remettre. Sur un PC partagé, pense à déconnecter ton compte après usage.
+
+L’envoi laisse tes sélections locales en attente. Pour afficher le skin officiel sur cette Batocera, choisis la première case **Skin du compte** et valide **Appliquer en local**. Si la mise à jour tarde ou si le lanceur ne peut pas confirmer le résultat, vérifie ton profil sur minecraft.net avant de refaire un envoi.
+
 ## Si la connexion s’arrête après l’accord Microsoft
 
 L’écran garde l’étape et le motif de l’échec. Choisis **Réessayer** pour relancer la connexion ou **Retour** pour quitter cet écran. Pour demander de l’aide, indique seulement l’étape et le message. Ne partage jamais le QR code, un code de connexion ou un jeton.

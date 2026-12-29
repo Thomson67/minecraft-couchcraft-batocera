@@ -1,6 +1,7 @@
 """Un vestiaire partagé associe les mêmes PNG aux pseudos dans chaque mode."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -124,6 +125,12 @@ def is_skin(path):
             and struct.unpack(">II", header[16:]) in ((64, 32), (64, 64)))
 
 
+def _java_key(uuid):
+    # Un changement de pseudo ne change pas la tenue. Aucun identifiant de
+    # compte en clair ni donnée d'authentification dans le dossier partagé.
+    return hashlib.sha256(uuid.encode("ascii")).hexdigest()
+
+
 class Vestiaire:
     def __init__(self, manager, models):
         self.manager = manager
@@ -169,6 +176,10 @@ class Vestiaire:
             names.append(guest)
         return list(dict.fromkeys(names))
 
+    def _identity(self):
+        accounts = getattr(self.manager, "_accounts", None)
+        return accounts.skin_identity() if accounts else None
+
     def _selection(self):
         # Ne pas déplacer les anciens lots. Le premier enregistrement crée le lot commun.
         for folder in (self.common, self.folder / "classic"):
@@ -188,8 +199,15 @@ class Vestiaire:
         bundle = cat.managed_pointer(self._selection(), ".actif", ".lot-")
         if not bundle:
             return None
+        if (bundle / "java").is_symlink() or (bundle / "skins").is_symlink():
+            raise ValueError("Dossier de skins inattendu.")
         values = json.loads((bundle / "manifest.json").read_text())
         if not isinstance(values, dict) or type(values.get("enabled")) is not bool or not isinstance(values.get("choices"), dict):
+            raise ValueError("Sélection de skins illisible.")
+        java = values.get("java_skins", {})
+        if not isinstance(java, dict) or not all(re.fullmatch("[a-f0-9]{64}", name)
+                                                 and isinstance(choice, str) and choice
+                                                 for name, choice in java.items()):
             raise ValueError("Sélection de skins illisible.")
         return values
 
@@ -316,7 +334,19 @@ class Vestiaire:
                 path = previous / (name + ".png")
                 if is_skin(path):
                     restored[name] = path
-        return dict(enabled=enabled, names=names, choices=choices, skins=skins, custom=custom, restored=restored)
+        data = dict(enabled=enabled, names=names, choices=choices, skins=skins, custom=custom, restored=restored)
+        identity = self._identity()
+        if identity:
+            name, uuid = identity
+            account = _java_key(uuid)
+            choice = values.get("java_skins", {}).get(account)
+            personal = self._personal(name)
+            old = previous.parent / "java" / (account + ".png")
+            custom = personal if is_skin(personal) else None
+            missing = choice and choice not in known and not (choice == "custom" and custom)
+            data["java"] = dict(name=name, choice=choice, custom=custom,
+                                restored=old if missing and is_skin(old) else None)
+        return data
 
     def _loader(self, download):
         spec = self.manager.files["customskinloader"]
@@ -335,19 +365,44 @@ class Vestiaire:
             raise ValueError("Pseudos modifiés. Rouvre le vestiaire.")
         if enabled and (not names or set(names) != choices.keys()):
             raise ValueError("Choisis un skin pour chaque pseudo.")
+        java_skins = dict(existing.get("java_skins", {}))
+        account = None
+        if "java" in values:
+            identity, row = self._identity(), values["java"]
+            if (not identity or not isinstance(row, dict) or row.get("name") != identity[0]
+                    or "choice" not in row or row["choice"] == ""
+                    or not (row["choice"] is None or isinstance(row["choice"], str))):
+                raise ValueError("Pseudos modifiés. Rouvre le vestiaire.")
+            account = _java_key(identity[1])
+            if row["choice"] is None:
+                java_skins.pop(account, None)
+            else:
+                java_skins[account] = row["choice"]
         folder = cat.directory(self.common)
         previous = cat.managed_pointer(folder, ".actif", ".lot-")
         with TemporaryDirectory(dir=folder) as tmp:
             bundle = cat.directory(Path(tmp) / (".lot-" + uuid4().hex))
             target = cat.directory(bundle / "skins")
+            # Ne jamais confondre J1 connecté avec un pseudo local homonyme.
+            # Garder les tenues des autres comptes même en éditant hors ligne.
+            manifest = dict(enabled=enabled, choices=choices)
+            if java_skins:
+                manifest["java_skins"] = java_skins
+                directory = cat.directory(bundle / "java")
+                for owner, choice in java_skins.items():
+                    if enabled and owner == account:
+                        continue
+                    old = saved.parent / "java" / (owner + ".png")
+                    if choice == existing.get("java_skins", {}).get(owner) and is_skin(old):
+                        shutil.copyfile(old, directory / old.name)
             if enabled:
                 progress("Vérification de CustomSkinLoader et des tenues…")
                 self._loader(True)
                 local = {skin["id"]: skin["path"] for skin in self._imports()}
                 local.update((skin["id"], skin["path"]) for skin in self._included())
-                for name, choice in choices.items():
-                    old = saved / (name + ".png")
-                    if (choice == existing.get("choices", {}).get(name) and is_skin(old)
+
+                def copy_skin(name, choice, prior, old, destination):
+                    if (choice == prior and is_skin(old)
                             and choice not in local and choice not in self.models
                             and not (choice == "custom" and is_skin(self._personal(name)))):
                         source = old
@@ -366,13 +421,21 @@ class Vestiaire:
                         raise ValueError("Modèle absent. Rouvre le vestiaire.")
                     if not is_skin(source):
                         raise ValueError(f"Vérifie le PNG de {name}.")
-                    shutil.copyfile(source, target / (name + ".png"))
+                    shutil.copyfile(source, destination)
+
+                for name, choice in choices.items():
+                    filename = name + ".png"
+                    copy_skin(name, choice, existing.get("choices", {}).get(name), saved / filename, target / filename)
+                if account in java_skins:
+                    old = saved.parent / "java" / (account + ".png")
+                    prior = existing.get("java_skins", {}).get(account)
+                    copy_skin(identity[0], java_skins[account], prior, old, directory / old.name)
             elif existing:
                 for name in names:
                     old = saved / (name + ".png")
                     if existing["choices"].get(name) == choices.get(name) and is_skin(old):
                         shutil.copyfile(old, target / old.name)
-            (bundle / "manifest.json").write_bytes(cat.json_bytes(values))
+            (bundle / "manifest.json").write_bytes(cat.json_bytes(manifest))
             bundle.rename(folder / bundle.name)
             cat.switch(folder, ".actif", bundle.name)
         if previous:
@@ -387,5 +450,50 @@ class Vestiaire:
             raise ValueError(f"Mod de skins en double · {source.name}")
         shutil.copyfile(source, target)
         skins = self._selection() / ".actif/skins"
-        previous = (self.folder / slug / ".actif/skins" for slug in (*cat.CARDS, *survie.COMBINATIONS))
+        previous = [self.folder / slug / ".actif/skins" for slug in (*cat.CARDS, *survie.COMBINATIONS)]
+        # Récupération si Batocera a été arrêté en pleine partie Microsoft.
+        link = game / "CustomSkinLoader/LocalSkin/skins"
+        if link.is_symlink():
+            path = link.readlink()
+            if path.parent == self._runtime(key) / ".session" and path.name.startswith(".skins-java-"):
+                previous.append(path)
         apparence.connect(game, self.manager.storage, skins, self.manager.base.write_atomic, previous=previous)
+
+    def _runtime(self, key):
+        return self.manager.render_root if key == "classic" else self.manager.profile(key)
+
+    @contextmanager
+    def java_session(self, key, name, uuid):
+        """Adapter la vue de CSL au nom vérifié, sans réécrire les choix locaux."""
+        state = self.current(key)
+        if not state or not state["enabled"]:
+            yield
+            return
+        account = _java_key(uuid)
+        override = account in state.get("java_skins", {})
+        if not override and not any(p.lower() == name.lower() for p in state["choices"]):
+            yield
+            return
+        game = self._game(key)
+        saved = self._selection() / ".actif/skins"
+        root = self._runtime(key)
+        if not cat.managed_pointer(root, ".session", ".jeu-") or not re.fullmatch("[a-zA-Z0-9_]{1,16}", name):
+            raise ValueError("Pseudos modifiés. Rouvre le vestiaire.")
+        with TemporaryDirectory(dir=root / ".session", prefix=".skins-java-") as temp:
+            target = Path(temp)
+            for path in saved.glob("*.png"):
+                if path.stem.lower() != name.lower() and is_skin(path):
+                    shutil.copyfile(path, target / path.name)
+            if override:
+                skin = saved.parent / "java" / (account + ".png")
+                if not is_skin(skin):
+                    raise ValueError("Rouvre Paramètres → Skins et valide pour réparer les fichiers.")
+                shutil.copyfile(skin, target / (name + ".png"))
+            atomic = self.manager.base.write_atomic
+            apparence.connect(game, self.manager.storage, target, atomic, previous=(saved,))
+            try:
+                yield
+            finally:
+                link = game / "CustomSkinLoader/LocalSkin/skins"
+                if link.is_symlink() and link.readlink() == target:
+                    apparence.connect(game, self.manager.storage, saved, atomic, previous=(target,))

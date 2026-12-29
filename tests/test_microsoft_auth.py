@@ -1,12 +1,15 @@
 """Parcours Microsoft, Xbox et Minecraft simulés intégralement hors réseau."""
 import base64
+from dataclasses import replace
 from io import BytesIO
 import json
 from socket import EAI_AGAIN, gaierror
 from ssl import SSLCertVerificationError
+from struct import pack
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs
+import zlib
 
 import microsoft_auth as auth
 
@@ -16,6 +19,15 @@ DEVICE = dict(user_code="ABC123YZ5", device_code="private-device", expires_in=90
               verification_uri="https://www.microsoft.com/link")
 OAUTH = dict(access_token="private-ms", refresh_token="private-next")
 PROFILE = dict(name="Test_Xbox", id="1234567890abcdef1234567890abcdef")
+
+
+def skin_png(height=64):
+    def chunk(tag, data):
+        return pack(">I", len(data)) + tag + data + pack(">I", zlib.crc32(tag + data))
+    header = pack(">IIBBBBB", 64, height, 8, 6, 0, 0, 0)
+    pixels = (b"\0" + b"\x00\xaa\x88\xff" * 64) * height
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
 
 
 class Clock:
@@ -284,6 +296,79 @@ class Authentication(TestCase):
             replies = success()
             replies[4] = {"access_token": token}
             self.assertEqual(self.login(replies).token, token)
+
+    def test_skin_upload_only_sends_game_token_variant_and_png(self):
+        session = self.login(success())
+        for height, variant in ((64, "classic"), (64, "slim"), (32, "classic")):
+            self.traffic.clear()
+            png = skin_png(height)
+            self.replies = [dict(PROFILE, skins=[dict(state="ACTIVE", variant=variant.upper())])]
+            self.assertIsNone(auth.upload_skin(session, png, variant, self.clock))
+            (host, method, path, body, headers), = self.traffic
+            self.assertEqual((host, method, path), ("api.minecraftservices.com", "POST", "/minecraft/profile/skins"))
+            self.assertEqual(headers["Authorization"], "Bearer private-java")
+            self.assertNotIn(session.refresh_token, str(headers))
+            self.assertNotIn(b"private", body)
+            content_type, boundary = headers["Content-Type"].split("; boundary=")
+            self.assertEqual(content_type, "multipart/form-data")
+            self.assertEqual(body.split(b"--" + boundary.encode()), [
+                b"", b'\r\nContent-Disposition: form-data; name="variant"\r\n\r\n' + variant.encode() + b"\r\n",
+                b'\r\nContent-Disposition: form-data; name="file"; filename="skin.png"\r\n'
+                b'Content-Type: image/png\r\n\r\n' + png + b"\r\n", b"--\r\n"])
+
+    def test_invalid_or_cancelled_skin_never_sent(self):
+        session = self.login(success())
+        self.traffic.clear()
+        png = skin_png()
+        for source, variant in ((b"x", "classic"), (png, "slim\r\nprivate"), (png, "other"),
+                                (skin_png(32), "slim"), (skin_png(63), "classic"),
+                                (png[:-1], "classic"), (png * 16384, "classic")):
+            with self.assertRaisesRegex(auth.AuthError, "^skin_invalid$"):
+                auth.upload_skin(session, source, variant, self.clock)
+        for invalid in (None, replace(session, uuid="invalid"), replace(session, token="null"),
+                        replace(session, token="private\r\n"), replace(session, name="bad name")):
+            with self.assertRaisesRegex(auth.AuthError, "^reauth$"):
+                auth.upload_skin(invalid, png, "classic", self.clock)
+        self.clock.stopped = True
+        with self.assertRaisesRegex(auth.AuthError, "^cancelled$"):
+            auth.upload_skin(session, png, "classic", self.clock)
+        self.assertFalse(self.traffic)
+
+    def test_skin_rejections_or_uncertain_result_never_retry_or_disclose_response(self):
+        session = self.login(success())
+        valid = dict(PROFILE, skins=[dict(state="ACTIVE", variant="CLASSIC")])
+        for reply, code, http in (
+                ((401, {}), "reauth", 401), ((403, b"private"), "skin_rejected", 403),
+                ((400, {"errorMessage": "private"}), "skin_rejected", 400),
+                ((408, {}), "skin_unknown", 408),
+                ((429, b"private"), "skin_busy", 429), ((503, {}), "skin_unknown", 503),
+                ((302, {}), "skin_unknown", None), (TimeoutError("private"), "skin_unknown", None),
+                (ConnectionResetError("private"), "skin_unknown", None),
+                (b"private", "skin_unknown", None), ((204, b""), "skin_unknown", None),
+                (dict(valid, id="f" * 32), "skin_unknown", None),
+                (dict(valid, name="OtherPlayer"), "skin_unknown", None),
+                (dict(valid, error="private"), "skin_unknown", None),
+                (dict(valid, skins=[dict(state="ACTIVE", variant="SLIM")]), "skin_unknown", None),
+                (dict(valid, skins=[]), "skin_unknown", None)):
+            with self.subTest(code=code, http=http):
+                self.traffic.clear()
+                self.replies = [reply]
+                with self.assertRaises(auth.AuthError) as caught:
+                    auth.upload_skin(session, skin_png(), "classic", self.clock)
+                self.assertEqual(len(self.traffic), 1)
+                error = caught.exception
+                self.assertEqual((error.code, error.status, error.retryable), (code, http, False))
+                self.assertNotIn("private", repr(vars(error)))
+
+    def test_skin_cancel_after_post_does_not_claim_to_undo_the_change(self):
+        session = self.login(success())
+        self.traffic.clear()
+        def late_cancel():
+            self.clock.stopped = True
+            return Response(dict(PROFILE, skins=[dict(state="ACTIVE", variant="CLASSIC")]))
+        self.response = late_cancel
+        self.assertIsNone(auth.upload_skin(session, skin_png(), "classic", self.clock))
+        self.assertEqual(len(self.traffic), 1)
 
     def test_invalid_or_too_large_response_and_timeouts(self):
         for reply in ((302, {}), (503, {}), (429, {}), b"private", [], b"x" * (auth._MAX_RESPONSE + 1)):

@@ -32,7 +32,7 @@ import langues
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
-RELEASE = "v0.5.0"
+RELEASE = "v0.5.1"
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 RECONNECT = SOURCE / "couchcraft-reconnect.jar"
@@ -42,7 +42,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
          graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD,
-         "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
+         "vestiaire.py", "vestiaire_ui.py", "skin_java_ui.py", "anciens_mondes.py", "lancement.py",
          "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
          "compte_memoire.py", "couchcraft-memory.jar",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",

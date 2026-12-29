@@ -118,10 +118,37 @@ cp "$FIXTURE" "$dest"
         self.assertFalse((current / compte_memoire.DEVICE_DIR).exists())
         self.assertTrue({"couchcraft-session.jar", "couchcraft-servers.jar", "couchcraft-memory.jar",
                          "couchcraft-reconnect.jar", "compte_memoire.py", "microsoft_auth.py",
-                         "comptes_ui.py", "voxlink_fabric.py"} <= set(state["files"]))
+                         "comptes_ui.py", "voxlink_fabric.py", "vestiaire.py", "vestiaire_ui.py",
+                         "skin_java_ui.py"} <= set(state["files"]))
         for path, data in before.items():
             self.assertEqual(path.read_bytes(), data)
         latest = dict(tag_name=catalogue_port.RELEASE, draft=False, prerelease=False)
         with patch.object(mise_a_jour, "_api", return_value=latest) as api:
             self.assertIsNone(mise_a_jour._target(state["channel"], state["revision"]))
             api.assert_called_once_with("releases/latest")
+
+    def test_move_from_test_keeps_separate_java_and_local_skins(self):
+        import test_catalogue
+        fixture = test_catalogue.Profiles("runTest")
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        self.addCleanup(fixture.tearDown)
+        wardrobe = fixture.c.wardrobe
+        with patch("builtins.print"):
+            catalogue_port.install(fixture.base, channel=mise_a_jour.TEST, revision="a"*40)
+        models = iter(wardrobe._included())
+        local, java = next(models), next(models)
+        names = wardrobe.players()
+        values = dict(enabled=True, choices=dict.fromkeys(names, local["id"]),
+                      java=dict(name=names[0], choice=java["id"]))
+        with patch.object(wardrobe, "_identity", return_value=(names[0], "1"*32)):
+            wardrobe.save("classic", values, test_catalogue.silent)
+        folder = wardrobe.common / ".actif"
+        skin = next((folder / "java").glob("*.png"))
+        manifest = wardrobe.current("classic")
+        with patch("builtins.print"), patch("microsoft_auth._request", side_effect=AssertionError):
+            catalogue_port.install(fixture.base)
+        self.assertEqual(wardrobe.current("classic"), manifest)
+        self.assertEqual(skin.read_bytes(), java["path"].read_bytes())
+        for name in names:
+            self.assertEqual((folder / "skins" / (name + ".png")).read_bytes(), local["path"].read_bytes())

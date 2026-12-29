@@ -24,6 +24,7 @@ _MS = "login.microsoftonline.com"
 _XBL = "user.auth.xboxlive.com"
 _XSTS = "xsts.auth.xboxlive.com"
 _MC = "api.minecraftservices.com"
+_SKINS = "/minecraft/profile/skins"
 _OAUTH = "/consumers/oauth2/v2.0/"
 _SCOPE = "XboxLive.SignIn XboxLive.offline_access"
 _MAX_RESPONSE = 256 * 1024
@@ -72,13 +73,47 @@ def _secret(value, code="service"):
     return value
 
 
+def _game_token(value, code="service"):
+    # Même format de jeton Bearer et même taille maximale que le pont Java.
+    token = _secret(value, code)
+    if token == "null" or len(token) > 16384 or not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):
+        raise AuthError(code)
+    return token
+
+
+def _skin_form(png, variant):
+    # Le vestiaire a déjà décodé et réencodé le PNG présenté au joueur.
+    # Ni chemin local, ni nom de fichier ou pseudo ne transitent ici.
+    if (not isinstance(png, bytes) or len(png) > 1024 * 1024
+            or not png.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+            or not png.endswith(b"\0\0\0\0IEND\xaeB\x60\x82")):
+        raise AuthError("skin_invalid")
+    width, height = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
+    if (width != 64 or height not in (32, 64) or variant not in ("classic", "slim")
+            or (height == 32 and variant != "classic")):
+        raise AuthError("skin_invalid")
+    boundary = uuid4().hex
+    if boundary.encode("ascii") in png:
+        raise AuthError("skin_invalid")
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="variant"\r\n\r\n'
+            f'{variant}\r\n--{boundary}\r\n'
+            'Content-Disposition: form-data; name="file"; filename="skin.png"\r\n'
+            'Content-Type: image/png\r\n\r\n').encode("ascii")
+    return f"multipart/form-data; boundary={boundary}", body + png + f"\r\n--{boundary}--\r\n".encode("ascii")
+
+
 def _request(cancel, host, path, data=None, bearer=None):
     """Requêtes TLS directes vers des destinations fixes. Les réponses 3xx sont refusées."""
     _check(cancel)
     headers = {"Accept": "application/json", "User-Agent": "Minecraft-Couchcraft-Batocera",
                "Cache-Control": "no-store"}
     body = None
-    if data is not None:
+    upload = host == _MC and path == _SKINS
+    if upload:
+        if not bearer or not isinstance(data, tuple) or len(data) != 2:
+            raise AuthError("skin_invalid")
+        headers["Content-Type"], body = _skin_form(*data)
+    elif data is not None:
         if host == _MS:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
             body = urlencode(data).encode("ascii")
@@ -95,20 +130,28 @@ def _request(cancel, host, path, data=None, bearer=None):
         # HTTPSConnection vérifie par défaut le certificat et le nom du serveur.
         connection = HTTPSConnection(host, timeout=_TIMEOUT)
         try:
+            if upload:
+                _check(cancel)
             connection.request("POST" if body is not None else "GET", path, body=body, headers=headers)
             with connection.getresponse() as response:
                 status = response.status
+                if upload and 400 <= status < 500:
+                    return status, {}
                 if status < 200 or 300 <= status < 400 or status >= 500 or status == 429:
                     raise AuthError("service", status)
                 raw = response.read(_MAX_RESPONSE + 1)
         finally:
             connection.close()
     except (HTTPException, OSError, ValueError) as error:
+        if upload:
+            raise AuthError("skin_unknown") from None
         _check(cancel)
         transient = (isinstance(error, (TimeoutError, ConnectionError, IncompleteRead))
                      or isinstance(error, gaierror) and error.errno == EAI_AGAIN)
         raise AuthError("network", retryable=transient) from None
-    _check(cancel)
+    # Une annulation reçue après un POST de skin ne peut plus annuler l'écriture.
+    if not upload:
+        _check(cancel)
     if len(raw) > _MAX_RESPONSE:
         raise AuthError("service", status)
     try:
@@ -120,6 +163,32 @@ def _request(cancel, host, path, data=None, bearer=None):
     if not isinstance(result, dict):
         raise AuthError("service", status)
     return status, result
+
+
+def upload_skin(session, png, variant, cancel):
+    """Un seul envoi après confirmation. Toute réponse ambiguë impose de vérifier le profil."""
+    _check(cancel)
+    if (not isinstance(session, Session) or not isinstance(session.name, str)
+            or not re.fullmatch("[A-Za-z0-9_]{1,16}", session.name)):
+        raise AuthError("reauth")
+    profile_id = _identifier(session.uuid, "reauth")
+    token = _game_token(session.token, "reauth")
+    try:
+        status, profile = _request(cancel, _MC, _SKINS, (png, variant), bearer=token)
+    except AuthError as error:
+        if error.code in ("skin_invalid", "cancelled"):
+            raise
+        raise AuthError("skin_unknown", error.status) from None
+    if 400 <= status < 500:
+        codes = {401: "reauth", 408: "skin_unknown", 429: "skin_busy"}
+        raise AuthError(codes.get(status, "skin_rejected"), status)
+    skins = profile.get("skins")
+    if (status != 200 or "error" in profile or "errorMessage" in profile
+            or profile.get("name") != session.name or _identifier(profile.get("id"), "skin_unknown") != profile_id
+            or not isinstance(skins, list)
+            or not any(isinstance(s, dict) and s.get("state") == "ACTIVE"
+                       and s.get("variant") in (variant, variant.upper()) for s in skins)):
+        raise AuthError("skin_unknown", status)
 
 
 def _oauth_error(data, *, status=None, renewing=False):
@@ -261,10 +330,7 @@ def _session(client_id, data, cancel, previous=None, progress=None):
         raise AuthError("minecraft_denied", status)
     if status != 200:
         raise AuthError("service", status)
-    token = _secret(auth.get("access_token"))
-    # Même format de jeton Bearer et même taille maximale que le pont Java.
-    if token == "null" or len(token) > 16384 or not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):
-        raise AuthError("service")
+    token = _game_token(auth.get("access_token"))
     step("rights")
     # Une liste d'achats Bedrock ou Dungeons ne tranche pas la question de
     # l'accès Java. Exiger sa confirmation explicite par l'un des deux services.
