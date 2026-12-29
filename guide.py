@@ -302,14 +302,21 @@ def basics(base):
               "ou les flèches. Change de page avec L1 / R1, LB / RB ou F1 / F2. X / carré ou F5 passe au pack suivant."),
              ("3   Choisis une tenue", "A / croix ou Entrée choisit la tenue, active les skins et te ramène à la liste. "
               "B / rond ou Échap ferme la grille sans changer la tenue."),
-             ("4   Enregistre les choix", "Répète l’opération pour les autres joueurs. Dans la liste des pseudos, "
-              "appuie sur Start / Options ou F8 pour enregistrer toutes les tenues. B / rond ou Échap annule toutes les modifications."),
+             ("4   Enregistre les choix", "Dans la liste, appuie sur Start / Options ou F8 pour appliquer les tenues sur cette Batocera. "
+              "Tous les joueurs en écran partagé les voient. Ton profil Java reste inchangé. B / rond ou Échap abandonne les choix locaux non enregistrés."),
              ("5   Regarde ton personnage", "Dans le monde, appuie sur Haut de la croix directionnelle ou F5 pour passer "
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
-             ("Skins et compte Microsoft", "Le vestiaire reste lié aux pseudos locaux de CLauncher. Si un pseudo correspond à ton nom Java, "
-              "tu peux voir sa tenue sur ce PC. Le lanceur n’envoie aucun skin à ton compte Microsoft."),
+             ("Skins et compte Microsoft", "Avec ton compte actif, choisis la ligne Microsoft de J1 avec ton pseudo Java. "
+              "La première case, Skin du compte, utilise ton skin officiel en jeu par défaut. Pour le retrouver après une tenue locale, "
+              "choisis cette case puis Appliquer en local. Les autres joueurs gardent leurs tenues."),
+             ("Changer ton skin en ligne", "Choisis une tenue dans la grille de J1. De retour sur la ligne Microsoft, "
+              "ouvre Profil Java avec X / carré ou F5. Vérifie ton pseudo et l’aperçu. Choisis les bras classiques ou fins avec Gauche / Droite. "
+              "Les anciens PNG 64 × 32 utilisent les bras classiques."),
+             ("Confirmer l’envoi", "Garde le PNG de ton ancien skin. Annuler est présélectionné à chaque fois. "
+              "Pour changer ton skin sur tous tes appareils et les serveurs qui affichent les skins officiels, choisis Envoyer avec Haut / Bas, puis valide avec A / croix ou Entrée. "
+              "L’affichage peut prendre du temps. L’envoi n’enregistre pas tes choix locaux."),
              ("Après la mise à jour", "Le vestiaire de Minecraft classique est prioritaire. Vérifie les tenues de chaque pseudo "
               "dans Paramètres → Skins et valide une seule fois pour tous les modes."),
              ("Choix rapide sans la grille", "Sur un pseudo, Gauche / Droite change la tenue. R1 ou F2 passe au pack suivant. "

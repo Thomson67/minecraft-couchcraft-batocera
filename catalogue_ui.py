@@ -676,7 +676,8 @@ def _window(manager, helper_path, prepare, nav, player):
     editor.hide()
     editor.set_no_show_all(True)
 
-    wardrobe = vestiaire_ui.Panel(Gtk, root, unit, button, label, box, lambda key: dispatch(key), pads, t)
+    wardrobe = vestiaire_ui.Panel(Gtk, root, unit, button, label, box, lambda key: dispatch(key), pads, t,
+                                  accounts, lambda: wardrobe_hints())
     survival = box()
     root.pack_start(survival, True, True, 0)
     checklist, overview = box(True), box(True)
@@ -815,13 +816,35 @@ def _window(manager, helper_path, prepare, nav, player):
         back.set_sensitive(True)
         pads.change(back, t("Annuler"))
 
+    def wardrobe_hint_state():
+        form = wardrobe.form
+        return (form.grid is not None, bool(form.index), form.can_upload,
+                wardrobe.review.state if wardrobe.review else None)
+
     def wardrobe_hints():
         form = wardrobe.form
-        if form.grid is not None:
+        review = wardrobe.review
+        back.set_sensitive(not review or review.state != "sending")
+        if review:
+            if review.state == "confirm":
+                items = [("UD", "Choisir"), ("A", "Valider")]
+                if review.src.get_height() == 64:
+                    items.insert(1, ("LR", "Bras"))
+                legends(*items)
+                pads.change(back, t("Annuler"))
+            else:
+                if review.state == "sending":
+                    legends()
+                else:
+                    legends(("A", "Retour"))
+                pads.change(back, t("Retour"))
+        elif form.grid is not None:
             legends(("ALL", "Parcourir"), ("X", "Pack suivant"), ("A", "Choisir"))
             pads.change(back, t("Retour"))
         else:
-            if form.index:
+            if form.can_upload:
+                legends(("UD", "Pseudo"), ("LR", "Tenue"), ("A", "Grille des skins"), ("X", "Profil Java"))
+            elif form.index:
                 legends(("UD", "Pseudo"), ("LR", "Tenue"), ("A", "Grille des skins"), ("START", "Appliquer"))
             else:
                 legends(("UD", "Pseudo"), ("LR", "Modifier"), ("A", "Appliquer"))
@@ -830,7 +853,8 @@ def _window(manager, helper_path, prepare, nav, player):
     def wardrobe_count():
         form = wardrobe.form
         models = form.models[form.names[max(0, form.index - 1)]] if form.names else ()
-        counter.set_text(f"{len(models)} " + t("modèles"))
+        count = sum(key is not None for key in models)
+        counter.set_text(f"{count} " + t("modèles"))
 
     def show_wardrobe(data):
         nonlocal dressing
@@ -1200,7 +1224,7 @@ def _window(manager, helper_path, prepare, nav, player):
                 threading.Thread(target=save_voice, args=(audio.values,)).start()
             return
         if dressing:
-            before, index = wardrobe.form.grid is not None, wardrobe.form.index
+            before, index = wardrobe_hint_state(), wardrobe.form.index
             action = wardrobe.command(key)
             if action == "exit":
                 close_menu(None)
@@ -1213,7 +1237,7 @@ def _window(manager, helper_path, prepare, nav, player):
             else:
                 if index != wardrobe.form.index:
                     wardrobe_count()
-                if before != (wardrobe.form.grid is not None) or bool(index) != bool(wardrobe.form.index):
+                if before != wardrobe_hint_state():
                     wardrobe_hints()
             return
         if composing:

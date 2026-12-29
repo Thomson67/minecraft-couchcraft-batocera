@@ -316,9 +316,14 @@ class Game:
         for key in ("COUCHCRAFT_ONLINE_DIR", "COUCHCRAFT_ONLINE_FD", "COUCHCRAFT_VOICE_VOXLINK"):
             self.env.pop(key, None)
         self.request = None
+        self._skins = ExitStack()
+        if account:
+            # La session a pu être renouvelée depuis l'ouverture du vestiaire.
+            self._skins.enter_context(rooms.manager.wardrobe.java_session(rooms.key, account.name, account.uuid))
 
     def close(self):
         self.request = self._token = None
+        self._skins.close()
 
     def _pipe(self, stack):
         # Requête courte à usage unique, sans mot de passe dans argv, l'environnement
@@ -391,6 +396,8 @@ class Game:
                     if history:
                         self._remember(*history)
         finally:
-            self.close()
-            for sig, handler in old.items():
-                signal.signal(sig, handler)
+            try:
+                self.close()
+            finally:
+                for sig, handler in old.items():
+                    signal.signal(sig, handler)

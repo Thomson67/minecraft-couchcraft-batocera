@@ -1660,5 +1660,119 @@
     "Drücke in Minecraft F2, um einen Screenshot für die Vorschau des Grafikprofils zu speichern.",
     "En Minecraft, pulsa F2 para guardar una captura para la vista previa del perfil gráfico.",
     "In Minecraft, premi F2 per salvare uno screenshot per l’anteprima del profilo grafico."
+  ],
+  "Skin du compte": [
+    "Account skin",
+    "Konto-Skin",
+    "Skin de la cuenta",
+    "Skin dell’account"
+  ],
+  "Profil Java": [
+    "Java profile",
+    "Java-Profil",
+    "Perfil de Java",
+    "Profilo Java"
+  ],
+  "Envoyer": [
+    "Upload",
+    "Hochladen",
+    "Enviar",
+    "Invia"
+  ],
+  "Appliquer en local": [
+    "Apply locally",
+    "Lokal anwenden",
+    "Aplicar en local",
+    "Applica in locale"
+  ],
+  "Bras": [
+    "Arms",
+    "Arme",
+    "Brazos",
+    "Braccia"
+  ],
+  "Bras classiques": [
+    "Classic arms",
+    "Breite Arme",
+    "Brazos clásicos",
+    "Braccia classiche"
+  ],
+  "Bras fins": [
+    "Slim arms",
+    "Schmale Arme",
+    "Brazos finos",
+    "Braccia sottili"
+  ],
+  "Sur cette Batocera uniquement. Profil Java permet de changer le skin en ligne.": [
+    "Local to this PC. Choose Java profile to change your skin online.",
+    "Nur auf diesem PC. Mit Java-Profil änderst du deinen Online-Skin.",
+    "Solo en este equipo. Perfil de Java permite cambiar la skin en línea.",
+    "Solo su questo PC. Seleziona Profilo Java per cambiare la skin online."
+  ],
+  "Choisis une tenue dans la grille ou garde ton skin Minecraft.": [
+    "Choose a skin from the grid or keep your Minecraft skin.",
+    "Wähle einen Skin aus dem Raster oder behalte deinen Minecraft-Skin.",
+    "Elige una skin de la cuadrícula o conserva tu skin de Minecraft.",
+    "Scegli una skin dalla griglia o mantieni quella di Minecraft."
+  ],
+  "Envoyer ce skin à Minecraft ? Il remplacera ton skin Java sur tous tes appareils et sera visible en ligne.": [
+    "Upload this skin to Minecraft? It will replace your Java skin on all devices and be visible online.",
+    "Diesen Skin hochladen? Er ersetzt deinen Java-Skin auf allen Geräten und ist online sichtbar.",
+    "¿Enviar esta skin a Minecraft? Sustituirá la skin de Java en todos tus dispositivos y será visible en línea.",
+    "Inviare questa skin a Minecraft? Sostituirà la skin Java su tutti i tuoi dispositivi e sarà visibile online."
+  ],
+  "Ce changement ne sauvegarde pas tes choix locaux. Garde une copie de ton ancien skin.": [
+    "This won’t save local choices. Keep a copy of your previous skin.",
+    "Lokale Änderungen werden dabei nicht gespeichert. Behalte eine Kopie deines alten Skins.",
+    "Esto no guarda los cambios locales. Conserva una copia de tu skin anterior.",
+    "Le scelte locali non verranno salvate. Conserva una copia della skin precedente."
+  ],
+  "PNG indisponible ou invalide. Choisis un autre skin.": [
+    "Missing or invalid PNG. Choose a different skin.",
+    "PNG fehlt oder ist ungültig. Wähle einen anderen Skin.",
+    "El PNG no está disponible o no es válido. Elige otra skin.",
+    "PNG non disponibile o non valido. Scegli un’altra skin."
+  ],
+  "Le profil actif a changé. Rouvre le vestiaire pour vérifier ton compte.": [
+    "Your active profile changed. Reopen the wardrobe and check your account.",
+    "Das aktive Profil hat sich geändert. Öffne die Garderobe erneut und prüfe dein Konto.",
+    "El perfil activo ha cambiado. Vuelve al vestuario para comprobar tu cuenta.",
+    "Il profilo attivo è cambiato. Riapri il guardaroba e verifica il tuo account."
+  ],
+  "Minecraft a refusé le skin. Vérifie le fichier et les autorisations du compte.": [
+    "Minecraft rejected the skin. Check the file and account permissions.",
+    "Minecraft hat den Skin abgelehnt. Prüfe die Datei und die Kontoberechtigungen.",
+    "Minecraft ha rechazado la skin. Comprueba el archivo y los permisos de la cuenta.",
+    "Minecraft ha rifiutato la skin. Verifica il file e i permessi dell’account."
+  ],
+  "Trop de changements de skin. Attends avant de réessayer.": [
+    "Too many skin changes. Wait before trying again.",
+    "Zu viele Skinwechsel. Warte vor dem nächsten Versuch.",
+    "Demasiados cambios de skin. Espera antes de volver a intentarlo.",
+    "Troppi cambi di skin. Attendi prima di riprovare."
+  ],
+  "Envoi non confirmé. Vérifie ton profil sur minecraft.net avant de réessayer.": [
+    "Upload not confirmed. Check your profile on minecraft.net before retrying.",
+    "Upload nicht bestätigt. Prüfe dein Profil auf minecraft.net vor dem nächsten Versuch.",
+    "Envío sin confirmar. Comprueba tu perfil en minecraft.net antes de reintentar.",
+    "Invio non confermato. Controlla il tuo profilo su minecraft.net prima di riprovare."
+  ],
+  "Skin du profil Java modifié. Les serveurs peuvent mettre un moment à l’afficher.": [
+    "Java skin updated. Servers may take a while to display it.",
+    "Java-Skin aktualisiert. Die Anzeige auf Servern kann etwas dauern.",
+    "Skin del perfil de Java actualizada. Los servidores pueden tardar en mostrarla.",
+    "Skin del profilo Java aggiornata. I server potrebbero impiegare un po’ a mostrarla."
+  ],
+  "Envoi du skin à Minecraft…": [
+    "Uploading skin to Minecraft…",
+    "Skin wird zu Minecraft hochgeladen…",
+    "Enviando la skin a Minecraft…",
+    "Invio della skin a Minecraft…"
+  ],
+  "Pour afficher le skin officiel ici, choisis Skin du compte puis Appliquer en local.": [
+    "To see your official skin here, choose Account skin and Apply locally.",
+    "Für den offiziellen Skin wähle Konto-Skin und dann Lokal anwenden.",
+    "Para ver la skin oficial, selecciona Skin de la cuenta y Aplicar en local.",
+    "Per vedere la skin ufficiale, scegli Skin dell’account e poi Applica in locale."
   ]
 }
