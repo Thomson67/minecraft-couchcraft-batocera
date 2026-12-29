@@ -5,7 +5,7 @@ Le port démarre en **Profil local**. Sur `test/catalogue`, l’identifiant publ
 ## Choisir sa connexion
 
 1. Prépare le mode voulu sur chaque PC avec **Profil local → JOUER**, puis **Play** dans CLauncher. Si tu l’as déjà lancé sur ce PC, passe à la suite.
-2. Ouvre **ONLINE → Online Microsoft → Connexion par QR code** ou **Paramètres → Comptes → Compte Microsoft**. Scanne le QR code avec ton téléphone. Saisis sur le site Microsoft le code indiqué sur ta TV. Vérifie le nom de l’application et le compte avant de confirmer. Ne communique ce code à personne.
+2. Ouvre **ONLINE → Online Microsoft → Connexion par QR code** ou **Paramètres → Comptes → Compte Microsoft**. Avant de demander le code, choisis éventuellement **Mémorisation → Sur ce PC** et confirme. Scanne le QR code avec ton téléphone. Saisis sur le site Microsoft le code indiqué sur ta TV. Vérifie le nom de l’application et le compte avant de confirmer. Ne communique ce code à personne.
 3. Dans **Online Microsoft**, vérifie ton nom Java et valide **Voir les serveurs**. Le compte concerne uniquement J1. Le jeu reste maître des autorisations de connexion et du choix du serveur.
 4. Avec **Online VoxLink**, l’hôte peut demander des sessions vérifiées en laissant **Profils locaux VoxLink → Non**. Dans ce cas, utilise un compte Java différent pour chaque PC. Pour accepter des invités locaux, l’hôte doit confirmer ce choix à la création du salon.
 5. Pour reprendre ton profil local, appuie sur **X / carré / F5** sur l’écran de choix Online puis sélectionne **Profil local**. Pour effacer la connexion sur ce PC, choisis **Déconnecter et oublier**. Les mondes sont conservés. Une autre identité peut changer l’inventaire visible.
@@ -25,7 +25,7 @@ Adapte le texte au nom déclaré et aux questions du formulaire. Utilise [le dé
 
 > Couchcraft Batocera is an independent launcher with publicly available source code for Minecraft Java Edition on Batocera Linux. It uses CLauncher to prepare the game files, Fabric and Couchcraft for local split-screen play, and optional VoxLink rooms for multiplayer. The launcher supports local profiles and lets hosts explicitly allow unverified profiles for individual sessions. We are requesting Minecraft Java API access to add verified sign-in for players who have access to Java Edition.
 >
-> Our public desktop client uses the Microsoft device code flow. The QR code opens the Microsoft verification page. Players enter the displayed code there. The launcher does not collect Microsoft passwords. It requests Xbox sign-in and renewal, exchanges Xbox credentials for a Minecraft session, checks Java entitlements and reads the player's Java profile. By default the session stays in memory. Players can opt to keep a refresh token in a private runtime file until sign-out or reboot.
+> Our public desktop client uses the Microsoft device code flow. The QR code opens the Microsoft verification page. Players enter the displayed code there. The launcher does not collect Microsoft passwords. It requests Xbox sign-in and renewal, exchanges Xbox credentials for a Minecraft session, checks Java entitlements and reads the player's Java profile. By default the session stays in memory. Players can opt to keep a refresh token until reboot or explicitly allow encrypted local storage across reboots on their personal device. They can remove the saved account at any time.
 
 Si le formulaire demande les détails techniques, le code utilise le point de terminaison Microsoft `consumers`, les étendues `XboxLive.SignIn XboxLive.offline_access`, Xbox Live, XSTS, puis les services Minecraft pour la connexion, la vérification des droits et le profil. Le client est dans [microsoft_auth.py](microsoft_auth.py). Ne joins aucun code de connexion ni jeton.
 
@@ -62,7 +62,15 @@ Pour une diffusion générale, le mainteneur peut renseigner `CLIENT_ID` dans [c
 
 Le lanceur contacte les services Microsoft, Xbox et Minecraft en HTTPS lors de la connexion ou du renouvellement. Il demande les autorisations Xbox de connexion et de renouvellement, vérifie le droit de jouer et récupère le profil Java. Le mot de passe se saisit chez Microsoft. Le QR est calculé localement.
 
-Par défaut, la session reste en mémoire pour cette ouverture du lanceur et la partie lancée. Avec **Mémoriser jusqu’au redémarrage**, un fichier privé sous `/run/minecraft-couchcraft-<uid>/` contient le jeton de renouvellement, le nom, l’UUID du profil, l’identifiant d’application et le choix actif. Le fichier est limité à son propriétaire. Tout utilisateur de cette Batocera qui ouvre le port peut alors reprendre le compte. Sur un PC partagé, laisse la mémorisation désactivée.
+Dans **Paramètres → Comptes**, la ligne **Mémorisation** permet de vérifier et de changer la durée même après connexion. Pour vérifier le résultat, quitte le lanceur puis rouvre-le. Le nom du profil Java doit apparaître dans **Comptes** si tu as demandé la mémorisation. Si tu es repassé sur **Profil local**, le compte reste disponible sans être actif.
+
+- **Cette fois** est le choix initial. La session reste en mémoire pour cette ouverture du lanceur et la partie lancée.
+- **Jusqu’au redémarrage** conserve la connexion dans un fichier privé sous `/run/minecraft-couchcraft-<uid>/`. Les anciens réglages temporaires conservent cette durée.
+- **Sur ce PC** nécessite une confirmation. Vérifie que cette valeur s’affiche, puis redémarre Batocera pour tester. Au prochain lancement du jeu, le port renouvelle la session sans nouveau QR code si Microsoft l’autorise. Sur un PC partagé, toute personne ayant accès au lanceur peut jouer avec ce compte. Choisis **Déconnecter et oublier** avant de céder la machine.
+
+Le fichier durable est `/userdata/system/minecraft-couchcraft/.compte-microsoft/compte.bin`, hors des mondes et du dossier du lanceur remplacé lors des mises à jour. Le [module de stockage](compte_memoire.py) utilise le [Java du port](bridge/memory/Vault.java) pour chiffrer le jeton de renouvellement, le nom, l’UUID du profil, l’identifiant d’application et le choix actif en AES-256-GCM. Chaque écriture remplace le fichier avec une nouvelle clé aléatoire dans un attribut Linux `trusted.*` du fichier, réservé aux processus disposant de la capacité `CAP_SYS_ADMIN`. Le dossier est privé (0700) et le fichier aussi (0600). Une copie ordinaire du contenu du fichier ne suffit pas pour l’ouvrir.
+
+Le système de fichiers de `/userdata` doit gérer les droits Linux et ces attributs étendus. En cas d’échec du contrôle, le lanceur refuse le stockage durable. Tu peux alors garder **Cette fois** ou **Jusqu’au redémarrage**. Une copie, une restauration ou une migration qui perd les attributs rend le compte illisible. Dans ce cas, déconnecte le compte enregistré et reconnecte-toi. Le chiffrement ne protège pas contre un administrateur de la machine ou une copie complète du disque avec ses attributs. Protège les accès SSH et les partages réseau. Évite de transmettre ce dossier, même pour un dépannage.
 
 Le pont [Java](bridge/session/Launch.java) reçoit le jeton du jeu par un tube anonyme. Le lanceur ne le place ni dans la commande du processus, ni dans ses variables d’environnement, ni dans les réglages CLauncher. Les mods chargés dans Minecraft ont accès à la session de jeu. Des programmes fonctionnant avec les mêmes droits peuvent aussi accéder au fichier temporaire. Utilise des mods et des machines de confiance.
 
@@ -76,6 +84,7 @@ Les tests simulent les services distants. Ils ne remplacent pas un essai sur deu
 python3 -m unittest discover -s tests
 python3 bridge/session/check.py
 python3 bridge/servers/check.py
+python3 bridge/memory/check.py
 ```
 
-La deuxième commande utilise un JDK 21 sous Linux et compare le JAR recompilé à celui du dépôt. Pour vérifier le démarrage avec Java 25, ajoute en argument le chemin de son exécutable `java`.
+Les contrôles Java utilisent un JDK 21 sous Linux et comparent les JAR recompilés à ceux du dépôt. Les tests de reconnexion emploient des comptes fictifs, des processus distincts et des attributs de test sous `user.*` pour fonctionner sans privilèges. Pour vérifier le démarrage avec Java 25, ajoute en argument le chemin de son exécutable `java`.

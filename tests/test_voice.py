@@ -73,7 +73,8 @@ class Voice(unittest.TestCase):
             voice.add_mods(env, extra)
             self.assertEqual(env["_JAVA_OPTIONS"].count("-Dfabric.addMods="), 1)
             final = env["_JAVA_OPTIONS"].rsplit("-Dfabric.addMods=", 1)[1].strip('"')
-            self.assertEqual(final.split(os.pathsep), [str(self.root / voice.SPEC["file"]),
+            self.assertEqual(final.split(os.pathsep), [str(catalogue_port.RECONNECT),
+                                                       str(self.root / voice.SPEC["file"]),
                                                        str(voice.BRIDGE), *map(str, extra)])
         self.assertFalse((self.f.classic / "mods" / voice.SPEC["file"]).exists())
         voice.save(self.manager, voice.DEFAULTS)

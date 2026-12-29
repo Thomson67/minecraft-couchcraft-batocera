@@ -73,15 +73,22 @@ def basics(base):
              ("1   Prépare chaque mode une fois", "Avec Profil local, sélectionne le mode voulu puis JOUER. "
               f"Dans CLauncher, garde Minecraft {MC} et Fabric. Une fois au menu de Minecraft, quitte le jeu. "
               "Rouvre le lanceur et vérifie le mode affiché à l’accueil."),
-             ("2   Connecte ton compte", "Dans Paramètres → Comptes → Compte Microsoft, choisis si tu veux mémoriser la connexion "
-              "puis valide Connexion par QR code. Scanne le QR code ou ouvre l’adresse affichée. Sur la page Microsoft, "
-              "saisis le code affiché à côté et confirme. Utilise seulement un code demandé par toi sur ce PC. Garde-le secret."),
-             ("3   Vérifie ton nom", "Quand ton nom Minecraft Java apparaît, choisis JOUER ou ONLINE. "
+             ("2   Choisis la durée de connexion", "Dans Paramètres → Comptes, choisis Compte Microsoft puis Mémorisation avant de demander le QR code. "
+              "Valide une durée avec A / croix ou Entrée. Après connexion, change ce choix dans Paramètres → Comptes → Mémorisation."),
+             ("Cette fois", "C’est le choix par défaut. La connexion vaut pour cette ouverture du lanceur et la partie lancée. "
+              "Garde ce réglage sur un PC partagé."),
+             ("Jusqu’au redémarrage", "Toute personne qui ouvre le lanceur sur ce PC peut utiliser ton compte jusqu’au prochain redémarrage de Batocera."),
+             ("Sur ce PC", "Valide « Mémoriser sur ce PC » uniquement sur ton ordinateur personnel. "
+              "Même après un redémarrage, toute personne qui utilise ce PC pourra jouer avec ton compte."),
+             ("3   Connecte ton compte", "Valide Connexion par QR code. Scanne le QR code ou ouvre l’adresse affichée. "
+              "Sur la page Microsoft, saisis le code affiché à côté et confirme. Utilise seulement un code demandé par toi sur ce PC. Garde-le secret."),
+             ("4   Vérifie ton nom", "Quand ton nom Minecraft Java apparaît, choisis JOUER ou ONLINE. "
               "Ce nom remplace aussi le pseudo invité en LAN et dans VoxLink. Changer de profil peut changer ton inventaire "
               "dans le même monde, même si les noms se ressemblent. Reprends le profil initial pour le retrouver."),
-             ("Sur un PC partagé", "Laisse Mémoriser jusqu’au redémarrage sur Non pour cette ouverture du lanceur et la partie lancée. "
-              "Avec Oui, les autres utilisateurs pourront jouer avec ton compte jusqu’au redémarrage de Batocera. "
-              "Revenir au profil local garde la connexion. Dans Comptes, valide Déconnecter et oublier puis confirme pour la supprimer."),
+             ("Renouvellement automatique", "Au lancement du jeu, le lanceur renouvelle ta session si nécessaire. "
+              "Si elle a expiré, reconnecte-toi par QR code."),
+             ("Déconnecter et oublier", "Revenir au profil local garde la connexion. Pour l’effacer de ce PC, ouvre Paramètres → Comptes, "
+              "choisis Déconnecter et oublier puis confirme."),
              ("Qui peut rejoindre mon salon ?", "Ton choix de compte ne change pas les règles du salon. L’hôte choisit à chaque création "
               "si les invités doivent avoir une session vérifiée. Consulte Online VoxLink.")),
         page("language", "Changer de langue", "Premiers pas",
@@ -155,6 +162,9 @@ def basics(base):
              ("De J2 à J4", "Attends la fin du chargement. Chaque invité appuie à son tour sur Start / Options sur sa "
               "manette puis choisit son profil Couchcraft. View / Create affecte une manette libre à J1. À quatre, "
               "l’écran se divise en quatre vues. En cas de ralentissements, réduis la distance d’affichage."),
+             ("Manette déconnectée", "Si ta vue reste ouverte, rallume la manette et attends une seconde sans appuyer sur Start / Options, "
+              "qui peut ajouter J2. Tu reprends ta place si le jeu reconnaît ta manette. En cas de doute entre deux manettes identiques, "
+              "J1 peut appuyer sur Select / View (Create sur PlayStation) sur une manette libre."),
              ("Ce qui est partagé", "Les joueurs locaux utilisent le même monde, les mêmes mods et le même pack de textures. "
               "Pas de deuxième lancement à effectuer. Le rendu de certaines interfaces reste à vérifier en écran partagé.")),
         page("lan", "Réseau local", "Jouer à plusieurs",

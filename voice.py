@@ -141,9 +141,10 @@ def _check_installed(folder, t):
 
 
 def add_mods(env, extra=None):
-    """Combiner les JAR du vocal et d’Online sans remplacer les autres options Java."""
+    """Conserver les manettes et le vocal quand Online ajoute ses propres JAR."""
     voice = env.get("COUCHCRAFT_VOICE_MODS", "")
-    paths = voice.split(os.pathsep) if voice else []
+    paths = list(filter(None, (env.get("COUCHCRAFT_INPUT_MOD"), *voice.split(os.pathsep))))
+    common = os.pathsep.join(paths)
     if isinstance(extra, (str, os.PathLike)):
         extra = (extra,)
     paths.extend(str(path) for path in extra or ())
@@ -154,8 +155,8 @@ def add_mods(env, extra=None):
     assignment = f'-Dfabric.addMods="{os.pathsep.join(dict.fromkeys(paths))}"'
     previous = env.get("_JAVA_OPTIONS", "").rstrip()
     previous = previous.removesuffix(assignment).rstrip()
-    if voice:
-        previous = previous.removesuffix(f'-Dfabric.addMods="{voice}"').rstrip()
+    if common:
+        previous = previous.removesuffix(f'-Dfabric.addMods="{common}"').rstrip()
     previous = previous.removesuffix("-Dfabric.addMods=").rstrip()
     env["_JAVA_OPTIONS"] = f"{previous} {assignment}".lstrip()
 
@@ -166,6 +167,7 @@ def prepare(manager, key, env):
             del env[name]
     values = settings(manager)
     if not values["enabled"]:
+        add_mods(env)
         return
     t = langues.Text(langues.preference(manager))
     if values["microphone"] and values["microphone"] not in voice_mic.devices(manager):

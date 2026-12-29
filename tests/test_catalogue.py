@@ -518,7 +518,7 @@ class Profiles(unittest.TestCase):
             self.c.set_graphics("classic", self.c.default_graphics("classic"), silent)
             env = self.launch_env("classic")
         self.assertIn(self.base.JVM_OPTIONS, env["JAVA_TOOL_OPTIONS"])
-        self.assertEqual(env["_JAVA_OPTIONS"], "-Dother=2")
+        self.assertEqual(env["_JAVA_OPTIONS"], f'-Dother=2 -Dfabric.addMods="{port.RECONNECT}"')
         self.assertFalse(session.exists())
         self.assertIn("renderDistance:23", options.read_text())
         self.assertIn("file/mine.zip", options.read_text())
@@ -712,7 +712,7 @@ class Profiles(unittest.TestCase):
         self.assertFalse((self.classic / "config/iris.properties").exists())
         self.assertFalse((self.c.render_root / ".session").exists())
 
-    def test_java_paths_only_for_catalogue(self):
+    def test_java_isolation_only_for_catalogue_with_shared_controller_support(self):
         self.c.install("dungeons", silent)
         with patch.object(self.base, "launcher_env", return_value={"JAVA_TOOL_OPTIONS": self.base.JVM_OPTIONS}), \
                 patch.object(self.base, "check_java25"), patch.object(self.base, "check_updates"):
@@ -723,7 +723,8 @@ class Profiles(unittest.TestCase):
         with patch.object(self.base, "launcher_env", return_value={"HOME": "classic"}), \
                 patch.object(self.base, "check_java25"), patch.object(self.base, "check_updates"):
             _, classic_env = port.prepare_launch(self.base, self.c, "classic")
-        self.assertEqual(classic_env, {"HOME": "classic"})
+        self.assertEqual(classic_env, {"HOME": "classic", "COUCHCRAFT_INPUT_MOD": str(port.RECONNECT),
+                                      "_JAVA_OPTIONS": f'-Dfabric.addMods="{port.RECONNECT}"'})
 
     def test_lock_versions_and_urls(self):
         specs = json.loads(cat.LOCK.read_text())["artifacts"]

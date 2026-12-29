@@ -71,7 +71,7 @@ class ComptesUI(unittest.TestCase):
         self.step("account:microsoft")
         panel.backend.select.assert_called_with(True)
         panel.backend.login.assert_not_called()
-        self.step("down", "activate")
+        self.step("down", "down", "activate")
         self.assertEqual(panel.form.field, "cancel")
         self.step("activate")
         panel.backend.forget.assert_not_called()
@@ -85,24 +85,148 @@ class ComptesUI(unittest.TestCase):
 
     def test_login_without_remembering_by_default_and_explicit_consent(self):
         panel = self.panel
-        for remember in (False, True):
+        for remember in (False, True, "device"):
             with self.subTest(remember=remember):
+                panel.backend.reset_mock()
                 panel.backend.status.return_value = status()
                 panel.open()
                 self.step("down", "activate")
                 self.assertEqual(panel.form.field, "login")
                 self.assertFalse(panel.form.remember)
-                self.step("down", "right", "back", "activate")
+                self.step("down", "right", "back")
                 self.assertFalse(panel.form.remember)
-                if remember:
-                    self.step("down", "left", "up")
+                self.step("activate")
+                self.assertEqual(panel.form.rows, ("once", "restart", "device"))
+                if remember == "device":
+                    self.step("up", "activate")
+                    self.assertEqual(panel.form.field, "cancel")
+                    self.assertFalse(panel.form.remember)
+                    panel.backend.check_device.assert_not_called()
+                    self.step("down", "activate")
+                    panel.backend.check_device.assert_called_once_with()
+                elif remember:
+                    self.step("down", "activate")
+                else:
+                    self.step("activate")
+                self.assertEqual(panel.form.field, "login")
+                self.assertEqual(panel.form.remember, remember)
+                panel.backend.login.assert_not_called()
+                panel.backend.set_remember.assert_not_called()
                 panel.backend.status.return_value = status(name="Joueur", remembered=remember, microsoft=True)
                 panel.GLib.idle_add.side_effect = lambda fn, *args: fn(*args)
                 with patch.object(ui.threading, "Thread", lambda target, daemon: Mock(start=target)):
                     self.step("activate")
-                self.assertIs(panel.backend.login.call_args.args[2], remember)
+                self.assertEqual(panel.backend.login.call_args.args[2], remember)
                 self.assertEqual(panel.form.field, "microsoft")
                 self.assertIsNone(panel.pending)
+
+    def test_device_consent_can_be_cancelled_before_qr(self):
+        panel = self.panel
+        panel.open(sign_in=True)
+        self.step("account:remember", "account:device", "activate")
+        self.assertEqual(panel.form.page, "duration")
+        self.step("activate", "down", "back", "back")
+        self.assertEqual(panel.form.page, "login")
+        self.assertFalse(panel.form.remember)
+        self.assertEqual(panel.command("back"), "return")
+        panel.backend.check_device.assert_not_called()
+        panel.backend.login.assert_not_called()
+        panel.backend.set_remember.assert_not_called()
+
+    def test_change_duration_on_existing_account_including_local_without_switch(self):
+        panel = self.panel
+        for active in (True, False):
+            with self.subTest(microsoft=active):
+                caller = Mock()
+                panel.backend.reset_mock()
+                current = status(name="Joueur", microsoft=active)
+                panel.backend.status.return_value = current
+                panel.open(on_selected=caller)
+                self.step("account:remember", "left")
+                self.assertEqual(panel.form.field, "device")
+                self.step("account:device", "account:cancel")
+                panel.backend.set_remember.assert_not_called()
+                self.assertFalse(panel.form.remember)
+                panel.backend.status.return_value = dict(current, remembered="device")
+                self.step("account:device", "account:save_device")
+                panel.backend.set_remember.assert_called_once_with("device")
+                self.assertEqual(panel.form.remember, "device")
+                self.assertEqual(panel.form.field, "remember")
+                panel.backend.status.return_value = dict(current, remembered=True)
+                self.step("left", "activate")
+                panel.backend.set_remember.assert_called_with(True)
+                self.assertIs(panel.form.remember, True)
+                panel.backend.status.return_value = current
+                self.step("account:remember", "account:once")
+                panel.backend.set_remember.assert_called_with(False)
+                self.assertIs(panel.form.remember, False)
+                self.assertIs(panel.form.status["microsoft"], active)
+                caller.assert_not_called()
+                panel.backend.login.assert_not_called()
+                panel.backend.select.assert_not_called()
+                panel.backend.check_device.assert_not_called()
+
+    def test_storage_check_or_save_failure_keeps_previous_duration(self):
+        panel = self.panel
+        error = ui.comptes.auth.AuthError("device_storage")
+        message = ui.comptes.message(panel.t, "device_storage")
+        panel.backend.check_device.side_effect = error
+        panel.open(sign_in=True)
+        self.step("account:remember", "account:restart", "account:remember",
+                  "account:device", "account:save_device")
+        panel.backend.check_device.assert_called_once_with()
+        panel.backend.login.assert_not_called()
+        self.assertIs(panel.form.remember, True)
+        self.assertEqual(panel.form.field, "remember")
+        panel.render.assert_called_with(message)
+        panel.backend.status.return_value = status(name="Joueur", microsoft=True)
+        panel.backend.set_remember.side_effect = error
+        panel.open()
+        self.step("account:remember", "account:device", "account:save_device")
+        panel.backend.set_remember.assert_called_once_with("device")
+        self.assertIs(panel.form.remember, False)
+        self.assertEqual(panel.form.field, "remember")
+        panel.render.assert_called_with(message)
+
+    def test_unreadable_storage_can_be_forgotten_without_a_name_or_login(self):
+        panel = self.panel
+        panel.backend.status.return_value = status(storage_error=True)
+        panel.open(sign_in=True)
+        self.assertEqual(panel.form.page, "choose")
+        self.step("account:microsoft")
+        self.assertEqual(panel.form.field, "forget")
+        self.step("activate", "back")
+        self.assertEqual(panel.form.field, "forget")
+        panel.backend.forget.assert_not_called()
+        panel.backend.status.return_value = status()
+        self.step("activate", "down", "activate")
+        panel.backend.forget.assert_called_once_with()
+        self.assertEqual(panel.form.rows, ("local", "microsoft"))
+        self.step("account:microsoft")
+        self.assertEqual(panel.form.field, "login")
+        panel.backend.login.assert_not_called()
+
+    def test_rendered_device_warning_and_storage_recovery_are_localized(self):
+        panel = self.panel
+        panel._clear, panel._panes, panel._footer = Mock(), Mock(return_value=(Mock(), Mock())), Mock()
+        panel._row, panel._label = Mock(), Mock()
+        panel.render = ui.Panel.render.__get__(panel)
+        for locale, language in enumerate(langues.LANGUAGES):
+            with self.subTest(language=language):
+                panel.locale, panel.t = locale, langues.Text(language)
+                panel.backend.status.return_value = status(storage_error=True)
+                panel._label.reset_mock()
+                panel.open()
+                panel._label.assert_any_call(ui.comptes.message(panel.t, "device_storage"), "warning", 5)
+                panel.backend.status.return_value = status(name="Joueur", remembered=True)
+                panel.open()
+                panel._row.assert_any_call("account:remember", False, panel.tr("remember"), panel.tr("restart"), True)
+                self.step("account:remember")
+                panel._label.reset_mock()
+                self.step("account:device")
+                panel._label.assert_any_call(panel.tr("device_help"), "warning", 4)
+                panel._row.assert_any_call("account:cancel", True, panel.tr("cancel"), "", False)
+                panel._row.assert_any_call("account:save_device", False, panel.tr("save_device"), "", False)
 
     def test_back_and_exit_invalidate_late_challenges_and_callbacks(self):
         panel = self.panel

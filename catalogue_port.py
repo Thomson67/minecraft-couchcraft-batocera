@@ -15,7 +15,7 @@ import tempfile
 from uuid import uuid4
 from zipfile import BadZipFile
 
-from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch
+from catalogue import Catalogue, directory, ensure_link, json_bytes, managed_pointer, switch, validate_file
 import accueil
 import captures
 import graphismes
@@ -35,6 +35,8 @@ SOURCE = Path(__file__).resolve().parent
 RELEASE = "v0.4.0"
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
+RECONNECT = SOURCE / "couchcraft-reconnect.jar"
+RECONNECT_SHA = "9bb8856b7b9d234828ff3317b96bb246ced6685e75d2f08b0d4d14c9aa5f63df"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
@@ -42,8 +44,9 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD,
          "vestiaire.py", "vestiaire_ui.py", "anciens_mondes.py", "lancement.py",
          "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
+         "compte_memoire.py", "couchcraft-memory.jar",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
-         "entrees-manette-v5.py", "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
+         "entrees-manette-v5.py", RECONNECT.name, "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
          "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "couchcraft-voice.jar",
          "online.py", "online_ui.py", "voxlink.py", "voxlink_config.py", "voxlink_fabric.py",
          "couchcraft-online.jar", "couchcraft-servers.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
@@ -194,6 +197,10 @@ def prepare_launch(base, manager, key):
         if not env.get("JAVA_TOOL_OPTIONS"):
             env.pop("JAVA_TOOL_OPTIONS", None)
     reseau.configure(manager, env)
+    # Même chemin pour le classique (sans .session), Omega et les campagnes.
+    # Le complément reste hors des dossiers mods et des sauvegardes.
+    validate_file(RECONNECT, {"file": RECONNECT.name, "sha256": RECONNECT_SHA})
+    env["COUCHCRAFT_INPUT_MOD"] = str(RECONNECT)
     voice.prepare(manager, key, env)
     captures.begin(manager, key, values)
     return app, env
@@ -305,6 +312,8 @@ def main():
         ready = {}
 
         def prepare(selected, rooms=None, values=None):
+            if accounts.requires_selection():
+                raise ValueError(comptes.message(langues.Text(langues.preference(manager)), "device_storage"))
             app, env = prepare_launch(base, manager, selected)
             if rooms is not None:
                 return rooms.prepare(env, values)

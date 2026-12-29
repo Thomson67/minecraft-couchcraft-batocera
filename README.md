@@ -124,13 +124,23 @@ Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il re
 La branche de test inclut l’identifiant public de l’application. **Tu peux te connecter directement par QR code.** Le lanceur vérifie l’accès à Minecraft Java Edition et le profil Java du compte. Le fichier facultatif `microsoft-client-id.txt` reste prioritaire s’il existe. Consulte [COMPTES.md](COMPTES.md) pour les détails.
 
 1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et vérifie le mode affiché à l’accueil. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
-2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur un PC partagé, laisse **Mémoriser jusqu’au redémarrage** sur **Non**. Valide **Connexion par QR code**.
+2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur ton PC personnel, choisis **Mémorisation → Sur ce PC** et confirme si tu veux retrouver ton compte au prochain démarrage. Sur un PC partagé, laisse **Cette fois**. Valide **Connexion par QR code**.
 3. **Scanne le QR code** avec ton téléphone ou ouvre l’adresse affichée dans un navigateur. Le QR code contient uniquement l’adresse Microsoft. Sur la page Microsoft, saisis le code affiché à côté du QR code, vérifie le compte et l’application puis confirme. Utilise seulement un code que tu viens de demander sur ce PC. Garde-le secret.
 4. **Vérifie ton nom Minecraft Java** dans le lanceur puis choisis **JOUER**, **Lancer en invité LAN** ou **ONLINE**. Ton nom Java remplace aussi le pseudo invité tant que le compte Microsoft est actif. Chaque PC connecté à la même partie doit utiliser une identité distincte.
 
 **Retrouver sa progression.** Minecraft identifie le joueur par un identifiant unique (UUID). Un passage du profil local au compte Microsoft peut donc afficher un autre inventaire dans le même monde, même à pseudo identique. Pour retrouver le précédent, reprends le même profil et les mêmes règles de connexion que lors de ta première visite.
 
-**Quitter ou changer de compte.** Par défaut, la connexion vaut pour cette ouverture du lanceur et la partie lancée. Avec **Mémoriser jusqu’au redémarrage → Oui**, les autres utilisateurs du PC pourront jouer avec ton compte jusqu’au redémarrage de Batocera. Repasser sur **Profil local** garde la connexion. Pour l’effacer de ce PC, choisis **Déconnecter et oublier** et confirme. Tes mondes sont conservés. Tu peux ensuite connecter un autre compte.
+**Retrouver ton compte.** Si ton nom Java apparaît déjà, tu peux changer la durée directement dans **Paramètres → Comptes → Mémorisation**, sans rescanner le QR code. La durée choisie reste affichée à côté de **Mémorisation**.
+
+| Choix | Après fermeture du lanceur | Après redémarrage de Batocera |
+| --- | --- | --- |
+| Cette fois (par défaut) | Nouvelle connexion | Nouvelle connexion |
+| Jusqu’au redémarrage | Compte conservé | Nouvelle connexion |
+| Sur ce PC (avec confirmation) | Compte conservé | Compte conservé |
+
+Le lanceur renouvelle la session au lancement du jeu. Si Microsoft demande une nouvelle connexion, utilise **Déconnecter et oublier** puis refais la connexion par QR code. Toute personne qui lance Minecraft sur ce PC peut utiliser un compte mémorisé. Si le stockage protégé est indisponible, le choix **Sur ce PC** est refusé. Consulte [les conditions de stockage](COMPTES.md#données-de-connexion).
+
+**Quitter ou changer de compte.** Repasser sur **Profil local** garde le compte Microsoft avec sa durée. Sélectionne de nouveau **Compte Microsoft** pour le réutiliser. Pour l’effacer de ce PC, choisis **Déconnecter et oublier** et confirme. Tes mondes sont conservés. Tu peux ensuite connecter un autre compte.
 
 ### Réseau local
 
@@ -565,6 +575,7 @@ Pour utiliser le clavier virtuel, sélectionne d’abord le champ de texte avec 
 ## Écran partagé et LAN
 
 - **Sur la même machine**. Avec J1, crée ou ouvre un monde en **Solo**. Une fois dans le monde, appuie sur **Start / Options** sur la manette de J2 et sélectionne son profil. Si tu dois attribuer une manette libre à J1, appuie sur **View / Create** sur cette manette.
+- **Si une manette s’éteint en jeu**, rallume-la et attends une seconde. Si sa vue est toujours là et que la manette est reconnue, elle reprend sa place. Si deux manettes ne peuvent pas être distinguées, la reprise automatique peut être impossible. Pour reprendre J1 avec une manette libre, utilise **Select / View** ou **Create**. **Start / Options** peut ouvrir le choix d’un nouvel invité.
 - **Depuis une autre machine**. Les mondes solo s’ouvrent automatiquement au LAN. Rejoins le monde dans **Multijoueur** sur une machine du même réseau avec une version Minecraft compatible. Si le monde ne s’affiche pas dans la liste, utilise **Connexion directe** avec l’adresse IP de l’hôte et le port indiqué dans le chat.
 - **Désactiver l’ouverture automatique au LAN**. Dans **Paramètres → Réseau**, sélectionne **Ouverture LAN automatique → Non** et enregistre. Réactive-la pour héberger un salon VoxLink.
 

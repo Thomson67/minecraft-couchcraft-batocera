@@ -1,14 +1,14 @@
-"""Profil actif du catalogue. Aucune donnée d'authentification dans /userdata."""
+"""Profil actif du catalogue. Mémorisation facultative par appareil."""
 import json
 import os
 from pathlib import Path
 import re
 import stat
-import tempfile
 import threading
 import time
 from uuid import UUID
 
+import compte_memoire as memory
 import langues
 import microsoft_auth as auth
 
@@ -51,71 +51,92 @@ def backend(manager):
 
 class Accounts:
     def __init__(self, root, runtime=None):
-        self.client = client_id(Path(root))
+        root = Path(root)
+        self.client = client_id(root)
         self.runtime = runtime or Path("/run") / f"minecraft-couchcraft-{os.getuid()}"
+        self._transient = memory.Cache(self.runtime / CACHE)
+        self._device = memory.Cache(root / memory.DEVICE_DIR / memory.DEVICE_FILE,
+                                    root / "runtime/java/current/bin/java")
+        self._storage_error = False
+        self._local_selected = False
         self._lock = threading.Lock()
         self._generation = 0
         self._active = False
         self._profile = None
         self._session = None
-        if self.client:
-            self._restore()
-
-    def _check_dir(self):
-        info = self.runtime.lstat()
-        if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
-                or stat.S_IMODE(info.st_mode) != 0o700):
-            raise OSError("storage")
+        self._restore()
 
     def _restore(self):
+        # Le fichier de l'ancien lanceur, sous /run, conserve sa durée initiale.
+        # Ne jamais reprendre une autre identité si le cache durable est illisible.
+        remember = "device"
         try:
-            self._check_dir()
-            fd = os.open(self.runtime / CACHE, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            with os.fdopen(fd, "rb") as stream:
-                info = os.fstat(fd)
-                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
-                        or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1
-                        or not 1 <= info.st_size <= 65536):
+            data = self._device.read()
+            if data is None:
+                remember = True
+                data = self._transient.read()
+                if data is None:
                     return
-                saved = json.loads(stream.read(65537))
-            if (not isinstance(saved, dict) or saved["client"] != self.client
+            saved = json.loads(data)
+            if (not self.client or not isinstance(saved, dict) or saved["client"] != self.client
                     or type(saved["active"]) is not bool
                     or not re.fullmatch(r"[a-zA-Z0-9_]{1,16}", saved["name"])
                     or not re.fullmatch(r"[!-~]{1,32768}", saved["refresh"])):
-                return
+                raise ValueError
             self._profile = dict(client=self.client, name=saved["name"], uuid=_guid(saved["uuid"]),
-                                 refresh=saved["refresh"], remembered=True)
+                                 refresh=saved["refresh"], remembered=remember)
             self._active = saved["active"]
-        except (OSError, KeyError, TypeError, ValueError, RecursionError):
-            return
+        except (auth.AuthError, KeyError, TypeError, ValueError, RecursionError):
+            self._storage_error = remember == "device"
+
+    def check_device(self):
+        # Test de lecture et d’écriture avant le QR, sans toucher au compte.
+        self._device.write(os.urandom(32), probe=True)
 
     def _store(self, profile, active):
+        remember = profile["remembered"] if profile else False
+        if remember is False:
+            self._transient.clear()
+            self._device.clear()
+            return
+        if remember is True:
+            target, other = self._transient, self._device
+        elif remember == "device":
+            target, other = self._device, self._transient
+        else:
+            raise auth.AuthError("storage")
+        # Ne conserver ni jeton de jeu, ni code Microsoft. La destination est
+        # prête avant d’enlever l’ancienne copie en cas de changement de durée.
+        data = json.dumps(dict(profile, active=active)).encode("ascii")
+        target.write(data)
         try:
-            if not profile or not profile["remembered"]:
-                if os.path.lexists(self.runtime):
-                    self._check_dir()
-                    (self.runtime / CACHE).unlink(missing_ok=True)
-                return
-            self.runtime.mkdir(mode=0o700, exist_ok=True)
-            self._check_dir()
-            # Seul le jeton de renouvellement est nécessaire entre deux lancements.
-            with tempfile.NamedTemporaryFile(dir=self.runtime, delete=False) as temp:
-                path = Path(temp.name)
-                try:
-                    os.fchmod(temp.fileno(), 0o600)
-                    temp.write(json.dumps(dict(profile, active=active)).encode("ascii"))
-                    temp.close()
-                    os.replace(path, self.runtime / CACHE)
-                finally:
-                    path.unlink(missing_ok=True)
-        except OSError:
-            raise auth.AuthError("storage") from None
+            other.clear()
+        except auth.AuthError:
+            if not self._profile or self._profile["remembered"] != remember:
+                target.clear()
+            raise
+
+    def set_remember(self, remember):
+        with self._lock:
+            if not self._profile:
+                raise auth.AuthError("reauth")
+            profile = dict(self._profile, remembered=remember)
+            self._store(profile, self._active)
+            self._profile = profile
+            self._generation += 1
+
+    def requires_selection(self):
+        with self._lock:
+            return self._storage_error and not self._local_selected
 
     def status(self):
         with self._lock:
             profile = self._profile or {}
-            return dict(configured=bool(self.client), microsoft=self._active,
-                        name=profile.get("name", ""), remembered=profile.get("remembered", False))
+            status = dict(configured=bool(self.client), microsoft=self._active,
+                          name=profile.get("name", ""), remembered=profile.get("remembered", False))
+            if self._storage_error:
+                status["storage_error"] = True
+            return status
 
     def active_name(self):
         status = self.status()
@@ -130,6 +151,7 @@ class Accounts:
             profile = dict(client=self.client, name=session.name, uuid=session.uuid,
                            refresh=session.refresh_token, remembered=remember)
             self._store(profile, True)
+            self._storage_error = False
             self._profile, self._active = profile, True
             self._session, self._created = session, time.monotonic()
             self._generation += 1
@@ -150,17 +172,21 @@ class Accounts:
             if self._profile and self._profile["remembered"]:
                 self._store(self._profile, microsoft)
             self._active = microsoft
+            self._local_selected = not microsoft
             self._generation += 1
 
     def forget(self):
         with self._lock:
             self._store(None, False)
             self._active = False
+            self._storage_error = False
             self._profile = self._session = None
             self._generation += 1
 
     def session(self, cancel):
         with self._lock:
+            if self._storage_error and not self._local_selected:
+                raise auth.AuthError("device_storage")
             if not self._active:
                 return None
             if cancel.is_set():
@@ -216,6 +242,11 @@ ERRORS = {
     "profile": ("Crée ton profil Java sur minecraft.net puis reconnecte-toi.", "Create your Java profile on minecraft.net and sign in again.",
                 "Erstelle dein Java-Profil auf minecraft.net und melde dich erneut an.",
                 "Crea tu perfil de Java en minecraft.net y vuelve a iniciar sesión.", "Crea il tuo profilo Java su minecraft.net e accedi di nuovo."),
+    "device_storage": ("Stockage protégé indisponible. Choisis une autre durée. Si le compte est illisible, ouvre Comptes puis choisis Profil local ou Déconnecter et oublier.",
+                       "Protected storage unavailable. Choose a different duration. If the account is unreadable, open Accounts and select Local profile or Sign out and forget.",
+                       "Geschützter Speicher nicht verfügbar. Wähle eine andere Dauer. Ist das Konto unlesbar, wähle unter Konten Lokales Profil oder Abmelden und entfernen.",
+                       "Almacenamiento protegido no disponible. Elige otra duración. Si no se puede leer la cuenta, ve a Cuentas y elige Perfil local o Cerrar sesión y olvidar.",
+                       "Archivio protetto non disponibile. Scegli un’altra durata. Se l’account è illeggibile, in Account scegli Profilo locale o Disconnetti e dimentica."),
     "storage": ("Stockage temporaire indisponible. Vérifie les droits de /run.", "Temporary storage unavailable. Check /run permissions.",
                 "Temporärer Speicher nicht verfügbar. Prüfe /run.", "Almacenamiento temporal no disponible. Revisa /run.",
                 "Archivio temporaneo non disponibile. Controlla /run."),

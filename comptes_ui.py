@@ -33,8 +33,24 @@ LABELS = {
                  "Ein Profilwechsel kann dein Inventar in derselben Welt ändern.",
                  "Al cambiar de perfil, tu inventario puede cambiar en el mismo mundo.",
                  "Cambiando profilo, il tuo inventario può cambiare nello stesso mondo."),
-    "remember": ("Mémoriser jusqu’au redémarrage", "Remember until restart", "Bis zum Neustart merken",
-                 "Recordar hasta reiniciar", "Ricorda fino al riavvio"),
+    "remember": ("Mémorisation", "Remember me", "Anmeldung speichern", "Recordar sesión", "Memorizza accesso"),
+    "once": ("Cette fois", "This time", "Nur dieses Mal", "Esta vez", "Questa volta"),
+    "restart": ("Jusqu’au redémarrage", "Until restart", "Bis zum Neustart", "Hasta reiniciar", "Fino al riavvio"),
+    "device": ("Sur ce PC", "On this PC", "Auf diesem PC", "En este PC", "Su questo PC"),
+    "confirm_device": ("Mémoriser sur ce PC ?", "Remember me on this PC?", "Anmeldung auf diesem PC speichern?",
+                       "¿Recordar la sesión en este PC?", "Memorizzare l’accesso su questo PC?"),
+    "save_device": ("Mémoriser sur ce PC", "Remember me on this PC", "Auf diesem PC speichern",
+                    "Recordar en este PC", "Memorizza su questo PC"),
+    "device_help": ("Même après un redémarrage, toute personne qui utilise ce PC pourra jouer avec ton compte.",
+                    "Anyone using this PC can play with your account, even after a restart.",
+                    "Auch nach einem Neustart kann jeder an diesem PC mit deinem Konto spielen.",
+                    "Cualquier persona que use este PC podrá jugar con tu cuenta, incluso después de reiniciar.",
+                    "Chiunque usi questo PC potrà giocare con il tuo account anche dopo un riavvio."),
+    "device_forget": ("Pour retirer l’accès, choisis Déconnecter et oublier dans Comptes.",
+                      "To remove access, select Sign out and forget in Accounts.",
+                      "Um den Zugriff zu entfernen, wähle in Konten die Option Abmelden und entfernen.",
+                      "Para eliminar el acceso, elige Cerrar sesión y olvidar en Cuentas.",
+                      "Per rimuovere l’accesso, seleziona Disconnetti e dimentica in Account."),
     "temporary": ("Tu restes connecté pour cette partie. À la prochaine ouverture du lanceur, tu devras te reconnecter.",
                   "You stay signed in for this launcher session and the game you start.",
                   "Die Anmeldung gilt für diese Launcher-Sitzung und das gestartete Spiel.",
@@ -76,25 +92,52 @@ LABELS = {
                     "Tornerai al profilo locale. I tuoi mondi e il tuo account Microsoft saranno conservati."),
 }
 
+# Les deux durées historiques gardent leurs valeurs booléennes.
+DURATIONS = {"once": False, "restart": True, "device": "device"}
+EXPLANATIONS = {"once": ("temporary",), "restart": ("shared",), "device": ("device_help", "device_forget")}
+
 
 class Selection:
     def __init__(self, status):
         self.status = status
         self.page = "choose"
         self.index = int(status["microsoft"])
-        self.remember = False
+        self.remember = status["remembered"] if status["name"] else False
+
+    @property
+    def unreadable(self):
+        return not self.status["name"] and self.status.get("storage_error", False)
+
+    @property
+    def duration(self):
+        return next(key for key, value in DURATIONS.items() if value == self.remember)
 
     @property
     def rows(self):
         if self.page == "confirm":
             return ("cancel", "forget")
+        if self.page == "confirm_device":
+            return ("cancel", "save_device")
+        if self.page == "duration":
+            return tuple(DURATIONS)
         if self.page == "login":
             return ("login", "remember")
-        return ("local", "microsoft", "forget") if self.status["name"] else ("local", "microsoft")
+        if self.status["name"]:
+            return ("local", "microsoft", "remember", "forget")
+        return ("local", "microsoft", "forget") if self.unreadable else ("local", "microsoft")
 
     @property
     def field(self):
         return self.rows[self.index]
+
+    def focus(self, page, field):
+        self.page = page
+        self.index = self.rows.index(field)
+
+    def _choose_duration(self, choice):
+        # Ne changer l'affichage qu'après vérification du stockage.
+        self.focus("choose" if self.status["name"] else "login", "remember")
+        return choice
 
     def command(self, key):
         if key == "exit":
@@ -102,13 +145,21 @@ class Selection:
         if key == "back":
             if self.page == "choose":
                 return "return"
-            self.index = 2 if self.page == "confirm" else 1
-            self.page = "choose"
-            self.remember = False
-        elif key in ("up", "down"):
-            self.index = (self.index + (1 if key == "down" else -1)) % len(self.rows)
-        elif key in ("left", "right") and self.field == "remember":
-            self.remember = not self.remember
+            if self.page == "confirm_device":
+                self.focus("duration", "device")
+            elif self.page == "duration":
+                self.focus("choose" if self.status["name"] else "login", "remember")
+            elif self.page == "confirm":
+                self.focus("choose", "forget")
+            else:
+                self.focus("choose", "microsoft")
+                self.remember = False
+        elif key in ("up", "down") or (self.page == "duration" and key in ("left", "right")):
+            self.index = (self.index + (1 if key in ("down", "right") else -1)) % len(self.rows)
+        elif self.field == "remember" and key in ("left", "right", "activate"):
+            self.focus("duration", self.duration)
+            if key != "activate":
+                return self.command(key)
         elif key.startswith("account:") and key[8:] in self.rows:
             self.index = self.rows.index(key[8:])
             return self.command("activate")
@@ -117,10 +168,16 @@ class Selection:
                 return self.command("back")
             if self.page == "confirm":
                 return "forget"
-            if self.field == "remember":
-                self.remember = not self.remember
+            if self.page == "confirm_device":
+                return self._choose_duration("device")
+            if self.page == "duration":
+                if self.field != "device":
+                    return self._choose_duration(self.field)
+                self.focus("confirm_device", "cancel")
             elif self.field == "forget":
                 self.page, self.index = "confirm", 0
+            elif self.field == "microsoft" and self.unreadable:
+                self.focus("choose", "forget")
             elif self.field == "microsoft" and not self.status["configured"]:
                 return "unconfigured"
             elif self.field == "microsoft" and not self.status["name"]:
@@ -166,7 +223,7 @@ class Panel(online_ui.Panel):
         if sign_in:
             self.form.index = self.form.rows.index("microsoft")
             # Un compte déjà connu doit être sélectionné explicitement.
-            if self.form.status["configured"] and not self.form.status["name"]:
+            if self.form.status["configured"] and not self.form.status["name"] and not self.form.unreadable:
                 self.form.command("activate")
                 self.direct_login = True
         self.render()
@@ -219,6 +276,17 @@ class Panel(online_ui.Panel):
         try:
             if action == "forget":
                 self.backend.forget()
+            elif action in DURATIONS:
+                if self.form.status["name"]:
+                    if action != self.form.duration:
+                        self.backend.set_remember(DURATIONS[action])
+                        self.form = Selection(self.backend.status())
+                        self.form.focus("choose", "remember")
+                else:
+                    if action == "device":
+                        self.backend.check_device()
+                    self.form.remember = DURATIONS[action]
+                    self.form.focus("login", "login")
             elif action in ("local", "microsoft"):
                 self.backend.select(action == "microsoft")
         except Exception as error:
@@ -328,7 +396,7 @@ class Panel(online_ui.Panel):
 
     def _footer(self):
         footer = self._box()
-        cancel = self.pending is not None or self.form.page == "confirm"
+        cancel = self.pending is not None or self.form.page in ("confirm", "confirm_device", "duration")
         footer.pack_end(self.pads.button("B", self.t("Annuler" if cancel else "Retour"),
                                          "back", "leave", "Esc"), False, False, 0)
         if self.pending is None:
@@ -350,31 +418,41 @@ class Panel(online_ui.Panel):
         for field in form.rows:
             detail = ""
             if field == "remember":
-                detail = self.t("Oui" if form.remember else "Non")
+                detail = tr(form.duration)
+            elif form.page == "duration" and field == form.duration:
+                detail = tr("active")
             elif field in ("microsoft", "local"):
                 detail = status["name"] if field == "microsoft" else ""
                 if field == active:
                     detail = "   ·   ".join(filter(None, (tr("active"), detail)))
             left.add(self._row("account:" + field, field == form.field, tr(field), detail, field == "remember"))
-        if form.page == "confirm" or form.field == "forget":
+        if form.page == "confirm_device":
+            title, notes = "confirm_device", EXPLANATIONS["device"]
+        elif form.page == "duration":
+            title, notes = form.field, EXPLANATIONS[form.field]
+        elif form.field == "remember":
+            title, notes = "remember", EXPLANATIONS[form.duration]
+        elif form.page == "confirm" or form.field == "forget":
             title, notes = ("confirm" if form.page == "confirm" else "forget"), ["forget_help"]
         elif form.page == "login":
-            title, notes = "login", ["microsoft_help", "shared" if form.remember else "temporary"]
+            title, notes = "login", ["microsoft_help", *EXPLANATIONS[form.duration]]
         elif form.field == "microsoft":
             title, notes = "microsoft", ["microsoft_help", "identity"]
             if status["name"]:
-                notes = ["switch", "shared" if status["remembered"] else "temporary", "identity"]
+                notes = ["switch", EXPLANATIONS[form.duration][0], "identity"]
             if not status["configured"]:
                 message = comptes.message(self.t, "unconfigured")
                 notes = []
         else:
             title, notes = "local", ["local_help", "identity"]
         right.add(self._label(tr(title), "title", 2))
-        if form.field == "forget" or form.page == "confirm":
+        if status["name"] and (form.field in ("forget", "remember") or form.page != "choose"):
             right.add(self._label(status["name"], "accent"))
+        if form.unreadable and not message:
+            message = comptes.message(self.t, "device_storage")
         if message:
             right.add(self._label(message, "warning", 5))
         for note in notes:
-            right.add(self._label(tr(note), "warning" if note == "shared" else "", 4))
+            right.add(self._label(tr(note), "warning" if note in ("shared", "device_help") else "", 4))
         self._footer()
         self.widget.show_all()
