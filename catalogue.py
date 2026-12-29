@@ -17,6 +17,7 @@ from zipfile import ZipFile, ZipInfo
 import survie
 import aventures
 import graphismes
+import modeles_3d
 import realisme
 import mondes
 import narrations
@@ -430,12 +431,12 @@ class Catalogue:
         values = json.loads(path.read_text()) if path.is_file() else self.default_graphics("classic")
         return graphismes.for_mode(key, values)
 
-    def _render_assets(self, key, values, progress=None):
+    def _render_assets(self, key, values, progress=None, *, models=False):
         """Un cache commun, jamais chargé directement par le jeu."""
         names = []
         omega = values["engine"] == "omega" or realisme.active(values)
-        player = graphismes.player_mods(values)
-        if omega or player:
+        player = [] if models else graphismes.player_mods(values)
+        if omega or player or models:
             names.append("fabric-api")
         if omega:
             names.extend(graphismes.RENDER_MODS)
@@ -529,14 +530,16 @@ class Catalogue:
         classic = key == "classic"
         realistic = realisme.active(values)
         omega = values["engine"] == "omega" or realistic
-        assets = self._render_assets(key, values)
+        wardrobe = self.wardrobe.current(key)
+        rows = modeles_3d.selected(wardrobe)
+        models = any(rows)
+        assets = self._render_assets(key, values, models=models)
         # Le ZIP complet reste dans le cache. Seules ses créatures seront prioritaires.
         mobs = assets.pop("patrix")[0] if realisme.separate_mobs(values) else None
-        wardrobe = self.wardrobe.current(key)
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
             for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic,
-                                                   player=graphismes.player_mods(values)):
+                                                   player=graphismes.player_mods(values), models=models):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
@@ -630,6 +633,8 @@ class Catalogue:
                 "CC BY-NC-SA 4.0 · https://creativecommons.org/licenses/by-nc-sa/4.0/\n", encoding="utf-8")
             shutil.copyfile(LOCK.with_name("twilightforest-fr.json"), lang / "fr_fr.json")
             packs.append(name)
+        if models:
+            modeles_3d.equip(self, self.wardrobe._selection() / ".actif", session, rows)
         if dressed:
             self.wardrobe.equip(key, game, session / "mods")
         if not omega and session:
@@ -643,7 +648,8 @@ class Catalogue:
 
     def prepare_classic(self, values):
         if (values["engine"] == "classic" and not realisme.active(values) and not self.extras("classic")["skins"]
-                and not graphismes.player_mods(values) and not reseau.needs_session(self)):
+                and not graphismes.player_mods(values) and not reseau.needs_session(self)
+                and not any(modeles_3d.selected(self.wardrobe.current("classic")))):
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()
             return False

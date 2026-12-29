@@ -1,4 +1,4 @@
-"""Lecture des seules portions non musicales du JAR Re26 identifiées dans le catalogue."""
+"""Lecture HTTPS bornée des portions non musicales de Re26 et Better Player Model."""
 from contextlib import closing, suppress
 import hashlib
 from http.client import HTTPException, HTTPSConnection
@@ -59,11 +59,11 @@ def _redirection(url):
     return cible.netloc, cible.path + ("?" + cible.query if cible.query else "")
 
 
-def _portion(debut, fin, empreinte, sortie):
+def _portion(debut, fin, empreinte, sortie, *, chemin=_CHEMIN, taille=_TAILLE):
     bornes = f"{debut}-{fin - 1}"
     entetes = {"User-Agent": "Thomson67/minecraft-couchcraft-batocera/catalogue",
                "Range": "bytes=" + bornes, "Accept-Encoding": "identity", "Connection": "close"}
-    hote, chemin = "github.com", _CHEMIN
+    hote = "github.com"
     for _ in range(4):
         # Pas de suivi implicite des redirections, ni de lecture d'une réponse
         # intégrale. Chaque saut reçoit exactement la même plage fermée.
@@ -75,7 +75,7 @@ def _portion(debut, fin, empreinte, sortie):
                     continue
                 restant = fin - debut
                 if (reponse.status != 206
-                        or reponse.getheader("Content-Range") != f"bytes {bornes}/{_TAILLE}"
+                        or reponse.getheader("Content-Range") != f"bytes {bornes}/{taille}"
                         or reponse.getheader("Content-Length") != str(restant)
                         or reponse.getheader("Content-Encoding", "identity").lower() != "identity"
                         or reponse.getheader("Transfer-Encoding") is not None

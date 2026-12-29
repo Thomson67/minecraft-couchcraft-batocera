@@ -137,10 +137,15 @@ def player_mods(values):
     return mods
 
 
-def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=()):
+def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=(), models=False):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
     managed = {"couchcraft", "couchcraft_lan_auto", *RENDER_MODS, *player}
-    if omega or player:
+    if models:
+        managed.update({PLAYER_ANIMATIONS, "firstperson", "notenoughanimations", "skinlayers3d",
+                        "couchcraft_animations", "couchcraft_relief", "better_player_model",
+                        "couchcraft_models", "yes_steve_model", *ANIMATION_CONFLICTS})
+        player = ()
+    if omega or player or models:
         managed.add("fabric-api")
     if PLAYER_ANIMATIONS in player:
         managed.add("couchcraft_animations")

@@ -20,6 +20,7 @@ import accueil
 import captures
 import graphismes
 import mise_a_jour
+import modeles_3d
 import realisme
 import anciens_mondes
 import comptes
@@ -52,7 +53,7 @@ FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json",
          "entrees-manette-v5.py", RECONNECT.name, "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
          "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "couchcraft-voice.jar",
          "online.py", "online_ui.py", "voxlink.py", "voxlink_config.py", "voxlink_fabric.py",
-         "couchcraft-online.jar", "couchcraft-servers.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
+         "couchcraft-online.jar", "couchcraft-servers.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS) + modeles_3d.FILES
 
 
 def load_base():
@@ -99,7 +100,7 @@ def install(base, remove=False, *, channel="stable", revision="", internal=False
     with tempfile.TemporaryDirectory(dir=root) as temp:
         dest = directory(Path(temp) / (".catalogue-" + uuid4().hex))
         for name in FILES:
-            (dest / name).parent.mkdir(exist_ok=True)
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SOURCE / name, dest / name)
         hashes = {name: base.digest(dest / name, "sha256") for name in FILES}
         (dest / "manifest.json").write_bytes(json_bytes(dict(
@@ -191,6 +192,10 @@ def prepare_launch(base, manager, key):
         isolate_mods(env, manager.profile(key))
     game = manager.storage if key == "classic" else manager.profile(key)
     data = base.data_dir(root) if key == "classic" else Path(env["HOME"]) / ".clauncher"
+    env.pop("COUCHCRAFT_MODELS_ROOT", None)
+    if any(modeles_3d.selected(manager.wardrobe.current(key))):
+        root_3d = manager.render_root if key == "classic" else game
+        env["COUCHCRAFT_MODELS_ROOT"] = str(root_3d / ".session/personnages")
     langues.apply(manager, game, data)
     if omega:
         # Retirer seulement le paramètre que notre port vient d'ajouter.

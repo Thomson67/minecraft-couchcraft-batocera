@@ -689,6 +689,12 @@
     "SkinStash · Ciudad",
     "SkinStash · Città"
   ],
+  "Personnages 3D enregistrés pour tous les modes.": [
+    "3D characters saved for all modes.",
+    "3D-Figuren für alle Modi gespeichert.",
+    "Personajes 3D guardados para todos los modos.",
+    "Personaggi 3D salvati per tutte le modalità."
+  ],
   "Skins activés pour tous les modes.": [
     "Skins enabled for all modes.",
     "Skins für alle Modi aktiviert.",
@@ -1774,5 +1780,107 @@
     "Für den offiziellen Skin wähle Konto-Skin und dann Lokal anwenden.",
     "Para ver la skin oficial, selecciona Skin de la cuenta y Aplicar en local.",
     "Per vedere la skin ufficiale, scegli Skin dell’account e poi Applica in locale."
+  ],
+  "Import .ysm": [
+    "Import .ysm",
+    ".ysm-Import",
+    "Importar .ysm",
+    "Importa .ysm"
+  ],
+  "Personnages 3D": [
+    "3D characters",
+    "3D-Figuren",
+    "Personajes 3D",
+    "Personaggi 3D"
+  ],
+  "modèles 3D": [
+    "3D models",
+    "3D-Modelle",
+    "modelos 3D",
+    "modelli 3D"
+  ],
+  "Joueur précédent": [
+    "Previous player",
+    "Voriger Spieler",
+    "Jugador anterior",
+    "Giocatore precedente"
+  ],
+  "Joueur suivant": [
+    "Next player",
+    "Nächster Spieler",
+    "Jugador siguiente",
+    "Giocatore successivo"
+  ],
+  "J": [
+    "P",
+    "S",
+    "J",
+    "G"
+  ],
+  "Joueur": [
+    "Player",
+    "Spieler",
+    "Jugador",
+    "Giocatore"
+  ],
+  "Skin classique": [
+    "Classic skin",
+    "Standard-Skin",
+    "Skin clásica",
+    "Skin classica"
+  ],
+  "Désactiver la 3D pour tous": [
+    "Turn off 3D for all",
+    "3D für alle ausschalten",
+    "Desactivar 3D para todos",
+    "Disattiva 3D per tutti"
+  ],
+  "Un modèle 3D suspend les animations fluides, le corps en vue subjective et les skins en relief pour tous les joueurs.": [
+    "Using a 3D model pauses smooth animations, the first-person body and 3D skin layers for all players.",
+    "Ein 3D-Modell deaktiviert für alle Spieler flüssige Animationen, den Körper in der Egoansicht und 3D-Skin-Ebenen.",
+    "Usar un modelo 3D desactiva las animaciones fluidas, el cuerpo en primera persona y las capas 3D de la skin para todos.",
+    "Usare un modello 3D disattiva le animazioni fluide, il corpo in prima persona e i livelli 3D delle skin per tutti."
+  ],
+  "3D expérimentale · Locale": [
+    "Experimental 3D · Local",
+    "3D-Test · Lokal",
+    "3D experimental · Local",
+    "3D sperimentale · Locale"
+  ],
+  "Le modèle remplace le skin sur cette Batocera. Ton profil Java reste intact.": [
+    "The model replaces your skin on this Batocera only. Your Java profile stays the same.",
+    "Das Modell ersetzt den Skin nur auf diesem Batocera. Dein Java-Profil bleibt unverändert.",
+    "El modelo sustituye la skin solo en este Batocera. Tu perfil de Java no cambia.",
+    "Il modello sostituisce la skin solo su questo Batocera. Il profilo Java non cambia."
+  ],
+  "Ce joueur garde son skin habituel.": [
+    "This player keeps their usual skin.",
+    "Dieser Spieler behält seinen gewohnten Skin.",
+    "Este jugador conserva su skin habitual.",
+    "Questo giocatore mantiene la sua skin abituale."
+  ],
+  "La 3D masque les skins des joueurs concernés. Pour les revoir, choisis Skin classique dans Personnages 3D.": [
+    "3D models hide the skins of selected players. To see the skins again, select Classic skin under 3D characters.",
+    "3D-Modelle verdecken die Skins der gewählten Spieler. Wähle unter 3D-Figuren den Standard-Skin, um sie wieder zu sehen.",
+    "Los modelos 3D ocultan las skins de los jugadores elegidos. Elige Skin clásica en Personajes 3D para volver a verlas.",
+    "I modelli 3D nascondono le skin dei giocatori selezionati. Scegli Skin classica in Personaggi 3D per rivederle."
+  ],
+  "Chevalier": [
+    "Knight",
+    "Ritter",
+    "Caballero",
+    "Cavaliere"
+  ],
+  "Rôdeuse": [
+    "Ranger",
+    "Waldläuferin",
+    "Montaraz",
+    "Raminga"
+  ],
+  "Mage": [
+    "Mage",
+    "Magier",
+    "Mago",
+    "Mago"
   ]
 }

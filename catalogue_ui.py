@@ -39,7 +39,7 @@ KEYS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right",
         "Return": "activate", "KP_Enter": "activate", "Escape": "back",
         "Page_Up": "page_up", "Page_Down": "page_down", "F5": "update", "Delete": "uninstall",
         "F3": "guide", "F4": "filter", "Tab": "filter",
-        "F1": "skins", "F2": "pack", "F6": "graphics"}
+        "F1": "skins", "F2": "pack", "F6": "graphics", "F7": "avatars"}
 # EmulationStation nomme le bouton du bas « b » et celui de droite « a ».
 PAD = {"b": "activate", "a": "back", "start": "play", "y": "update", "x": "uninstall", "toggle": "filter",
        "pageup": "skins", "pagedown": "pack", "l3": "graphics", "r3": "graphics"}
@@ -818,7 +818,7 @@ def _window(manager, helper_path, prepare, nav, player):
 
     def wardrobe_hint_state():
         form = wardrobe.form
-        return (form.grid is not None, bool(form.index), form.can_upload,
+        return (form.on_avatars, form.grid is not None, bool(form.index), form.can_upload,
                 wardrobe.review.state if wardrobe.review else None)
 
     def wardrobe_hints():
@@ -838,6 +838,9 @@ def _window(manager, helper_path, prepare, nav, player):
                 else:
                     legends(("A", "Retour"))
                 pads.change(back, t("Retour"))
+        elif form.on_avatars:
+            legends(("ALL", "Parcourir"), ("L1", "Joueur précédent"), ("R1", "Joueur suivant"), ("A", "Choisir"))
+            pads.change(back, t("Retour"))
         elif form.grid is not None:
             legends(("ALL", "Parcourir"), ("X", "Pack suivant"), ("A", "Choisir"))
             pads.change(back, t("Retour"))
@@ -852,6 +855,10 @@ def _window(manager, helper_path, prepare, nav, player):
 
     def wardrobe_count():
         form = wardrobe.form
+        masthead.set_text(t("Personnages 3D" if form.on_avatars else "Choisir mes skins"))
+        if form.on_avatars:
+            counter.set_text(f"{len(form.avatars.items) - 1} " + t("modèles 3D"))
+            return
         models = form.models[form.names[max(0, form.index - 1)]] if form.names else ()
         count = sum(key is not None for key in models)
         counter.set_text(f"{count} " + t("modèles"))
@@ -1240,7 +1247,7 @@ def _window(manager, helper_path, prepare, nav, player):
                 else:
                     refresh()
             else:
-                if index != wardrobe.form.index:
+                if index != wardrobe.form.index or before[0] != wardrobe.form.on_avatars:
                     wardrobe_count()
                 if before != wardrobe_hint_state():
                     wardrobe_hints()

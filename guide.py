@@ -317,6 +317,12 @@ def basics(base):
               "à la troisième personne. Un deuxième appui montre le visage, le troisième revient à la vue normale. "
               "Chaque invité choisit le pseudo correspondant à sa tenue. Si tu as changé de pseudo dans CLauncher, "
               "ferme le jeu puis reviens au vestiaire pour ce nouveau nom."),
+             ("Personnages 3D dans le vestiaire",
+              "Depuis la liste des pseudos, appuie sur Y / triangle ou F7. L1 / R1 ou F1 / F2 choisit J1 à J4. Choisis avec A / croix ou Entrée, puis enregistre avec Start ou F8. Ces modèles restent sur ce PC. Ton profil Java ne change pas."),
+             ("Retrouver les skins et les animations",
+              "Un modèle 3D suspend le relief, les animations fluides et le corps en vue subjective pour tous. Dans la grille 3D, X / carré ou F5 retire tous les modèles. Enregistre avec Start ou F8 pour retrouver tes réglages."),
+             ("Importer un personnage 3D",
+              "Dépose ton .ysm (16 Mio maximum) dans /userdata/saves/minecraft/skins/mes-modeles-3d/ avec un PNG du même nom pour son aperçu. Rouvre le vestiaire. Le mod est installé au premier enregistrement d’un choix 3D."),
              ("Skins et compte Microsoft", "Avec ton compte actif, choisis la ligne Microsoft de J1 avec ton pseudo Java. "
               "La première case, Skin du compte, utilise ton skin officiel en jeu par défaut. Pour le retrouver après une tenue locale, "
               "choisis cette case puis Appliquer en local. Les autres joueurs gardent leurs tenues."),

@@ -2,7 +2,9 @@
 
 Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Dernière version stable](https://github.com/Thomson67/minecraft-couchcraft-batocera/releases/latest) · [Guide du lanceur](#catalogue-et-écran-partagé)
 
-## Essayer la préparation automatique de Minecraft et Fabric
+## Essayer le vestiaire 3D et la préparation automatique du jeu
+
+Sur le canal de test, ouvre **Paramètres → Skins → Personnages 3D** avec **Y / triangle** ou **F7**. Consulte [les quatre aperçus et les commandes](#personnages-3d).
 
 Sur cette branche de test, sélectionne ta fiche dans **MODE DE JEU**, puis passe directement à **JOUER**, au [LAN](#réseau-local) ou à [Online VoxLink](#online-avec-voxlink). Tu peux aussi rejoindre un [serveur Java](#online-microsoft) avec ton compte Microsoft. Garde le profil de ton choix dès la première partie.
 
@@ -348,6 +350,27 @@ Si tu as déjà copié `Skins-26.zip`, tu peux le laisser en place. Le vestiaire
 **Ajouter tes modèles.** Copie ton pack sans le décompresser dans `/userdata/saves/minecraft/skins.zip`. Tu peux aussi copier des PNG ou plusieurs ZIP dans `/userdata/saves/minecraft/skins/mes-skins/`. Les PNG Java 64 × 64 et les anciens 64 × 32 sont acceptés. Rouvre le sélecteur. Le nom de chaque ZIP sert de nom de collection et `skins.zip` apparaît sous **Mon pack**.
 
 Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disponibles sous **PNG personnel**. Le lanceur garde les exemplaires sélectionnés dans `catalogue/vestiaire/` sans modifier les originaux. Si tu changes de pseudo dans CLauncher ou ajoutes un nouvel invité en jeu, ferme le jeu puis rouvre le vestiaire pour choisir sa tenue. Chaque PC utilise ses propres fichiers.
+
+### Personnages 3D
+
+Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Les quatre personnages sont des créations originales du projet. Les aperçus montrent leur géométrie et leur texture, sans les effets du shader du jeu.
+
+| Chevalier | Rôdeuse | Mage | Explorateur |
+| --- | --- | --- | --- |
+| ![Chevalier](modeles-3d/chevalier.png) | ![Rôdeuse](modeles-3d/rodeuse.png) | ![Mage](modeles-3d/mage.png) | ![Explorateur](modeles-3d/explorateur.png) |
+
+1. Dans **Paramètres → Skins**, ouvre **Personnages 3D** avec **Y / triangle** ou **F7**.
+2. Choisis la place J1 à J4 avec **LB / RB**, **L1 / R1** ou **F1 / F2**. Déplace le cadre, puis valide la figurine avec **A / croix** ou **Entrée**. Tu peux conserver le skin habituel sur certaines places. Le modèle suit la place dans Couchcraft, même avec un compte Microsoft.
+3. Enregistre avec **Start / Options** ou **F8**. La première activation prépare le mod et Fabric API. Lance ensuite un monde et regarde le personnage à la troisième personne avec **F5**. Le chargement du modèle peut prendre quelques secondes.
+4. Pour retrouver les skins et les effets d’origine, retourne dans la grille 3D, choisis **X / carré** ou **F5**, puis enregistre. Tu peux aussi choisir **Skin classique** pour une seule place.
+
+**Compatibilité.** Tant qu’une place a un modèle 3D, le lanceur suspend les animations fluides, le corps en vue subjective et les skins en relief pour toutes les vues. Les préférences sont conservées. Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
+
+**Importer un modèle personnel.** Dépose un fichier `.ysm` de confiance de 16 Mio maximum dans `/userdata/saves/minecraft/skins/mes-modeles-3d/`. Pour l’aperçu, ajoute un PNG du même nom. Ferme et rouvre le vestiaire. Le mod lit le fichier au démarrage de la partie. Un format non reconnu laisse le skin habituel.
+
+**JAR complet en option.** Par défaut, le lanceur lit deux portions vérifiées de la version Pure Java sur GitHub et exclut le lot bonus musical Wine Fox. Si tu as déjà le fichier complet, copie-le dans `/userdata/saves/minecraft/catalogue/imports/better-player-model-pure-java-1.1.6-26.3.jar`. Le lanceur contrôle son SHA-256 et le charge intact en priorité, même si la variante automatique est déjà en cache. Les musiques font partie du lot bonus du mod. Les quatre figurines du vestiaire n’en utilisent aucune.
+
+**Test sur Batocera.** Commence par un monde classique, assigne les quatre modèles différents et fais entrer chaque manette avec Start. Place les joueurs côte à côte, passe en vue extérieure, puis fais marcher et sauter chaque joueur. Vérifie les trois autres vues, puis fais partir et revenir un invité. Recommence avec Omega Iris si tu l’utilises. Le test simulé de quatre vues vérifie les attributions et la conservation des animations. Le rendu et les performances sur machine restent à confirmer.
 
 ### Graphismes communs à tous les modes
 

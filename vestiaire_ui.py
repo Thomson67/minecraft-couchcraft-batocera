@@ -53,6 +53,41 @@ class SkinGrid:
                 self.cursor = next((start for start in self.starts if start > i), 0)
 
 
+class ModelGrid(SkinGrid):
+    """Un brouillon par place dans l'écran partagé, indépendant des pseudos PNG."""
+    COLUMNS = 3
+    PAGE = COLUMNS * 2
+
+    def __init__(self, data):
+        self.items = {"": dict(id="", name="Skin classique", preview=None)}
+        self.items.update((m["id"], m) for m in data["items"] if m["id"])
+        self.selected = [key if key in self.items else "" for key in data["selected"]]
+        self.player = 0
+        super().__init__(self.items, self.selected[0])
+
+    def switch(self, player):
+        self.player = player % len(self.selected)
+        self.cursor = self.keys.index(self.selected[self.player])
+
+    def command(self, key):
+        if key.startswith("player:"):
+            self.switch(int(key.split(":")[1]))
+        elif key in ("skins", "pack"):
+            self.switch(self.player + (1 if key == "pack" else -1))
+        elif key == "update":
+            self.selected[:] = [""] * len(self.selected)
+            self.cursor = 0
+        elif key.startswith("tile:") or key == "activate":
+            if key != "activate":
+                slot = int(key.split(":")[1])
+                if not 0 <= slot < len(self.visible):
+                    return
+                self.cursor = self.page * self.PAGE + slot
+            self.selected[self.player] = self.keys[self.cursor]
+        else:
+            self.move(key)
+
+
 class Selection:
     """Ligne 0 pour l'activation, puis une ligne par pseudo Couchcraft."""
     PAGE = 4
@@ -78,6 +113,10 @@ class Selection:
                 default = "custom" if "custom" in models else list(models)[i % len(models)]
                 choices[name] = saved if saved in models else default
         self.values = {"enabled": bool(data["enabled"]), "choices": choices}
+        self.avatars = ModelGrid(data["modeles_3d"]) if data.get("modeles_3d") else None
+        self.on_avatars = False
+        if self.avatars:
+            self.values["modeles_3d"] = self.avatars.selected
         self.java = None
         account = data.get("java")
         if account:
@@ -111,7 +150,7 @@ class Selection:
 
     @property
     def on_java(self):
-        return bool(self.java and self.index == 1)
+        return bool(self.java and self.index == 1 and not self.on_avatars)
 
     @property
     def can_upload(self):
@@ -124,6 +163,18 @@ class Selection:
     def command(self, key):
         if key == "exit":
             return "exit"
+        if self.avatars and not self.grid and key in ("avatars", "uninstall"):
+            self.on_avatars = not self.on_avatars
+            self.avatars.switch(self.avatars.player)
+            return
+        if self.on_avatars:
+            if key == "back":
+                self.on_avatars = False
+            elif key == "play":
+                return "apply"
+            else:
+                self.avatars.command(key)
+            return
         if self.grid is not None:
             grid = self.grid
             if key == "back":
@@ -189,6 +240,22 @@ class Selection:
             if models:
                 pos = models.index(self.choice(name))
                 self._choose(name, models[(pos + (1 if key == "right" else -1)) % len(models)])
+
+
+def _read_model(path, size):
+    """Charger une vignette PNG bornée, jamais le modèle lui-même dans GTK."""
+    from gi.repository import GdkPixbuf as Pix, GLib
+
+    try:
+        path = Path(path)
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
+            return None
+        fmt, width, height = Pix.Pixbuf.get_file_info(str(path))
+        if not fmt or fmt.get_name() != "png" or not (0 < width <= 2048 and 0 < height <= 2048):
+            return None
+        return Pix.Pixbuf.new_from_file_at_scale(str(path), size, size, True)
+    except (OSError, GLib.Error, ValueError):
+        return None
 
 
 def _read_skin(path):
@@ -319,6 +386,8 @@ class Panel:
         controls.pack_start(self.nav, False, False, 0)
         self.count = label("", "accent")
         self.nav.pack_start(self.count, True, True, 0)
+        self.models_button = pads.button("Y", t("Personnages 3D"), "avatars", "filter", "F7")
+        self.nav.pack_start(self.models_button, False, False, 0)
         self.pages = box(spacing=unit // 3)
         self.nav.pack_end(self.pages, False, False, 0)
         self.nav.pack_end(pads.button("R1", t("Pack suivant"), "pack", "filter", "F2"), False, False, 0)
@@ -327,8 +396,8 @@ class Panel:
         self.pages.pack_start(pads.button("DOWN", "", "skin:page:right", "arrow"), False, False, 0)
         for i in range(1, Selection.PAGE + 1):
             self.rows.append(setting(i, ""))
-        controls.pack_end(label("Dans le monde, utilise Haut sur la croix directionnelle ou F5 pour voir ton personnage.",
-                                "muted", True), False, False, 0)
+        self.advice = label("", "muted", True)
+        controls.pack_end(self.advice, False, False, 0)
 
         browser = box(True, unit // 2)
         self.stack.add_named(browser, "grid")
@@ -355,9 +424,74 @@ class Panel:
             tiles.attach(tile, i % SkinGrid.COLUMNS, i // SkinGrid.COLUMNS, 1, 1)
             self.cells.append((tile, picture))
 
+        models = box(True, unit // 3)
+        self.stack.add_named(models, "avatars")
+        slots = box(spacing=unit // 3)
+        models.pack_start(slots, False, False, 0)
+        slots.pack_start(pads.button("L1", "", "skins", "arrow", "F1"), False, False, 0)
+        tabs = box(spacing=unit // 3)
+        tabs.set_homogeneous(True)
+        slots.pack_start(tabs, True, True, 0)
+        self.players = []
+        for i in range(4):
+            tab = button("", f"player:{i}", "filter")
+            tab.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+            tab.get_child().set_single_line_mode(True)
+            self.players.append(tab)
+            tabs.pack_start(tab, True, True, 0)
+        slots.pack_end(pads.button("R1", "", "pack", "arrow", "F2"), False, False, 0)
+        self.notice = label("", "warning", True)
+        models.pack_start(self.notice, False, False, 0)
+        mosaic = Gtk.Grid(column_homogeneous=True, row_homogeneous=True,
+                          column_spacing=unit // 3, row_spacing=unit // 3)
+        models.pack_start(mosaic, True, True, 0)
+        self.model_tiles = []
+        for i in range(ModelGrid.PAGE):
+            tile = Gtk.Button()
+            tile.set_can_focus(False)
+            tile.get_style_context().add_class("skin-cell")
+            tile.connect("clicked", lambda _, slot=i: dispatch(f"tile:{slot}"))
+            contents = box(True, 0)
+            picture, caption = Gtk.Image(), label("", "legend")
+            caption.set_xalign(.5)
+            caption.set_ellipsize(Pango.EllipsizeMode.END)
+            caption.set_single_line_mode(True)
+            contents.pack_start(picture, True, True, 0)
+            contents.pack_start(caption, False, False, 0)
+            tile.add(contents)
+            container = tile
+            if i == ModelGrid.PAGE - 1:
+                # Avec la collection de base, la dernière case explique l'import.
+                self.extra = container = Gtk.Stack()
+                self.extra.set_homogeneous(False)
+                self.extra.add_named(tile, "tile")
+                info = box(True, unit // 4)
+                info.set_valign(Gtk.Align.CENTER)
+                for text, style in (("Import .ysm", "accent"),
+                                    ("/userdata/saves/\nminecraft/skins/\nmes-modeles-3d/", "muted")):
+                    line = label(text, style)
+                    line.set_xalign(.5)
+                    line.set_justify(Gtk.Justification.CENTER)
+                    info.pack_start(line, False, False, 0)
+                self.extra.add_named(info, "import")
+            mosaic.attach(container, i % ModelGrid.COLUMNS, i // ModelGrid.COLUMNS, 1, 1)
+            self.model_tiles.append((tile, picture, caption))
+        toolbar = box(spacing=unit // 3)
+        models.pack_end(toolbar, False, False, 0)
+        toolbar.pack_start(pads.button("Y", t("Skins"), "avatars", "filter", "F7"), False, False, 0)
+        self.reset = pads.button("X", t("Désactiver la 3D pour tous"), "update", "filter", "F5")
+        toolbar.pack_start(self.reset, False, False, 0)
+        self.model_pages = box(spacing=unit // 3)
+        toolbar.pack_end(self.model_pages, False, False, 0)
+        self.page_number = label("", "accent")
+        for child in (pads.button("LEFT", "", "page_up", "arrow", "Page Up"), self.page_number,
+                      pads.button("RIGHT", "", "page_down", "arrow", "Page Down")):
+            self.model_pages.pack_start(child, False, False, 0)
+
         self.player = label("", "name")
         self.figure = Gtk.Image()
         self.title = label("", "name")
+        self.title.set_single_line_mode(True)
         self.pack = label("", "accent")
         self.tip = label("Le skin suit le pseudo choisi en rejoignant la partie.", "muted", True)
         self.enable_hint = pads.hint("RIGHT", t("Activer les skins"))
@@ -498,11 +632,86 @@ class Panel:
             style = tile.get_style_context()
             (style.add_class if slot == grid.cursor % grid.PAGE else style.remove_class)("selected")
 
+    def _model_picture(self, widget, item, size):
+        path = item["preview"]
+        if path:
+            key = path, size
+            if key not in self.cache:
+                self.cache[key] = _read_model(path, size)
+            if self.cache[key]:
+                widget.set_from_pixbuf(self.cache[key])
+                return
+        widget.set_from_icon_name("avatar-default" if not item["id"] else "package-x-generic",
+                                  self.icon_size.DIALOG)
+        widget.set_pixel_size(size // 2)
+
+    def _refresh_models(self):
+        t, grid = self.t, self.form.avatars
+        self.stack.set_visible_child_name("avatars")
+        for index, tab in enumerate(self.players):
+            name = t(grid.items[grid.selected[index]]["name"])
+            title = f'{t("J")}{index + 1} · {name}'
+            tab.get_child().set_text(title)
+            tab.get_accessible().set_name(title)
+            tab.set_tooltip_text(title)
+            style = tab.get_style_context()
+            (style.add_class if index == grid.player else style.remove_class)("selected")
+        self.model_pages.set_visible(grid.pages > 1)
+        self.page_number.set_text(f"{grid.page + 1} / {grid.pages}")
+        self.reset.set_sensitive(any(grid.selected))
+        self.notice.set_text(t("Un modèle 3D suspend les animations fluides, le corps en vue subjective "
+                               "et les skins en relief pour tous les joueurs."))
+        active = grid.selected[grid.player]
+        selected = grid.keys[grid.cursor]
+        self.extra.set_visible_child_name("tile" if len(grid.visible) == grid.PAGE else "import")
+        for slot, (tile, picture, caption) in enumerate(self.model_tiles):
+            visible = slot < len(grid.visible)
+            tile.set_sensitive(visible)
+            tile.set_opacity(1 if visible else 0)
+            if not visible:
+                tile.get_accessible().set_name("")
+                tile.set_tooltip_text(None)
+                picture.clear()
+                caption.set_text("")
+                continue
+            key = grid.visible[slot]
+            item = grid.items[key]
+            style = tile.get_style_context()
+            (style.add_class if key == selected else style.remove_class)("selected")
+            (style.add_class if key == active else style.remove_class)("equipped")
+            text = t(item["name"])
+            caption.set_text(("✓  " if key == active else "") + text)
+            if key == active:
+                text += " · " + t("Tenue actuelle")
+            tile.set_tooltip_text(text)
+            tile.get_accessible().set_name(text)
+            self._model_picture(picture, item, 6 * self.unit)
+        item = grid.items[selected]
+        self.player.set_text(f'{t("Joueur")} {grid.player + 1}')
+        self._model_picture(self.figure, item, 12 * self.unit)
+        self.title.set_text(t(item["name"]))
+        self.title.set_tooltip_text(t(item["name"]))
+        self.pack.set_text(t("3D expérimentale · Locale") if selected else t("Skins"))
+        self.worn.set_visible(True)
+        self.worn.set_text(t("Tenue actuelle") if active == selected else "")
+        self.tip.set_visible(True)
+        self.tip.set_text(t("Le modèle remplace le skin sur cette Batocera. Ton profil Java reste intact."
+                            if selected else "Ce joueur garde son skin habituel."))
+        self.enable_hint.hide()
+        self.choose.show()
+        self.choose.set_sensitive(True)
+        self.pads.change(self.choose, t("Choisir"))
+        self.apply.show()
+        self.pads.change(self.apply, t("Appliquer en local"))
+
     def _refresh(self):
         unit, form = self.unit, self.form
         enabled = form.values["enabled"]
         browsing = form.grid is not None
         self.upload.set_visible(form.can_upload and not self.review)
+        if form.on_avatars:
+            self._refresh_models()
+            return
         if self.review:
             self.stack.set_visible_child_name("upload")
             for widget in (self.apply, self.choose, self.worn, self.tip, self.enable_hint):
@@ -514,6 +723,14 @@ class Panel:
             self.pack.set_text(self.t("Bras fins" if review.variant == "slim" else "Bras classiques"))
             return
         self.stack.set_visible_child_name("grid" if browsing else "players")
+        self.models_button.set_visible(bool(form.avatars))
+        active = 0
+        if form.avatars:
+            active = sum(bool(key) for key in form.avatars.selected)
+            self.pads.change(self.models_button, self.t("Personnages 3D") + (f" · {active}/4" if active else ""))
+        self.advice.set_text(self.t("La 3D masque les skins des joueurs concernés. Pour les revoir, "
+                                   "choisis Skin classique dans Personnages 3D." if active else
+                                   "Dans le monde, utilise Haut sur la croix directionnelle ou F5 pour voir ton personnage."))
         self.apply.set_visible(not browsing)
         self.pads.change(self.apply, self.t("Appliquer en local" if form.java else "Appliquer"))
         self.choose.set_visible(bool(form.index))
