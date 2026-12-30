@@ -86,10 +86,14 @@ class Profiles(unittest.TestCase):
         visual = patch("catalogue.fetch_visual", side_effect=lambda spec, path: path.write_bytes(self.visual_data))
         self.visual = visual.start()
         self.addCleanup(visual.stop)
+        twilight = patch("catalogue.fetch_twilight", side_effect=lambda spec, path: path.write_bytes(self.mock_data[spec["file"]]))
+        self.twilight = twilight.start()
+        self.addCleanup(twilight.stop)
 
     def fetch(self, spec, target):
         self.assertNotIn("local", spec)
         self.assertNotIn("visual", spec)
+        self.assertNotIn("sans_musique", spec)
         target.write_bytes(self.mock_data[spec["file"]])
 
     def tearDown(self):
@@ -98,7 +102,8 @@ class Profiles(unittest.TestCase):
 
     def test_all_remote_profiles_isolated_and_relaunch(self):
         keys = [e["id"] for e in self.c.entries() if e["status"] == "available"]
-        self.assertEqual(len(keys), 16)
+        self.assertEqual(len(keys), 17)
+        self.assertIn("twilightforest", keys)
         self.assertIn("city", keys)
         self.assertTrue({"skins", "faithful", "staytrue", "mario"}.isdisjoint(keys))
         self.assertIn("silta", keys)
@@ -730,7 +735,7 @@ class Profiles(unittest.TestCase):
         specs = json.loads(cat.LOCK.read_text())["artifacts"]
         for key, spec in specs.items():
             with self.subTest(artifact=key):
-                if spec.get("local") or "visual" in spec:
+                if spec.get("local") or "visual" in spec or "sans_musique" in spec:
                     self.assertNotIn("url", spec)
                 elif "project" in spec:
                     self.assertTrue(spec["url"].startswith(

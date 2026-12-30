@@ -70,7 +70,8 @@ class Sessions(unittest.TestCase):
         with patch("builtins.print"):
             port.install(self.base)
             port.install(self.base)
-        self.assertTrue((self.root / "bibliotheque/lancement.py").is_file())
+        for module in ("lancement", "preparation_jeu", "telechargements_jeu"):
+            self.assertTrue((self.root / "bibliotheque" / (module + ".py")).is_file())
         manager = port.Catalogue(self.base)
         self.assertTrue(manager.direct_launch())
         self.assertEqual(list(manager.render_root.iterdir()), [])

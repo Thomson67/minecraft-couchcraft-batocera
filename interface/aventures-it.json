@@ -45,10 +45,13 @@
   "Appuie sur A / croix ou Entrée pour installer ce mode. Attends la fin de l’installation. Sur la fiche prête, valide avec A / croix ou Entrée pour revenir sur JOUER. Tu peux aussi lancer le jeu directement avec Start / Options.": "Premi A / croce o Invio per installare questa modalità. Attendi il termine dell’installazione. Quando la modalità è pronta, selezionala con A / croce o Invio per tornare a GIOCA. Puoi anche premere Start / Options per giocare subito.",
   "X / F5 permet de vérifier les fichiers. Sur la fiche prête, valide avec A / croix ou Entrée pour revenir sur JOUER. Tu peux aussi lancer le jeu directement avec Start / Options.": "Premi X / F5 per verificare i file. Quando la modalità è pronta, selezionala con A / croce o Invio per tornare a GIOCA. Puoi anche premere Start / Options per giocare subito.",
   "ZIP de la carte requis": "Serve lo ZIP della mappa",
+  "JAR original facultatif": "JAR originale facoltativo",
   "JAR original requis": "Serve il JAR originale",
   "ZIP original facultatif": "ZIP originale facoltativo",
   "Version du contenu": "Versione del contenuto",
   "Fichiers et dépendances": "File e dipendenze",
   "Mondes de ce profil": "Mondi di questo profilo",
-  "Page du projet": "Pagina del progetto"
+  "Page du projet": "Pagina del progetto",
+  "Dans Solo, crée un monde en survie. Creuse un bassin de 2 × 2 sur un bloc de profondeur et remplis-le d’eau. Plante une fleur sur chacun des 12 blocs de terre du bord, coins compris. Jette un diamant dans l’eau. Après l’éclair, entre dans le portail. Cherche le Nâga dans sa cour et suis les objectifs dans Progrès.": "In Giocatore singolo crea un mondo in Sopravvivenza. Scava una buca di 2 × 2 profonda un blocco e riempila d’acqua. Pianta un fiore su ciascuno dei 12 blocchi di terra lungo il bordo, angoli compresi. Getta un diamante nell’acqua. Dopo il fulmine entra nel portale. Cerca il Naga nel suo cortile e segui gli obiettivi in Progressi.",
+  "Le mod ajoute une dimension à ton monde. Le lanceur prépare Fabric Loader 0.20.0 ou supérieur et Fabric API. Forge Config API Port est inclus. L’installation automatique garde les bruitages et le français sans les neuf morceaux. Si le serveur refuse le téléchargement partiel, réessaie plus tard. Pour les musiques, copie le JAR complet indiqué ci-dessous avant d’installer le mod. S’il est déjà installé, actualise la fiche avec X / F5. Tes mondes sont conservés.": "La mod aggiunge una dimensione al tuo mondo. Il launcher prepara Fabric Loader 0.20.0 o successivo e Fabric API. Forge Config API Port è incluso. L’installazione automatica conserva gli effetti sonori e i testi in francese, senza i nove brani musicali. Se il server rifiuta il download parziale, riprova più tardi. Per avere la musica, copia il JAR completo indicato sotto prima di installare la mod. Se è già installata, aggiorna la modalità con X / F5. I tuoi mondi restano intatti."
 }

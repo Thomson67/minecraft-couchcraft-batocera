@@ -15,6 +15,7 @@ from uuid import uuid4
 from zipfile import BadZipFile, ZipFile
 
 import apparence
+import modeles_3d
 import catalogue as cat
 import reseau
 import survie
@@ -346,6 +347,7 @@ class Vestiaire:
             missing = choice and choice not in known and not (choice == "custom" and custom)
             data["java"] = dict(name=name, choice=choice, custom=custom,
                                 restored=old if missing and is_skin(old) else None)
+        data["modeles_3d"] = modeles_3d.panel(self.manager, values)
         return data
 
     def _loader(self, download):
@@ -435,11 +437,15 @@ class Vestiaire:
                     old = saved / (name + ".png")
                     if existing["choices"].get(name) == choices.get(name) and is_skin(old):
                         shutil.copyfile(old, target / old.name)
+            rows = values.get("modeles_3d", modeles_3d.selected(existing))
+            modeles_3d.save(self.manager, manifest, bundle, rows, progress)
             (bundle / "manifest.json").write_bytes(cat.json_bytes(manifest))
             bundle.rename(folder / bundle.name)
             cat.switch(folder, ".actif", bundle.name)
         if previous:
             shutil.rmtree(previous)
+        if any(rows):
+            return "Personnages 3D enregistrés pour tous les modes."
         return ("Skins activés pour tous les modes."
                 if enabled else "Skins désactivés pour tous les modes. Tes PNG sont conservés.")
 

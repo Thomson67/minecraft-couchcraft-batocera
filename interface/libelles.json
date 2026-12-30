@@ -689,6 +689,12 @@
     "SkinStash · Ciudad",
     "SkinStash · Città"
   ],
+  "Personnages 3D enregistrés pour tous les modes.": [
+    "3D characters saved for all modes.",
+    "3D-Figuren für alle Modi gespeichert.",
+    "Personajes 3D guardados para todos los modos.",
+    "Personaggi 3D salvati per tutte le modalità."
+  ],
   "Skins activés pour tous les modes.": [
     "Skins enabled for all modes.",
     "Skins für alle Modi aktiviert.",
@@ -1583,6 +1589,12 @@
     "Cuerpo en primera persona",
     "Corpo in prima persona"
   ],
+  "Miniature du joueur": [
+    "Player preview",
+    "Spielervorschau",
+    "Miniatura del jugador",
+    "Miniatura del giocatore"
+  ],
   "Skins en relief": [
     "3D skin layers",
     "3D-Skins",
@@ -1774,5 +1786,281 @@
     "Für den offiziellen Skin wähle Konto-Skin und dann Lokal anwenden.",
     "Para ver la skin oficial, selecciona Skin de la cuenta y Aplicar en local.",
     "Per vedere la skin ufficiale, scegli Skin dell’account e poi Applica in locale."
+  ],
+  "Import .ysm": [
+    "Import .ysm",
+    ".ysm-Import",
+    "Importar .ysm",
+    "Importa .ysm"
+  ],
+  "Personnages 3D": [
+    "3D characters",
+    "3D-Figuren",
+    "Personajes 3D",
+    "Personaggi 3D"
+  ],
+  "modèles 3D": [
+    "3D models",
+    "3D-Modelle",
+    "modelos 3D",
+    "modelli 3D"
+  ],
+  "Joueur précédent": [
+    "Previous player",
+    "Voriger Spieler",
+    "Jugador anterior",
+    "Giocatore precedente"
+  ],
+  "Joueur suivant": [
+    "Next player",
+    "Nächster Spieler",
+    "Jugador siguiente",
+    "Giocatore successivo"
+  ],
+  "J": [
+    "P",
+    "S",
+    "J",
+    "G"
+  ],
+  "Joueur": [
+    "Player",
+    "Spieler",
+    "Jugador",
+    "Giocatore"
+  ],
+  "Skin classique": [
+    "Classic skin",
+    "Standard-Skin",
+    "Skin clásica",
+    "Skin classica"
+  ],
+  "Désactiver la 3D pour tous": [
+    "Turn off 3D for all",
+    "3D für alle ausschalten",
+    "Desactivar 3D para todos",
+    "Disattiva 3D per tutti"
+  ],
+  "Par joueur": [
+    "Per player",
+    "Pro Spieler",
+    "Por jugador",
+    "Per giocatore"
+  ],
+  "Choisis les joueurs pour cet effet. Valider te ramène aux réglages. Annuler rétablit cette ligne. Appliquer enregistre tous les réglages.": [
+    "Choose players for this effect. Confirm returns to settings. Cancel restores this row. Apply saves all settings.",
+    "Wähle die Spieler für diesen Effekt. Bestätigen führt zu den Einstellungen zurück. Abbrechen setzt diese Zeile zurück. Anwenden speichert alle Einstellungen.",
+    "Elige los jugadores para este efecto. Aceptar vuelve a los ajustes. Cancelar restaura esta fila. Aplicar guarda todos los ajustes.",
+    "Scegli i giocatori per questo effetto. Conferma torna alle impostazioni. Annulla ripristina questa riga. Applica salva tutte le impostazioni."
+  ],
+  "Dans Animations du joueur, teste Fluides pour marcher, courir, frapper et miner en 3D (expérimental).": [
+    "Set Player animations to Smooth to try walking, running, swinging tools and mining in 3D (experimental).",
+    "Teste unter Spieleranimationen mit „Flüssig“ Gehen, Rennen, Schlagen und Blockabbau in 3D (experimentell).",
+    "En Animaciones del jugador, prueba Fluidas para caminar, correr, golpear y minar en 3D (experimental).",
+    "In Animazioni del giocatore, prova Fluide per camminare, correre, colpire e scavare in 3D (sperimentale)."
+  ],
+  "3D expérimentale · Locale": [
+    "Experimental 3D · Local",
+    "3D-Test · Lokal",
+    "3D experimental · Local",
+    "3D sperimentale · Locale"
+  ],
+  "Le modèle remplace le skin sur cette Batocera. Ton profil Java reste intact.": [
+    "The model replaces your skin on this Batocera only. Your Java profile stays the same.",
+    "Das Modell ersetzt den Skin nur auf diesem Batocera. Dein Java-Profil bleibt unverändert.",
+    "El modelo sustituye la skin solo en este Batocera. Tu perfil de Java no cambia.",
+    "Il modello sostituisce la skin solo su questo Batocera. Il profilo Java non cambia."
+  ],
+  "Ce joueur garde son skin habituel.": [
+    "This player keeps their usual skin.",
+    "Dieser Spieler behält seinen gewohnten Skin.",
+    "Este jugador conserva su skin habitual.",
+    "Questo giocatore mantiene la sua skin abituale."
+  ],
+  "La 3D masque les skins des joueurs concernés. Pour les revoir, choisis Skin classique dans Personnages 3D.": [
+    "3D models hide the skins of selected players. To see the skins again, select Classic skin under 3D characters.",
+    "3D-Modelle verdecken die Skins der gewählten Spieler. Wähle unter 3D-Figuren den Standard-Skin, um sie wieder zu sehen.",
+    "Los modelos 3D ocultan las skins de los jugadores elegidos. Elige Skin clásica en Personajes 3D para volver a verlas.",
+    "I modelli 3D nascondono le skin dei giocatori selezionati. Scegli Skin classica in Personaggi 3D per rivederle."
+  ],
+  "Chevalier": [
+    "Knight",
+    "Ritter",
+    "Caballero",
+    "Cavaliere"
+  ],
+  "Rôdeuse": [
+    "Ranger",
+    "Waldläuferin",
+    "Montaraz",
+    "Raminga"
+  ],
+  "Mage": [
+    "Mage",
+    "Magier",
+    "Mago",
+    "Mago"
+  ],
+  "Nouvel An": [
+    "New Year",
+    "Neujahr",
+    "Año Nuevo",
+    "Capodanno"
+  ],
+  "Astronaute": [
+    "Astronaut",
+    "Astronautin",
+    "Astronauta",
+    "Astronauta"
+  ],
+  "Magicienne": [
+    "Sorceress",
+    "Zauberin",
+    "Hechicera",
+    "Maga"
+  ],
+  "Uniforme scolaire": [
+    "School uniform",
+    "Schuluniform",
+    "Uniforme escolar",
+    "Divisa scolastica"
+  ],
+  "Vendeuse": [
+    "Shop assistant",
+    "Verkäuferin",
+    "Dependienta",
+    "Commessa"
+  ],
+  "Petite Wine Fox": [
+    "Little Wine Fox",
+    "Kleine Wine Fox",
+    "Pequeña Wine Fox",
+    "Piccola Wine Fox"
+  ],
+  "Grande Wine Fox": [
+    "Tall Wine Fox",
+    "Große Wine Fox",
+    "Wine Fox alta",
+    "Wine Fox alta"
+  ],
+  "Tenue tactique": [
+    "Tactical gear",
+    "Taktische Ausrüstung",
+    "Equipo táctico",
+    "Tenuta tattica"
+  ],
+  "Wine Fox mini": [
+    "Mini Wine Fox",
+    "Mini Wine Fox",
+    "Wine Fox mini",
+    "Wine Fox mini"
+  ],
+  "Mariée Sakura": [
+    "Sakura Bride",
+    "Sakura-Braut",
+    "Novia Sakura",
+    "Sposa Sakura"
+  ],
+  "Neuf queues": [
+    "Nine tails",
+    "Neun Schweife",
+    "Nueve colas",
+    "Nove code"
+  ],
+  "Survivante": [
+    "Survivor",
+    "Überlebende",
+    "Superviviente",
+    "Sopravvissuta"
+  ],
+  "Sainte": [
+    "Saint",
+    "Heilige",
+    "Santa",
+    "Santa"
+  ],
+  "Elfe": [
+    "Elf",
+    "Elfe",
+    "Elfa",
+    "Elfa"
+  ],
+  "Parcours les personnages Wine Fox et choisis une tenue par joueur.": [
+    "Browse Wine Fox characters and choose an outfit for each player.",
+    "Sieh dir die Wine-Fox-Figuren an und wähle für jeden Spieler ein Outfit.",
+    "Explora los personajes de Wine Fox y elige un traje por jugador.",
+    "Sfoglia i personaggi di Wine Fox e scegli un abito per ogni giocatore."
+  ],
+  "Installe les 22 personnages avec leurs animations et bruitages, sans les musiques.": [
+    "Install all 22 characters with their animations and sound effects, without music.",
+    "Installiere alle 22 Figuren mit Animationen und Geräuschen, ohne Musik.",
+    "Instala los 22 personajes con sus animaciones y efectos de sonido, sin música.",
+    "Installa i 22 personaggi con animazioni ed effetti sonori, senza musica."
+  ],
+  "Téléchargement interrompu. Réessaie depuis le vestiaire.": [
+    "Download interrupted. Try again in the wardrobe.",
+    "Download unterbrochen. Versuche es in der Garderobe erneut.",
+    "Descarga interrumpida. Inténtalo de nuevo en el vestuario.",
+    "Download interrotto. Riprova nel guardaroba."
+  ],
+  "Valide tes choix dans le vestiaire pour réparer le cache.": [
+    "Apply your wardrobe choices to repair the cache.",
+    "Bestätige deine Auswahl in der Garderobe, um den Cache zu reparieren.",
+    "Confirma tus opciones en el vestuario para reparar la caché.",
+    "Conferma le scelte nel guardaroba per riparare la cache."
+  ],
+  "Aperçus": [
+    "Previews",
+    "Vorschau",
+    "Vistas previas",
+    "Anteprime"
+  ],
+  "index ZIP inattendu.": [
+    "unexpected ZIP index.",
+    "unerwarteter ZIP-Index.",
+    "índice ZIP inesperado.",
+    "indice ZIP inatteso."
+  ],
+  "lien inattendu dans le cache.": [
+    "unexpected link in the cache.",
+    "unerwarteter Link im Cache.",
+    "enlace inesperado en la caché.",
+    "collegamento imprevisto nella cache."
+  ],
+  "Modèle inconnu.": [
+    "Unknown model.",
+    "Unbekanntes Modell.",
+    "Modelo desconocido.",
+    "Modello sconosciuto."
+  ],
+  "Modèle absent.": [
+    "Missing model.",
+    "Modell fehlt.",
+    "Falta el modelo.",
+    "Modello mancante."
+  ],
+  "Retirer pour tous": [
+    "Clear for all",
+    "Für alle entfernen",
+    "Quitar para todos",
+    "Rimuovi per tutti"
+  ],
+  "Super chevalier": [
+    "Super Knight",
+    "Superritter",
+    "Supercaballero",
+    "Super cavaliere"
+  ],
+  "Bloc animé": [
+    "Animated Block",
+    "Animierter Block",
+    "Bloque animado",
+    "Blocco animato"
+  ],
+  "L’emblème reste visible en attendant l’aperçu de 9Minecraft. Tu peux déjà choisir ce personnage.": [
+    "The emblem stays visible until the 9Minecraft preview loads. You can already select this character.",
+    "Bis die Vorschau von 9Minecraft geladen ist, siehst du das Symbol. Du kannst diese Figur schon auswählen.",
+    "El emblema sigue visible hasta que se cargue la vista previa de 9Minecraft. Ya puedes elegir este personaje.",
+    "Lo stemma resta visibile finché non viene caricata l’anteprima di 9Minecraft. Puoi già scegliere questo personaggio."
   ]
 }

@@ -74,6 +74,9 @@ FICHES = {
     "end": Fiche("Libre", "EN, DE, ES et autres", "Difficile", "Avec aide · combats", "Mêmes mods requis"),
     "silta": Fiche("Plusieurs sessions", "EN, ES, IT et autres", "Soutenue", "Avec aide · combats",
                    "Multi prévu", preuve="L’auteur annonce la coop. Les sorts et interfaces doivent encore être essayés en écran partagé."),
+    "twilightforest": Fiche("Plusieurs sessions", "FR · carnet et objectifs", "Progressive", "Avec aide · combats",
+                            "À confirmer", validation="Portage non officiel Re26 · Fabric 26.3",
+                            preuve="Installe la même version sur chaque PC. Écran partagé, LAN et VoxLink restent à tester sur Batocera."),
 }
 for story in narrations.campaigns():
     FICHES[story["id"]] = Fiche(

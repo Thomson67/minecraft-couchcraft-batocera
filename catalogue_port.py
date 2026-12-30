@@ -20,10 +20,12 @@ import accueil
 import captures
 import graphismes
 import mise_a_jour
+import modeles_3d
 import realisme
 import anciens_mondes
 import comptes
 import lancement
+import preparation_jeu
 import online
 import reseau
 import sortie
@@ -32,24 +34,26 @@ import langues
 from vestiaire import INCLUDED_SKINS
 
 SOURCE = Path(__file__).resolve().parent
-RELEASE = "v0.5.1"
+RELEASE = "v0.6.0"
 SCRIPT = "catalogue_port.py"
 CORE = "install-minecraft-couchcraft.py"
 RECONNECT = SOURCE / "couchcraft-reconnect.jar"
 RECONNECT_SHA = "9bb8856b7b9d234828ff3317b96bb246ced6685e75d2f08b0d4d14c9aa5f63df"
 FILES = (SCRIPT, CORE, "catalogue.py", "catalogue_ui.py", "catalogue.lock.json", "aventures.py",
          "packs_visuels.py", "guide.py", "guide_contenus.py", "fiches.py", "narrations.py", "mondes.py",
+         "twilightforest.py", "plages_github.py",
          "graphismes.py", "aide_graphismes.py", "rendu_options.py", "survie.py", "apparence.py",
          "realisme.py", "apercus.py", "captures.py", "mise_a_jour.py", realisme.DISTANCE_MOD,
-         graphismes.ANIMATIONS_MOD, graphismes.RELIEF_MOD,
+         graphismes.ANIMATIONS_MOD, graphismes.MOTION_MOD, graphismes.RELIEF_MOD, graphismes.EFFECTS_MOD,
          "vestiaire.py", "vestiaire_ui.py", "skin_java_ui.py", "anciens_mondes.py", "lancement.py",
+         "preparation_jeu.py", "telechargements_jeu.py", "twilightforest-fr.json",
          "sortie.py", "diagnostic_sortie.py", "secours_monde.py",
          "compte_memoire.py", "couchcraft-memory.jar",
          "comptes.py", "comptes_ui.py", "microsoft_auth.py", "qr_connexion.py", "couchcraft-session.jar",
          "entrees-manette-v5.py", RECONNECT.name, "reseau.py", "reseau_ui.py", "couchcraft-lan-fixed.jar",
          "voice.py", "voice_ui.py", "voice_mic.py", "voice_pad.py", "couchcraft-voice.jar",
          "online.py", "online_ui.py", "voxlink.py", "voxlink_config.py", "voxlink_fabric.py",
-         "couchcraft-online.jar", "couchcraft-servers.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS)
+         "couchcraft-online.jar", "couchcraft-servers.jar") + accueil.FILES + langues.FILES + tuple(INCLUDED_SKINS) + modeles_3d.FILES
 
 
 def load_base():
@@ -96,7 +100,7 @@ def install(base, remove=False, *, channel="stable", revision="", internal=False
     with tempfile.TemporaryDirectory(dir=root) as temp:
         dest = directory(Path(temp) / (".catalogue-" + uuid4().hex))
         for name in FILES:
-            (dest / name).parent.mkdir(exist_ok=True)
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SOURCE / name, dest / name)
         hashes = {name: base.digest(dest / name, "sha256") for name in FILES}
         (dest / "manifest.json").write_bytes(json_bytes(dict(
@@ -143,7 +147,7 @@ def profile_home(base, manager, key, values=None):
     nickname = config.get("nickname") or "Joueur1"
     config["nickname"] = nickname
     parameters = json.loads(profile.read_text()) if profile.exists() else {"memory_mb": 4096}
-    # Après le premier Play, CLauncher a mémorisé la version exacte du chargeur.
+    # Conserver la version résolue par le catalogue ou par CLauncher.
     if not lancement.fabric_version(parameters.get("version_id"), base.VERSION):
         parameters["version_id"] = base.VERSION
     parameters.update(name=base.INSTANCE, mc_version=base.VERSION, mod_loader="fabric",
@@ -175,6 +179,11 @@ def prepare_launch(base, manager, key):
     base.check_java25(runtime / "current/bin/java")
     base.check_updates(root, runtime)
     values = manager.graphics(key)
+    env.pop("COUCHCRAFT_BODY_MASK", None)
+    env.pop("COUCHCRAFT_LAYERS_MASK", None)
+    if any(values[field] != "off" for field in graphismes.PLAYER_EFFECTS):
+        env["COUCHCRAFT_BODY_MASK"] = graphismes.effect_mask(values["firstperson"])
+        env["COUCHCRAFT_LAYERS_MASK"] = graphismes.effect_mask(values["skinlayers3d"])
     omega = values["engine"] == "omega" or realisme.active(values)
     if realisme.active(values):
         env["COUCHCRAFT_RENDER_PRESET"] = values["preset"]
@@ -188,6 +197,12 @@ def prepare_launch(base, manager, key):
         isolate_mods(env, manager.profile(key))
     game = manager.storage if key == "classic" else manager.profile(key)
     data = base.data_dir(root) if key == "classic" else Path(env["HOME"]) / ".clauncher"
+    env.pop("COUCHCRAFT_MODELS_ROOT", None)
+    env.pop("COUCHCRAFT_MODEL_HUD", None)
+    if any(modeles_3d.selected(manager.wardrobe.current(key))):
+        root_3d = manager.render_root if key == "classic" else game
+        env["COUCHCRAFT_MODELS_ROOT"] = str(root_3d / ".session/personnages")
+        env["COUCHCRAFT_MODEL_HUD"] = values["model_hud"]
     langues.apply(manager, game, data)
     if omega:
         # Retirer seulement le paramètre que notre port vient d'ajouter.
@@ -311,10 +326,12 @@ def main():
         accounts = comptes.backend(manager)
         ready = {}
 
-        def prepare(selected, rooms=None, values=None):
+        def prepare(selected, rooms=None, values=None, progress=None):
             if accounts.requires_selection():
                 raise ValueError(comptes.message(langues.Text(langues.preference(manager)), "device_storage"))
             app, env = prepare_launch(base, manager, selected)
+            preparation_jeu.ensure(manager, selected, env, progress,
+                                   rooms.client.cancelled if rooms is not None else None)
             if rooms is not None:
                 return rooms.prepare(env, values)
             if accounts.active_name():

@@ -17,6 +17,7 @@ from zipfile import ZipFile, ZipInfo
 import survie
 import aventures
 import graphismes
+import modeles_3d
 import realisme
 import mondes
 import narrations
@@ -24,6 +25,7 @@ import reseau
 import lancement
 from fiches import FICHES, survie_card
 from packs_visuels import fetch_visual
+from twilightforest import fetch_twilight
 
 LOCK = Path(__file__).with_name("catalogue.lock.json")
 CAMPAIGNS = {entry["id"]: entry for entry in narrations.campaigns() + aventures.campaigns()}
@@ -76,6 +78,9 @@ CARDS = {
             M+"mod/betterend/version/bJL5FcNQ", "betterend"),
     "silta": ("Tales of Silta", "Magie", "Magie, sorts et combats de boss. Installation automatique du datapack et des visuels sans les musiques du pack.",
               M+"datapack/tales-of-silta/version/ToS-2.2-for26.3", "tales-of-silta"),
+    "twilightforest": ("The Twilight Forest", "Exploration",
+                       "Ouvre un portail vers la forêt du crépuscule. Explore les donjons et bats les boss pour débloquer de nouvelles régions.",
+                       "https://github.com/Lonmo0208/Twilightforest-Re26/releases/tag/Fabric-26.3-4.8.4219", "twilightforest"),
 }
 
 
@@ -103,8 +108,11 @@ def validate_file(path, spec, *, original=False):
         raise ValueError(f"Fichier absent ou lien inattendu · {spec['file']}")
     size = path.stat().st_size
     expected = spec
-    if not original and "visual" in spec and size == spec["visual"]["size"]:
-        expected = spec["visual"]
+    if not original and size != spec.get("size"):
+        for variant in ("visual", "sans_musique"):
+            if variant in spec and size == spec[variant]["size"]:
+                expected = spec[variant]
+                break
     if size != expected.get("size", size):
         raise ValueError(f"Fichier absent ou taille incorrecte · {spec['file']}")
     if "tree_sha256" not in expected:
@@ -114,7 +122,7 @@ def validate_file(path, spec, *, original=False):
 
 
 def fetch(spec, target):
-    if spec.get("local") or "visual" in spec:
+    if spec.get("local") or "visual" in spec or "sans_musique" in spec:
         raise ValueError("Téléchargement intégral non prévu pour ce contenu.")
     url = spec["url"]
     parts = urlsplit(url)
@@ -266,7 +274,7 @@ class Catalogue:
 
     def _candidates(self, spec):
         # Le partage SMB peut ajouter un suffixe au nom. Ne jamais charger directement
-        # un JAR trouvé ici. La taille sert de préfiltre, puis on exige le SHA-512.
+        # un JAR trouvé ici. La taille sert de préfiltre, puis on exige l’empreinte du catalogue.
         for folder in (self.imports, self.storage / "mods"):
             if folder.is_symlink() or not folder.is_dir():
                 continue
@@ -346,6 +354,8 @@ class Catalogue:
                         hint = "Dans Solo, ouvre RULE ZERO. Les shaders sont désactivés automatiquement dans ce mode. Attends tout le monde avant de sonner la cloche."
                     if key == "city":
                         hint = "Dans Solo, ouvre « Ultimate Warrior [1.1.5] ». Les invités rejoignent avec Start. Choisis la campagne coop."
+                    if key == "twilightforest":
+                        hint = "Dans Solo, crée un monde en survie. Entoure un bassin de 2 × 2 de fleurs et jette un diamant dans l’eau."
                     if key in CAMPAIGNS:
                         hint = "Crée un monde en survie. " + CAMPAIGNS[key]["hint"]
             except (OSError, ValueError, KeyError) as error:
@@ -421,12 +431,12 @@ class Catalogue:
         values = json.loads(path.read_text()) if path.is_file() else self.default_graphics("classic")
         return graphismes.for_mode(key, values)
 
-    def _render_assets(self, key, values, progress=None):
+    def _render_assets(self, key, values, progress=None, *, models=False):
         """Un cache commun, jamais chargé directement par le jeu."""
         names = []
         omega = values["engine"] == "omega" or realisme.active(values)
-        player = graphismes.player_mods(values)
-        if omega or player:
+        player = graphismes.player_mods(values, models=models)
+        if omega or player or models:
             names.append("fabric-api")
         if omega:
             names.extend(graphismes.RENDER_MODS)
@@ -507,7 +517,7 @@ class Catalogue:
             saved.pop("night")
         if saved["dof"] == graphismes.DEFAULT_DOF:
             saved.pop("dof")
-        for field in graphismes.PLAYER_EFFECTS:
+        for field in (*graphismes.PLAYER_EFFECTS, "model_hud"):
             if saved[field] == "off":
                 saved.pop(field)
         if not realisme.active(values):
@@ -520,14 +530,16 @@ class Catalogue:
         classic = key == "classic"
         realistic = realisme.active(values)
         omega = values["engine"] == "omega" or realistic
-        assets = self._render_assets(key, values)
+        wardrobe = self.wardrobe.current(key)
+        rows = modeles_3d.selected(wardrobe)
+        models = any(rows)
+        assets = self._render_assets(key, values, models=models)
         # Le ZIP complet reste dans le cache. Seules ses créatures seront prioritaires.
         mobs = assets.pop("patrix")[0] if realisme.separate_mobs(values) else None
-        wardrobe = self.wardrobe.current(key)
         dressed = bool(wardrobe and wardrobe["enabled"])
         if classic and session:
             for source in graphismes.personal_mods(game / "mods", omega=omega, skins=dressed, realistic=realistic,
-                                                   player=graphismes.player_mods(values)):
+                                                   player=graphismes.player_mods(values, models=models), models=models):
                 target = session / "mods" / source.name
                 if target.name in (s["file"] for _, s in assets.values()):
                     raise ValueError(f"Nom de mod réservé · {target.name}")
@@ -572,8 +584,12 @@ class Catalogue:
             validate_file(bridge, {"file": name, "sha256": digest})
             shutil.copyfile(bridge, helper)
 
+        if any(values[field] not in ("on", "off") for field in graphismes.PLAYER_EFFECTS):
+            add_helper(graphismes.EFFECTS_MOD, graphismes.EFFECTS_HASH)
         if graphismes.PLAYER_ANIMATIONS in assets:
             add_helper(graphismes.ANIMATIONS_MOD, graphismes.ANIMATIONS_HASH)
+            if models:
+                add_helper(graphismes.MOTION_MOD, graphismes.MOTION_HASH)
             # SPA remplace le rendu des vêtements, quel que soit le fournisseur du skin.
             if "skinlayers3d" in assets:
                 add_helper(graphismes.RELIEF_MOD, graphismes.RELIEF_HASH)
@@ -604,6 +620,25 @@ class Catalogue:
                     self.base.write_atomic(shader, data)
         elif values["texture"] == "vanilla":
             packs = []
+        if key == "twilightforest":
+            # Cette session est privée au mode. Le complément ne fournit que la
+            # langue fr_fr et reste prioritaire si un pack graphique est actif.
+            name = "Couchcraft-Twilight-FR"
+            pack = session / "resourcepacks" / name
+            lang = pack / "assets/twilightforest/lang"
+            lang.mkdir(parents=True)
+            (pack / "pack.mcmeta").write_bytes(json_bytes({"pack": {
+                "description": "La Forêt du Crépuscule · Complément français",
+                "min_format": [97, 1], "max_format": [97, 1]}}))
+            (pack / "CREDITS.txt").write_text(
+                "Traduction et corrections françaises pour Batocera.\n"
+                "Textes de TeamTwilight et des contributeurs de Re26.\n"
+                "https://github.com/Lonmo0208/Twilightforest-Re26/tree/Fabric-26.3-4.8.4219\n"
+                "CC BY-NC-SA 4.0 · https://creativecommons.org/licenses/by-nc-sa/4.0/\n", encoding="utf-8")
+            shutil.copyfile(LOCK.with_name("twilightforest-fr.json"), lang / "fr_fr.json")
+            packs.append(name)
+        if models:
+            modeles_3d.equip(self, self.wardrobe._selection() / ".actif", session, rows)
         if dressed:
             self.wardrobe.equip(key, game, session / "mods")
         if not omega and session:
@@ -617,7 +652,8 @@ class Catalogue:
 
     def prepare_classic(self, values):
         if (values["engine"] == "classic" and not realisme.active(values) and not self.extras("classic")["skins"]
-                and not graphismes.player_mods(values) and not reseau.needs_session(self)):
+                and not graphismes.player_mods(values) and not reseau.needs_session(self)
+                and not any(modeles_3d.selected(self.wardrobe.current("classic")))):
             self._render_session("classic", self.storage, None, values, None)
             self._clear_classic_session()
             return False
@@ -711,6 +747,22 @@ class Catalogue:
             validate_file(imported, spec, original=True)
             shutil.copyfile(imported, target)
             return
+        if "sans_musique" in spec:
+            # Une copie complète fournie après l’installation est prioritaire.
+            # Une copie SMB en cours sous le nom officiel doit être signalée.
+            if os.path.lexists(imported):
+                validate_file(imported, spec, original=True)
+                shutil.copyfile(imported, target)
+                validate_file(target, spec, original=True)
+                return
+            for candidate in self._candidates(spec):
+                try:
+                    validate_file(candidate, spec, original=True)
+                except (ValueError, FileNotFoundError):
+                    continue
+                shutil.copyfile(candidate, target)
+                validate_file(target, spec, original=True)
+                return
         if existing and existing.is_file() and not existing.is_symlink():
             try:
                 validate_file(existing, spec)
@@ -721,6 +773,9 @@ class Catalogue:
                 return
         if spec.get("local"):
             shutil.copyfile(self._local_jar(spec), target)
+        elif "sans_musique" in spec:
+            progress(f"GitHub · {filename}")
+            fetch_twilight(spec, target)
         elif "visual" in spec:
             progress(f"Modrinth · Installation des visuels de {filename}…")
             fetch_visual(spec, target)
@@ -753,7 +808,7 @@ class Catalogue:
             directory(bundle / sub)
         records, packs, worlds = {}, [], []
         # Contrôler le fichier local avant tout téléchargement de dépendances.
-        ordered = sorted(plan.items(), key=lambda item: not item[1].get("local"))
+        ordered = sorted(plan.items(), key=lambda item: not (item[1].get("local") or "sans_musique" in item[1]))
         for i, (name, spec) in enumerate(ordered, 1):
             kind, filename = spec["kind"], spec["file"]
             progress(f"{i}/{len(plan)}  ·  {filename}")

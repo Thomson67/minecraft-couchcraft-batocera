@@ -119,7 +119,10 @@ cp "$FIXTURE" "$dest"
         self.assertTrue({"couchcraft-session.jar", "couchcraft-servers.jar", "couchcraft-memory.jar",
                          "couchcraft-reconnect.jar", "compte_memoire.py", "microsoft_auth.py",
                          "comptes_ui.py", "voxlink_fabric.py", "vestiaire.py", "vestiaire_ui.py",
-                         "skin_java_ui.py"} <= set(state["files"]))
+                         "skin_java_ui.py", "couchcraft-models.jar", "couchcraft-motion.jar",
+                         "couchcraft-effects.jar", "modeles_3d.py", "ysm_collection.py",
+                         "preparation_jeu.py", "telechargements_jeu.py", "twilightforest.py",
+                         "twilightforest-fr.json"} <= set(state["files"]))
         for path, data in before.items():
             self.assertEqual(path.read_bytes(), data)
         latest = dict(tag_name=catalogue_port.RELEASE, draft=False, prerelease=False)
@@ -152,3 +155,25 @@ cp "$FIXTURE" "$dest"
         self.assertEqual(skin.read_bytes(), java["path"].read_bytes())
         for name in names:
             self.assertEqual((folder / "skins" / (name + ".png")).read_bytes(), local["path"].read_bytes())
+
+    def test_move_from_test_keeps_3d_slots_and_imports(self):
+        import test_modeles_3d
+        import modeles_3d
+        fixture = test_modeles_3d.ModelSessions("runTest")
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        with patch("builtins.print"):
+            catalogue_port.install(fixture.f.base, channel=mise_a_jour.TEST, revision="a"*40)
+        modeles_3d.panel(fixture.c, {})
+        custom = fixture.c.storage / "skins/mes-modeles-3d/tenue.ysm"
+        custom.write_bytes(b"personal model")
+        imported = modeles_3d.panel(fixture.c, {})["items"][-1]["id"]
+        rows = ["bonus-silver", "", imported, "mage"]
+        fixture.save(rows)
+        with patch("builtins.print"):
+            catalogue_port.install(fixture.f.base)
+        self.assertEqual(fixture.wardrobe.current("classic")["modeles_3d"], rows)
+        session = Path(fixture.f.launch_env("classic")["COUCHCRAFT_MODELS_ROOT"])
+        slots = (session / "slots.txt").read_text().splitlines()
+        self.assertEqual([bool(slot) for slot in slots], [True, False, True, True])
+        self.assertEqual((session / slots[2]).read_bytes(), custom.read_bytes())

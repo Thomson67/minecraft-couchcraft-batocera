@@ -19,6 +19,93 @@ def enter(form, text):
 
 
 class OnlineUI(unittest.TestCase):
+    def rendered_panel(self, language="fr", service=1):
+        panel = ui.Panel.__new__(ui.Panel)
+        panel.Gtk, panel.GLib, panel.root, panel.widget = Mock(), Mock(), Mock(), Mock()
+        panel.pads, panel.icon, panel._label = Mock(), Mock(), Mock()
+        panel.unit, panel.t = 20, langues.Text(language)
+        panel.locale = list(langues.LANGUAGES).index(language)
+        panel.root.get_children.return_value = []
+        panel.microsoft_name = "Java_27"
+        panel.open(dict(id="phare", fiche=fiches.FICHES["phare"], title="Phare"), service=service)
+        return panel
+
+    def test_public_failure_stays_visible_during_navigation_and_requires_fresh_consent(self):
+        for language in langues.LANGUAGES:
+            with self.subTest(language=language):
+                p = self.rendered_panel(language)
+                for key in ("activate", "activate", "online:1", "online:3", "play", "down"):
+                    p.command(key)
+                self.assertEqual(p.command("activate"), "launch")
+                self.assertTrue(p.values["local_confirmed"])
+                draft = p.form.draft.copy()
+                p.busy("…")
+                failure = p.tr("failure")
+                p.error(failure)
+                self.assertEqual(p.form.page, "host")
+                self.assertNotIn("local_confirmed", p.values)
+                for key in ("down", "left", "right", "up"):
+                    p._label.reset_mock()
+                    p.pads.button.reset_mock()
+                    p.command(key)
+                    self.assertEqual(p.values, draft)
+                    labels = [call.args[0] for call in p._label.call_args_list]
+                    self.assertLess(labels.index(p.tr("launch_failed")), labels.index(failure))
+                    self.assertLess(labels.index(failure), labels.index(p.tr("invite")))
+                    p.pads.button.assert_any_call("START", p.tr("host"), "play", "primary")
+                self.assertIsNone(p.command("play"))
+                self.assertFalse(p.form.launch_error)
+                self.assertEqual((p.form.page, p.form.field), ("confirm", "cancel"))
+                self.assertIsNone(p.command("activate"))
+                self.assertEqual(p.form.page, "host")
+                p.command("play")
+                p.command("down")
+                self.assertEqual(p.command("activate"), "launch")
+                self.assertTrue(p.values["local_confirmed"])
+
+    def test_join_failure_clears_after_an_edit_or_leaving_but_not_keyboard_cancel(self):
+        p = self.rendered_panel()
+        p.command("activate")
+        p.command("online:1")
+        enter(p.form, "abc234")
+        p.command("down")
+        enter(p.form, "secret")
+        self.assertEqual(p.command("play"), "launch")
+        p.busy("…")
+        p._label.reset_mock()
+        p.error(p.tr("failure"))
+        p.command("activate")
+        p.command("back")
+        self.assertEqual(p.values["password"], "secret")
+        self.assertEqual(p.form.launch_error, p.tr("failure"))
+        self.assertNotIn("secret", str(p._label.call_args_list))
+        p.pads.button.assert_any_call("START", p.tr("connect"), "play", "primary")
+        p.command("activate")
+        p.command("update")
+        p.command("play")
+        self.assertFalse(p.form.launch_error)
+        self.assertEqual(p.values["password"], "secre")
+        self.assertEqual(p.command("play"), "launch")
+        p.error(p.tr("failure"))
+        p.command("back")
+        self.assertEqual(p.form.page, "menu")
+        self.assertFalse(p.form.launch_error)
+
+    def test_service_failure_is_not_carried_over_to_voxlink(self):
+        p = self.rendered_panel(service=0)
+        self.assertEqual(p.command("activate"), "launch")
+        p.busy("…")
+        p._label.reset_mock()
+        p.error("Erreur Java")
+        self.assertEqual(p.form.page, "services")
+        p._label.assert_any_call("Erreur Java", "warning", 3)
+        p._label.reset_mock()
+        p.command("right")
+        p.command("activate")
+        p.command("activate")
+        self.assertEqual(p.form.page, "host")
+        self.assertNotIn("Erreur Java", str(p._label.call_args_list))
+
     def test_keyboard_legends_match_available_actions(self):
         panel = ui.Panel.__new__(ui.Panel)
         panel.t = langues.Text("fr")

@@ -1,10 +1,10 @@
 # Minecraft Couchcraft pour Batocera
 
-Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.5.1](releases/v0.5.1.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
+Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.6.0](releases/v0.6.0.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
 
-**Nouveau en v0.5.1** · Avec ton compte Microsoft actif, ouvre **[Paramètres → Skins](#choisir-mes-skins)**. J1 peut porter une tenue sur cette Batocera ou l’envoyer à son profil Java. Chaque envoi demande une confirmation.
+**Nouveau en v0.6.0** · Ouvre **Paramètres → Skins** puis appuie sur **Y / triangle** ou **F7** pour [choisir un personnage 3D](#personnages-3d) pour chaque joueur. Le vestiaire propose 34 modèles dès l’installation et 22 autres avec Wine Fox & Friends. Pour animer les coups de pioche, choisis **Paramètres → Lancement et graphismes → Animations du joueur → Fluides**.
 
-Depuis la **v0.5.0**, ouvre **ONLINE → [Online Microsoft](#online-microsoft)** pour te connecter par QR code et rejoindre un serveur Java. Pour héberger ton monde ou rejoindre celui d’un ami, choisis **ONLINE → [Online VoxLink](#online-avec-voxlink)**. Le **profil local** reste le choix initial.
+Dans **MODE DE JEU**, découvre [The Twilight Forest en français](#the-twilight-forest). Tu peux aussi démarrer une campagne directement avec le profil de ton choix, en solo, en [LAN](#réseau-local) ou avec [VoxLink](#online-avec-voxlink). Le lanceur réutilise les fichiers compatibles et prépare les éléments manquants de Minecraft et de Fabric.
 
 ## Installation ou mise à jour de la version stable
 
@@ -14,9 +14,9 @@ Ferme Minecraft, CLauncher et le menu du port. Dans le terminal SSH de chaque Ba
 curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/main/install.sh | bash
 ```
 
-**Depuis `test/catalogue`**, exécute cette commande une fois pour passer sur le canal stable. La mise à jour automatique conserve le canal actuel. **Depuis la v0.4.0 stable**, tu peux aussi attendre la prochaine vérification automatique. Tes mondes, profils, comptes mémorisés, skins et réglages restent en place. Si tu as personnalisé le script de base ou l’entrée Ports, l’installation s’arrête pour préserver tes modifications.
+**Depuis `test/catalogue`**, exécute cette commande une fois pour passer sur le canal stable. La mise à jour automatique conserve le canal actuel. **Depuis une version stable avec les mises à jour activées**, tu peux aussi attendre la prochaine vérification automatique. Tes mondes, profils, comptes mémorisés, skins et réglages restent en place. Si tu as personnalisé le script de base ou l’entrée Ports, l’installation s’arrête pour préserver tes modifications.
 
-Internet est nécessaire pour l’installation et le premier lancement de chaque mode. Le catalogue réutilise le moteur du port v0.2.0 ou l’installe s’il est absent. Actualise la liste des jeux dans EmulationStation, ouvre **Ports → Minecraft** puis choisis **JOUER**. Au premier lancement d’un mode, conserve **26.3** et **Fabric** dans CLauncher puis appuie sur **Start / Options** ou clique sur **Play**.
+Internet est nécessaire pour l’installation et le téléchargement des fichiers manquants. Le catalogue réutilise le moteur du port v0.2.0 ou l’installe s’il est absent. Actualise la liste des jeux dans EmulationStation, ouvre **Ports → Minecraft** puis choisis **JOUER**. Si CLauncher s’ouvre, conserve **26.3** et **Fabric**, puis appuie sur **Start / Options** ou clique sur **Play**.
 
 Depuis le partage Batocera, tu peux aussi copier [install.sh](https://github.com/Thomson67/minecraft-couchcraft-batocera/blob/main/install.sh) dans `/userdata` et exécuter `bash /userdata/install.sh` en SSH. Pour une installation depuis un seul fichier Python, utilise le paquet autonome `install-minecraft-couchcraft.py` de la [release](https://github.com/Thomson67/minecraft-couchcraft-batocera/releases/latest). À la racine des sources, le fichier du même nom contient seulement le moteur de base.
 
@@ -32,7 +32,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py met
 
 ### Installer la branche de test
 
-Ce canal facultatif suit les nouveaux commits de `test/catalogue`. Les deux modes Online et le vestiaire Microsoft sont déjà inclus dans la [version stable](#installation-ou-mise-à-jour-de-la-version-stable). Pour essayer les prochaines nouveautés, ferme le jeu et le lanceur puis exécute cette commande.
+Ce canal facultatif suit les nouveaux commits de `test/catalogue`. Pour essayer les prochaines nouveautés, ferme le jeu et le lanceur puis exécute cette commande.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-batocera/test/catalogue/install-catalogue.sh | bash
@@ -41,6 +41,8 @@ curl -fsSL https://raw.githubusercontent.com/Thomson67/minecraft-couchcraft-bato
 ## Catalogue et écran partagé
 
 Le menu propose cinq langues. Tous les modes partagent les mêmes réglages graphiques et le même vestiaire. Chaque mode garde ses propres mondes. Le port utilise Minecraft Java **26.3**, Fabric Loader **0.19.5 ou supérieur**, Couchcraft **0.2.x** et Temurin **25**. Il reste indépendant de PartyDeck.
+
+Au lancement, le port réutilise les fichiers compatibles de **Minecraft classique** ou d’un autre mode. S’il en manque, il télécharge les fichiers de Minecraft Java 26.3 et de Fabric auprès de Mojang et de Fabric, puis les vérifie. Prévois Internet pour cette étape. Ces téléchargements ne transmettent pas les identifiants de connexion et excluent les musiques et les disques, qui restent locaux. Chaque fiche garde ses mondes, ses mods et ses réglages.
 
 ### Menu principal
 
@@ -123,7 +125,7 @@ Ouvre **PARAMÈTRES → Comptes**. **Profil local** est actif par défaut. Il re
 
 **Tu peux te connecter directement par QR code.** Le lanceur inclut l’identifiant public de l’application et vérifie l’accès à Minecraft Java Edition ainsi que le profil Java du compte. Le fichier facultatif `microsoft-client-id.txt` reste prioritaire s’il existe. Consulte [COMPTES.md](COMPTES.md) pour les détails.
 
-1. **Prépare le mode une fois en local.** Dans **MODE DE JEU**, sélectionne la fiche voulue puis choisis **JOUER** avec **Profil local**. Garde **26.3** et **Fabric** dans CLauncher. Quand le menu Minecraft apparaît, quitte le jeu. Rouvre le port et vérifie le mode affiché à l’accueil. Si tu as déjà utilisé ce mode sur ce PC, passe à l’étape suivante.
+1. **Choisis ton mode.** Dans **MODE DE JEU**, installe la fiche voulue si nécessaire et sélectionne-la. Tu peux te connecter à Microsoft avant ta première partie.
 2. **Ouvre Paramètres → Comptes → Compte Microsoft.** Sur ton PC personnel, choisis **Mémorisation → Sur ce PC** et confirme si tu veux retrouver ton compte au prochain démarrage. Sur un PC partagé, laisse **Cette fois**. Valide **Connexion par QR code**.
 3. **Scanne le QR code** avec ton téléphone ou ouvre l’adresse affichée dans un navigateur. Le QR code contient uniquement l’adresse Microsoft. Sur la page Microsoft, saisis le code affiché à côté du QR code, vérifie le compte et l’application puis confirme. Utilise seulement un code que tu viens de demander sur ce PC. Garde-le secret.
 4. **Reviens à la TV.** Quand le lanceur reçoit ton accord, les vérifications Xbox, Minecraft, accès Java et profil remplacent le QR code. Le récapitulatif indique ton pseudo Java, l’état de la connexion et la durée de mémorisation retenue. Valide **Continuer** pour revenir aux paramètres, puis choisis **JOUER**, **Lancer en invité LAN** ou **ONLINE**. Ton nom Java remplace le pseudo invité tant que le compte Microsoft est actif. Chaque PC connecté à la même partie doit utiliser une identité distincte.
@@ -146,7 +148,7 @@ Avec **Sur ce PC**, le lanceur affiche **Compte mémorisé** après un redémarr
 
 ![Écran Réseau avec un exemple d’adresse locale et un port fixe](interface/reseau.jpg)
 
-Pour jouer sur le même réseau sans VoxLink, prépare le même mode de jeu avec les mêmes versions et les mêmes mods sur chaque PC. Lance le mode une fois avec **JOUER**, attends le menu de Minecraft puis quitte. À la réouverture, vérifie le mode affiché et ouvre **Paramètres → Réseau**.
+Sur le même réseau, sélectionne la même fiche avec les mêmes versions et les mêmes mods sur chaque PC. Vérifie le mode affiché à l’accueil et ouvre **Paramètres → Réseau**. Le lanceur prépare les fichiers manquants au démarrage de la partie sur chaque PC.
 
 1. **Sur le PC hôte**, active **Ouverture LAN automatique**. Note l’adresse affichée sous **IP locale de ce PC**. Si plusieurs adresses apparaissent, prends celle du réseau partagé avec l’invité.
 2. Sur **Port LAN**, utilise **Gauche / Droite** pour choisir **Auto** ou **Fixe**. En mode fixe, garde le port proposé, `25565`, ou appuie sur **A** pour saisir un autre numéro entre `1024` et `65535`. Enregistre avec **Start / F8**.
@@ -160,7 +162,7 @@ Si le port fixe est occupé, le jeu signale l’échec du partage. Reviens à **
 
 ### Online Microsoft
 
-1. **Choisis le mode à l’accueil.** Commence par **Minecraft classique**. Prépare-le une première fois avec **JOUER** si nécessaire. Sur un serveur distant, le monde et les règles de jeu sont ceux du serveur. Vérifie que le serveur accepte le client Java 26.3 et les mods de ton profil.
+1. **Choisis ton mode.** Pour un premier essai, sélectionne **Minecraft classique**. Sur un serveur distant, le monde et les règles de jeu sont ceux du serveur. Vérifie que le serveur accepte le client Java 26.3 et les mods de ton profil.
 2. **Ouvre ONLINE → Online Microsoft** et valide **Connexion par QR code** si tu n’as pas encore de compte connecté. Si tu as déjà enregistré un compte, sélectionne-le. Le profil actif apparaît en haut de l’écran. Reviens au profil local à tout moment avec **X / carré / F5 → Profil local**.
 3. **Vérifie ton nom Java** dans le récapitulatif après la connexion par QR code et valide **Continuer**. De retour dans **Online Microsoft**, choisis **Voir les serveurs**. Le lanceur ouvre Minecraft avec le profil vérifié. Accepte les avertissements du jeu si tu souhaites continuer. Si le jeu reste au titre, choisis **Jouer online** avec Omega ou **Multijoueur** en classique. La liste s’ouvre sans rejoindre de serveur à ta place.
 4. **Choisis un serveur ou ajoute son adresse.** [Omega](https://github.com/Darknior/CouchcraftOmegaIris/blob/lab-v0.4.4/docs/network/README.md) propose des filtres par langue ou pays, des favoris et un historique. Les serveurs sont gérés par leurs exploitants, qui peuvent voir ton adresse IP lors des requêtes. Garde les packs de ressources sur demande en cas de doute.
@@ -179,11 +181,13 @@ Une session Microsoft expirée ne bascule jamais automatiquement sur un pseudo l
 
 **Mise à jour depuis la version CLI** — Ferme Minecraft et CLauncher puis mets à jour le port sur chaque PC. Recrée le salon depuis **ONLINE → Online VoxLink** et utilise le nouveau code. Tes mondes, ton pseudo invité, tes réglages et tes favoris restent en place. Les anciens codes peuvent être périmés. L’ancien exécutable peut rester en cache, le lanceur ne l’utilise plus.
 
-1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités. Prépare chaque mode une première fois en **Profil local** avec **JOUER**. Dans CLauncher, garde Minecraft **26.3** et **Fabric**. Une fois au menu de Minecraft, quitte le jeu.
-2. **Pour chaque session**, rouvre le port et vérifie que tous les PC affichent le même mode à l’accueil. Vérifie le profil actif dans **Paramètres → Comptes** et choisis **ONLINE → Online VoxLink** à l’accueil. VoxLink utilise le lancement direct pour cette session, sans modifier la préférence de **JOUER**. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
-3. **Chez l’hôte**, ouvre **Créer un salon**, donne-lui un nom de 11 caractères maximum et règle **PC maximum**, hôte compris. Privilégie **Privé** avec un mot de passe sur un réseau local de confiance. Pour demander une session vérifiée aux invités, laisse **Profils locaux VoxLink** sur **Non**. Pour accueillir aussi des amis de confiance avec un profil local, choisis **Oui**. Dans ce cas, lis l’avertissement et confirme avec **Autoriser et jouer** en privé ou **Publier et jouer** en public. Dans **Solo**, ouvre en premier le monde à partager. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
+1. **Sur chaque PC**, installe la même version du catalogue. Dans **MODE DE JEU**, sélectionne la même fiche avec **A** ou **Entrée**. Pour **Survie à la carte**, coche les mêmes activités.
+2. **Vérifie le profil actif** dans **Paramètres → Comptes**, puis choisis **ONLINE → Online VoxLink**. Même pour une campagne neuve, le lanceur prépare les fichiers et démarre directement Minecraft avec ce profil. Sur le PC hôte, garde [l’ouverture LAN automatique](#réseau-local) activée dans **Paramètres → Réseau**.
+3. **Chez l’hôte**, ouvre **Créer un salon**, donne-lui un nom de 11 caractères maximum et règle **PC maximum**, hôte compris. Privilégie **Privé** avec un mot de passe sur un réseau local de confiance. Pour demander une session vérifiée aux invités, laisse **Profils locaux VoxLink** sur **Non**. Pour accueillir aussi des amis de confiance avec un profil local, choisis **Oui**. En public ou si tu acceptes les profils locaux, **Annuler** est présélectionné. Lis l’avertissement, descends sur **Publier et jouer** ou **Autoriser et jouer**, puis valide. Dans **Solo**, ouvre le monde à partager ou la sauvegarde de la campagne. Transmets à tes amis le **code de six caractères** affiché dans le chat et le mot de passe éventuel.
 4. **Chez l’invité**, ouvre **Rejoindre par code** ou sélectionne un salon dans **Salons publics** ou **Favoris et historique**. Entre le mot de passe si nécessaire, vérifie le **Pseudo de l’invité** ou ton nom Minecraft Java, puis valide **Rejoindre**. Dès que Minecraft arrive à l’écran titre, le mod ouvre son écran de connexion et tente de rejoindre le salon. Si Minecraft demande un réglage au premier démarrage, termine-le pour atteindre l’écran titre. La partie reste enregistrée chez l’hôte.
 5. **Pour arrêter le partage**, l’hôte sauvegarde et quitte le monde. Ouvrir un autre monde dans la même session ne crée pas de nouveau salon. Pour le partager, quitte Minecraft et repasse par **ONLINE → Online VoxLink**.
+
+Si tu reviens au formulaire avec **Lancement impossible**, lis le motif en haut à droite. Vérifie Internet et l’espace libre si le téléchargement ou la sauvegarde a échoué, puis réessaie avec **Start / Options**. Les champs saisis sont conservés.
 
 Le choix de ton compte et les règles d’accès à ton salon sont indépendants. **Profils locaux VoxLink** revient sur **Non** à chaque création, que le salon soit privé ou public. Si tu choisis **Oui**, l’option s’applique uniquement au monde partagé pendant ce salon, y compris aux connexions LAN directes. Le mot de passe protège seulement l’accès par VoxLink. Minecraft ne vérifie pas à qui appartient un pseudo local. Un autre joueur pourrait reprendre ton pseudo et accéder à ton inventaire. Évite cette option avec des inconnus.
 
@@ -201,7 +205,7 @@ Sur un champ de texte, **A / croix** ouvre le clavier du menu Online. La croix d
 | Résoudre « Ce nom est déjà pris » | Avec Microsoft, vérifie que chaque PC utilise un profil Java distinct. Avec un profil local, change le **Pseudo de l’invité** dans **Online** ou **Paramètres → Réseau**. Choisis un nom différent de ceux de l’hôte et de tous les autres joueurs, y compris en écran partagé. Pour retrouver ton inventaire dans un monde déjà visité, reprends exactement ton ancien pseudo, majuscules comprises. |
 | Résoudre « Session non valide » | Si le salon exige une session vérifiée, utilise [**Compte Microsoft**](#profil-local-ou-compte-microsoft). Si tu l’utilises déjà, déconnecte-toi puis reconnecte-toi. Pour accueillir des amis de confiance en profil local, l’hôte peut recréer le salon avec **Profils locaux VoxLink → Oui** et communiquer le nouveau code. |
 | Rendre une partie visible sur VoxLink | Laisse le champ **Mot de passe** vide, passe **Visibilité** sur **Public** et confirme avec **Publier et jouer**. Un mot de passe rend automatiquement le salon privé. Avant le démarrage, le lanceur sauvegarde les mondes du profil dans `/userdata/saves/minecraft/catalogue/sauvegardes/`. Prévois l’espace nécessaire. Un monde créé ensuite ne figure pas dans cette copie. |
-| Corriger un profil incompatible | Vérifie la fiche et les versions sur chaque PC, actualise le profil si nécessaire avec **X / F5**, puis relance-le une fois en local. VoxLink n’installe aucun mod fourni par l’hôte. Vérifie séparément les mods personnels et les imports. |
+| Corriger un profil incompatible | Vérifie la fiche et les versions sur chaque PC, actualise le profil si nécessaire avec **X / F5**, puis réessaie directement dans **Online VoxLink**. VoxLink n’installe aucun mod fourni par l’hôte. Vérifie séparément les mods personnels et les imports. |
 
 **PC maximum compte les machines.** Couchcraft permet l’écran partagé chez l’hôte. Chaque PC invité apporte un seul joueur. Les limites des cartes comptent toutes les personnes, y compris celles qui partagent le même écran. Anaglyph demande deux joueurs au total. Les lettres de minuit et La boussole des brumes exigent exactement quatre participants. La combinaison écran partagé et Internet reste à valider sur Batocera.
 
@@ -237,13 +241,13 @@ Les réglages se trouvent dans `/userdata/saves/minecraft/catalogue/vocal.json`.
 
 ### Passer l’écran de version de CLauncher
 
-Les réglages ci-dessous concernent le **profil local**. Avec un compte Microsoft actif, le lanceur utilise directement Fabric et demande une préparation locale si des fichiers manquent.
+Ce réglage concerne **JOUER** en **profil local**. Un compte Microsoft actif, le lancement en invité LAN et les deux services Online utilisent toujours le lancement direct.
 
 Depuis l’accueil, ouvre **PARAMÈTRES → Lancement et graphismes** ou appuie sur **L3**, **R3** ou **F6**. Sur la première ligne, appuie sur **Droite** pour choisir **Lancement direct → Oui**. Valide avec **A / croix** ou **Entrée**, puis choisis **JOUER** à l’accueil.
 
 Le catalogue reste accessible pour choisir ton profil, tes skins et tes graphismes. Le lancement direct est désactivé par défaut et le choix s’applique à toutes les fiches. Pour changer ton pseudo local ou la mémoire dans CLauncher, repasse sur **Non**. Tu peux modifier le **Pseudo de l’invité** directement dans **Online**.
 
-Sur une fiche qui n’a pas encore servi, CLauncher s’ouvre pour préparer le jeu. Garde **26.3** et **Fabric** puis appuie sur **Start** ou **Play**. Les prochaines parties réutilisent cette installation locale et le même pseudo. Si la configuration est incomplète ou si Java renvoie une erreur, le port ouvre CLauncher pour te permettre de réessayer. La fermeture automatique attend une sortie normale du jeu, le temps que Minecraft enregistre le monde.
+Le port prépare Minecraft et Fabric avant d’ouvrir CLauncher si tu as gardé cet écran. Vérifie ton pseudo, garde **26.3** et **Fabric**, puis appuie sur **Start** ou **Play**. La fermeture automatique attend une sortie normale du jeu, le temps que Minecraft enregistre le monde.
 
 ### Commandes du catalogue
 
@@ -268,6 +272,7 @@ Sur une fiche qui n’a pas encore servi, CLauncher s’ouvre pour préparer le 
 | Ouvrir la confirmation d’envoi depuis la ligne Microsoft, hors de la grille | X / carré | F5 |
 | Ouvrir Lancement et graphismes depuis l’accueil ou Paramètres | Clic sur L3 ou R3 | F6 |
 | Agrandir l’aperçu du réglage graphique sélectionné | Y / triangle | F2 |
+| Régler le corps en vue subjective ou le relief par joueur | Y / triangle | F2 |
 | Comparer les valeurs dans l’aperçu sans les appliquer | Gauche ou droite | ← ou → |
 | Enregistrer les réglages de Réseau ou de Chat vocal | Start / Options | F8 |
 | Réinitialiser uniquement le rendu dans Lancement et graphismes | X / carré puis A / croix | F5 puis Entrée |
@@ -345,9 +350,44 @@ Si tu as déjà copié `Skins-26.zip`, tu peux le laisser en place. Le vestiaire
 
 Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disponibles sous **PNG personnel**. Le lanceur garde les exemplaires sélectionnés dans `catalogue/vestiaire/` sans modifier les originaux. Si tu changes de pseudo dans CLauncher ou ajoutes un nouvel invité en jeu, ferme le jeu puis rouvre le vestiaire pour choisir sa tenue. Chaque PC utilise ses propres fichiers.
 
+### Personnages 3D
+
+Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose **34 modèles dès l’installation** (quatre créations du projet et 30 choix YSM) et **22 personnages supplémentaires** dans **Wine Fox & Friends**. La grille et le grand aperçu montrent chaque personnage en entier dans une pose fixe, sans les effets des shaders.
+
+| Chevalier | Rôdeuse | Mage | Explorateur |
+| --- | --- | --- | --- |
+| ![Chevalier](modeles-3d/chevalier.png) | ![Rôdeuse](modeles-3d/rodeuse.png) | ![Mage](modeles-3d/mage.png) | ![Explorateur](modeles-3d/explorateur.png) |
+
+1. Dans **Paramètres → Skins**, ouvre **Personnages 3D** avec **Y / triangle** ou **F7**.
+2. Pour ajouter les personnages bonus, choisis **Wine Fox & Friends** en bas à droite de la première page et valide avec **A / croix** ou **Entrée**. Le lanceur récupère la collection une seule fois (environ 10 Mio), crée les portraits sur ce PC puis ouvre leur première page. La même case permet d’y revenir.
+3. Choisis la place J1 à J4 avec **LB / RB**, **L1 / R1** ou **F1 / F2**. Parcours les pages avec la croix directionnelle, puis valide le personnage avec **A / croix** ou **Entrée**. Tu peux garder le skin habituel sur certaines places. Le modèle suit la place dans Couchcraft, même avec un compte Microsoft.
+4. Enregistre avec **Start / Options** ou **F8**. La première activation prépare le mod et Fabric API. Lance ensuite un monde et regarde le personnage à la troisième personne avec **F5**. Le chargement du modèle peut prendre quelques secondes.
+5. Pour retrouver les skins et les effets d’origine, retourne dans la grille 3D, choisis **X / carré** ou **F5**, puis enregistre. Tu peux aussi choisir **Skin classique** pour une seule place.
+
+**Compatibilité.** Tu peux mélanger les modèles YSM et les skins PNG dans une même partie. Dans **Paramètres → Lancement et graphismes**, le réglage **Animations du joueur → Fluides** conserve les animations fluides des joueurs en PNG et adapte la marche, la course, les coups d’outil et le minage aux modèles 3D compatibles. Le résultat est expérimental et varie selon le modèle. Le choix **Classiques** rétablit les animations d’origine de chaque modèle sans changer les tenues. Le corps en vue subjective et le relief se règlent par joueur.
+
+Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie ni au serveur ni au profil Java. Les autres PC peuvent donc afficher les skins habituels. La limite de joueurs de la carte s’applique toujours.
+
+**Miniature du joueur en jeu.** Better Player Model peut afficher une petite copie du personnage en haut à gauche. Le lanceur la masque par défaut. Pour la retrouver, va dans **Paramètres → Lancement et graphismes → Miniature du joueur**, choisis **Oui** puis applique. Ce choix vaut pour tous les modes avec un modèle 3D. Il se réapplique au démarrage du jeu. Les FPS, la vue à la troisième personne et les portraits du vestiaire se règlent indépendamment.
+
+**Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les 30 modèles YSM sur cinq pages. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
+
+- **Pour essayer à quatre**, sélectionne Mili, AnAn, Vivi et Gemini Glace. Pour différencier deux joueurs, essaie les renards noir et blanc. Gemini Glace utilise une texture de 256 px et Gemini Étoiles une texture de 1 024 px.
+- **Star Bai (Sta)** se trouve dans Wine Fox & Friends, hors du filtre YSM. Si la collection est déjà installée, les 22 vues en pied sont recréées localement à la première ouverture sans télécharger de nouveau les modèles.
+- **Hors connexion**, tous les aperçus fournis sont disponibles dès l’installation. Si une ancienne installation a perdu la vignette de Changli, Escanor, Sun Wukong ou Tokai Teio, une vue de secours de 9Minecraft peut être chargée puis conservée sur ce PC.
+- [Les 30 fiches examinées et les aperçus](modeles-3d/SELECTION.md) · [Crédits et conditions de redistribution](modeles-3d/ysm/CREDITS.md). Plusieurs modèles sont réservés aux usages non commerciaux.
+
+**Importer un modèle personnel.** Dépose un fichier `.ysm` de confiance de 16 Mio maximum dans `/userdata/saves/minecraft/skins/mes-modeles-3d/`. Pour l’aperçu, ajoute un PNG du même nom. Ferme et rouvre le vestiaire. Le mod lit le fichier au démarrage de la partie. Un format non reconnu laisse le skin habituel.
+
+**Wine Fox & Friends.** Les personnages viennent de la version Pure Java du mod. Les fichiers de la collection restent sur le PC. Le lanceur vérifie chaque portion avant de constituer le cache. Il conserve les modèles, textures, animations, 28 bruitages, crédits et licences des auteurs. Les 26 fichiers musicaux sont exclus du téléchargement et l’appel à un disque du jeu dans une animation de MoMo est désactivé. Les danses restent présentes. Les effets sonores dépendent de la tenue et de l’action. Seuls les personnages choisis sont préparés pour la session.
+
+**JAR complet en option.** Si tu as déjà le fichier complet, copie-le dans `/userdata/saves/minecraft/catalogue/imports/better-player-model-pure-java-1.1.6-26.3.jar`. Le lanceur contrôle son SHA-256 et le charge intact en priorité, même si la variante automatique est en cache. Les personnages sont alors accessibles directement, avec les sons du fichier local.
+
+**Test sur Batocera.** Commence par un monde classique, assigne les quatre modèles différents et fais entrer chaque manette avec Start. Place les joueurs côte à côte, passe en vue extérieure, puis fais marcher et sauter chaque joueur. Vérifie les trois autres vues, puis fais partir et revenir un invité. Recommence avec Omega Iris si tu l’utilises. Le test simulé de quatre vues vérifie les attributions et la conservation des animations. Le rendu et les performances sur machine restent à confirmer.
+
 ### Graphismes communs à tous les modes
 
-Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Le lanceur applique tes choix à tous les modes et à toutes les vues sur ce PC. La limite de joueurs de chaque aventure reste valable.
+Ouvre **PARAMÈTRES → Lancement et graphismes**. Tu peux aussi appuyer sur **L3**, **R3** ou **F6** à l’accueil ou dans **PARAMÈTRES**. Si un clic de stick sert de Hotkey, utilise l’autre. Les choix s’appliquent à tous les modes de ce PC. Les vues partagent le même profil graphique. Tu peux régler **Corps en vue subjective** et **Skins en relief** séparément pour J1 à J4. La limite de joueurs de chaque aventure reste valable.
 
 La deuxième ligne **Profil graphique** propose trois choix. Valide avec **A / croix** ou **Entrée**. Tu peux conserver ton réglage de FPS et de VSync pour tous les profils.
 
@@ -374,15 +414,25 @@ Derivative conserve les cartes de normales pour les détails de surface. Les car
 
 Le lanceur télécharge [Smooth Player Animations 2.1.0+26.3 pour Fabric](https://modrinth.com/mod/smoothplayeranimations/version/F86g7aQe) (`spa_packs`) et Fabric API si nécessaire. Le port ne distribue pas ces JAR. Le réglage agit côté client pour toutes les vues et tous les modes de ce PC, avec ou sans Patrix.
 
-Avec **Fluides**, le lanceur charge aussi [Couchcraft Animations](bridge/animations/SharedViews.java). Ce correctif conserve les mouvements de chaque vue quand Couchcraft passe d’un joueur à l’autre. Si tu avais déjà choisi **Fluides**, il suffit de mettre à jour le lanceur. Pour vérifier le résultat, fais courir J1 puis J2 et observe les mains et les pieds dans les deux vues. Le rendu en écran partagé reste à confirmer sur Batocera.
+- **Skin PNG** · Smooth Player Animations anime la marche, la course et les sauts, même si un autre joueur utilise un modèle 3D.
+- **Modèle 3D** · Quand au moins une place utilise un modèle, le lanceur ajoute aussi `couchcraft-motion.jar` avec **Fluides**. Cette passerelle expérimentale anime les bras et les jambes pendant la marche et la course. Elle anime aussi le bras qui frappe avec un outil ou mine un bloc, à l’arrêt comme en marchant. En vue subjective, le geste s’applique aussi aux mains que Better Player Model dessine séparément. Le résultat dépend du modèle. Manger, boire, tirer à l’arc et les autres actions spéciales gardent leurs animations d’origine, tout comme les modèles incompatibles.
+
+Avec **Fluides**, le lanceur charge aussi [Couchcraft Animations](bridge/animations/SharedViews.java). Ce correctif conserve les mouvements de chaque vue quand Couchcraft passe d’un joueur à l’autre. Si tu avais déjà choisi **Fluides**, il suffit de mettre à jour le lanceur. Pour vérifier le résultat, fais courir J1 pendant que J2 mine avec une pioche. Observe les deux vues, puis change de caméra avec **F5** et recommence en inversant les rôles. Le rendu en écran partagé reste à confirmer sur Batocera.
 
 Si Minecraft classique signale un conflit d’animations, ferme le jeu et mets de côté les anciens JAR concernés en les déplaçant hors de `/userdata/saves/minecraft/mods/`. Les identifiants à rechercher sont `smoothplayeranimations`, `smoothplayeranimations_lv2` et `mc_motion_matching`. Relance ensuite le jeu.
 
-**Corps en vue subjective et skins en relief.** Dans **Paramètres → Lancement et graphismes**, passe l’un ou les deux réglages sur **Oui**, puis valide **Appliquer**. Les deux sont sur **Non** par défaut. Chaque choix vaut pour tous les modes et toutes les vues de ce PC.
+**Corps en vue subjective et skins en relief.** Les deux effets sont indépendants et sur **Non** par défaut. Dans **Paramètres → Lancement et graphismes**, **Gauche / Droite** sur l’une de ces lignes change son réglage pour tous les joueurs. Pour personnaliser un effet par place, suis ces étapes.
 
-**Skins en relief** donne du volume aux détails dessinés sur la seconde couche du skin. Appuie sur **Haut de la croix directionnelle** ou **F5** et regarde ton personnage de près, de trois quarts. Dans **Jeux vidéo**, compare par exemple la tunique de Link à la salopette de Mario. La tunique couvre une plus grande partie du torse. Un skin sans seconde couche reste plat.
+1. Sélectionne la ligne de l’effet et ouvre **Par joueur** avec **Y / triangle** ou **F2**.
+2. Choisis la place de **J1** à **J4** avec **Haut / Bas**. Change sa valeur avec **Gauche / Droite**. À la souris, clique sur la place voulue.
+3. Reviens à la liste avec **Y / triangle** ou **F2** pour régler l’autre effet. Dans le panneau, **B / rond** ou **Échap** annule les changements de la ligne.
+4. Appuie sur **A / croix** ou **Entrée** pour appliquer tes choix à tous les modes. Par exemple, tu peux activer le corps pour J1 et J2 et réserver le relief à J2.
 
-Sur Fabric 26.3, CustomSkinLoader 15.2 fournit déjà une texture lisible par 3D Skin Layers 1.12.0. Quand **Skins en relief** et **Animations du joueur → Fluides** sont activés ensemble, le lanceur ajoute automatiquement [Couchcraft Relief](bridge/relief/AnimatedLayers.java) pour que les reliefs suivent les mouvements. Il fonctionne côté client, sans modifier les PNG ni les mods d’origine. Pour comparer le rendu, garde le même skin et passe uniquement les animations sur **Classiques**. Le rendu en jeu reste à confirmer sur Batocera.
+**Corps en vue subjective** permet de voir ton personnage en regardant vers le bas. Avec un modèle YSM, cet effet est expérimental. Il masque ta tête uniquement dans ta propre vue subjective. Les autres joueurs continuent de voir ton personnage en entier. Si un accessoire te gêne, désactive l’effet pour ta place. Le rendu à quatre reste à confirmer sur Batocera.
+
+**Skins en relief** donne du volume aux détails dessinés sur la couche externe d’un skin PNG. Les modèles YSM gardent leur volume d’origine quel que soit ce réglage. Appuie sur **Haut de la croix directionnelle** ou **F5** et regarde ton personnage de près, de trois quarts. Dans **Jeux vidéo**, compare par exemple la tunique de Link à la salopette de Mario. La tunique couvre une plus grande partie du torse. Un skin sans seconde couche reste plat.
+
+Sur Fabric 26.3, CustomSkinLoader 15.2 fournit déjà une texture lisible par 3D Skin Layers 1.12.0. Quand **Skins en relief** et **Animations du joueur → Fluides** sont activés ensemble, le lanceur ajoute automatiquement [Couchcraft Relief](bridge/relief/AnimatedLayers.java) pour que les reliefs des skins PNG suivent les mouvements, même si d’autres joueurs utilisent un modèle 3D. Il fonctionne côté client, sans modifier les PNG ni les mods d’origine. Pour comparer le rendu, garde le même skin et passe uniquement les animations sur **Classiques**. Le rendu en jeu reste à confirmer sur Batocera.
 
 **Comparer les aperçus.** Dans **Lancement et graphismes**, sélectionne **Profil graphique**, **Shaders Complementary**, **Textures**, **Distance de rendu** ou **Qualité des shaders** si un shader est actif. Appuie sur **Y / triangle** ou **F2** pour agrandir l’aperçu de la ligne. Dans cette vue, **Gauche / Droite** parcourt les valeurs de ce seul réglage sans les appliquer. **B / rond** ou **Échap** revient au formulaire.
 
@@ -416,9 +466,9 @@ Le volet de droite explique la valeur sélectionnée dès que tu appuies sur **G
 | Profondeur de champ | Uniquement avec **Réaliste** et **Ultra réaliste**. **Premier plan net** (par défaut) mesure la distance en neuf points par vue. Le personnage et les cinq premiers blocs restent dans la zone nette. La mise au point suit le décor en douceur et le flou lointain est limité. **Cinématique** fait le point sur ta cible et floute ce qui se trouve devant et derrière. **Légère** conserve cette mise au point avec 20 % de l’intensité du flou. **Désactivée** coupe cet effet. |
 | Textures | Vanilla, Faithful 32x et 64x, Stay True Updated, Optimum Realism 64x, rotrBLOCKS 128x en 2D ou 3D et ModernArch 128x. « Packs du jeu » conserve tes packs dans Minecraft classique et applique Vanilla aux autres modes. Anaglyph, Tales of Silta, Rule Zero et City of the Dead gardent toujours leurs propres ressources. |
 | Distance de rendu | Réglage du jeu, 8, 12, 16, 24 ou 32 chunks. La distance de simulation reste inchangée. |
-| Animations du joueur | **Classiques** conserve les mouvements du jeu. **Fluides** active Smooth Player Animations indépendamment du profil graphique choisi. |
-| Corps en vue subjective | [First-person Model 2.8.0](https://modrinth.com/mod/first-person-model/version/habJ03jb) avec Not Enough Animations 1.12.8 et Fabric API. Regarde vers le bas pour voir ton corps. **F6** affiche ou masque le corps en jeu. |
-| Skins en relief | [3D Skin Layers 1.12.0](https://modrinth.com/mod/3dskinlayers/version/Dt9uLOmM) donne du volume aux détails de la seconde couche du skin, si elle existe. Appuie sur **F5** pour observer ton personnage de près. |
+| Animations du joueur | **Classiques** (par défaut) conserve les mouvements du jeu et des modèles 3D. **Fluides** active Smooth Player Animations pour les PNG et adapte la marche, la course, les coups d’outil et le minage aux modèles 3D compatibles (expérimental). |
+| Corps en vue subjective | [First-person Model 2.8.0](https://modrinth.com/mod/first-person-model/version/habJ03jb) avec Not Enough Animations 1.12.8 et Fabric API. **Y / triangle** ou **F2** pour choisir les joueurs. En jeu, **F6** agit sur toutes les vues activées. Prise en charge expérimentale des modèles YSM. |
+| Skins en relief | [3D Skin Layers 1.12.0](https://modrinth.com/mod/3dskinlayers/version/Dt9uLOmM) donne du volume à la couche externe des skins PNG. **Y / triangle** ou **F2** pour choisir les joueurs. Les modèles YSM ont déjà leur propre volume. |
 | API graphique | Réglage du jeu, OpenGL ou Vulkan. Vulkan active Omega. Le choix reste une préférence du jeu, selon le matériel et le pilote. Le port conserve la gestion X11 / XWayland des commandes. |
 | Afficher les FPS | **Toujours** affiche le compteur natif de Minecraft pendant la partie. **Avec F3** le réserve au panneau de débogage. **Réglage du jeu** restaure le choix du mode. |
 | VSync (synchro verticale) | **Activée** limite les déchirures de l’image quand tu tournes la caméra. **Désactivée** peut réduire le délai de réponse. **Réglage du jeu** restaure la préférence du mode. |
@@ -468,7 +518,7 @@ python3 /userdata/system/minecraft-couchcraft/bibliotheque/catalogue_port.py gra
 
 ### Guide intégré
 
-Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft depuis CLauncher et entrer dans son premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, **Online avec VoxLink**, le **Chat vocal**, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
+Depuis l’accueil, choisis **AIDE** ou appuie sur **F3**. Tu retrouves la même présentation et les icônes de manette que dans **MODE DE JEU**. Utilise **Haut / Bas** pour choisir une rubrique et **Gauche / Droite** pour faire défiler le texte. La première rubrique explique comment installer Minecraft et entrer dans ton premier monde. Les suivantes couvrent les commandes, l’écran partagé, le LAN, **Online avec VoxLink**, le **Chat vocal**, les fichiers, les mises à jour et le dépannage. La rubrique **Installer le port** contient la commande SSH pour une autre machine.
 
 Dans **MODE DE JEU**, appuie sur **Gauche** ou **F3** pour ouvrir le guide de la fiche affichée. Tu peux consulter les conditions d’installation, les dépendances, les premiers objectifs et les limites de chaque profil, même avant le téléchargement. Le catalogue propose les contenus prévus pour Minecraft Java 26.3 avec Fabric. **B / rond** ou **Échap** revient à l’écran depuis lequel tu as ouvert le guide. La consultation fonctionne hors ligne.
 
@@ -508,8 +558,26 @@ Dans **MODE DE JEU → Imports**, **Rule Zero** nécessite le ZIP original avec 
 | [BetterNether](https://modrinth.com/mod/betternether) | Franchis le portail du Nether. WunderLib, WorldWeaver et BCLib sont installés avec le profil. |
 | [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | Cultive et cuisine à plusieurs. |
 | [Tales of Silta 2.2](https://modrinth.com/datapack/tales-of-silta/version/ToS-2.2-for26.3) | Sorts et combats de boss en survie. Le lanceur installe Fabric API, le datapack et les visuels requis. |
+| [The Twilight Forest](#the-twilight-forest) | Installation automatique avec bruitages et complément français. Ouvre un portail vers une nouvelle dimension, explore ses donjons et bats des boss pour accéder à de nouvelles régions. |
 
 Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **Progrès**. Si un objet est déjà en ta possession, dépose-le dans un coffre et reprends-le. Fabric API charge les données dans les profils concernés dès la création du monde.
+
+### The Twilight Forest
+
+Le [portage non officiel Re26 pour Fabric 26.3, version 4.8.4219](https://github.com/Lonmo0208/Twilightforest-Re26/releases/tag/Fabric-26.3-4.8.4219) ajoute une dimension à ton monde. Tu y accèdes par un portail que tu construis en survie.
+
+1. Dans **MODE DE JEU → Tous → The Twilight Forest**, choisis **Installer** avec **A / croix** ou **Entrée**. Le lanceur prépare le mod avec ses bruitages, Fabric API et Fabric Loader **0.20.0 ou supérieur**. Forge Config API Port est déjà inclus.
+2. Sélectionne **Français** dans les paramètres de langue pour profiter du complément qui traduit le carnet d’explorateur, les objectifs, les menus, les noms et les sous-titres du mod.
+3. Dans **Solo**, crée un monde en survie. Creuse un bassin de **2 × 2** sur un bloc de profondeur et remplis-le d’eau. Plante une fleur sur chacun des **12 blocs de terre** du pourtour, y compris les coins. Jette **un diamant** dans l’eau. Après l’éclair, entre dans le portail.
+4. Cherche le **Nâga** dans sa cour, puis suis les objectifs dans **Progrès**. Rouvre toujours ce monde avec cette fiche.
+
+**Téléchargement automatique.** Le lanceur demande uniquement les portions du JAR qui excluent les neuf morceaux de musique. Si le serveur refuse la lecture partielle, l’installation s’arrête. Réessaie plus tard ou utilise ton original complet.
+
+**Pour garder les musiques**, copie le [JAR original](#fichiers-des-auteurs) intact dans `/userdata/saves/minecraft/catalogue/imports/`, puis choisis **Installer**. Si la fiche est déjà installée, choisis **Mettre à jour** avec **X / carré** ou **F5**. Le lanceur vérifie la taille et l’empreinte SHA-256 du JAR. Il privilégie un original valide, même si tu l’as renommé en gardant l’extension `.jar` ou s’il se trouve déjà dans le dossier `mods/` du profil classique. Une mise à jour conserve le JAR complet déjà installé et tes mondes.
+
+L’écran partagé, le LAN et VoxLink restent à tester sur Batocera. En réseau, installe la même version sur chaque PC.
+
+Le [complément français](twilightforest-fr.json) adapte et complète les [textes de TeamTwilight et des contributeurs de Re26](https://github.com/Lonmo0208/Twilightforest-Re26/tree/Fabric-26.3-4.8.4219/src/main/resources/assets/twilightforest/lang). Il reprend la [licence CC BY-NC-SA 4.0 des ressources](https://github.com/Lonmo0208/Twilightforest-Re26/blob/Fabric-26.3-4.8.4219/ASSET_LICENSE). Il s’applique uniquement à cette fiche, par-dessus les textures sélectionnées.
 
 ### Fichiers des auteurs
 
@@ -524,6 +592,7 @@ Dans **Le phare de Brume** et **La fête du moulin**, suis le chat et le menu **
 | Profil | Original dans `catalogue/imports/` | Utilisation |
 | --- | --- | --- |
 | BetterEnd | `better-end-26.303.0-fabric.jar` | Requis. Un exemplaire renommé en .jar est aussi reconnu. |
+| The Twilight Forest | `twilightforest.re26-26.3-4.8.4219-fabric.jar` | Facultatif pour les musiques. Portage Re26 pour Fabric uniquement. |
 | Tales of Silta | `resourcepack_tales_of_silta_26.3.zip` | Facultatif. Le datapack reste automatique. |
 
 Si tu disposes du ZIP complet de Tales of Silta, garde le nom indiqué et dépose-le avant l’installation ou la mise à jour avec **X / F5**. Les originaux déjà installés restent utilisables. Les fichiers d’une autre version ou modifiés sont refusés.
@@ -553,7 +622,7 @@ Pour consulter la liste ou installer un profil par SSH, utilise le même program
 
 ### Vérifications
 
-La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 16 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
+La commande `python3 -m unittest discover -s tests -v` couvre le menu, les filtres, le guide, les événements de la manette, les histoires, les dépendances, les empreintes, les imports et le retour arrière, sans réseau. Le catalogue comporte 17 profils automatiques, 2 imports et 11 combinaisons supplémentaires de plusieurs activités. Les quatre histoires en français et New in Town ont passé le contrôle de chargement des données sous Java Edition 26.3. Les menus et les changements de langue ont été essayés sous GTK dans les cinq langues, en 720p et 1080p avec quatre manettes simulées. Les tests de données et de résolution Fabric ne valident pas le rendu, les mixins ou les manettes physiques. Pour essayer les quatre vues, choisissez Les lettres de minuit et vérifiez la reprise du chapitre après le départ puis le retour de J4.
 
 Avec un JDK 21, `python3 bridge/animations/check.py` reconstruit le complément d’animations, compare le JAR et simule les arrivées et les départs de J2 à J4. Ajoute le chemin du JAR officiel de Smooth Player Animations en argument pour vérifier aussi son empreinte et les deux méthodes ciblées. Après une modification, reconstruis avec `python3 bridge/animations/build.py` et reporte le SHA-256 du JAR dans `graphismes.py`.
 
@@ -567,10 +636,10 @@ Pour le relief, `python3 bridge/relief/check.py` vérifie le JAR et les six part
 
 #### Essai Online à réaliser sur deux Batocera
 
-1. Utilise deux connexions Internet distinctes. Prépare **Minecraft classique** en local sur les deux PC, puis crée un salon privé avec mot de passe sur un monde d’essai. Pour **Profils locaux VoxLink**, vérifie que **Non** est sélectionné, choisis **Oui** et confirme avec **Autoriser et jouer**. Si les deux PC utilisent `Joueur1`, vérifie que le formulaire propose un pseudo invité différent.
+1. Utilise deux connexions Internet distinctes. Sélectionne **Minecraft classique** sur les deux PC, puis crée un salon privé avec mot de passe sur un monde d’essai. Pour **Profils locaux VoxLink**, vérifie que **Non** est sélectionné, choisis **Oui** et confirme avec **Autoriser et jouer**. Si les deux PC utilisent `Joueur1`, vérifie que le formulaire propose un pseudo invité différent.
 2. Sur le PC invité, vérifie que le salon n’apparaît pas dans la liste publique. Essaie un mauvais mot de passe puis relance **Online VoxLink** avec le bon. Vérifie que le mod affiche la tentative de connexion dans Minecraft. Vérifie que le jeu rejoint le monde de l’hôte et que les deux joueurs se voient. Essaie ensuite une deuxième manette chez l’hôte.
 3. Quitte le monde hôte et vérifie que l’invité est déconnecté. Ouvre un autre monde dans la même session et vérifie que l’ancien code ne permet pas de le rejoindre.
-4. Recommence avec **Survie à la carte**. Vérifie que **Profils locaux VoxLink** est revenu sur **Non** avant de choisir de nouveau **Oui**. Vérifie que le pseudo invité est conservé et que **JOUER** a gardé le pseudo local. Vérifie qu’un salon public d’une autre combinaison reste masqué, puis teste la même sélection des deux côtés.
+4. Recommence avec une combinaison de **Survie à la carte** jamais lancée sur ces PC. Passe directement de la fiche à **ONLINE → Online VoxLink**. Vérifie que **Profils locaux VoxLink** est revenu sur **Non** avant de choisir de nouveau **Oui**. Vérifie que le pseudo invité est conservé et que **JOUER** a gardé le pseudo local. Vérifie qu’un salon public d’une autre combinaison reste masqué, puis teste la même sélection des deux côtés.
 5. Si tu souhaites tester la liste publique, utilise uniquement le monde d’essai. Annule une première publication, puis confirme la suivante. Vérifie la sauvegarde, la présence du salon sur le second PC et sa disparition après fermeture.
 
 ## Commandes à la manette
