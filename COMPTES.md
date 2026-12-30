@@ -91,7 +91,7 @@ Le système de fichiers de `/userdata` doit gérer les droits Linux et ces attri
 
 Le pont [Java](bridge/session/Launch.java) reçoit le jeton du jeu par un tube anonyme. Le lanceur ne le place ni dans la commande du processus, ni dans ses variables d’environnement, ni dans les réglages CLauncher. Les mods chargés dans Minecraft ont accès à la session de jeu. Des programmes fonctionnant avec les mêmes droits peuvent aussi accéder au fichier temporaire. Utilise des mods et des machines de confiance.
 
-Si la session ne peut plus être renouvelée, le lancement s’arrête. Vérifie la connexion Internet et l’heure du PC, puis déconnecte le compte et recommence la connexion. Consulte aussi le [guide des profils et des salons](README.md#profil-local-ou-compte-microsoft).
+Si la session ne peut plus être renouvelée, le lancement s’arrête. Vérifie la connexion Internet et l’heure du PC, puis déconnecte le compte et recommence la connexion. Consulte aussi le [guide des profils et des salons](GUIDE.md#profil-local-ou-compte-microsoft).
 
 ## Vérifications hors ligne
 
