@@ -28,11 +28,11 @@ _AIDE = {
         "Le skin classiche mantengono i movimenti di Minecraft. I personaggi 3D usano le animazioni del proprio modello.",
     ),
     ("animations", "smooth"): (
-        "Smooth Player Animations anime la marche, la course et les sauts. F5 montre ton personnage. Si un joueur équipe un modèle 3D, cet effet est suspendu pour tous.",
-        "Smooth Player Animations changes walking, running and jumping. Press F5 to see yourself. Equipping a 3D model pauses this effect for all players.",
-        "Smooth Player Animations verändert Gehen, Rennen und Springen. Mit F5 siehst du deine Figur. Sobald jemand ein 3D-Modell nutzt, pausiert der Effekt für alle.",
-        "Smooth Player Animations cambia la forma de caminar, correr y saltar. Pulsa F5 para verte. Si alguien usa un modelo 3D, el efecto se pausa para todos.",
-        "Smooth Player Animations cambia camminata, corsa e salti. Premi F5 per vederti. Se un giocatore usa un modello 3D, l’effetto è sospeso per tutti.",
+        "Smooth Player Animations anime la marche, la course et les sauts des skins PNG. Sur les modèles 3D compatibles, l’effet se limite à la marche et à la course (expérimental). Essaie avec F5.",
+        "Smooth Player Animations changes walking, running and jumping for PNG skins. Compatible 3D models get experimental walking and running animations. Press F5 to see them.",
+        "Smooth Player Animations verändert Gehen, Rennen und Springen bei PNG-Skins. Bei kompatiblen 3D-Modellen ist die Funktion experimentell und gilt nur für Gehen und Rennen. Teste sie mit F5.",
+        "Smooth Player Animations anima la marcha, la carrera y los saltos de las skins PNG. En modelos 3D compatibles, el efecto es experimental y solo se aplica al caminar y correr. Pruébalo con F5.",
+        "Smooth Player Animations modifica camminata, corsa e salti delle skin PNG. Sui modelli 3D compatibili l’effetto è sperimentale e riguarda solo camminata e corsa. Provalo con F5.",
     ),
     ("firstperson", "off"): (
         "Vue habituelle pour tous. Pour voir ton corps en baissant les yeux, active cette option pour tous ou choisis les joueurs avec F2. Le rendu des modèles 3D est expérimental.",

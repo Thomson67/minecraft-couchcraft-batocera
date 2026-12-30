@@ -766,8 +766,7 @@ class Panel:
         self.ysm_button.set_visible(bool(grid.ysm))
         self.pads.change(self.ysm_button, t("Tous") if grid.ysm_only else "YSM")
         self.reset.set_sensitive(any(grid.selected))
-        self.notice.set_text(t("Les modèles 3D ont leur propre relief et leurs animations. "
-                               "En équiper un suspend les animations Fluides pour tous."))
+        self.notice.set_text(t("Dans Animations du joueur, essaie Fluides pour la marche et la course des modèles 3D compatibles (expérimental)."))
         active = grid.selected[grid.player]
         selected = grid.keys[grid.cursor]
         self.extra.set_visible_child_name("tile" if grid.ysm_only or len(grid.visible) == grid.PAGE else "import")

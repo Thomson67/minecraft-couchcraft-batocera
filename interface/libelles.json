@@ -1853,11 +1853,11 @@
     "Elige los jugadores para este efecto. Aceptar vuelve a los ajustes. Cancelar restaura esta fila. Aplicar guarda todos los ajustes.",
     "Scegli i giocatori per questo effetto. Conferma torna alle impostazioni. Annulla ripristina questa riga. Applica salva tutte le impostazioni."
   ],
-  "Les modèles 3D ont leur propre relief et leurs animations. En équiper un suspend les animations Fluides pour tous.": [
-    "3D models have their own shape and animations. Equipping one pauses Smooth animations for everyone.",
-    "3D-Modelle haben eigene Formen und Animationen. Sobald jemand eines trägt, pausieren die flüssigen Animationen für alle.",
-    "Los modelos 3D tienen su propio relieve y animaciones. Equipar uno pausa las animaciones fluidas para todos.",
-    "I modelli 3D hanno forme e animazioni proprie. Se ne usi uno, le animazioni fluide sono sospese per tutti."
+  "Dans Animations du joueur, essaie Fluides pour la marche et la course des modèles 3D compatibles (expérimental).": [
+    "Set Player animations to Smooth to try experimental walking and running animations on compatible 3D models.",
+    "Teste unter Spieleranimationen mit „Flüssig“ das Gehen und Rennen kompatibler 3D-Modelle (experimentell).",
+    "En Animaciones del jugador, prueba Fluidas para caminar y correr con modelos 3D compatibles (experimental).",
+    "In Animazioni del giocatore, prova Fluide per camminata e corsa dei modelli 3D compatibili (sperimentale)."
   ],
   "3D expérimentale · Locale": [
     "Experimental 3D · Local",

@@ -326,9 +326,8 @@ def basics(base):
              ("Wine Fox & Friends",
               "Dans Personnages 3D, valide Wine Fox & Friends en bas à droite de la première page. Le lanceur prépare 22 portraits. Choisis chaque personnage avec A / croix ou Entrée, puis enregistre avec Start ou F8. Les animations et bruitages sont inclus. Les musiques nécessitent le JAR complet local."),
              ("Retrouver les skins et les animations",
-              "Chaque modèle YSM a son propre volume et ses animations. Dès qu’un modèle 3D est sélectionné, Smooth Player "
-              "Animations (SPA) est suspendu pour tous, même avec un skin PNG. Pour retrouver ton réglage, retire tous les "
-              "modèles avec X / carré ou F5 dans la grille 3D et enregistre avec Start ou F8."),
+              "Pour garder les modèles 3D avec leurs animations d’origine, choisis Classiques dans Animations du joueur. "
+              "Pour retrouver un PNG, choisis Skin classique pour ce joueur dans la grille 3D. X / carré ou F5 retire tous les modèles. Enregistre avec Start ou F8."),
              ("Importer un personnage 3D",
               "Dépose ton .ysm (16 Mio maximum) dans /userdata/saves/minecraft/skins/mes-modeles-3d/ avec un PNG du même nom pour son aperçu. Rouvre le vestiaire. Le mod est installé au premier enregistrement d’un choix 3D."),
              ("Skins et compte Microsoft", "Avec ton compte actif, choisis la ligne Microsoft de J1 avec ton pseudo Java. "
@@ -378,9 +377,8 @@ def basics(base):
              TEXTURES_HD,
              PATRIX_MOBS,
              ROTRBLOCKS,
-             ("Animations du joueur", "Choisis Fluides puis applique avec A / croix ou Entrée. Dans le monde, appuie sur Haut de la croix ou F5 pour "
-              "voir ton personnage bouger. Classiques est le choix par défaut. Si un modèle 3D est sélectionné, il garde ses "
-              "animations et le lanceur suspend Fluides pour tous les joueurs."),
+             ("Animations du joueur", "Choisis Fluides et valide avec A / croix ou Entrée. En jeu, appuie sur Haut de la croix ou F5. Les skins PNG gardent leurs mouvements fluides. "
+              "Sur les modèles 3D compatibles, les bras et les jambes suivent la marche et la course (expérimental). Les actions spéciales et les modèles incompatibles gardent leurs animations d’origine."),
              ("Conflit d’animations", "Le lanceur télécharge Smooth Player Animations et Fabric API si nécessaire. "
               "Si Minecraft classique signale un conflit, ferme le jeu et déplace les anciens JAR concernés hors de mods/. "
               "Cherche les identifiants smoothplayeranimations, smoothplayeranimations_lv2 ou mc_motion_matching."),

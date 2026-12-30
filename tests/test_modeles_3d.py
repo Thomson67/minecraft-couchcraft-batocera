@@ -89,7 +89,9 @@ class ModelSessions(unittest.TestCase):
         self.choose("realistic", firstperson="on", animations="smooth", skinlayers3d="on")
         original = self.c.graphics()
         self.save(["mage", "", "mage", ""])
-        for mod in ("firstperson", "skinlayers3d", "spa_packs", "better_player_model"):
+        personal = ("firstperson", "skinlayers3d", "spa_packs", "better_player_model",
+                    "couchcraft_motion", "couchcraft_animations", "couchcraft_relief")
+        for mod in personal:
             (self.f.mod.parent / (mod + ".jar")).write_bytes(archive({"fabric.mod.json": {"id": mod}}))
         env = self.f.launch_env("classic")
         models = Path(env["COUCHCRAFT_MODELS_ROOT"])
@@ -97,20 +99,65 @@ class ModelSessions(unittest.TestCase):
         slots = (models / "slots.txt").read_text().splitlines()
         self.assertEqual(slots[1::2], ["", ""])
         mods = mod_ids(models.parent / "mods")
-        self.assertEqual(mods.count("better_player_model"), 1)
         self.assertTrue({"couchcraft_omega","sodium","iris","fabric-api"} <= set(mods))
-        for name in ("firstperson", "notenoughanimations", "skinlayers3d"):
+        for name in (*personal, "notenoughanimations"):
             self.assertEqual(mods.count(name), 1)
-        self.assertFalse({"couchcraft_effects","couchcraft_animations","couchcraft_relief","spa_packs"} & set(mods))
+        self.assertNotIn("couchcraft_effects", mods)
+        self.assertEqual((models.parent / "mods" / graphismes.MOTION_MOD).read_bytes(),
+                         (catalogue_port.SOURCE / graphismes.MOTION_MOD).read_bytes())
         self.assertEqual((env["COUCHCRAFT_BODY_MASK"], env["COUCHCRAFT_LAYERS_MASK"]), ("1111","1111"))
         self.assertEqual(original, self.c.graphics())
-        for mod in ("firstperson", "skinlayers3d", "spa_packs", "better_player_model"):
-            (self.f.mod.parent / (mod + ".jar")).unlink()
+        for mod in personal:
+            path = self.f.mod.parent / (mod + ".jar")
+            self.assertTrue(path.is_file())
+            if mod != "couchcraft_motion":
+                path.unlink()
         self.save(list(m.EMPTY))
         env = self.f.launch_env("classic")
         self.assertNotIn("COUCHCRAFT_MODELS_ROOT", env)
-        self.assertTrue({"firstperson","skinlayers3d","spa_packs"} <= set(mod_ids(models.parent / "mods")))
+        mods = mod_ids(self.c.render_root / ".session/mods")
+        self.assertTrue({"firstperson", "skinlayers3d", "spa_packs", "couchcraft_animations",
+                         "couchcraft_relief"} <= set(mods))
+        self.assertNotIn("couchcraft_motion", mods)
         self.assertEqual(original, self.c.graphics())
+
+    def test_motion_for_four_models_only_with_smooth_and_atomic_switch(self):
+        self.assertIn(graphismes.MOTION_MOD, catalogue_port.FILES)
+        self.save(self.rows)
+        self.c.install("city", silent)
+        for animations in ("classic", "smooth", "classic"):
+            self.choose("custom", animations=animations)
+            for key in ("classic", "city"):
+                with self.subTest(key=key, animations=animations):
+                    env = self.f.launch_env(key)
+                    folder = Path(env["COUCHCRAFT_MODELS_ROOT"]).parent / "mods"
+                    ids = mod_ids(folder)
+                    for mod in ("better_player_model", "couchcraft_models", "fabric-api"):
+                        self.assertEqual(ids.count(mod), 1)
+                    for mod in ("spa_packs", "couchcraft_animations", "couchcraft_motion"):
+                        self.assertEqual(ids.count(mod), int(animations == "smooth"))
+                    self.assertNotIn("couchcraft_relief", ids)
+                    if animations == "smooth":
+                        previous = folder.resolve()
+                        with patch.object(graphismes, "MOTION_HASH", "0" * 64), self.assertRaisesRegex(ValueError, "Empreinte"):
+                            self.f.launch_env(key)
+                        self.assertEqual(folder.resolve(), previous)
+        self.assertNotIn("couchcraft_motion", mod_ids(self.c.profile("city") / ".actif/mods"))
+
+    def test_conflicting_animation_mod_leaves_native_model_session_intact(self):
+        self.save(["", "", "", "mage"])
+        manual = self.f.mod.parent / "custom.jar"
+        data = archive({"fabric.mod.json": {"id": "smoothplayeranimations"}})
+        manual.write_bytes(data)
+        folder = Path(self.f.launch_env("classic")["COUCHCRAFT_MODELS_ROOT"]).parent / "mods"
+        previous = folder.resolve()
+        self.assertIn("couchcraft_models", mod_ids(folder))
+        self.assertNotIn("smoothplayeranimations", mod_ids(folder))
+        self.choose("custom", animations="smooth")
+        with self.assertRaisesRegex(ValueError, "custom.jar incompatible avec Smooth Player Animations"):
+            self.f.launch_env("classic")
+        self.assertEqual(folder.resolve(), previous)
+        self.assertEqual(manual.read_bytes(), data)
 
     def test_individual_effects_follow_slots_across_modes_and_model_removal(self):
         self.choose("custom", firstperson="1100", skinlayers3d="0101", animations="smooth")
@@ -124,14 +171,15 @@ class ModelSessions(unittest.TestCase):
                              [True, False, True, False])
             mods = mod_ids(root.parent / "mods")
             for name in ("couchcraft_models", "better_player_model", "couchcraft_effects", "firstperson",
-                         "notenoughanimations", "skinlayers3d"):
+                         "notenoughanimations", "skinlayers3d", "couchcraft_motion", "spa_packs",
+                         "couchcraft_animations", "couchcraft_relief"):
                 self.assertEqual(mods.count(name), 1)
-            self.assertNotIn("spa_packs", mods)
         self.save(list(m.EMPTY))
         env = self.f.launch_env("classic")
         self.assertNotIn("COUCHCRAFT_MODELS_ROOT", env)
         self.assertEqual(env["COUCHCRAFT_LAYERS_MASK"], "0101")
         mods = mod_ids(self.c.render_root / ".session/mods")
+        self.assertNotIn("couchcraft_motion", mods)
         self.assertTrue({"couchcraft_effects", "couchcraft_relief", "spa_packs", "couchcraft_animations",
                          "skinlayers3d", "firstperson"} <= set(mods))
 

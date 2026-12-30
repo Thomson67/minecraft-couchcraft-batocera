@@ -24,6 +24,8 @@ SHADER = "complementary-unbound"
 PLAYER_ANIMATIONS = "spa_packs"
 ANIMATIONS_MOD = "couchcraft-animations.jar"
 ANIMATIONS_HASH = "94fa7656cb739bfc2d7373f99d452c1aaf50683a7af542eb806b7208dbc19b45"
+MOTION_MOD = "couchcraft-motion.jar"
+MOTION_HASH = "98099c08375279839956610d3cbd5fc329d21e9d0cfdd3dd349ff7be659ff5ce"
 RELIEF_MOD = "couchcraft-relief.jar"
 RELIEF_HASH = "6bbe05f6e7cc5aed47d460b56431ddcfae55748546df194f47d829e6b0cac88e"
 EFFECTS_MOD = "couchcraft-effects.jar"
@@ -152,7 +154,8 @@ def check_asset(name, path, spec):
 
 
 def player_mods(values, *, models=False):
-    mods = [PLAYER_ANIMATIONS] if not models and values["animations"] == "smooth" else []
+    # La sélection des modèles ne change que les passerelles ajoutées à la session.
+    mods = [PLAYER_ANIMATIONS] if values["animations"] == "smooth" else []
     for field, names in PLAYER_EFFECTS.items():
         if "1" in effect_mask(values[field]):
             mods.extend(names)
@@ -161,7 +164,8 @@ def player_mods(values, *, models=False):
 
 def personal_mods(folder, *, omega=True, skins=False, realistic=False, player=(), models=False):
     """Conserver les autres JAR du jeu classique, même si CLauncher ajoute ses propres optimisations."""
-    managed = {"couchcraft", "couchcraft_lan_auto", "couchcraft_effects", *RENDER_MODS, *player}
+    managed = {"couchcraft", "couchcraft_lan_auto", "couchcraft_effects", "couchcraft_motion",
+               *RENDER_MODS, *player}
     if models:
         managed.update({PLAYER_ANIMATIONS, "firstperson", "notenoughanimations", "skinlayers3d",
                         "couchcraft_animations", "couchcraft_relief", "better_player_model",

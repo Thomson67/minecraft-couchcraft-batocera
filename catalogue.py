@@ -588,6 +588,8 @@ class Catalogue:
             add_helper(graphismes.EFFECTS_MOD, graphismes.EFFECTS_HASH)
         if graphismes.PLAYER_ANIMATIONS in assets:
             add_helper(graphismes.ANIMATIONS_MOD, graphismes.ANIMATIONS_HASH)
+            if models:
+                add_helper(graphismes.MOTION_MOD, graphismes.MOTION_HASH)
             # SPA remplace le rendu des vêtements, quel que soit le fournisseur du skin.
             if "skinlayers3d" in assets:
                 add_helper(graphismes.RELIEF_MOD, graphismes.RELIEF_HASH)
