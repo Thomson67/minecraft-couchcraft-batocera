@@ -14,10 +14,11 @@ public final class Motion {
     private static final ThreadLocal<Motion> CURRENT = new ThreadLocal<>();
     private final PlayerCapability owner;
     private Motion previous;
-    private boolean open, disabled, drawn;
+    private boolean open, strideDisabled, drawn, striking;
     private int nested;
     private AnimatedGeoModel model;
     private Stride stride;
+    private Arms arms;
 
     public Motion(PlayerCapability owner) {
         this.owner = owner;
@@ -31,7 +32,7 @@ public final class Motion {
         previous = CURRENT.get();
         CURRENT.set(this);
         open = true;
-        drawn = false;
+        drawn = striking = false;
     }
 
     // BPM appelle endRenderState dans son finally, après copie des matrices.
@@ -42,6 +43,7 @@ public final class Motion {
             return;
         }
         try {
+            if (arms != null) arms.restore();
             if (stride != null) stride.restore();
         } finally {
             if (previous == null) CURRENT.remove();
@@ -53,31 +55,43 @@ public final class Motion {
 
     public static void apply(Object animated, AnimationEvent<?> event) {
         Motion pass = CURRENT.get();
-        if (pass == null || pass.owner != animated || pass.disabled || pass.drawn || pass.nested != 0) return;
+        if (pass == null || pass.owner != animated || pass.drawn || pass.nested != 0) return;
         try {
             if (ModelPreviewRenderer.isPreview() || ModelPreviewRenderer.isExtraPlayer()) return;
             pass.drawn = true;
-            pass.walk(event);
+            pass.animate(event);
         } catch (RuntimeException | LinkageError failure) {
-            pass.disabled = true;
+            if (pass.arms != null) pass.arms.restore();
+            if (pass.striking) pass.arms = null;
+            else pass.strideDisabled = true;
             if (pass.stride != null) pass.stride.restore();
             System.err.println("[Couchcraft Motion] Repli sur les animations BPM de cette vue ("
                     + failure.getClass().getSimpleName() + ")");
         }
     }
 
-    private void walk(AnimationEvent<?> event) {
+    private void animate(AnimationEvent<?> event) {
         if (!owner.hasRenderState() || !Models.retained(owner) || !owner.isModelActive()
                 || owner.isForceDisabled() || owner.isModelSwitching()
                 || !(owner.getEntity() instanceof AbstractClientPlayer player)) return;
         if (model != owner.getCurrentModel()) {
             model = owner.getCurrentModel();
-            stride = model == null ? null : Stride.bind(model);
+            arms = model == null ? null : Arms.bind(model);
+            stride = null;
+            strideDisabled = false;
+            if (model != null) stride = Stride.bind(model);
         }
-        if (stride == null || !event.isMoving() || !player.onGround() || player.isPassenger()
+        // La frappe est indépendante de la marche et du niveau actif de SPA.
+        // Appliquer la pose avant que BPM ne calcule la position des objets.
+        if (Game.swinging(player)) {
+            striking = true;
+            if (arms != null) arms.apply(player, event.getPartialTick());
+            return;
+        }
+        if (stride == null || strideDisabled || !event.isMoving() || !player.onGround() || player.isPassenger()
                 || player.isCrouching() || player.isVisuallySwimming() || player.isInWater()
                 || player.isFallFlying() || player.onClimbable() || player.isUsingItem()
-                || player.hurtTime > 0 || Game.swinging(player) || !PlayerAnimations.supported(player)) return;
+                || player.hurtTime > 0 || !PlayerAnimations.supported(player)) return;
         float speed = Math.abs(event.getLimbSwingAmount());
         if (!Float.isFinite(speed) || speed <= 0.02f) return;
         // Transition douce aux petits pas, puis remplacement franc de la flexion

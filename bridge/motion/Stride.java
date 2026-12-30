@@ -10,6 +10,7 @@ import com.huaxiaosheng.spapacks.platform.Game;
 import com.huaxiaosheng.spapacks.rig.Skeleton;
 import fr.couchcraft.motion.mixin.SpaDecisions;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -93,6 +94,9 @@ final class Stride {
             PlayerAnimations.sample(player, time, null, external, palette, hands, offsets);
             sampled = time;
         }
+        // Un bras qui porte un objet conserve la pose de prise de BPM.
+        boolean mainRight = player.getMainArm() == HumanoidArm.RIGHT;
+        boolean mainFree = player.getMainHandItem().isEmpty(), offFree = player.getOffhandItem().isEmpty();
         // Valider l'ensemble avant de toucher un os. La rotation de repos du
         // modèle est conservée et les angles interpolés par le chemin court.
         for (int i = 0; i < bones.length; i++) {
@@ -110,6 +114,8 @@ final class Stride {
         }
         for (int i = 0; i < bones.length; i++) {
             if (bones[i] == null) continue;
+            if ((i == 2 || i == 6) && !(mainRight ? offFree : mainFree)) continue;
+            if ((i == 3 || i == 7) && !(mainRight ? mainFree : offFree)) continue;
             written = i + 1;
             bones[i].setRotationX(target[i]);
         }

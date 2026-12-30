@@ -1853,11 +1853,11 @@
     "Elige los jugadores para este efecto. Aceptar vuelve a los ajustes. Cancelar restaura esta fila. Aplicar guarda todos los ajustes.",
     "Scegli i giocatori per questo effetto. Conferma torna alle impostazioni. Annulla ripristina questa riga. Applica salva tutte le impostazioni."
   ],
-  "Dans Animations du joueur, essaie Fluides pour la marche et la course des modèles 3D compatibles (expérimental).": [
-    "Set Player animations to Smooth to try experimental walking and running animations on compatible 3D models.",
-    "Teste unter Spieleranimationen mit „Flüssig“ das Gehen und Rennen kompatibler 3D-Modelle (experimentell).",
-    "En Animaciones del jugador, prueba Fluidas para caminar y correr con modelos 3D compatibles (experimental).",
-    "In Animazioni del giocatore, prova Fluide per camminata e corsa dei modelli 3D compatibili (sperimentale)."
+  "Dans Animations du joueur, teste Fluides pour marcher, courir, frapper et miner en 3D (expérimental).": [
+    "Set Player animations to Smooth to try walking, running, swinging tools and mining in 3D (experimental).",
+    "Teste unter Spieleranimationen mit „Flüssig“ Gehen, Rennen, Schlagen und Blockabbau in 3D (experimentell).",
+    "En Animaciones del jugador, prueba Fluidas para caminar, correr, golpear y minar en 3D (experimental).",
+    "In Animazioni del giocatore, prova Fluide per camminare, correre, colpire e scavare in 3D (sperimentale)."
   ],
   "3D expérimentale · Locale": [
     "Experimental 3D · Local",

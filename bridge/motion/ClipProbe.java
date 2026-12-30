@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 
 final class ClipProbe {
     public static void main(String[] args) throws Exception {
+        SwingProbe.run(true);
         for (String name : new String[]{"walking", "running", "walk_back", "walk_left", "walk_right"}) {
             String path = "/assets/spa_packs/spa/bent/" + name + ".json";
             try (var in = new InputStreamReader(Clip.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {

@@ -10,10 +10,14 @@ import org.joml.Vector3f;
 final class MotionProbe {
     static final class Bone implements IBone {
         final Vector3f rest = new Vector3f();
-        float y, x = -0.3f;
+        float y, x = -0.3f, ry=.1f, rz=-.04f;
         boolean fail;
         Bone(float y) { this.y = y; rest.x = 0.02f; }
         public float getPivotY() { return y; }
+        public float getRotationY(){return ry;}
+        public void setRotationY(float f){ry=f;}
+        public float getRotationZ(){return rz;}
+        public void setRotationZ(float f){rz=f;}
         public float getRotationX() { return x; }
         public void setRotationX(float f) {
             if (fail) { fail = false; throw new IllegalStateException(); }
@@ -50,7 +54,10 @@ final class MotionProbe {
     }
 
     void unchanged() {
-        for (int n = 0; n < bones.length; n++) check(n, -0.3f);
+        for (int n = 0; n < bones.length; n++) {
+            check(n, -0.3f);
+            assert bones[n].ry == .1f && bones[n].rz == -.04f;
+        }
     }
 
     void skip() {
@@ -73,6 +80,7 @@ final class MotionProbe {
     }
 
     public static void main(String[] args) {
+        SwingProbe.run(false);
         // Quatre identités locales dans quatre niveaux. Les secondes passes
         // au même instant ne doivent ni échantillonner ni additionner deux fois.
         MotionProbe[] views = new MotionProbe[16];

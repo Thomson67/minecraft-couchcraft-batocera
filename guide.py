@@ -377,8 +377,10 @@ def basics(base):
              TEXTURES_HD,
              PATRIX_MOBS,
              ROTRBLOCKS,
-             ("Animations du joueur", "Choisis Fluides et valide avec A / croix ou Entrée. En jeu, appuie sur Haut de la croix ou F5. Les skins PNG gardent leurs mouvements fluides. "
-              "Sur les modèles 3D compatibles, les bras et les jambes suivent la marche et la course (expérimental). Les actions spéciales et les modèles incompatibles gardent leurs animations d’origine."),
+             ("Animations du joueur", "Choisis Fluides et valide avec A / croix ou Entrée. Change de vue avec Haut de la croix ou F5. Les skins PNG gardent leurs mouvements fluides. "
+              "Sur les modèles 3D compatibles, essaie la marche et la course, puis frappe avec un outil ou mine un bloc à l’arrêt et en marchant. "
+              "En vue subjective, le geste s’applique aussi aux mains si Better Player Model les dessine séparément. Le résultat est expérimental et varie selon le modèle. "
+              "Manger, boire et tirer à l’arc gardent leurs animations d’origine."),
              ("Conflit d’animations", "Le lanceur télécharge Smooth Player Animations et Fabric API si nécessaire. "
               "Si Minecraft classique signale un conflit, ferme le jeu et déplace les anciens JAR concernés hors de mods/. "
               "Cherche les identifiants smoothplayeranimations, smoothplayeranimations_lv2 ou mc_motion_matching."),

@@ -28,11 +28,11 @@ _AIDE = {
         "Le skin classiche mantengono i movimenti di Minecraft. I personaggi 3D usano le animazioni del proprio modello.",
     ),
     ("animations", "smooth"): (
-        "Smooth Player Animations anime la marche, la course et les sauts des skins PNG. Sur les modèles 3D compatibles, l’effet se limite à la marche et à la course (expérimental). Essaie avec F5.",
-        "Smooth Player Animations changes walking, running and jumping for PNG skins. Compatible 3D models get experimental walking and running animations. Press F5 to see them.",
-        "Smooth Player Animations verändert Gehen, Rennen und Springen bei PNG-Skins. Bei kompatiblen 3D-Modellen ist die Funktion experimentell und gilt nur für Gehen und Rennen. Teste sie mit F5.",
-        "Smooth Player Animations anima la marcha, la carrera y los saltos de las skins PNG. En modelos 3D compatibles, el efecto es experimental y solo se aplica al caminar y correr. Pruébalo con F5.",
-        "Smooth Player Animations modifica camminata, corsa e salti delle skin PNG. Sui modelli 3D compatibili l’effetto è sperimentale e riguarda solo camminata e corsa. Provalo con F5.",
+        "Anime la marche, la course et les sauts des skins PNG. Sur les modèles 3D compatibles, essaie la marche, la course, les coups d’outil et le minage à l’arrêt ou en marchant (expérimental).",
+        "Animates walking, running and jumping for PNG skins. On compatible 3D models, try walking, running, swinging tools and mining while standing still or walking (experimental).",
+        "Animiert Gehen, Rennen und Springen bei PNG-Skins. Teste bei kompatiblen 3D-Modellen Gehen, Rennen, Werkzeugschläge und den Blockabbau im Stand oder beim Gehen (experimentell).",
+        "Anima la marcha, la carrera y los saltos de las skins PNG. En modelos 3D compatibles, prueba a caminar, correr, golpear con herramientas y minar sin moverte o al caminar (experimental).",
+        "Anima camminata, corsa e salti delle skin PNG. Sui modelli 3D compatibili prova a camminare, correre, colpire con gli attrezzi e scavare da fermo o in movimento (sperimentale).",
     ),
     ("firstperson", "off"): (
         "Vue habituelle pour tous. Pour voir ton corps en baissant les yeux, active cette option pour tous ou choisis les joueurs avec F2. Le rendu des modèles 3D est expérimental.",

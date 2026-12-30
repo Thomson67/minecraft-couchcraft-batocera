@@ -45,7 +45,7 @@ CLIPS = """class PlayerAnimations {
 
 def probe(java="java", classpath=()):
     stubs = {**STUBS, INVOKER: DECISIONS}
-    sources = [HERE / "MotionProbe.java"]
+    sources = [HERE / "MotionProbe.java", HERE / "SwingProbe.java"]
     compiler = ["java", "-m", "jdk.compiler/com.sun.tools.javac.Main"]
     main = "MotionProbe"
     if classpath:
@@ -78,6 +78,12 @@ def check_api(jdk, bpm, spa, joml, gson):
             [name] = re.findall(r'value="(\w+)"', info)
             [desc] = re.findall(r'couchcraft\$decide\(.*?\).*?\n\s*descriptor: (\S+)', info)
             methods.append((name, desc))
+        if mixin == "FirstPersonArms":
+            code = subprocess.check_output([*javap, classpath, "-c", target.replace("/", ".")], text=True)
+            copies = code.split("java/util/Arrays.copyOf:([FI)[F")
+            if (len(copies) != 3 or "getMatrixData:()[F" not in copies[0]
+                    or "getAbsPivotData:()[F" not in copies[1] or "PlayerGeoEntity geoModel;" not in code):
+                raise ValueError("Ordre des copies de rendu incompatible avec la vue subjective.")
         if not methods:
             raise ValueError(f"Mixin incomplet · {mixin}")
         api = subprocess.check_output([*javap, classpath, "-s", target.replace("/", ".")], text=True)
