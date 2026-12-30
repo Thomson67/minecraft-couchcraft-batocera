@@ -35,16 +35,16 @@ Pour quitter, sauvegarde le monde, puis choisis **Quitter le jeu** dans Minecraf
 | [En campagne à quatre](GUIDE.md#choisir-une-aventure-à-quatre) | **MODE DE JEU → Campagnes à 4**. Ouvre le guide de la fiche avec **←** ou **F3** pour vérifier le nombre de joueurs et les prérequis. |
 | [Avec tes mods préférés](GUIDE.md#survie-à-la-carte) | **MODE DE JEU → Survie à la carte**. Coche les activités voulues. Chaque combinaison garde ses propres mondes. |
 | [Sur le même réseau](GUIDE.md#réseau-local) | **PARAMÈTRES → Réseau**. Active **Ouverture LAN automatique** chez l’hôte et choisis **Lancer en invité LAN** sur l’autre PC. |
-| [Entre amis sur Internet](GUIDE.md#online-avec-voxlink) | **ONLINE → Online VoxLink**. Crée un salon privé, ouvre ton monde en **Solo** et partage le code affiché dans le chat. Le vocal se règle dans **PARAMÈTRES → Chat vocal**. |
+| [Entre amis sur Internet](GUIDE.md#online-avec-voxlink) | **ONLINE → Online VoxLink**. Crée un salon privé, ouvre ton monde en **Solo** et partage le code affiché dans le chat. Le vocal se règle dans [**PARAMÈTRES → Chat vocal**](GUIDE.md#chat-vocal). |
 | [Sur un serveur Java](GUIDE.md#online-microsoft) | **ONLINE → Online Microsoft**. Connecte-toi par QR code avec un compte qui a accès à Minecraft Java. Un seul joueur par PC. |
 
 En LAN et avec VoxLink, sélectionne le même mode et les mêmes mods sur chaque PC. Réserve les profils locaux aux joueurs de confiance, car leurs pseudos ne sont pas vérifiés.
 
 ## Personnaliser ta partie
 
-- **PARAMÈTRES → Skins** ouvre le vestiaire. Appuie sur **Y / △** ou **F7** pour [choisir un personnage 3D](GUIDE.md#personnages-3d) par joueur, puis sur **Start / Options** pour enregistrer. Le vestiaire propose 34 modèles et 22 autres en option avec **Wine Fox & Friends**. Les modèles 3D restent sur ce PC.
-- **PARAMÈTRES → Lancement et graphismes** regroupe les textures, shaders et réglages de FPS. Choisis **Animations du joueur → Fluides** pour animer la marche et les coups de pioche sur les modèles compatibles.
+- [**PARAMÈTRES → Skins**](GUIDE.md#choisir-mes-skins) ouvre le vestiaire. Appuie sur **Y / △** ou **F7** pour [choisir un personnage 3D](GUIDE.md#personnages-3d) par joueur, puis sur **Start / Options** pour enregistrer. Le vestiaire propose 34 modèles et 22 autres en option avec **Wine Fox & Friends**. Les modèles 3D restent sur ce PC.
+- [**PARAMÈTRES → Lancement et graphismes**](GUIDE.md#graphismes-communs-à-tous-les-modes) regroupe les textures, shaders et réglages de FPS. Choisis **Animations du joueur → Fluides** pour animer la marche et les coups de pioche sur les modèles compatibles.
 
 Les mondes et les fichiers du jeu se trouvent dans `/userdata/saves/minecraft/`. Ouvre **AIDE** avec **F3** pour consulter le guide hors ligne.
 
-[Commandes à la manette](GUIDE.md#commandes-à-la-manette) · [Comptes Microsoft](COMPTES.md) · [The Twilight Forest](GUIDE.md#the-twilight-forest) · [Crédits des modèles 3D](modeles-3d/ysm/CREDITS.md)
+[Commandes à la manette](GUIDE.md#commandes-à-la-manette) · [Comptes Microsoft](GUIDE.md#profil-local-ou-compte-microsoft) · [The Twilight Forest](GUIDE.md#the-twilight-forest) · [Crédits des modèles 3D](modeles-3d/ysm/CREDITS.md)

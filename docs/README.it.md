@@ -4,7 +4,7 @@
 
 Gioca a **Minecraft Java 26.3** con il controller su **Batocera x86-64**, da solo o in **2, 3 o 4 a schermo condiviso** su un unico PC. Il launcher prepara Minecraft, Fabric e Couchcraft. Funziona anche senza PartyDeck.
 
-[Ultima versione stabile](https://github.com/Thomson67/minecraft-couchcraft-batocera/releases/latest) · [Guida completa in francese](../GUIDE.md) · [Risoluzione dei problemi in francese](../GUIDE.md#mises-à-jour-et-dépannage)
+[Ultima versione stabile](https://github.com/Thomson67/minecraft-couchcraft-batocera/releases/latest) · [Guida completa](GUIDE.it.md) · [Risoluzione dei problemi](GUIDE.it.md#aggiornamenti-e-risoluzione-dei-problemi)
 
 ## Installazione e aggiornamento
 
@@ -32,19 +32,19 @@ Per terminare la partita, salva ed esci dal mondo, poi seleziona **Esci dal gioc
 
 | Come vuoi giocare? | Dove andare |
 | --- | --- |
-| Una campagna in quattro | **MODALITÀ DI GIOCO → Campagne per 4**. Premi **←** o **F3** sulla scheda per consultare la guida e verificare il numero di giocatori e i requisiti. |
-| Con le tue mod preferite | **MODALITÀ DI GIOCO → Sopravvivenza su misura**. Spunta le attività che ti interessano. Ogni combinazione ha i propri mondi. |
-| Sulla stessa rete | **IMPOSTAZIONI → Rete**. Attiva **Apri in LAN automaticamente** sul PC che ospita la partita e scegli **Gioca come ospite LAN** sull’altro PC. |
-| Con gli amici su Internet | **ONLINE → Online VoxLink**. Crea una stanza privata, apri il mondo in **Giocatore singolo** e condividi il codice che appare nella chat. Per la voce, vai in **IMPOSTAZIONI → Chat vocale**. |
-| Su un server Java | **ONLINE → Online Microsoft**. Scansiona il codice QR e accedi con un account abilitato a Minecraft Java. Può entrare un solo giocatore per PC. |
+| [Una campagna in quattro](GUIDE.it.md#scegliere-unavventura-per-quattro) | **MODALITÀ DI GIOCO → Campagne per 4**. Premi **←** o **F3** sulla scheda per consultare la guida e verificare il numero di giocatori e i requisiti. |
+| [Con le tue mod preferite](GUIDE.it.md#sopravvivenza-su-misura) | **MODALITÀ DI GIOCO → Sopravvivenza su misura**. Spunta le attività che ti interessano. Ogni combinazione ha i propri mondi. |
+| [Sulla stessa rete](GUIDE.it.md#rete-locale) | **IMPOSTAZIONI → Rete**. Attiva **Apri in LAN automaticamente** sul PC che ospita la partita e scegli **Gioca come ospite LAN** sull’altro PC. |
+| [Con gli amici su Internet](GUIDE.it.md#giocare-online-con-voxlink) | **ONLINE → Online VoxLink**. Crea una stanza privata, apri il mondo in **Giocatore singolo** e condividi il codice che appare nella chat. Per la voce, vai in [**IMPOSTAZIONI → Chat vocale**](GUIDE.it.md#chat-vocale). |
+| [Su un server Java](GUIDE.it.md#online-microsoft) | **ONLINE → Online Microsoft**. Scansiona il codice QR e accedi con un account abilitato a Minecraft Java. Può entrare un solo giocatore per PC. |
 
 In LAN e con VoxLink, scegli la stessa modalità e le stesse mod su ogni PC. Consenti l’uso dei profili locali solo a persone di fiducia, perché i nomi dei giocatori non vengono verificati.
 
 ## Personalizzare la partita
 
-- In **IMPOSTAZIONI → Skin**, premi **Y / △** o **F7** per scegliere un personaggio 3D per ogni giocatore, poi **Start / Options** per salvare. Hai 34 modelli inclusi e puoi aggiungerne altri 22 con **Wine Fox & Friends**. I modelli 3D restano su questo PC.
-- In **IMPOSTAZIONI → Avvio e grafica** puoi regolare texture, shader e FPS. Seleziona **Animazioni del giocatore → Fluide** per animare la camminata e i colpi di piccone sui modelli compatibili.
+- In [**IMPOSTAZIONI → Skin**](GUIDE.it.md#scegliere-le-skin), premi **Y / △** o **F7** per [scegliere un personaggio 3D](GUIDE.it.md#personaggi-3d) per ogni giocatore, poi **Start / Options** per salvare. Hai 34 modelli inclusi e puoi aggiungerne altri 22 con **Wine Fox & Friends**. I modelli 3D restano su questo PC.
+- In [**IMPOSTAZIONI → Avvio e grafica**](GUIDE.it.md#impostazioni-grafiche-comuni-a-tutte-le-modalità) puoi regolare texture, shader e FPS. Seleziona **Animazioni del giocatore → Fluide** per animare la camminata e i colpi di piccone sui modelli compatibili.
 
 Trovi i mondi e i file di gioco in `/userdata/saves/minecraft/`. Premi **F3** per aprire **AIUTO** e consultare la guida in italiano anche senza connessione.
 
-Risorse in francese · [Comandi del controller](../GUIDE.md#commandes-à-la-manette) · [Account Microsoft](../COMPTES.md) · [The Twilight Forest](../GUIDE.md#the-twilight-forest) · [Crediti dei modelli 3D](../modeles-3d/ysm/CREDITS.md)
+[Comandi del controller](GUIDE.it.md#comandi-del-controller) · [Account Microsoft](GUIDE.it.md#profilo-locale-o-account-microsoft) · [The Twilight Forest](GUIDE.it.md#the-twilight-forest) · [Crediti dei modelli 3D (FR)](../modeles-3d/ysm/CREDITS.md)

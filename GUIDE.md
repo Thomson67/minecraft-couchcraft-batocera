@@ -1,6 +1,6 @@
 # Guide complet de Minecraft Couchcraft pour Batocera
 
-[Retour à l’accueil du projet](README.md) · [English](docs/README.en.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md) · [Italiano](docs/README.it.md)
+[Retour à l’accueil du projet](README.md) · **Français** · [English](docs/GUIDE.en.md) · [Deutsch](docs/GUIDE.de.md) · [Español](docs/GUIDE.es.md) · [Italiano](docs/GUIDE.it.md)
 
 | Tu veux… | Accès direct |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Jouer à plusieurs | [Écran partagé](#écran-partagé-et-lan) · [LAN](#réseau-local) · [VoxLink](#online-avec-voxlink) · [Serveurs Java](#online-microsoft) · [Chat vocal](#chat-vocal) |
 | Choisir une aventure | [Survie à la carte](#survie-à-la-carte) · [Campagnes à quatre](#choisir-une-aventure-à-quatre) · [The Twilight Forest](#the-twilight-forest) |
 | Personnaliser le jeu | [Skins](#choisir-mes-skins) · [Personnages 3D](#personnages-3d) · [Graphismes](#graphismes-communs-à-tous-les-modes) · [Textures](#textures-détaillées) |
-| Résoudre un problème | [Connexion Microsoft](COMPTES.md) · [Sauvegarde bloquée](#sauvegarde-du-monde-bloquée) · [Fichiers du jeu](#mondes-mods-et-packs) · [Journaux](#mises-à-jour-et-dépannage) |
+| Résoudre un problème | [Connexion Microsoft](#profil-local-ou-compte-microsoft) · [Sauvegarde bloquée](#sauvegarde-du-monde-bloquée) · [Fichiers du jeu](#mondes-mods-et-packs) · [Journaux](#mises-à-jour-et-dépannage) |
 
 Lanceur autonome pour **Batocera x86-64**, Minecraft Java 26.3, Fabric et Couchcraft. Joue à la manette en écran partagé, en LAN, en salon VoxLink ou sur les serveurs Java avec un compte Microsoft. [Nouveautés de la v0.6.0](releases/v0.6.0.md) · [Guide du lanceur](#catalogue-et-écran-partagé)
 
