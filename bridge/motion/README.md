@@ -19,7 +19,7 @@ Le geste utilise la progression interpolée de chaque coup de Minecraft. La cour
 
 Pour diagnostiquer une frappe, chercher `[Couchcraft Motion]` dans le journal du jeu. Les messages `body swing SPA`, `body swing local` ou `separate hand swing` indiquent le chemin utilisé à la première frappe. Le choix du chemin dépend du réglage de la caméra et du rendu de l’objet. Les deux messages ne sont pas systématiquement attendus.
 
-Voir le [bilan des 58 modèles intégrés](CONTROLES.md).
+Voir le [bilan des essais sur les modèles du vestiaire](CONTROLES.md).
 
 ## Contrôles hors jeu
 

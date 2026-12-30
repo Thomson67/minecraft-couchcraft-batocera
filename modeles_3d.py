@@ -25,6 +25,9 @@ IMPORT = re.compile(r"ysm-[a-f0-9]{64}")
 
 def selected(manifest):
     rows = (manifest or {}).get("modeles_3d", list(EMPTY))
+    # Un ancien modèle retiré rend son skin habituel à cette place uniquement.
+    if isinstance(rows, list):
+        rows = ["" if item in ysm_collection.RETIRED else item for item in rows]
     if (not isinstance(rows, list) or len(rows) != 4 or
             not all(isinstance(item, str) and (not item or item in BUILTINS or item in wine_fox.MODELS
                                               or item in ysm_collection.MODELS or IMPORT.fullmatch(item))
@@ -62,7 +65,8 @@ def panel(manager, manifest):
 def save(manager, manifest, bundle, rows, progress):
     """Le lot actif change seulement après préparation de tous les éléments."""
     from catalogue import directory
-    if not any(selected({"modeles_3d": rows})):
+    rows = selected({"modeles_3d": rows})
+    if not any(rows):
         return
     imports = dict(_imports(manager))
     for key in set(rows) - set(BUILTINS) - set(wine_fox.MODELS) - {""}:

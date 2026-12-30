@@ -354,7 +354,7 @@ Les anciens fichiers `/userdata/saves/minecraft/skins/<pseudo>.png` restent disp
 
 ### Personnages 3D
 
-Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose **36 modèles dès l’installation** (quatre créations du projet et 32 choix YSM) et **22 personnages supplémentaires** dans **Wine Fox & Friends**. La grille et le grand aperçu montrent chaque personnage en entier dans une pose fixe, sans les effets des shaders.
+Cette option expérimentale utilise [Better Player Model 1.1.6](https://github.com/Zhop0rez/BetterPlayerModel/releases/tag/v1.1.6) pour Fabric 26.3. Le vestiaire propose **34 modèles dès l’installation** (quatre créations du projet et 30 choix YSM) et **22 personnages supplémentaires** dans **Wine Fox & Friends**. La grille et le grand aperçu montrent chaque personnage en entier dans une pose fixe, sans les effets des shaders.
 
 | Chevalier | Rôdeuse | Mage | Explorateur |
 | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ Les modèles du vestiaire sont chargés côté client. Le lanceur ne les envoie 
 
 **Miniature du joueur en jeu.** Better Player Model peut afficher une petite copie du personnage en haut à gauche. Le lanceur la masque par défaut. Pour la retrouver, va dans **Paramètres → Lancement et graphismes → Miniature du joueur**, choisis **Oui** puis applique. Ce choix vaut pour tous les modes avec un modèle 3D. Il se réapplique au démarrage du jeu. Les FPS, la vue à la troisième personne et les portraits du vestiaire se règlent indépendamment.
 
-**Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les 32 modèles YSM sur six pages. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
+**Collection YSM incluse.** Dans la grille 3D, un clic sur le stick droit (**R3 / RS** ou **F6**) affiche les 30 modèles YSM sur cinq pages. Appuie à nouveau ou utilise Retour pour revoir tous les modèles. Le filtre conserve les quatre choix en cours. Seuls les personnages choisis sont chargés au lancement.
 
 - **Pour essayer à quatre**, sélectionne Mili, AnAn, Vivi et Gemini Glace. Pour différencier deux joueurs, essaie les renards noir et blanc. Gemini Glace utilise une texture de 256 px et Gemini Étoiles une texture de 1 024 px.
 - **Star Bai (Sta)** se trouve dans Wine Fox & Friends, hors du filtre YSM. Si la collection est déjà installée, les 22 vues en pied sont recréées localement à la première ouverture sans télécharger de nouveau les modèles.

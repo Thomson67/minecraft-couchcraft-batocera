@@ -1,6 +1,6 @@
-# Les 30 fiches YSM du vestiaire
+# Les 30 fiches YSM examinées
 
-**21 nouvelles fiches** donnent 23 choix dans le vestiaire. Les deux renards et les deux variantes de Gemini ont chacun leur case. **Star Bai** reste dans Wine Fox & Friends, à la place de « Sta ». Huit fiches restent hors du menu.
+**19 fiches** ajoutent 21 choix aux neuf modèles YSM déjà présents. Les deux renards et les deux variantes de Gemini ont chacun leur case. **Star Bai** reste dans Wine Fox & Friends. Sur les dix autres fiches, huit ont été écartées et deux retirées du vestiaire.
 
 Dans **Paramètres → Skins → Personnages 3D**, appuie sur **R3 / RS** ou **F6** pour filtrer la collection YSM. Utilise **L1 / R1** ou **LB / RB** pour changer de joueur, puis **Start / Options** ou **F8** pour enregistrer. Pour retrouver Star Bai, quitte le filtre et ouvre Wine Fox & Friends.
 
@@ -13,7 +13,7 @@ Les aperçus sont réalisés à partir du modèle et de sa texture initiale. Pou
 | 3 | [Vivi](https://github.com/limanov7kiy/Minecraft_moded/tree/c14dbc3bbafed16037d8bb206e7a573e99114537/pack/config/yes_steve_model/custom/vivi) | <img src="ysm/vivi.png" width="104" height="104" alt="Vivi"> | Seul le modèle Vivi et ses animations sont inclus. |
 | 4 | [Gemini Catgirl](https://github.com/JuzisDafeiyu/Gemini-Catgirl-YSM/tree/d5962c86c92bbfeee1738297c43c018ce4f47f29) | <img src="ysm/gemini-pixel.png" width="104" height="104" alt="Gemini · Glace 256"><img src="ysm/gemini.png" width="104" height="104" alt="Gemini · Étoiles 1024"> | Glace en 256 px et Étoiles en 1 024 px. Privilégier Glace pour un premier essai à quatre. |
 | 5 | [Renards à trois queues](https://github.com/Bluelgin/Contract-Blade/tree/d1429a46492783c4e773d6ccb17b606ca48f5113/art/ysm-test/models) | <img src="ysm/fox-black.png" width="104" height="104" alt="Renard noir · 3 queues"><img src="ysm/fox-white.png" width="104" height="104" alt="Renard blanc · 3 queues"> | Un choix par couleur, avec leurs propres géométries et animations de vol. |
-| 6 | [Fontaine à eau](https://github.com/xioi/WaterDispenser-OYSM/tree/58b063a6db42a9687a046a4af75ffb7a97acc912) | <img src="ysm/water.png" width="104" height="104" alt="Fontaine à eau"> | Les bras sont très courts et la silhouette inhabituelle. Vérifier la vue subjective en jeu. |
+| 6 | [Fontaine à eau](https://github.com/xioi/WaterDispenser-OYSM/tree/58b063a6db42a9687a046a4af75ffb7a97acc912) | Retiré | y0r3ipu3ww0c · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). |
 | 7 | [Silver Bell](https://github.com/SevenZeroMeowTeam/silver-bell-ysm/tree/e1582c161a931498e689ea2f57198f7b2cfc6981) | <img src="ysm/silver.png" width="104" height="104" alt="Silver Bell"> | Archive originale intacte. Aucune modification du modèle. |
 | 8 | [Basstt](https://github.com/BassttElSevic/Basstt-YSM/tree/f0f9c1160e9f5e0f9660cffb7d0e5d0144d48383) | <img src="ysm/basstt.png" width="104" height="104" alt="Basstt"> | Le lettrage de marque sur la jambe gauche est retiré du maillage. |
 | 9 | [Niya](https://www.bilibili.com/list/182808322?bvid=BV1dvtaejEXV&oid=113151416733608) | <img src="ysm/niya.png" width="104" height="104" alt="Niya"> | Édition Niya avec bras dédiés. Fichier original conservé. |
@@ -30,7 +30,7 @@ Les aperçus sont réalisés à partir du modèle et de sa texture initiale. Pou
 | 20 | [Nameless Otherworld Traveler](https://ysm.9minecraft.net/model/nameless-otherworld-traveler/) | Écarté | Les insignes de tiers ne sont pas couverts de façon certaine. La licence ND ne permet pas de publier une version retouchée. |
 | 21 | [Star Bai](https://ysm.9minecraft.net/model/star-bai/) | Wine Fox | Déjà disponible sous « Star Bai (Sta) » dans Wine Fox & Friends, avec son identifiant et sa licence d’origine. Aucun doublon. |
 | 22 | [Mecha Girl Jiu Hu](https://ysm.9minecraft.net/model/mecha-girl-jiu-hu/) | <img src="ysm/jiuhu.png" width="104" height="104" alt="Mecha Girl Jiu Hu"> | Version 1.1. Modèle et animations sans la piste sonore ni ses déclencheurs. |
-| 23 | [CatDad](https://ysm.9minecraft.net/model/catdad/) | <img src="ysm/catdad.png" width="104" height="104" alt="CatDad"> | Version 0.2. Modèle et animations sans la piste sonore ni ses déclencheurs. |
+| 23 | [CatDad](https://ysm.9minecraft.net/model/catdad/) | Retiré | [地球翼_CRW, version 0.2](https://github.com/Elaina69/Yes-Steve-Model-Repo/tree/1706dccb9209634d8298d8ea4b23a794cbe06291/Uncategorized) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). |
 | 24 | [Misaki](https://ysm.9minecraft.net/model/misaki/) | Écarté | Les droits de partage des sons et des éléments d’Astral Party restent à établir. |
 | 25 | [Riru](https://futureysm.st/model?vid=e6f988b52103) | <img src="ysm/riru.png" width="104" height="104" alt="Riru"> | Version ZIP avec la tenue Riru sélectionnée au départ. |
 | 26 | [Xueyuan · 雪鸢](https://futureysm.st/model?vid=5908ff461732) | <img src="ysm/xueyuan.png" width="104" height="104" alt="Xueyuan"> | Version 1.0.2 en 1 024 px, avec bras dédiés. |
@@ -41,6 +41,6 @@ Les aperçus sont réalisés à partir du modèle et de sa texture initiale. Pou
 
 ## Vérifications
 
-Le lecteur d’import de Better Player Model 1.1.6 pour Fabric 26.3 a chargé les 32 fichiers de la collection YSM. Les modèles principaux, les bras, les textures et les animations sont présents. Les attributions de quatre personnages simultanés ont été vérifiées dans les profils Classique et Anaglyph, y compris le cas de deux joueurs portant la même tenue.
+Le lecteur d’import de Better Player Model 1.1.6 pour Fabric 26.3 a chargé les 30 fichiers YSM qui restent dans le vestiaire. Les modèles principaux, les bras, les textures et les animations sont présents. Les attributions de quatre personnages simultanés ont été vérifiées dans les profils Classique et Anaglyph, y compris le cas de deux joueurs portant la même tenue.
 
 Ces essais hors jeu ne mesurent ni la fluidité ni les éventuels décalages de caméra. Sur Batocera, commencer avec Mili, AnAn, Vivi et Gemini Glace. Comparer les personnages de face et de dos, vérifier les objets en main et essayer de faire partir puis revenir J2.

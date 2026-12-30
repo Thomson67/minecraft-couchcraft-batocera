@@ -21,7 +21,8 @@ import ysm_collection as ysm
 class Collection(unittest.TestCase):
     def test_installed_files_credits_previews_and_content(self):
         self.assertTrue(set(ysm.FILES) <= set(catalogue_port.FILES))
-        self.assertEqual(len(ysm.MODELS), 32)
+        self.assertEqual(len(ysm.MODELS), 30)
+        self.assertTrue(set(ysm.RETIRED).isdisjoint(ysm.MODELS))
         self.assertEqual(len({m.digest for m in ysm.MODELS.values()}), len(ysm.MODELS))
         credits = (ysm.ROOT / "CREDITS.md").read_text()
         self.assertEqual({p.name for p in ysm.ROOT.iterdir()}, {Path(f).name for f in ysm.FILES[1:]})
@@ -114,11 +115,11 @@ class Collection(unittest.TestCase):
             form.command("avatars")
             count = grid.count
             form.command(catalogue_ui.PAD["r3"])
-            self.assertEqual((grid.keys, grid.pages, grid.count), (tuple(ysm.MODELS), 6, 32))
+            self.assertEqual((grid.keys, grid.pages, grid.count), (tuple(ysm.MODELS), 5, 30))
             for _ in range(grid.pages - 1):
                 grid.move("page_down")
-            self.assertEqual(grid.visible, tuple(ysm.MODELS)[-2:])
-            form.command("tile:5")  # La dernière page est incomplète.
+            self.assertEqual(grid.visible, tuple(ysm.MODELS)[-6:])
+            form.command("tile:6")  # Hors de la grille de six cases.
             self.assertEqual(grid.selected, panel["selected"])
             grid.move("page_down")
             self.assertEqual(grid.cursor, 0)
@@ -150,6 +151,34 @@ class Sessions(unittest.TestCase):
         self.base = test_modeles_3d.ModelSessions("runTest")
         self.base.setUp()
         self.addCleanup(self.base.doCleanups)
+
+    def test_retired_models_in_existing_wardrobe_only_reset_affected_slots(self):
+        base = self.base
+        base.c.install("anaglyph", lambda msg: None)
+        base.save(["mage", "bonus-silver", "", ""])
+        path = base.wardrobe.common / ".actif/manifest.json"
+        previous = json.loads(path.read_text())
+        previous["modeles_3d"] = ["bonus-water", "bonus-silver", "bonus-catdad", "mage"]
+        path.write_text(json.dumps(previous))
+        expected = ["", "bonus-silver", "", "mage"]
+        for mode in ("classic", "anaglyph"):
+            panel = models.panel(base.c, base.wardrobe.current(mode))
+            self.assertEqual(panel["selected"], expected)
+            session = Path(base.f.launch_env(mode)["COUCHCRAFT_MODELS_ROOT"])
+            slots = (session / "slots.txt").read_text().splitlines()
+            self.assertEqual(slots[::2], ["", ""])
+            self.assertEqual(slots[1], "cc_" + ysm.MODELS["bonus-silver"].digest + ".zip")
+            self.assertTrue(slots[3])
+        self.assertEqual(json.loads(path.read_text()), previous)
+        base.wardrobe.save("classic", dict(enabled=False, choices={}), lambda msg: None)
+        self.assertEqual(base.wardrobe.current("classic")["modeles_3d"], expected)
+
+    def test_only_retired_models_need_no_3d_mod(self):
+        base = self.base
+        base.save(["bonus-catdad", "", "", "bonus-water"])
+        self.assertNotIn("modeles_3d", base.wardrobe.current("classic"))
+        self.assertNotIn("COUCHCRAFT_MODELS_ROOT", base.f.launch_env("classic"))
+        base.prepare.assert_not_called()
 
     def test_all_models_four_views_classic_and_campaign(self):
         base = self.base

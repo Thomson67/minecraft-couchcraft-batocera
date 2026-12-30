@@ -13,6 +13,7 @@ class Model(NamedTuple):
 
 # Les identifiants sont enregistrés dans le vestiaire, indépendamment du nom
 # traduit, de la position de la case et de l'installation de Wine Fox.
+RETIRED = ("bonus-water", "bonus-catdad")
 MODELS = {
     "bonus-knight": Model("Super chevalier", "knight.zip", "CC0",
                           "5e507d0645e72982b36758ccfad610473b0b0309a01efd11b0ec830a82adf35a"),
@@ -46,8 +47,6 @@ MODELS = {
                              "98965726b214dd4646698cf19960e3d5e39729d34b15e26c4c255db2b783d378"),
     "bonus-fox-white": Model("Renard blanc · 3 queues", "fox-white.zip", "CC BY-NC-SA 4.0",
                              "4a493469723f9657081f02a875e605f860ef5dffc551e287b7d3075d41e7eb61"),
-    "bonus-water": Model("Fontaine à eau", "water.zip", "CC BY-NC-SA 4.0",
-                         "6f826fffb67ebb8a55a6eb080660fca7ace4f5e534686623e1d93d55362891c3"),
     "bonus-silver": Model("Silver Bell", "silver.zip", "CC BY-NC-ND 4.0",
                           "265c29c1c987ed14fb46022dcb8d9788f9995806746d52672bafbedcd674d58a"),
     "bonus-basstt": Model("Basstt", "basstt.zip", "CC BY 4.0",
@@ -68,8 +67,6 @@ MODELS = {
                            "ff917f9d8e2c5590919eceb48a68ee364360b2774de6e1cd00d8e9b41e3505e6"),
     "bonus-jiuhu": Model("Mecha Girl Jiu Hu", "jiuhu.zip", "CC BY-NC-SA 4.0",
                          "e9d9416af09be13b1f54c3766d90f1bd7111e898fabbf992829555667b81d5bd"),
-    "bonus-catdad": Model("CatDad", "catdad.zip", "CC0",
-                          "021f683f3b0067768f2d432882267edd7ef9122c24cd2a052d0238a071560efd"),
     "bonus-riru": Model("Riru", "riru.zip", "CC BY-NC-SA 4.0",
                         "f833092434d6fc0e3d740c5e134057a63cbda6cb0d2f8ff66a0948b5f7d53664"),
     "bonus-xueyuan": Model("Xueyuan", "xueyuan.ysm", "CC0",

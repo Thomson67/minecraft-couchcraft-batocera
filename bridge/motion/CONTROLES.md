@@ -1,13 +1,13 @@
 # Coups d’outil et minage — contrôle du vestiaire
 
-Essais hors jeu de Couchcraft Motion 1.1.0 pour Minecraft 26.3 avec Better Player Model 1.1.6 et Smooth Player Animations 2.1.0. Les contrôles portent sur les 58 modèles intégrés au 30 décembre 2026, sans les imports personnels.
+Essais hors jeu de Couchcraft Motion 1.1.0 pour Minecraft 26.3 avec Better Player Model 1.1.6 et Smooth Player Animations 2.1.0. Les essais du 30 décembre 2026 portaient sur 58 modèles, hors imports personnels. Ce bilan reprend uniquement les résultats des 56 personnages encore proposés dans le vestiaire.
 
 | Collection | Personnages | Séquences sur le corps | Séquences sur les mains séparées |
 | --- | ---: | ---: | ---: |
 | Créations du lanceur | 4 | 192 | 64 |
 | Wine Fox & Friends | 22 | 1 056 | 352 |
-| Sélection YSM, dont Silver Bell | 32 | 1 536 | 512 |
-| **Total validé** | **58** | **2 784** | **928** |
+| Sélection YSM, dont Silver Bell | 30 | 1 440 | 480 |
+| **Total validé** | **56** | **2 688** | **896** |
 
 ## Ce qui a été vérifié
 
@@ -19,8 +19,8 @@ Les essais utilisent la géométrie des modèles du vestiaire, le lecteur de BPM
 
 ## Limites par modèle
 
-- **Bloc animé, CatDad, Pigeon fou et Fontaine à eau** utilisent une frappe de faible amplitude sur le corps. Leurs mouvements de déplacement restent natifs.
-- **Skull Hoodie Girl, Fontaine à eau, Kung-fu et Survivante** n’ont pas d’articulation de coude distincte dans le modèle des mains séparées. Le mouvement passe par l’épaule.
-- **Reme, Fontaine à eau, Kung-fu et Survivante** n’ont pas les deux repères standards de main sur le modèle séparé. **Grande Wine Fox** n’a pas le repère droit. Les bras ont été contrôlés par leur géométrie. Ces absences ne concernent pas les points d’attache du corps entier.
+- **Bloc animé et Pigeon fou** utilisent une frappe de faible amplitude sur le corps. Leurs mouvements de déplacement restent natifs.
+- **Skull Hoodie Girl, Kung-fu et Survivante** n’ont pas d’articulation de coude distincte dans le modèle des mains séparées. Le mouvement passe par l’épaule.
+- **Reme, Kung-fu et Survivante** n’ont pas les deux repères standards de main sur le modèle séparé. **Grande Wine Fox** n’a pas le repère droit. Les bras ont été contrôlés par leur géométrie. Ces absences ne concernent pas les points d’attache du corps entier.
 
 La prise en main visuelle, le cadrage avec les shaders, les transitions entre gestes et la fluidité en écran partagé restent à valider sur Batocera. Les séquences ci-dessus vérifient le mouvement et les restaurations, sans mesurer la qualité de l’image.
